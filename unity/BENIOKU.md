@@ -3,22 +3,16 @@
 Bu klasör oyunun Unity (Android) sürümüdür. Web sürümüyle aynı Supabase veritabanını ve aynı hesabı kullanır.
 Arayüz tamamen kodla kurulur; projeyi Unity'de açmak gerekmez. GitHub, her değişiklikte APK'yı otomatik derler.
 
-## Tek seferlik kurulum: Unity lisansı
+## Tek seferlik kurulum: Unity hesabı (bilgisayar gerekmez)
 
-Unity'nin ücretsiz (Personal) lisansı bulutta yalnızca bir lisans dosyasıyla çalışır ve bu dosya bir kez bilgisayarda alınır (10 dakika).
-Herhangi bir bilgisayar olur (arkadaş, internet kafe, iş yeri).
-
-1. https://unity.com/download adresinden **Unity Hub**'ı kur, Unity hesabınla giriş yap.
-2. Unity Hub > Preferences (Tercihler) > Licenses > **Add** > **Get a free personal license**.
-3. Lisans dosyasını bul:
-   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
-   - Mac: `/Library/Application Support/Unity/Unity_lic.ulf`
-4. Dosyayı Not Defteri ile aç, tüm içeriğini kopyala.
-5. GitHub'da depoyu aç: **Settings > Secrets and variables > Actions > New repository secret** ve üç secret ekle:
-   - `UNITY_LICENSE` → kopyaladığın dosya içeriği
+1. Telefonundan https://id.unity.com adresinde ücretsiz bir Unity hesabı aç ve e-postanı doğrula.
+   Hesapta iki adımlı doğrulama (2FA) kapalı olmalı; açıksa bulut derleme giriş yapamaz.
+2. GitHub'da depoyu aç: **Settings > Secrets and variables > Actions > New repository secret** ve iki secret ekle:
    - `UNITY_EMAIL` → Unity hesabının e-postası
    - `UNITY_PASSWORD` → Unity hesabının şifresi
-6. Unity Hub'dan çıkış yap (lisans koltuğu bilgisayarda kalmasın).
+3. **Actions > Unity Android APK > Run workflow** ile derlemeyi başlat.
+
+Derleme her seferinde Unity'yi bulutta kurar, lisansı e-posta ve şifrenle etkinleştirir ve APK üretir.
 
 ## APK'yı indirme
 
