@@ -467,6 +467,12 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 .tabbar .in{grid-template-columns:repeat(7,1fr)!important}
 .tabbar button{min-width:0;font-size:10.5px!important;padding:6px 0;letter-spacing:-.01em}
 .tabbar button svg{width:24px!important;height:24px!important}
+
+.npc{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #f4c24d55;box-shadow:0 4px 12px #0006}
+.npc.big{width:72px;height:72px}
+.npc svg{width:100%;height:100%;display:block}
+.npcname{font-size:12px;font-weight:800;color:var(--acc)}.npcname span{color:var(--dim);font-weight:600}
+.evcard.hasnpc p{background:#0f1a1e88;border-radius:4px 14px 14px 14px;padding:10px 12px;font-style:italic}
 </style>
 </head>
 <body>
@@ -584,6 +590,99 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 <symbol id="n-build" viewBox="0 0 24 24"><path d="M3 21V9l6-3v15M9 21V3h9v18M18 21v-8l3 1.5V21" fill="currentColor" opacity=".9"/><path d="M11.5 6h1.5M14.5 6H16M11.5 9.5h1.5M14.5 9.5H16M11.5 13h1.5M14.5 13H16M11.5 16.5h1.5M14.5 16.5H16" stroke="#1a272c" stroke-width="1.6"/><path d="M2 21h20" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="n-brick" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="15" width="9.5" height="5" rx="1"/><rect x="12.5" y="15" width="9.5" height="5" rx="1"/><rect x="7" y="9.5" width="10" height="5" rx="1"/><rect x="4" y="4" width="8" height="5" rx="1"/><rect x="13" y="4" width="7" height="5" rx="1"/></g></symbol>
 <symbol id="n-gavel" viewBox="0 0 24 24"><g transform="rotate(-40 12 10)"><rect x="5" y="5" width="12" height="5.5" rx="1.5" fill="currentColor"/><rect x="10" y="10" width="2.2" height="11" rx="1" fill="currentColor"/></g><rect x="3" y="19.5" width="12" height="2.5" rx="1" fill="currentColor"/></symbol>
+
+<!-- Ortak: 120x120, yuvarlak çerçeve içine çizilir -->
+<symbol id="npc-mufettis" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#2c4a5e"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#5b6770"/>
+  <path d="M48 84l12 18 12-18" fill="#e8edf0"/><path d="M57 88h6l2 22h-10z" fill="#9b2b2b"/>
+  <path d="M40 86l-6 34M80 86l6 34" stroke="#465159" stroke-width="3"/>
+  <rect x="50" y="68" width="20" height="18" fill="#d9a77e"/>
+  <ellipse cx="60" cy="50" rx="23" ry="27" fill="#e9b98f"/>
+  <path d="M37 45c0-18 10-26 23-26s24 8 24 26c-4-9-10-12-24-12s-19 3-23 12z" fill="#4a4a4a"/>
+  <path d="M37 42c1-4 3-7 5-9M83 42c-1-4-3-7-5-9" stroke="#8b8b8b" stroke-width="3" stroke-linecap="round"/>
+  <rect x="41" y="44" width="15" height="11" rx="3" fill="none" stroke="#222" stroke-width="2.4"/><rect x="64" y="44" width="15" height="11" rx="3" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M56 49h8" stroke="#222" stroke-width="2"/>
+  <circle cx="48.5" cy="49.5" r="2.2" fill="#222"/><circle cx="71.5" cy="49.5" r="2.2" fill="#222"/>
+  <path d="M43 40l10-1M67 39l10 1" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M60 52v8l-3 1" stroke="#c48f68" stroke-width="2" fill="none"/>
+  <path d="M52 67h16" stroke="#8c4a3a" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="66" y="92" width="34" height="28" rx="3" fill="#f2c14e" transform="rotate(-8 83 106)"/>
+  <path d="M71 100h22M71 106h18M71 112h20" stroke="#a37a1c" stroke-width="2" transform="rotate(-8 83 106)"/>
+</symbol>
+<symbol id="npc-usta" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#5a3d1f"/>
+  <path d="M12 120c4-28 24-40 48-40s44 12 48 40z" fill="#2f6fb0"/>
+  <path d="M30 96h60v8H30z" fill="#ffb21e"/><path d="M30 108h60v5H30z" fill="#ffb21e" opacity=".8"/>
+  <rect x="49" y="68" width="22" height="16" fill="#b9825a"/>
+  <ellipse cx="60" cy="54" rx="24" ry="26" fill="#c98f63"/>
+  <path d="M34 42c0-16 11-24 26-24s26 8 26 24z" fill="#ffc21a"/><path d="M28 43h64v6H28z" fill="#e5a400"/><path d="M57 18h6v24h-6z" fill="#e5a400"/>
+  <circle cx="50" cy="55" r="2.6" fill="#2a1a10"/><circle cx="70" cy="55" r="2.6" fill="#2a1a10"/>
+  <path d="M44 50l10-2M66 48l10 2" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 56v8l-3 1" stroke="#a46a43" stroke-width="2" fill="none"/>
+  <path d="M44 68c6-6 26-6 32 0-5 2-11 1-16-1-5 2-11 3-16 1z" fill="#2e1d12"/>
+  <path d="M53 73c4 2 10 2 14 0" stroke="#7a3d2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M36 58c-3 0-4 4-1 6M84 58c3 0 4 4 1 6" stroke="#a46a43" stroke-width="3" fill="none"/>
+</symbol>
+<symbol id="npc-arsa_sahibi" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#3f5a32"/>
+  <path d="M12 120c4-28 24-40 48-40s44 12 48 40z" fill="#6b4f37"/>
+  <path d="M42 82l18 26 18-26" fill="#d8cfbd"/><path d="M52 84h16v36H52z" fill="#5e7a52"/>
+  <rect x="50" y="68" width="20" height="16" fill="#c9966c"/>
+  <ellipse cx="60" cy="52" rx="23" ry="26" fill="#dcaa7f"/>
+  <path d="M36 40c2-14 12-20 24-20s22 6 24 20c-6-4-14-6-24-6s-18 2-24 6z" fill="#efe9dc"/>
+  <path d="M36 40h48v5H36z" fill="#d8d1c2"/>
+  <path d="M38 58c0 22 10 30 22 30s22-8 22-30c-4 8-10 12-22 12s-18-4-22-12z" fill="#e8e4dc"/>
+  <path d="M48 66c4-3 20-3 24 0" stroke="#cfc8bb" stroke-width="3" fill="none"/>
+  <path d="M46 53c2-2 6-2 8 0M66 53c2-2 6-2 8 0" stroke="#2b1d12" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M44 47l9-1M67 46l9 1" stroke="#e6e1d6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 54v7l-3 1" stroke="#b07f56" stroke-width="2" fill="none"/>
+  <path d="M53 72c4 2 10 2 14 0" stroke="#8d6c58" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="86" cy="96" r="7" fill="#8a5a2b"/><path d="M80 96c-6 0-10 6-12 12" stroke="#8a5a2b" stroke-width="3" fill="none"/>
+  <circle cx="86" cy="96" r="2" fill="#5c3a19"/>
+</symbol>
+<symbol id="npc-belediye" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#2b3f6b"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#1f2b44"/>
+  <path d="M48 84l12 18 12-18" fill="#f2f2f2"/><path d="M57 88h6l2 22h-10z" fill="#c92a2a"/>
+  <circle cx="84" cy="98" r="6" fill="#c92a2a"/><path d="M84 94l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff"/>
+  <rect x="50" y="68" width="20" height="18" fill="#d39c74"/>
+  <ellipse cx="60" cy="50" rx="23" ry="27" fill="#e5b086"/>
+  <path d="M37 46c-1-18 9-27 23-27s25 9 23 27c-3-10-10-15-23-15s-20 5-23 15z" fill="#1c1c1c"/>
+  <circle cx="50" cy="52" r="2.5" fill="#1c1c1c"/><circle cx="70" cy="52" r="2.5" fill="#1c1c1c"/>
+  <path d="M44 45l10-1M66 44l10 1" stroke="#1c1c1c" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M60 53v8l-3 1" stroke="#b9835c" stroke-width="2" fill="none"/>
+  <path d="M47 64c5-3 21-3 26 0-4 2-9 2-13 1-4 1-9 1-13-1z" fill="#1c1c1c"/>
+  <path d="M53 70c4 2 10 2 14 0" stroke="#8c4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="npc-banka" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#1f4f4a"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#26303a"/>
+  <path d="M48 84l12 18 12-18" fill="#f4f7f8"/><path d="M57 88h6l2 22h-10z" fill="#1f7a6e"/>
+  <path d="M30 98h14v4H30z" fill="#f4f7f8"/>
+  <rect x="50" y="68" width="20" height="18" fill="#e2b48c"/>
+  <ellipse cx="60" cy="50" rx="22" ry="26" fill="#f0c49c"/>
+  <path d="M38 50c-4-22 10-32 26-30 14 2 22 12 18 30-2-8-6-14-12-16-8 6-20 8-32 16z" fill="#8a5a33"/>
+  <circle cx="50" cy="52" r="2.4" fill="#2a1a10"/><circle cx="70" cy="52" r="2.4" fill="#2a1a10"/>
+  <path d="M45 46l9-1M66 45l9 1" stroke="#6b4426" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M60 53v8l-3 1" stroke="#c99671" stroke-width="2" fill="none"/>
+  <path d="M51 66c5 4 13 4 18 0" stroke="#a0473a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="npc-muteahhit" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#3a3214"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#2a3340"/>
+  <path d="M48 84l12 18 12-18" fill="#f4f4f4"/><path d="M57 88h6l2 22h-10z" fill="#f4c24d"/>
+  <rect x="50" y="68" width="20" height="18" fill="#c48d62"/>
+  <ellipse cx="60" cy="52" rx="23" ry="26" fill="#d6a072"/>
+  <path d="M34 42c0-16 11-24 26-24s26 8 26 24z" fill="#ffc21a"/><path d="M28 43h64v6H28z" fill="#e5a400"/><path d="M57 18h6v24h-6z" fill="#e5a400"/>
+  <circle cx="50" cy="55" r="2.5" fill="#22160e"/><circle cx="70" cy="55" r="2.5" fill="#22160e"/>
+  <path d="M44 50l10-1M66 49l10 2" stroke="#2e1d12" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M60 56v8l-3 1" stroke="#ad7650" stroke-width="2" fill="none"/>
+  <path d="M51 69c4 3 12 3 18-1" stroke="#7a3d2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M46 64c3-2 7-2 10 0M64 64c3-2 7-2 10 0" stroke="#2e1d12" stroke-width="3" fill="none"/>
+  <rect x="68" y="88" width="40" height="14" rx="7" fill="#4c8bd6" transform="rotate(-20 88 95)"/>
+  <path d="M74 93h28" stroke="#cfe3ff" stroke-width="1.5" transform="rotate(-20 88 95)"/>
+</symbol>
 <symbol id="n-guild" viewBox="0 0 24 24"><path d="M2 11.5l4.2-4.2 3.3 1.2 2.5-1.6 2.5 1.6 3.3-1.2 4.2 4.2-3.2 3.3-1.4-1.3-3.9 3.9a1.6 1.6 0 01-2.3 0l-.4-.4-.4.4a1.6 1.6 0 01-2.3 0L6 15l1.2-1.2L5.2 14.8z" fill="currentColor"/><path d="M9.5 10.2l2.5 2.4 2.5-2.4" stroke="#18252a" stroke-width="1.4" fill="none" stroke-linecap="round"/></symbol><symbol id="n-team" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".75"/><path d="M2.5 19.5c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5z" fill="currentColor"/><path d="M14.8 19.5c-.3-2-1.1-3.5-2.2-4.6.9-.6 2.3-.9 3.9-.9 2.6 0 4.6 1.8 5 5.5z" fill="currentColor" opacity=".75"/></symbol>
 <symbol id="n-chart" viewBox="0 0 24 24"><path d="M3 20h18" stroke="currentColor" stroke-width="2"/><path d="M4 16l5-5 4 3.5L20 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7H20v4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="n-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 13h3v3.5h-3zM7.5 21v-2.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V21z" fill="currentColor"/></symbol>
@@ -620,7 +719,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.3.1'
+  version: '2.4.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2661,11 +2760,20 @@ async function prestigeCard() {
 }
 
 /* ---------------- Olay kartı ---------------- */
+const NPC = {
+  mufettis: { name: 'Necdet Bey', role: 'Yapı denetim müfettişi' },
+  usta: { name: 'Hüsnü Usta', role: 'Taşeron usta başı' },
+  arsa_sahibi: { name: 'Hacı Rıza Bey', role: 'Arsa sahibi' },
+  belediye: { name: 'Serkan Bey', role: 'Belediye imar müdürü' },
+  banka: { name: 'Elif Hanım', role: 'Banka şube müdürü' }
+};
+const npcPortrait = (id, big) => `<div class="npc ${big ? 'big' : ''}"><svg viewBox="0 0 120 120"><use href="#npc-${esc(id)}"/></svg></div>`;
 function eventHtml() {
   const e = G.event;
   if (!e) return '';
-  return `<div class="card evcard"><div class="row"><div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>
-    <div class="grow"><h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div></div>
+  const npc = NPC[e.npc];
+  return `<div class="card evcard ${npc ? 'hasnpc' : ''}"><div class="row">${npc ? npcPortrait(e.npc) : `<div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>`}
+    <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div></div>
     <p style="margin:10px 0 2px">${esc(e.body)}</p>
     ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</button>`).join('')}
     <div class="dim small" style="margin-top:8px">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
@@ -2681,7 +2789,8 @@ async function chooseEvent(b) {
     if (Number(r.reputation || r.rep)) parts.push(`${Number(r.reputation || r.rep) > 0 ? '+' : ''}${r.reputation || r.rep} itibar`);
     if (Number(r.xp)) parts.push(`+${r.xp} XP`);
     await refresh();
-    sheet({ title: 'Sonuç', body: `<p style="margin:0;font-size:16px">${esc(r.text || 'Kararın uygulandı.')}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
+    if (Number(r.region)) parts.push(`bölge değeri ${Number(r.region) > 0 ? '+' : ''}${Math.round(Number(r.region) * 100)}%`);
+    sheet({ title: 'Sonuç', body: `${r.npc && NPC[r.npc] ? `<div class="row" style="gap:12px;margin-bottom:8px">${npcPortrait(r.npc, true)}<div><b>${esc(NPC[r.npc].name)}</b><div class="dim small">${esc(NPC[r.npc].role)}</div></div></div>` : ''}<p style="margin:0;font-size:16px">${esc(r.text || 'Kararın uygulandı.')}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
   } catch (err) { toast(errText(err), 'err'); $$('[data-choice]').forEach((x) => { x.disabled = false; }); }
 }
 

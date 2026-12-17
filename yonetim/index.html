@@ -637,6 +637,11 @@ const GUILD_FIELDS = [
 const PMARKET_FIELDS = [
   { name: 'player_fee', label: 'Oyuncu pazarı komisyonu', step: '0.001', hint: '0,05 = %5, satıcıdan kesilir' },
   { name: 'listing_hours', label: 'İlan süresi (saat)', step: '1' }];
+const QUALITY_FIELDS = [
+  { name: 'risk_threshold', label: 'Risk eşiği (kalite puanı)', step: '1', hint: 'Bu puanın altındaki kiralık binalarda şikâyet, ceza ve hasar olur' },
+  { name: 'daily_risk_scale', label: 'Günlük risk çarpanı', step: '0.1', hint: '1 = kalite 40 olan binada günde %15' },
+  { name: 'fine_rate', label: 'Belediye cezası oranı', step: '0.001', hint: 'Bina maliyetinin oranı' },
+  { name: 'bonus_threshold', label: 'Ödül eşiği (kalite puanı)', step: '1', hint: 'Üstündeki binalar ara sıra +2 itibar getirir' }];
 const MISC23_FIELDS = [{ name: 'cost_share', label: 'Malzemenin inşaat maliyetindeki payı', step: '0.01', hint: 'Depodan malzeme kullanınca düşülen en yüksek pay' }];
 
 async function worldAction(fn, params, title, body, okText, danger = false) {
@@ -662,6 +667,7 @@ async function renderWorld(c) {
     guild: configCard('Ortaklıklar', 'Haftalık ödüller (ilk 3 ortaklığın her üyesine elmas): ' + JSON.stringify(cfg['guild.weekly_rewards'] || []), 'guild.', GUILD_FIELDS, cfg),
     pmarket: configCard('Oyuncu pazarı', null, 'market.', PMARKET_FIELDS, cfg),
     material: configCard('Malzeme kullanımı', null, 'material.', MISC23_FIELDS, cfg),
+    quality: configCard('Kalite riskleri', 'Ucuz malzemeyle yapılan binalar kısa vadede kâr getirir ama kirada kaldıkça şikâyet, belediye cezası ve hasar riski taşır. Her gün bir kez kontrol edilir.', 'quality.', QUALITY_FIELDS, cfg),
     cons: configCard('Konsorsiyum', null, 'consortium.', [{ name: 'bonus_per_partner', label: 'Ortak başına ihale puanı', step: '0.1' }], cfg)
   };
   const active = (world.seasons || []).find((s) => s.status === 'aktif');
@@ -697,6 +703,7 @@ async function renderWorld(c) {
         <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. Sezon bitince ilk 100 oyuncu kalıcı rozet alır, para ödülü yoktur. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
       <section class="card"><h3>✨ Prestij liderleri</h3>${tbl([{ label: 'Oyuncu', key: 'name' }, { label: 'Prestij', key: 'prestige' }], world.prestige, { empty: 'Henüz prestij yapan yok' })}</section>
     </div>
+    <div class="grid2">${cards.quality.html}<div></div></div>
     <div class="grid2">${cards.prestige.html}<div>${cards.renewal.html}
       <section class="card"><h3>🏚️ Dönüşüm arsası ekle</h3><form id="rnForm" class="form-grid"><label>Adet (1-100)<input name="n" type="number" min="1" max="100" value="10"></label>
         <div class="form-actions"><button class="btn primary" type="submit">Büyük şehirlere ekle</button></div></form></section></div></div>
