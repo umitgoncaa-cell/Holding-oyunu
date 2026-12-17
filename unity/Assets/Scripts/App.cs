@@ -39,6 +39,7 @@ namespace HoldingSim
         RectTransform safeRoot, screenHost, navBar;
         Text toastText; CanvasGroup toastGroup; Coroutine toastCo;
         IScreen current;
+        public IScreen Current => current;
         readonly Dictionary<string, Button> navButtons = new Dictionary<string, Button>();
         readonly Dictionary<string, RawImage> navIcons = new Dictionary<string, RawImage>();
 
@@ -56,6 +57,7 @@ namespace HoldingSim
             Application.targetFrameRate = 60;
             Db = gameObject.AddComponent<Supa>();
             gameObject.AddComponent<HoldingSim.Game.ContractorManager>();
+            gameObject.AddComponent<HoldingSim.Game.RegionManager>();
             BuildShell();
         }
 
@@ -65,12 +67,50 @@ namespace HoldingSim
             else Show(new LoginScreen());
         }
 
+        /* ---------------- Şantiye haritası (3B) ---------------- */
+        public Camera WorldCam { get; private set; }
+        Image backgroundImage;
+
+        /// <summary>İzometrik haritayı açar/kapatır; açıkken arayüz arka planı saydamlaşır ve kamera haritayı çizer</summary>
+        public HoldingSim.Game.IsometricCameraController ShowWorld(bool on, JArray forSale = null)
+        {
+            var world = HoldingSim.Game.CityWorld.Ensure();
+            world.gameObject.SetActive(on);
+            if (backgroundImage != null) backgroundImage.enabled = !on;
+            var ctl = WorldCam.GetComponent<HoldingSim.Game.IsometricCameraController>();
+            if (ctl == null) { ctl = WorldCam.gameObject.AddComponent<HoldingSim.Game.IsometricCameraController>(); ctl.enabled = false; }
+            if (on)
+            {
+                var rm = HoldingSim.Game.RegionManager.Instance;
+                var b = world.Rebuild(rm != null ? rm.ProjectsInRegion() : Projects, rm != null ? rm.PlotsInRegion() : Plots, forSale, Place, p => TypeName((string)p["type"]), HoldingSim.Screens.ProjectsScreen.Pct);
+                WorldCam.backgroundColor = UIKit.Hex("#142026");
+                WorldCam.transform.rotation = Quaternion.Euler(32, 45, 0);
+                WorldCam.transform.position = b.center - WorldCam.transform.forward * 80f;
+                WorldCam.orthographicSize = 16;
+                ctl.cam = WorldCam;
+                ctl.minZoom = 6; ctl.maxZoom = 40;
+                ctl.panLimitMin = new Vector2(b.min.x - 6, b.min.z - 6);
+                ctl.panLimitMax = new Vector2(b.max.x + 6, b.max.z + 6);
+                ctl.enabled = true;
+                ctl.JumpTo(b.center, Mathf.Clamp(Mathf.Max(b.size.x, b.size.z) * 0.55f + 8, 10, 36));
+            }
+            else
+            {
+                ctl.enabled = false;
+                ctl.SelectSite(null);
+                WorldCam.backgroundColor = UIKit.Bg;
+            }
+            return ctl;
+        }
+
         /* ---------------- Kabuk ---------------- */
         void BuildShell()
         {
             var cam = new GameObject("Camera").AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = UIKit.Bg; cam.orthographic = true;
+            cam.nearClipPlane = 0.3f; cam.farClipPlane = 400f;
             cam.transform.SetParent(transform);
+            WorldCam = cam;
 
             var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             es.transform.SetParent(transform);
@@ -84,6 +124,7 @@ namespace HoldingSim
 
             var bg = UIKit.Panel(canvasGo.transform, UIKit.Bg, "Background");
             UIKit.Stretch(bg.rectTransform);
+            backgroundImage = bg;
 
             safeRoot = UIKit.Rect("SafeArea", canvasGo.transform);
             ApplySafeArea();

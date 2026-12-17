@@ -248,10 +248,14 @@ namespace HoldingSim.Screens
                 UIKit.Label(info, A.TypeName(S(best, "type")) + " · " + phase, 32, UIKit.Text, FontStyle.Bold);
                 UIKit.ProgressBar(info, bestPct, UIKit.Acc);
                 UIKit.Label(info, "%" + Mathf.RoundToInt(bestPct * 100) + " · kalan " + Left(best["finish_at"]), 24, UIKit.Dim);
-                UIKit.Button(info, "Şantiyeye git", () => A.Show(new ProjectsScreen()), false, 28);
+                var btns = UIKit.HStack(info, 14);
+                UIKit.Button(btns, "Şantiye haritası", () => A.Show(new CityScreen()), true, 28);
+                UIKit.Button(btns, "Projeler", () => A.Show(new ProjectsScreen()), false, 28);
             }
             else if (anyDone) UIKit.Label(info, "Süren inşaat yok. Yeni bir proje başlatıp şantiyeyi yeniden kur.", 28, UIKit.Dim);
             else UIKit.Label(info, "İlk projeni başlattığında şantiyen burada yükselecek.", 28, UIKit.Dim);
+            if (best == null && (A.Projects.Count > 0 || A.Plots.Count > 0))
+                UIKit.Button(info, "Şantiye haritası", () => A.Show(new CityScreen()), false, 28);
         }
 
         static void Stat(Transform parent, string value, string label)

@@ -34,7 +34,9 @@ namespace HoldingSim.Screens
             base.Build(host);
             live.Clear();
             var content = Page("Projeler");
-            UIKit.Button(content, "+ Yeni proje", () => ProjectWizard.Open(null));
+            var topBtns = UIKit.HStack(content, 14);
+            UIKit.Button(topBtns, "+ Yeni proje", () => ProjectWizard.Open(null));
+            UIKit.Button(topBtns, "Şantiye haritası", () => A.Show(new CityScreen()), false);
             HomeScreen.InsuranceBar(content);
             var ids = new[] { "all", "build", "rent", "dmg", "done" };
             UIKit.Segment(content, new[] { "Tümü", "İnşaatta", "Kirada", "Hasarlı", "Bitti" }, Array.IndexOf(ids, filter), i => { filter = ids[i]; A.Redraw(); }, 24);
