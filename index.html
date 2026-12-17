@@ -355,7 +355,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px;padding:0;ba
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.0.0'
+  version: '2.0.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -364,6 +364,7 @@ const TIPS = [
   'Proje sihirbazında <b>kat, kalite ve satış ya da kira</b> seçimiyle kârını hesapla.',
   'Her inşaat <b>5 aşamadan</b> geçer: hafriyat, temel, kaba inşaat, ince işler ve teslim.',
   'Arsanın imarı projeye uygun olmalı: <b>konut, ticari, turizm</b>.',
+  'Binayı satınca <b>arsası da birlikte satılır</b>; arsanın güncel değeri kasana eklenir.',
   'Teslim ettiğin her proje <b>itibar</b> kazandırır. Kalitesiz iş itibar kaybettirebilir.',
   'Kademe atlamak için seviye, servet, itibar ve teslim edilen proje gerekir.',
   'Kamu ihalelerinde puanı <b>fiyat, itibar ve kalite</b> belirler.',
@@ -788,7 +789,7 @@ function viewHome(v) {
   const delivered = G.projects.some((p) => p.status !== 'insaat');
   const building = G.projects.filter((p) => p.status === 'insaat' && !isDue(p));
   const due = dueProjects();
-  const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue), 0);
+  const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue) + (p.mode === 'satis' && plotOf(p.plot_id).base_price ? plotValue(plotOf(p.plot_id)) : 0), 0);
   const rent = pendingRent(), sal = pendingSalaries();
   const show = G.projects.some((p) => p.status === 'kirada') || due.length || G.staff.length;
   const collectCard = show ? `<div class="card collect">
@@ -952,7 +953,7 @@ function projectSheet(p) {
       ${p.quality_tier ? `<span>Kalite</span><span>${esc(QUALITY[p.quality_tier])} · ${esc(p.quality_score)} puan</span>` : ''}
       <span>Değerlendirme</span><span>${esc(MODE[p.mode] || p.mode)}</span>
       <span>Maliyet</span><span>${esc(full(p.total_cost))}</span>
-      ${p.mode === 'kira' ? `<span>Kira geliri</span><span class="green">${esc(full(rentDaily(p)))}/gün</span>` : `<span>${p.mode === 'hakedis' ? 'Hakediş' : 'Satış geliri'}</span><span class="green">${esc(full(p.expected_revenue))}</span>`}
+      ${p.mode === 'kira' ? `<span>Kira geliri</span><span class="green">${esc(full(rentDaily(p)))}/gün</span>` : `<span>${p.mode === 'hakedis' ? 'Hakediş' : 'Bina satışı'}</span><span class="green">${esc(full(p.expected_revenue))}${p.mode === 'satis' && pl.district_id ? ' + arsa ' + esc(money(plotValue(pl))) : ''}</span>`}
       <span>Başlangıç</span><span>${esc(dt(p.started_at))}</span><span>${p.status === 'insaat' ? 'Bitiş' : 'Teslim'}</span><span>${esc(dt(p.completed_at || p.finish_at))}</span></div>
       ${st.length ? `<h3 style="margin:6px 0 0">İnşaat aşamaları</h3><div class="list">${st.map((s) => {
         const a = new Date(s.started_at).getTime(), b = new Date(s.finish_at).getTime();
@@ -1189,7 +1190,8 @@ function projectWizard(c, plot) {
               <div><div class="k">Kalite</div><div class="v">${esc(qd.quality_score)}</div></div></div>
               <div class="kv" style="margin-top:8px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m²</span>
               ${kira ? `<span>Kira geliri</span><span class="green">${esc(full(qd.rent_daily))}/gün</span><span>Geri dönüş</span><span>${esc(nf1.format(qd.payback_days))} gün</span>`
-                : `<span>Satış geliri</span><span class="green">${esc(full(qd.sale_revenue))}</span><span>Kâr</span><span class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(full(qd.sale_profit))} (${esc(pct(Number(qd.margin), 1))})</span>`}
+                : `<span>Bina satışı</span><span>${esc(full(qd.building_sale))}</span><span>Arsa (binayla satılır)</span><span>${esc(full(qd.land_value))}</span>
+                   <span>Toplam satış geliri</span><span class="green">${esc(full(qd.sale_revenue))}</span><span>İnşaat kârı</span><span class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(full(qd.sale_profit))} (${esc(pct(Number(qd.margin), 1))})</span>`}
               <span>Kalan bakiye</span><span class="${G.profile.cash - qd.cost < 0 ? 'red' : ''}">${esc(full(G.profile.cash - qd.cost))}</span></div>
               ${qd.risk ? `<div class="banner warn" style="margin-top:8px">${esc(qd.risk)}</div>` : ''}`;
             submit.disabled = G.profile.cash < Number(qd.cost);
