@@ -41,7 +41,8 @@ jobs:
       - name: Unity kur (Android modülüyle)
         uses: buildalon/unity-setup@v2
         with:
-          version-file: unity/ProjectSettings/ProjectVersion.txt
+          unity-version: 2022.3.20f1
+          version-file: None
           build-targets: Android
 
       - name: Unity kişisel lisansını etkinleştir
