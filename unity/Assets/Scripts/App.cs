@@ -55,6 +55,7 @@ namespace HoldingSim
             DontDestroyOnLoad(gameObject);
             Application.targetFrameRate = 60;
             Db = gameObject.AddComponent<Supa>();
+            gameObject.AddComponent<HoldingSim.Game.ContractorManager>();
             BuildShell();
         }
 
@@ -255,6 +256,7 @@ namespace HoldingSim
             yield return Db.Rpc("my_consortium_invites", null, (r, e) => Invites = r as JArray ?? new JArray());
             yield return Db.Rpc("get_my_quests", null, (r, e) => Quests = r as JObject);
             yield return Db.Rpc("get_my_event", null, (r, e) => CurrentEvent = r as JObject);
+            HoldingSim.Game.ContractorManager.Instance?.Sync(Profile, Staff);
             done(Profile == null ? "Profil bulunamadı." : null);
         }
 

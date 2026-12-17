@@ -115,6 +115,25 @@ namespace HoldingSim.Screens
     public class HomeScreen : ScreenBase
     {
         public override string NavId => "home";
+        Text dateLabel;
+        float dateTick;
+
+        void UpdateDate()
+        {
+            var cm = HoldingSim.Game.ContractorManager.Instance;
+            if (dateLabel == null || cm == null) return;
+            var left = cm.UntilNextDay;
+            dateLabel.text = $"Gün {cm.CurrentDay} · {cm.GameDate} · yeni güne {(int)left.TotalMinutes:00}:{left.Seconds:00}"
+                + (cm.DailyExpense > 0 ? $" · gider {UIKit.Money(cm.DailyExpense)}/gün" : "");
+        }
+
+        public override void Tick(float dt)
+        {
+            dateTick += dt;
+            if (dateTick < 1f) return;
+            dateTick = 0;
+            UpdateDate();
+        }
 
         public override void Build(RectTransform host)
         {
@@ -132,7 +151,12 @@ namespace HoldingSim.Screens
             var cashRow = UIKit.Row(tcol, 10);
             UIKit.Icon(cashRow, "bakiye", 40, UIKit.Dim);
             UIKit.Label(cashRow, "KASA", 24, UIKit.Dim, FontStyle.Bold);
-            UIKit.Label(hud, UIKit.Full(N(p, "cash")), 60, UIKit.Text, FontStyle.Bold);
+            var cm = HoldingSim.Game.ContractorManager.Instance;
+            UIKit.Label(hud, UIKit.Full(cm != null ? cm.CurrentMoney : N(p, "cash")), 60, UIKit.Text, FontStyle.Bold);
+            var dateRow = UIKit.Row(hud, 10);
+            UIKit.Icon(dateRow, "takvim", 36, UIKit.Acc);
+            dateLabel = UIKit.Flex(UIKit.Label(dateRow, "", 26, UIKit.Text, FontStyle.Bold));
+            UpdateDate();
             int prestige = (int)N(p, "prestige");
             UIKit.Label(hud, $"Seviye {N(p, "level")} · {App.Tiers[Mathf.Clamp((int)N(p, "tier", 1) - 1, 0, 5)]} · {UIKit.N0(N(p, "reputation"))} itibar · {N(p, "diamonds")} elmas" + (prestige > 0 ? $" · Prestij {prestige}" : ""), 28, UIKit.Dim);
 
