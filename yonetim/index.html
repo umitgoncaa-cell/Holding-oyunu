@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ÜMİT OWNER PANEL</title>
+<style>
+:root{
+  --bg:#0a0e16;--bg2:#0e1420;--panel:#121a27;--panel2:#18223450;--line:#223047;--line2:#2c3c57;
+  --text:#e6ebf2;--muted:#8a98ad;--gold:#f2b705;--gold2:#ffd65a;--blue:#4c8dff;
+  --ok:#2ecc71;--warn:#f5a524;--danger:#ef4444;--r:12px
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--gold2)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:.2px}
+h2{font-size:20px}h3{font-size:15px;margin-bottom:12px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.center{text-align:center}
+.pos{color:var(--ok)}.neg{color:var(--danger)}
+
+/* Düğmeler ve alanlar */
+.btn{appearance:none;border:1px solid var(--line2);background:#1a2436;color:var(--text);padding:9px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#3a4f72;background:#1f2b40}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.btn.primary:hover{background:var(--gold2)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger-outline{border-color:#7a2a2a;color:#ff8a8a;background:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.icon-btn{background:transparent;border:0;color:var(--text);font-size:20px;cursor:pointer;padding:4px 8px}
+input,select,textarea{width:100%;background:#0c121c;border:1px solid var(--line2);color:var(--text);border-radius:9px;padding:9px 11px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #f2b70555;border-color:var(--gold)}
+label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+label.check{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+label.check input{width:auto}
+.hint{font-weight:400;font-size:11.5px;color:#6f7d92}
+.stack{display:flex;flex-direction:column;gap:12px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-items:end}
+.form-grid .span2{grid-column:span 2}
+.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.cell-input{min-width:110px;padding:6px 8px}
+
+/* Rozetler */
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#24324a;color:#c9d4e5;vertical-align:middle}
+.badge.ok{background:#123b26;color:#6ee7a1}.badge.warn{background:#3d2c0b;color:#fbbf5a}
+.badge.danger{background:#40161a;color:#ff8f8f}.badge.gold{background:#3a2f06;color:var(--gold2)}
+.badge.blue{background:#13284d;color:#8db6ff}.badge.muted{background:#1d2636;color:#8a98ad}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill{margin-left:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+
+/* Giriş */
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2438 0,transparent 60%),var(--bg)}
+.auth-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+.auth-brand{text-align:center;margin-bottom:22px}
+.auth-brand h1{font-size:18px;letter-spacing:1.5px;margin-top:12px}
+.auth-brand p{margin:6px 0 0;font-size:12.5px}
+.auth-msg{min-height:20px;margin:14px 0 0;font-size:13px}
+.auth-msg.error{color:#ff8f8f}.auth-msg.info{color:var(--gold2)}
+.qr{background:#fff;border-radius:10px;padding:10px;width:200px;margin:4px auto}
+.qr img{width:180px;height:180px;display:block}
+.secret{display:block;word-break:break-all;background:#0c121c;border:1px solid var(--line2);padding:8px;border-radius:8px;font-size:12px}
+
+/* Yerleşim */
+.topbar{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:12px;padding:0 18px;
+  background:#0c121cf2;border-bottom:1px solid var(--line);z-index:30;backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1.6px;font-size:15px}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1300;font-weight:900}
+.brand-mark.lg{width:48px;height:48px;font-size:24px;border-radius:12px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+#menuBtn{display:none}
+.sidebar{position:fixed;top:60px;bottom:0;left:0;width:240px;background:var(--bg2);border-right:1px solid var(--line);
+  overflow-y:auto;padding:14px 10px;z-index:20;transition:transform .2s}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#c4cede;text-decoration:none;font-weight:600;margin-bottom:2px}
+.sidebar a:hover{background:#162035}
+.sidebar a.active{background:#1d2840;color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
+.ni{width:20px;text-align:center;opacity:.9}
+.nav-foot{padding:14px 12px}
+.content{margin-left:240px;padding:84px 28px 40px;max-width:1500px}
+.page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.page-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:18px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2>.card{margin-bottom:0}
+.grid2{margin-bottom:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input{flex:1;min-width:220px}.toolbar select{width:auto;min-width:170px}
+.loading,.empty{padding:26px;text-align:center;color:var(--muted)}
+.error-box{background:#2a1215;border:1px solid #5b2329;color:#ffb3b3;padding:16px;border-radius:10px}
+.note{background:#1b1607;border:1px solid #4a3a0a;color:#f3d27a;padding:10px 12px;border-radius:9px;font-size:12.5px}
+.info{background:#0f1c33;border:1px solid #1f3a66;color:#a9c6ff;padding:10px 12px;border-radius:9px;font-size:12.5px;margin:0 0 14px}
+
+/* Göstergeler */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.kpi.warn{border-color:#5a4210}
+.kpi-label{color:var(--muted);font-size:12px;font-weight:600}
+.kpi-value{font-size:21px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
+.kpi-value.small,.kpis.small .kpi-value{font-size:15px}
+.kpi-sub{color:#6f7d92;font-size:11.5px;margin-top:2px}
+.chart-box{position:relative;height:230px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+
+/* Tablolar */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0f1622;color:var(--muted);text-align:left;font-weight:650;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #1a2638;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{background:transparent;border:1px solid var(--line2);color:#c4cede;padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:12.5px}
+.tab.active{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.player-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.player-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.change-list{margin:0 0 14px;padding-left:18px}
+
+/* Pencere ve bildirim */
+.modal-back{position:fixed;inset:0;background:#02050acc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;max-height:92vh;display:flex;flex-direction:column}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0}
+.modal-body{padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.form-error{color:#ff8f8f;margin:0;min-height:18px;font-size:13px}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:#1a2436;border:1px solid var(--line2);padding:11px 14px;border-radius:10px;max-width:360px;box-shadow:0 8px 24px #0008}
+.toast.ok{border-color:#1f6b40}.toast.error{border-color:#7a2a2a}.toast.warn{border-color:#7a5a10}
+
+@media (max-width:900px){
+  #menuBtn{display:inline-block}
+  .sidebar{transform:translateX(-100%)}
+  body.nav-open .sidebar{transform:none;box-shadow:8px 0 30px #000a}
+  .content{margin-left:0;padding:78px 14px 30px}
+  .grid2{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .brand{font-size:13px;letter-spacing:1px}
+  .kv{grid-template-columns:120px 1fr}
+  .form-grid .span2{grid-column:auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px}
+  .kpi-value{font-size:16px}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">Bu panel JavaScript gerektirir.</p></noscript>
+
+<div id="auth" class="auth hidden">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark lg">Ü</span>
+      <h1>ÜMİT OWNER PANEL</h1>
+      <p class="muted">Yalnızca yetkili yöneticiler içindir. Tüm giriş denemeleri kaydedilir.</p>
+    </div>
+    <form id="loginForm" class="stack" method="post" autocomplete="on">
+      <label>E-posta<input type="email" name="email" autocomplete="username" required></label>
+      <label>Şifre<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Giriş yap</button>
+    </form>
+    <div id="mfaBox" class="stack hidden"></div>
+    <p id="authMsg" class="auth-msg"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <button id="menuBtn" class="icon-btn" aria-label="Menüyü aç">☰</button>
+    <div class="brand"><span class="brand-mark">Ü</span><span>ÜMİT OWNER PANEL</span></div>
+    <div class="top-right">
+      <span id="idleTimer" class="muted small hide-sm"></span>
+      <span id="roleBadge" class="badge"></span>
+      <span id="userEmail" class="muted small hide-sm"></span>
+      <button id="logoutBtn" class="btn ghost sm">Çıkış</button>
+    </div>
+  </header>
+  <aside id="sidebar" class="sidebar"><nav id="nav"></nav></aside>
+  <main id="content" class="content"></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+'use strict';
+
+/* ------------------------------------------------------------------
+   AYARLAR
+   Publishable key gizli değildir; uygulamalara konmak için üretilir.
+   Güvenlik veritabanındaki RLS ve sunucu fonksiyonlarındaki kontrollerle sağlanır.
+   service_role anahtarı ve yönetici şifresi bu dosyada YOKTUR ve olmamalıdır.
+------------------------------------------------------------------- */
+const CONFIG = {
+  url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
+  key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
+  idleMinutes: 15,
+  refreshSeconds: 30
+};
+
+if (!window.supabase) {
+  document.body.innerHTML = '<p style="color:#fff;padding:24px;font-family:sans-serif">Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.</p>';
+  throw new Error('supabase-js yüklenemedi');
+}
+
+const sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {
+  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+
+const S = { role: null, email: null, perms: [], factorId: null, page: null, lastActivity: Date.now(), timers: [], charts: [], lastQuery: '' };
+
+/* ---------------- Yardımcılar ---------------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+const tl = (v) => (v == null || v === '' ? '—' : nf.format(Number(v)) + ' TL');
+const num = (v) => (v == null || v === '' ? '—' : nf.format(Number(v)));
+const dt = (v) => (v ? new Date(v).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }) : '—');
+const short = (id) => String(id || '').slice(0, 8);
+const can = (a) => S.perms.includes('*') || S.perms.includes(a);
+
+const ROLE_NAMES = { owner: 'OWNER', admin: 'ADMIN', moderator: 'MODERATOR' };
+const roleName = (r) => ROLE_NAMES[r] || r || '';
+const SECTORS = { land: 'Arsa', housing: 'Konut', contracting: 'Müteahhitlik', commercial: 'AVM ve ticari', retail: 'Market', factory: 'Fabrika', fuel: 'Akaryakıt', hotel: 'Otel', trade: 'Dış ticaret', finance: 'Finans', holding: 'Holding', abroad: 'Yurt dışı' };
+const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira',
+  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
+  hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
+  basarim: 'Başarım', olay: 'Olay kartı', admin: 'Yönetici düzeltmesi' };
+const CURRENCY = { cash: 'TL', diamond: 'elmas', reputation: 'itibar' };
+const amt = (r) => (r.currency && r.currency !== 'cash' ? num(r.amount) + ' ' + CURRENCY[r.currency] : tl(r.amount));
+const PROJ = { insaat: 'İnşaatta', kirada: 'Kirada', teslim: 'Teslim edildi' };
+const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
+const LOAN_ST = { aktif: 'Aktif', gecikmede: 'Gecikmede', temerrut: 'Temerrüt', odendi: 'Kapandı' };
+const REPORT = { open: 'Açık', resolved: 'Çözüldü', dismissed: 'Reddedildi' };
+const PURCHASE = { pending: 'Bekliyor', verified: 'Doğrulandı', refunded: 'İade edildi', failed: 'Başarısız' };
+const SEC = { denied: 'Reddedilen işlem', panel_denied: 'Yetkisiz panel girişi', panel_login: 'Panel girişi', auth_failed: 'Hatalı giriş', reauth_required: 'Yeniden doğrulama istendi' };
+const ACTIONS = {
+  'owner.bootstrap': 'Owner ilk kurulumu', 'balance.adjust': 'Bakiye düzenleme', 'balance.revert': 'Bakiye geri alma',
+  'record.update': 'Ayar/fiyat değişikliği', 'record.revert': 'Ayar geri alma', 'player.status': 'Hesap durumu',
+  'player.status.revert': 'Hesap durumu geri alma', 'premium.set': 'Premium', 'premium.revert': 'Premium geri alma',
+  'notification.send': 'Bildirim', 'quest.create': 'Görev oluşturma', 'event.start': 'Etkinlik başlatma', 'event.end': 'Etkinlik bitirme',
+  'purchase.flag': 'Ödeme işaretleme', 'purchase.refund': 'İade işaretleme', 'report.resolve': 'Şikâyet kapatma',
+  'role.set': 'Rol atama', 'role.revoke': 'Rol kaldırma', 'role.revert': 'Rol geri alma',
+  'backup.create': 'Yedek alma', 'backup.download': 'Yedek indirme',
+  'v2.balance.adjust': 'Bakiye düzenleme', 'v2.balance.revert': 'Bakiye geri alma', 'v2.record.update': 'Ayar/fiyat değişikliği',
+  'v2.record.revert': 'Ayar geri alma', 'v2.vip.set': 'VIP', 'v2.grant.all': 'Toplu ödül', 'v2.migrate.adjust': 'Eski panel işlemi aktarımı',
+  'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Kademe ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
+  'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
+  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.vip.revert': 'VIP geri alma', 'product.grant': 'Ürün verme',
+  'auction.cancel': 'Açık artırma iptali', 'loan.close': 'Kredi silme'
+};
+
+function fmtVal(v) {
+  if (v === null || v === undefined || v === '') return 'boş';
+  if (typeof v === 'boolean') return v ? 'açık' : 'kapalı';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+function fmtJson(o) {
+  if (o === null || o === undefined) return '—';
+  if (typeof o !== 'object') return String(o);
+  const s = Object.entries(o).map(([k, v]) => `${k}: ${fmtVal(v)}`).join(', ');
+  return s.length > 140 ? s.slice(0, 137) + '…' : (s || '—');
+}
+function statusBadge(st, until) {
+  if (st === 'banned' && until && new Date(until) < new Date()) return '<span class="badge muted">Yasak bitti</span>';
+  const map = { active: ['Etkin', 'ok'], suspended: ['Askıda', 'warn'], banned: [until ? 'Geçici yasak' : 'Kalıcı yasak', 'danger'] };
+  const [t, c] = map[st] || [st || 'Etkin', 'ok'];
+  return `<span class="badge ${c}">${esc(t)}</span>${st === 'banned' && until ? `<div class="muted small">${esc(dt(until))}</div>` : ''}`;
+}
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 5500);
+}
+function tbl(cols, rows, opts = {}) {
+  if (!rows || !rows.length) return `<div class="empty">${esc(opts.empty || 'Kayıt yok')}</div>`;
+  const head = cols.map((c) => `<th class="${c.cls || ''}">${esc(c.label)}</th>`).join('');
+  const body = rows.map((r, i) => `<tr ${opts.rowAttr ? opts.rowAttr(r, i) : ''}>${cols.map((c) =>
+    `<td class="${c.cls || ''}">${c.html ? c.html(r, i) : esc(c.get ? c.get(r) : r[c.key])}</td>`).join('')}</tr>`).join('');
+  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function bindPlayerLinks(root) {
+  $$('[data-player]', root).forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation(); navigate('player', a.dataset.player);
+  }));
+}
+const reasonField = '<label>Gerekçe (en az 5 karakter)<textarea name="reason" rows="2" required></textarea></label>';
+function localMin() {
+  const d = new Date(Date.now() + 5 * 60000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+async function logFail(kind, email) {
+  try { await sb.rpc('log_auth_failure', { p_kind: kind, p_email: email || '' }); } catch (_) { /* kayıt hatası girişi engellemez */ }
+}
+
+/* ---------------- Pencereler ---------------- */
+function openModal({ title, body, submitText = 'Kaydet', danger = false, note = '', onSubmit, onOpen }) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-back';
+    wrap.innerHTML = `<form class="modal" novalidate>
+      <div class="modal-head"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-close aria-label="Kapat">✕</button></div>
+      <div class="modal-body">${body}${note ? `<p class="note">${esc(note)}</p>` : ''}<p class="form-error"></p></div>
+      <div class="modal-foot"><button type="button" class="btn ghost" data-close>Vazgeç</button>
+        <button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${esc(submitText)}</button></div></form>`;
+    $('#modalRoot').appendChild(wrap);
+    const form = $('form', wrap);
+    const close = (v) => { wrap.remove(); resolve(v); };
+    $$('[data-close]', wrap).forEach((b) => b.addEventListener('click', () => close(null)));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('button[type=submit]', form);
+      btn.disabled = true;
+      $('.form-error', form).textContent = '';
+      try {
+        const values = {};
+        for (const el of form.elements) {
+          if (!el.name) continue;
+          values[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+        }
+        const res = onSubmit ? await onSubmit(values) : values;
+        close(res === undefined ? true : res);
+      } catch (err) {
+        $('.form-error', form).textContent = err.message || String(err);
+        btn.disabled = false;
+      }
+    });
+    if (onOpen) onOpen(form);
+    const first = $('input, select, textarea', form);
+    if (first) first.focus();
+  });
+}
+
+async function reauth() {
+  if (!S.factorId) return false;
+  const ok = await openModal({
+    title: 'Kritik işlem: yeniden doğrulama',
+    body: `<p class="muted" style="margin:0">Bu işlem son 5 dakika içinde 2FA doğrulaması ister. Doğrulama uygulamandaki 6 haneli kodu gir.</p>
+           <label>2FA kodu<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>`,
+    submitText: 'Doğrula',
+    onSubmit: async (v) => {
+      const code = String(v.code || '').trim();
+      if (!/^\d{6}$/.test(code)) throw new Error('6 haneli kodu gir');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: S.factorId, code });
+      if (error) { await logFail('totp', S.email); throw new Error('Kod hatalı. Deneme kaydedildi.'); }
+      return true;
+    }
+  });
+  return !!ok;
+}
+
+/* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
+const V2_FNS = new Set(['admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+  'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
+  'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event']);
+const v2 = () => sb.schema('v2');
+/* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
+async function rpc(fn, params = {}, retried = false) {
+  const forcePub = fn.endsWith('@public'), name = fn.replace('@public', '');
+  const { data, error } = await (V2_FNS.has(name) && !forcePub ? v2() : sb).rpc(name, params);
+  if (error) throw new Error(error.message);
+  if (data && data.ok === false) {
+    const msg = data.error || 'İşlem başarısız';
+    if (msg === 'Yeniden doğrulama gerekli') {
+      if (retried) throw new Error('Doğrulamadan sonra da kabul edilmedi. Çıkış yapıp yeniden gir.');
+      if (await reauth()) return rpc(fn, params, true);
+      throw new Error('Yeniden doğrulama iptal edildi');
+    }
+    if (msg === 'Oturum süresi doldu' || msg === '2FA gerekli' || msg === 'Giriş gerekli') {
+      forceLogout('Oturumunun süresi doldu. Yeniden giriş yap.');
+    }
+    throw new Error(msg);
+  }
+  return data;
+}
+
+/* ---------------- Giriş akışı ---------------- */
+function setAuthMsg(msg, type = 'error') {
+  const el = $('#authMsg');
+  el.textContent = msg || '';
+  el.className = 'auth-msg ' + type;
+}
+function showAuth(msg = '', type = 'error') {
+  $('#app').classList.add('hidden');
+  $('#auth').classList.remove('hidden');
+  $('#loginForm').classList.remove('hidden');
+  $('#mfaBox').classList.add('hidden');
+  $('#mfaBox').innerHTML = '';
+  $('#modalRoot').innerHTML = '';
+  setAuthMsg(msg, type);
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const email = String(form.elements.email.value || '').trim();
+  const password = String(form.elements.password.value || '');
+  const btn = $('button', form);
+  btn.disabled = true;
+  setAuthMsg('');
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      await logFail('password', email);
+      throw new Error('E-posta veya şifre hatalı. Deneme kaydedildi.');
+    }
+    form.reset();
+    await afterPassword();
+  } catch (err) {
+    setAuthMsg(err.message || String(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function afterPassword() {
+  const { data: pre, error: pe } = await sb.rpc('panel_precheck');
+  if (pe || !pre || !pre.staff) {
+    await sb.auth.signOut();
+    showAuth('Bu hesabın panel yetkisi yok. Deneme kaydedildi.');
+    return;
+  }
+  const { data: aal, error: ae } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (ae) throw ae;
+  const { data: fl, error: fe } = await sb.auth.mfa.listFactors();
+  if (fe) throw fe;
+  const verified = (fl.totp || []).find((x) => x.status === 'verified');
+  if (verified) S.factorId = verified.id;
+  if (verified && aal.currentLevel === 'aal2') return enterApp();
+  if (verified) return showMfaVerify();
+  return startEnroll(fl.all || []);
+}
+
+function showMfaVerify() {
+  $('#loginForm').classList.add('hidden');
+  const box = $('#mfaBox');
+  box.classList.remove('hidden');
+  box.innerHTML = `<h2>İki aşamalı doğrulama</h2>
+    <p class="muted" style="margin:0">Doğrulama uygulamandaki 6 haneli kodu gir.</p>
+    <form id="mfaForm" class="stack" method="post">
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+      <button class="btn primary" type="submit">Doğrula</button>
+      <button type="button" class="btn ghost" id="mfaCancel">Vazgeç</button>
+    </form>`;
+  bindMfaForm(S.factorId);
+}
+
+async function startEnroll(all) {
+  for (const f of all) {
+    if (f.factor_type === 'totp' && f.status !== 'verified') {
+      try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (_) { /* yarım kalmış kurulum */ }
+    }
+  }
+  const { data, error } = await sb.auth.mfa.enroll({
+    factorType: 'totp',
+    friendlyName: 'Owner Panel ' + new Date().toISOString().slice(0, 16),
+    issuer: 'UMIT OWNER PANEL'
+  });
+  if (error) throw error;
+  $('#loginForm').classList.add('hidden');
+  const box = $('#mfaBox');
+  box.classList.remove('hidden');
+  box.innerHTML = `<h2>2FA kurulumu</h2>
+    <p class="muted" style="margin:0">Panel 2FA olmadan açılmaz. Google Authenticator, Microsoft Authenticator veya benzeri bir uygulamayla bu kodu tara.</p>
+    <div class="qr"><img alt="2FA QR kodu" src="${esc(data.totp.qr_code)}"></div>
+    <p class="small muted" style="margin:0">Tarayamıyorsan bu anahtarı uygulamaya elle gir:</p>
+    <code class="secret">${esc(data.totp.secret)}</code>
+    <form id="mfaForm" class="stack" method="post">
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Uygulamadaki 6 haneli kod" required>
+      <button class="btn primary" type="submit">Kurulumu tamamla</button>
+      <button type="button" class="btn ghost" id="mfaCancel">Vazgeç</button>
+    </form>`;
+  bindMfaForm(data.id);
+}
+
+function bindMfaForm(factorId) {
+  $('#mfaCancel').addEventListener('click', () => { sb.auth.signOut(); showAuth(''); });
+  $('#mfaForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = String(e.target.elements.code.value || '').trim();
+    if (!/^\d{6}$/.test(code)) return setAuthMsg('6 haneli kodu gir');
+    const btn = $('button[type=submit]', e.target);
+    btn.disabled = true;
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+    btn.disabled = false;
+    if (error) {
+      await logFail('totp', null);
+      return setAuthMsg('Kod hatalı. Deneme kaydedildi.');
+    }
+    S.factorId = factorId;
+    setAuthMsg('');
+    try { await enterApp(); } catch (err) { setAuthMsg(err.message || String(err)); }
+  });
+}
+
+async function enterApp() {
+  const s = await rpc('admin_session');
+  S.role = s.role;
+  S.email = s.email;
+  S.perms = s.permissions || [];
+  $('#auth').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#roleBadge').textContent = roleName(S.role);
+  $('#roleBadge').className = 'badge ' + (S.role === 'owner' ? 'gold' : 'blue');
+  $('#userEmail').textContent = S.email || '';
+  buildNav(s.unseen_security);
+  S.lastActivity = Date.now();
+  startIdleWatch();
+  const first = PAGES.find((p) => p.show());
+  navigate(first ? first.id : 'dashboard');
+  if (s.unseen_security > 0) toast(`Son ziyaretinden bu yana ${s.unseen_security} şüpheli güvenlik olayı var`, 'warn');
+}
+
+/* ---------------- Oturum zaman aşımı ---------------- */
+let idleTimer = null;
+function startIdleWatch() {
+  clearInterval(idleTimer);
+  idleTimer = setInterval(() => {
+    const left = CONFIG.idleMinutes * 60000 - (Date.now() - S.lastActivity);
+    if (left <= 0) { forceLogout(`${CONFIG.idleMinutes} dakika işlem yapılmadığı için oturum kapatıldı.`); return; }
+    const m = Math.floor(left / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    $('#idleTimer').textContent = `Oturum ${m}:${String(s).padStart(2, '0')}`;
+  }, 1000);
+}
+['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((ev) =>
+  window.addEventListener(ev, () => { S.lastActivity = Date.now(); }, { passive: true }));
+
+function clearPageTimers() {
+  S.timers.forEach((t) => clearInterval(t));
+  S.timers = [];
+  S.charts.forEach((ch) => ch.destroy());
+  S.charts = [];
+}
+async function forceLogout(msg) {
+  clearInterval(idleTimer);
+  clearPageTimers();
+  S.role = null;
+  S.perms = [];
+  try { await sb.auth.signOut(); } catch (_) { /* yine de çık */ }
+  showAuth(msg, 'info');
+}
+sb.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT' && !$('#app').classList.contains('hidden')) {
+    clearInterval(idleTimer);
+    clearPageTimers();
+    showAuth('Çıkış yapıldı.', 'info');
+  }
+});
+$('#logoutBtn').addEventListener('click', () => forceLogout('Çıkış yapıldı.'));
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+
+/* ---------------- Menü ---------------- */
+const PAGES = [
+  { id: 'dashboard', label: 'Gösterge Paneli', icon: '▦', show: () => can('dashboard.view'), render: renderDashboard },
+  { id: 'players', label: 'Oyuncular', icon: '◉', show: () => can('player.view'), render: renderPlayers },
+  { id: 'economy', label: 'Ekonomi', icon: '₺', show: () => can('economy.settings'), render: renderEconomy },
+  { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
+  { id: 'finance', label: 'Finans ve İhaleler', icon: '⚖', show: () => can('dashboard.view'), render: renderFinance },
+  { id: 'purchases', label: 'Satın Alma ve VIP', icon: '★', show: () => can('purchases.view'), render: renderPurchases },
+  { id: 'reports', label: 'Şikâyetler', icon: '⚑', show: () => can('reports.view'), render: renderReports },
+  { id: 'audit', label: 'Denetim Kaydı', icon: '≣', show: () => can('audit.view'), render: renderAudit },
+  { id: 'security', label: 'Güvenlik', icon: '⛨', show: () => can('security.view'), render: renderSecurity },
+  { id: 'roles', label: 'Yetkiler', icon: '⚿', show: () => can('roles.manage'), render: renderRoles },
+  { id: 'backups', label: 'Yedekler', icon: '⬇', show: () => can('backup.manage'), render: renderBackups }
+];
+
+function buildNav(unseen) {
+  $('#nav').innerHTML = PAGES.filter((p) => p.show()).map((p) =>
+    `<a href="#" data-page="${p.id}"><span class="ni">${p.icon}</span>${esc(p.label)}${p.id === 'security' && unseen > 0 ? `<span class="pill" id="secPill">${esc(unseen)}</span>` : ''}</a>`).join('') +
+    '<div class="nav-foot muted small">Her işlem; tarih, gerekçe, eski ve yeni değer ve yönetici kimliğiyle silinemez kayda yazılır.</div>';
+  $$('#nav a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.page); }));
+}
+
+async function navigate(id, arg) {
+  clearPageTimers();
+  S.page = id;
+  const navId = id === 'player' ? 'players' : id;
+  $$('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === navId));
+  document.body.classList.remove('nav-open');
+  const page = id === 'player' ? { render: renderPlayer } : PAGES.find((p) => p.id === id);
+  const c = $('#content');
+  c.innerHTML = '<div class="loading">Yükleniyor…</div>';
+  window.scrollTo(0, 0);
+  try {
+    if (!page) throw new Error('Sayfa bulunamadı');
+    await page.render(c, arg);
+  } catch (err) {
+    if (S.page === id) c.innerHTML = `<div class="error-box">${esc(err.message || String(err))}</div>`;
+  }
+}
+
+/* ---------------- Gösterge paneli ---------------- */
+async function renderDashboard(c, silent) {
+  const t0 = performance.now();
+  const d = (await rpc('admin_dashboard')).data;
+  const ms = Math.round(performance.now() - t0);
+  if (S.page !== 'dashboard') return;
+  const sys = d.system || {};
+  const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+  const kpis = [
+    ['Toplam oyuncu', num(d.total_players)],
+    ['Aktif oyuncu (24 saat)', num(d.active_24h), 'son 24 saatte oyunu açan'],
+    ['Bugün yeni kayıt', num(d.new_today)],
+    ['Toplam oyun parası', tl(d.total_money)],
+    ['Şirket değeri', tl(d.company_value), `${num(d.company_count)} şirket · proje maliyeti + arsa değeri`],
+    ['İşlem hacmi (24 saat)', tl(d.volume_24h), `${num(d.tx_24h)} işlem`],
+    ['Bugünkü gelir', money.format(Number(d.revenue_today || 0)), 'doğrulanmış satın almalar'],
+    ['Premium üyeler', num(d.premium)],
+    ['Açık şikâyet', num(d.open_reports), '', d.open_reports > 0 ? 'warn' : ''],
+    ['İşaretli ödeme', num(d.flagged_purchases), '', d.flagged_purchases > 0 ? 'warn' : ''],
+    ['Güvenlik olayı (24 saat)', num(d.security_24h), 'reddedilen erişim ve hatalı giriş', d.security_24h > 0 ? 'warn' : '']
+  ];
+  c.innerHTML = `
+    <div class="page-head"><h2>Gösterge Paneli</h2>
+      <span class="muted small">${CONFIG.refreshSeconds} saniyede bir yenilenir · son güncelleme ${esc(dt(new Date()))}</span></div>
+    <div class="kpis">${kpis.map((k) => `<div class="kpi ${k[3] || ''}"><div class="kpi-label">${esc(k[0])}</div>
+      <div class="kpi-value">${esc(k[1])}</div>${k[2] ? `<div class="kpi-sub">${esc(k[2])}</div>` : ''}</div>`).join('')}</div>
+    <div class="grid2">
+      <section class="card"><h3>Son 14 gün: yeni kayıt</h3><div class="chart-box"><canvas id="chReg"></canvas></div></section>
+      <section class="card"><h3>Son 14 gün: işlem hacmi (TL)</h3><div class="chart-box"><canvas id="chVol"></canvas></div></section>
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>Sistem ve sunucu durumu</h3>
+        <dl class="kv">
+          <dt>Veritabanı</dt><dd><span class="dot ok"></span>Çevrimiçi · yanıt ${esc(ms)} ms</dd>
+          <dt>Bakım modu</dt><dd>${sys.maintenance ? '<span class="badge warn">Açık</span>' : '<span class="badge ok">Kapalı</span>'}</dd>
+          <dt>Uygulama sürümü</dt><dd>en düşük ${esc(sys.min_version)} · güncel ${esc(sys.latest_version)}</dd>
+          <dt>Aktif etkinlik</dt><dd>${esc(sys.active_event || 'Yok')}</dd>
+          <dt>Veritabanı boyutu</dt><dd>${esc(num(sys.db_size_mb))} MB (ücretsiz plan sınırı 500 MB)</dd>
+          <dt>Açık bağlantı</dt><dd>${esc(num(sys.connections))}</dd>
+          <dt>PostgreSQL</dt><dd>${esc(sys.pg_version)}</dd>
+          <dt>Sunucu saati</dt><dd>${esc(dt(sys.server_time))}</dd>
+        </dl></section>
+      <section class="card"><h3>Son yönetici işlemleri</h3>${tbl([
+        { label: 'Zaman', get: (r) => dt(r.at) },
+        { label: 'Yönetici', get: (r) => r.actor_email || 'sunucu' },
+        { label: 'İşlem', get: (r) => ACTIONS[r.action] || r.action },
+        { label: 'Gerekçe', key: 'reason' }
+      ], d.recent_actions, { empty: 'Henüz yönetici işlemi yok' })}</section>
+    </div>`;
+  drawCharts(d.series || []);
+  if (!silent) {
+    S.timers.push(setInterval(() => {
+      if (S.page === 'dashboard' && !$('#modalRoot').children.length) renderDashboard(c, true).catch(() => {});
+    }, CONFIG.refreshSeconds * 1000));
+  }
+}
+
+function drawCharts(series) {
+  S.charts.forEach((ch) => ch.destroy());
+  S.charts = [];
+  if (!window.Chart || !$('#chReg')) return;
+  const labels = series.map((s) => s.day.slice(8, 10) + '.' + s.day.slice(5, 7));
+  const opts = () => ({
+    responsive: true, maintainAspectRatio: false, animation: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1b2638' }, ticks: { color: '#8a98ad' } },
+      y: { beginAtZero: true, grid: { color: '#1b2638' }, ticks: { color: '#8a98ad', precision: 0 } }
+    }
+  });
+  S.charts.push(new Chart($('#chReg'), {
+    type: 'line',
+    data: { labels, datasets: [{ data: series.map((s) => s.registrations), borderColor: '#f2b705', backgroundColor: 'rgba(242,183,5,.14)', fill: true, tension: 0.3, pointRadius: 2 }] },
+    options: opts()
+  }));
+  S.charts.push(new Chart($('#chVol'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: series.map((s) => Number(s.volume)), backgroundColor: '#4c8dff', borderRadius: 4 }] },
+    options: opts()
+  }));
+}
+
+/* ---------------- Oyuncular ---------------- */
+async function renderPlayers(c) {
+  c.innerHTML = `<div class="page-head"><h2>Oyuncular</h2></div>
+    <section class="card">
+      <form id="pSearch" class="toolbar" method="post">
+        <input name="q" placeholder="Kullanıcı adı, e-posta veya oyuncu kimliği" value="${esc(S.lastQuery)}">
+        <select name="status"><option value="">Tüm durumlar</option><option value="active">Etkin</option>
+          <option value="suspended">Askıda</option><option value="banned">Yasaklı</option></select>
+        <button class="btn primary" type="submit">Ara</button>
+      </form>
+      <div id="pList"></div>
+    </section>`;
+  const run = async () => {
+    const f = $('#pSearch');
+    S.lastQuery = f.elements.q.value;
+    $('#pList').innerHTML = '<div class="loading">Aranıyor…</div>';
+    const rows = (await rpc('admin_search_players', { p_query: f.elements.q.value || '', p_status: f.elements.status.value || null, p_limit: 100 })).data;
+    if (S.page !== 'players') return;
+    $('#pList').innerHTML = tbl([
+      { label: 'Oyuncu', html: (r) => `<strong>${esc(r.username)}</strong>${r.staff_role ? ` <span class="badge gold">${esc(roleName(r.staff_role))}</span>` : ''}<div class="muted small mono">${esc(short(r.id))}</div>` },
+      { label: 'E-posta', key: 'email' },
+      { label: 'Seviye', key: 'level', cls: 'num' },
+      { label: 'Bakiye', get: (r) => tl(r.balance), cls: 'num' },
+      { label: 'Durum', html: (r) => statusBadge(r.status, r.banned_until) },
+      { label: 'Şirket', key: 'companies', cls: 'num' },
+      { label: 'Kayıt', get: (r) => dt(r.created_at) },
+      { label: 'Son oyun', get: (r) => dt(r.last_tick_at) }
+    ], rows, { empty: 'Oyuncu bulunamadı', rowAttr: (r) => `class="clickable" data-id="${esc(r.id)}"` });
+    $$('#pList tr[data-id]').forEach((tr) => tr.addEventListener('click', () => navigate('player', tr.dataset.id)));
+  };
+  $('#pSearch').addEventListener('submit', (e) => { e.preventDefault(); run().catch((err) => toast(err.message, 'error')); });
+  await run();
+}
+
+async function renderPlayer(c, id) {
+  const d = (await rpc('admin_player_detail', { p_player: id })).data;
+  if (S.page !== 'player') return;
+  const p = d.profile, w = d.wallet || {}, m = d.moderation, a = d.auth || {};
+  const isStaff = !!d.staff_role;
+  const acts = [];
+  if (can('economy.adjust')) acts.push('<button class="btn" data-act="balance">Bakiye düzenle</button>');
+  if ((can('player.tempban') || can('player.ban')) && !isStaff) acts.push('<button class="btn" data-act="status">Hesap durumu</button>');
+  if (can('player.notify')) acts.push('<button class="btn" data-act="notify">Bildirim gönder</button>');
+  if (can('premium.set')) acts.push('<button class="btn" data-act="premium">Premium</button>');
+  if (can('premium.set')) acts.push('<button class="btn" data-act="grant">Ürün ver</button>');
+  if (can('economy.adjust')) acts.push('<button class="btn" data-act="game">Oyun durumu</button>');
+  const premiumActive = p.premium_until && new Date(p.premium_until) > new Date();
+  c.innerHTML = `
+    <div class="page-head"><button class="btn ghost sm" id="back">← Oyuncular</button></div>
+    <section class="card player-head">
+      <div><h2>${esc(p.username)} ${isStaff ? `<span class="badge gold">${esc(roleName(d.staff_role))}</span>` : ''}</h2>
+        <div class="muted small">${esc(a.email)} · <span class="mono">${esc(p.id)}</span></div></div>
+      <div class="actions">${acts.join('')}</div>
+    </section>
+    <div class="kpis small">
+      <div class="kpi"><div class="kpi-label">Nakit</div><div class="kpi-value">${esc(tl(w.balance))}</div><div class="kpi-sub">${esc(num(w.diamonds))} elmas · ${esc(num(w.reputation))} itibar</div></div>
+      <div class="kpi"><div class="kpi-label">Seviye / XP / kademe</div><div class="kpi-value">${esc(num(p.level))} / ${esc(num(p.xp))} / ${esc(TIER[(p.tier || 1) - 1])}</div>${p.delete_requested_at ? `<div class="kpi-sub">Silme talebi: ${esc(dt(p.delete_requested_at))}</div>` : ''}</div>
+      <div class="kpi"><div class="kpi-label">Hesap durumu</div><div class="kpi-value">${statusBadge(m ? m.status : 'active', m ? m.banned_until : null)}</div>${m && m.reason ? `<div class="kpi-sub">${esc(m.reason)}</div>` : ''}</div>
+      <div class="kpi"><div class="kpi-label">Premium</div><div class="kpi-value">${premiumActive ? 'Bitiş: ' + esc(dt(p.premium_until)) : 'Yok'}</div></div>
+      <div class="kpi"><div class="kpi-label">Kayıt / son giriş</div><div class="kpi-value">${esc(dt(a.created_at))}<br>${esc(dt(a.last_sign_in_at))}</div></div>
+    </div>
+    <section class="card">
+      <div class="tabs" id="pTabs">${['Şirketler', 'Projeler', 'Arsalar', 'Finans ve diğer', 'Hesap hareketleri', 'Hakkındaki şikâyetler', 'Bildirimler', 'Yönetici geçmişi']
+        .map((t, i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${i}">${t}</button>`).join('')}</div>
+      <div id="pTab"></div>
+    </section>`;
+  const tabs = [
+    () => tbl([
+      { label: 'Şirket', key: 'name' }, { label: 'Tür', get: (r) => ({ sahis: 'Şahıs', limited: 'Limited', anonim: 'Anonim', holding: 'Holding' })[r.sector] || r.sector },
+      { label: 'Proje', key: 'projects', cls: 'num' },
+      { label: 'Kuruluş', get: (r) => dt(r.created_at) }], d.companies, { empty: 'Şirketi yok' }),
+    () => tbl([
+      { label: 'Yatırım', key: 'asset' }, { label: 'Şirket', key: 'company' },
+      { label: 'Konum', get: (r) => (r.city ? `${r.city} / ${r.district || ''}` : 'Arsasız') },
+      { label: 'Durum', get: (r) => PROJ[r.status] || r.status },
+      { label: 'Maliyet', get: (r) => tl(r.cost), cls: 'num' },
+      { label: 'Gelir', get: (r) => (r.mode === 'kira' ? tl(r.income_daily) + '/gün' : tl(r.revenue) + (r.mode === 'hakedis' ? ' hakediş' : ' satış')), cls: 'num' },
+      { label: 'Bitiş', get: (r) => dt(r.finish_at) }], d.projects, { empty: 'Projesi yok' }),
+    () => tbl([
+      { label: 'Konum', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'İmar', key: 'zoning' },
+      { label: 'Alan', get: (r) => num(r.area_m2) + ' m²', cls: 'num' }, { label: 'Taban fiyat', get: (r) => tl(r.price), cls: 'num' },
+      { label: 'Proje', get: (r) => (r.has_project ? 'Var' : 'Yok') }], d.parcels, { empty: 'Arsası yok' }),
+    () => { loadExtra(id); return '<div class="loading">Yükleniyor…</div>'; },
+    () => tbl([
+      { label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Tür', get: (r) => LEDGER[r.kind] || r.kind },
+      { label: 'Tutar', html: (r) => `<span class="${Number(r.amount) < 0 ? 'neg' : 'pos'}">${esc(amt(r))}</span>`, cls: 'num' },
+      { label: 'Sonraki bakiye', get: (r) => (r.currency && r.currency !== 'cash' ? num(r.balance_after) : tl(r.balance_after)), cls: 'num' }, { label: 'Açıklama', key: 'ref' }], d.ledger, { empty: 'Hesap hareketi yok' }),
+    () => tbl([
+      { label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Şikâyet eden', key: 'reporter' },
+      { label: 'Gerekçe', key: 'reason' }, { label: 'Durum', get: (r) => REPORT[r.status] || r.status }], d.reports_against, { empty: 'Hakkında şikâyet yok' }),
+    () => tbl([
+      { label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Başlık', key: 'title' }, { label: 'Metin', key: 'body' }], d.notifications, { empty: 'Bildirim gönderilmemiş' }),
+    () => auditTable(d.audit, false)
+  ];
+  const show = (i) => {
+    $$('#pTabs .tab').forEach((b) => b.classList.toggle('active', Number(b.dataset.tab) === i));
+    $('#pTab').innerHTML = tabs[i]();
+  };
+  $$('#pTabs .tab').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.tab))));
+  show(0);
+  $('#back').addEventListener('click', () => navigate('players'));
+  $$('[data-act]', c).forEach((b) => b.addEventListener('click', () => playerAction(b.dataset.act, d).catch((err) => toast(err.message, 'error'))));
+}
+
+async function playerAction(act, d) {
+  const id = d.profile.id;
+  const name = d.profile.username;
+  let done = null;
+  if (act === 'balance') {
+    done = await openModal({
+      title: 'Bakiye düzenle: ' + name, submitText: 'Uygula',
+      body: `<p class="muted" style="margin:0">Şu an: <strong>${esc(tl(d.wallet ? d.wallet.balance : null))}</strong> · ${esc(num(d.wallet.diamonds))} elmas · ${esc(num(d.wallet.reputation))} itibar</p>
+        <label>Birim<select name="currency"><option value="cash">Nakit (TL)</option><option value="diamond">Elmas</option><option value="reputation">İtibar</option></select></label>
+        <label>İşlem<select name="mode"><option value="add">Ekle</option><option value="sub">Düş</option><option value="set">Belirli bir değere ayarla</option></select></label>
+        <label>Miktar<input name="amount" type="number" min="0" step="0.01" required></label>${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir. Admin tek işlemde en fazla 10.000.000 TL ya da 1.000 elmas değiştirebilir.',
+      onSubmit: async (v) => {
+        const amt = Number(v.amount);
+        if (!(amt >= 0) || v.amount === '') throw new Error('Geçerli bir tutar gir');
+        const r = await rpc('admin_adjust_balance', {
+          p_player: id, p_mode: v.mode === 'set' ? 'set' : 'add', p_amount: v.mode === 'sub' ? -amt : amt, p_reason: v.reason, p_currency: v.currency
+        });
+        return v.currency === 'cash' ? `Bakiye ${tl(r.old)} → ${tl(r.new)}` : `${CURRENCY[v.currency]}: ${num(r.old)} → ${num(r.new)}`;
+      }
+    });
+  } else if (act === 'status') {
+    const full = can('player.ban');
+    done = await openModal({
+      title: 'Hesap durumu: ' + name, submitText: 'Uygula', danger: true,
+      body: `<label>Yeni durum<select name="status">
+          ${full ? '<option value="active">Etkin (yasağı veya askıyı kaldır)</option>' : ''}
+          <option value="tempban" selected>Geçici yasak</option>
+          ${full ? '<option value="suspended">Askıya al</option><option value="permban">Kalıcı yasak</option>' : ''}
+        </select></label>
+        <label>Yasak bitişi (geçici yasak için)<input name="until" type="datetime-local" min="${localMin()}"></label>${reasonField}`,
+      note: full ? 'Kalıcı yasak kritik işlemdir. Yasaklı oyuncu para işlemi yapamaz.' : 'Moderatörler en fazla 7 günlük geçici yasak verebilir.',
+      onSubmit: async (v) => {
+        let status = v.status;
+        let until = null;
+        if (status === 'tempban') {
+          if (!v.until) throw new Error('Yasak bitişini seç');
+          status = 'banned';
+          until = new Date(v.until).toISOString();
+        } else if (status === 'permban') {
+          status = 'banned';
+        }
+        await rpc('admin_set_player_status', { p_player: id, p_status: status, p_until: until, p_reason: v.reason });
+        return 'Hesap durumu güncellendi';
+      }
+    });
+  } else if (act === 'notify') {
+    done = await openModal({
+      title: 'Bildirim: ' + name, submitText: 'Gönder',
+      body: '<label>Başlık<input name="title" maxlength="120" required></label><label>Metin<textarea name="body" rows="4" maxlength="2000" required></textarea></label>',
+      onSubmit: async (v) => {
+        await rpc('admin_send_notification', { p_player: id, p_title: v.title, p_body: v.body });
+        return 'Bildirim gönderildi';
+      }
+    });
+  } else if (act === 'grant') {
+    const prods = await selectAll(v2().from('store_products').select('*').order('sort'));
+    done = await openModal({
+      title: 'Ürün ver: ' + name, submitText: 'Ver',
+      body: `<label>Ürün<select name="product">${prods.map((x) => `<option value="${esc(x.id)}">${esc(x.title_tr)}</option>`).join('')}</select></label>${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir. Ücretsiz verilen ürün satın alma listesine "admin" olarak yazılır.',
+      onSubmit: async (v) => { await rpc('admin_grant_product', { p_player: id, p_product: v.product, p_reason: v.reason }); return 'Ürün verildi'; }
+    });
+  } else if (act === 'game') {
+    const ACTS = [['set_level', 'Seviyeyi ayarla'], ['add_xp', 'XP ver'], ['set_tier', 'Kademeyi ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
+      ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
+      ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et']];
+    const TIERS = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
+    let plots = [];
+    try { plots = ((await rpc('admin_list_records', { p_table: 'plots' })).data || []).slice(0, 120); } catch (_) { /* arsa listesi isteğe bağlı */ }
+    const [dists, cities] = await Promise.all([selectAll(v2().from('districts').select('id,name,city_id').range(0, 2999)), selectAll(v2().from('cities').select('id,name'))]);
+    const place = (pl) => { const d = dists.find((x) => x.id === pl.district_id) || {}; return ((cities.find((c) => c.id === d.city_id) || {}).name || '') + ' / ' + (d.name || ''); };
+    done = await openModal({
+      title: 'Oyun durumu: ' + name, submitText: 'Uygula',
+      body: `<p class="muted" style="margin:0">Seviye ${esc(num(d.profile.level))} · ${esc(TIERS[(d.profile.tier || 1) - 1])} · ${esc(num(d.profile.xp))} XP</p>
+        <label>İşlem<select name="action" id="gAct">${ACTS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
+        <label id="gLevel">Yeni seviye (1-50)<input name="level" type="number" min="1" max="50" value="${esc(d.profile.level)}"></label>
+        <label id="gXp" class="hidden">Verilecek XP<input name="xp" type="number" min="1" max="1000000" value="1000"></label>
+        <label id="gTier" class="hidden">Yeni kademe<select name="tier">${TIERS.map((t, i) => `<option value="${i + 1}" ${d.profile.tier === i + 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(pl.zoning)} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
+        ${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir. Her işlem denetim kaydına yazılır.',
+      onOpen: (form) => {
+        const sync = () => {
+          const a = form.elements.action.value;
+          $('#gLevel', form).classList.toggle('hidden', a !== 'set_level');
+          $('#gXp', form).classList.toggle('hidden', a !== 'add_xp');
+          $('#gTier', form).classList.toggle('hidden', a !== 'set_tier');
+          $('#gPlot', form).classList.toggle('hidden', a !== 'grant_plot');
+        };
+        form.elements.action.addEventListener('change', sync);
+        sync();
+      },
+      onSubmit: async (v) => {
+        const params = v.action === 'set_level' ? { level: Number(v.level) } : v.action === 'add_xp' ? { xp: Number(v.xp) }
+          : v.action === 'set_tier' ? { tier: Number(v.tier) } : v.action === 'grant_plot' ? { plot_id: v.plot } : {};
+        await rpc('admin_player_action', { p_player: id, p_action: v.action, p_params: params, p_reason: v.reason });
+        return (ACTS.find((x) => x[0] === v.action) || [])[1] + ': uygulandı';
+      }
+    });
+  } else if (act === 'premium') {
+    done = await openModal({
+      title: 'Premium: ' + name, submitText: 'Uygula',
+      body: `<p class="muted" style="margin:0">Şu an: ${esc(d.profile.premium_until ? dt(d.profile.premium_until) : 'premium yok')}</p>
+        <label>Premium bitişi (boş bırakırsan premium kaldırılır)<input name="until" type="datetime-local"></label>${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir.',
+      onSubmit: async (v) => {
+        await rpc('admin_set_premium', { p_player: id, p_until: v.until ? new Date(v.until).toISOString() : null, p_reason: v.reason });
+        return 'Premium güncellendi';
+      }
+    });
+  }
+  if (typeof done === 'string') {
+    toast(done, 'ok');
+    navigate('player', id);
+  }
+}
+
+
+async function loadExtra(id) {
+  const box = () => $('#pTab');
+  let d;
+  try { d = (await rpc('admin_player_extra', { p_player: id })).data; } catch (err) { if (box()) box().innerHTML = `<div class="error-box">${esc(err.message)}</div>`; return; }
+  if (S.page !== 'player' || !box()) return;
+  box().innerHTML = `<div class="kpis small">
+      <div class="kpi"><div class="kpi-label">Net servet</div><div class="kpi-value">${esc(tl(d.net_worth))}</div></div>
+      <div class="kpi"><div class="kpi-label">Elmas / itibar</div><div class="kpi-value">${esc(num(d.diamonds))} / ${esc(num(d.reputation))}</div><div class="kpi-sub">${esc(TIER[(d.tier || 1) - 1])}</div></div>
+      <div class="kpi"><div class="kpi-label">VIP</div><div class="kpi-value">${d.premium_until && new Date(d.premium_until) > new Date() ? esc(dt(d.premium_until)) : 'Yok'}</div></div>
+      <div class="kpi"><div class="kpi-label">Bugünkü reklam</div><div class="kpi-value">${esc(num(d.ads_today))}</div></div></div>
+    <h3>Krediler</h3>${tbl([{ label: 'Anapara', get: (r) => tl(r.principal), cls: 'num' }, { label: 'Kalan', get: (r) => tl(r.remaining), cls: 'num' },
+      { label: 'Taksit', get: (r) => tl(r.installment), cls: 'num' }, { label: 'Durum', get: (r) => (LOAN_ST[r.status] || r.status) + (r.missed_payments ? ` (${r.missed_payments}/3 kaçan)` : '') },
+      { label: 'Teminat', get: (r) => (r.collateral_plot_id ? 'Arsa' : '—') },
+      { label: 'Sonraki taksit', get: (r) => dt(r.next_payment_at) }], d.loans, { empty: 'Kredisi yok' })}
+    <h3>Yatırımlar</h3>${tbl([{ label: 'Araç', key: 'symbol' }, { label: 'Miktar', get: (r) => num(r.quantity), cls: 'num' },
+      { label: 'Ort. maliyet', get: (r) => tl(r.avg_cost), cls: 'num' }, { label: 'Değer', get: (r) => tl(r.quantity * r.price), cls: 'num' }], d.investments, { empty: 'Yatırımı yok' })}
+    <h3>Personel ve makineler</h3>${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Rol', key: 'role' }, { label: 'Kişi', key: 'n', cls: 'num' }], d.staff, { empty: 'Personeli yok' })}
+    ${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Makine', key: 'type' }, { label: 'Değer', get: (r) => tl(r.value), cls: 'num' }], d.vehicles, { empty: 'Makinesi yok' })}
+    <h3>Kamu ihaleleri</h3>${tbl([{ label: 'İhale', key: 'title' }, { label: 'Teklif', get: (r) => tl(r.amount), cls: 'num' },
+      { label: 'Puan', get: (r) => (r.score ? num(r.score) : '—'), cls: 'num' }, { label: 'Sonuç', get: (r) => (r.status === 'acik' ? 'Açık' : r.won ? 'Kazandı' : 'Kaybetti') }], d.tenders || [], { empty: 'Teklifi yok' })}
+    <h3>Başarımlar</h3><p>${d.badges.length ? d.badges.map((b) => `${esc(b.icon)} ${esc(b.name)}`).join(' · ') : '<span class="muted">Rozeti yok</span>'}</p>
+    <h3>Olay kartları</h3>${tbl([{ label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Olay', key: 'title_tr' },
+      { label: 'Sonuç', get: (r) => (r.resolved_at ? (r.auto ? 'Otomatik: ' : '') + (r.result || '') : 'Bekliyor') }], d.events, { empty: 'Olay yok' })}
+    <h3>Açık artırmalar</h3>${tbl([{ label: 'Arsa', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'Rol', key: 'role' },
+      { label: 'Durum', key: 'status' }, { label: 'Teklif', get: (r) => tl(r.current_bid), cls: 'num' }], d.auctions, { empty: 'İhalesi yok' })}`;
+}
+
+/* ---------------- Finans ve ihaleler ---------------- */
+async function renderFinance(c) {
+  const d = (await rpc('admin_economy_overview')).data;
+  if (S.page !== 'finance') return;
+  const L = d.loans, kpis = [
+    ['Aktif kredi', num(L.active)], ['Gecikmiş kredi', num(L.overdue), '', L.overdue ? 'warn' : ''], ['Toplam kredi borcu', tl(L.outstanding)],
+    ['Açık artırma', num(d.auctions.length)], ['Açık kamu ihalesi', num((d.tenders || []).length)], ['Bugünkü reklam', `${num(d.ads.today)} (${num(d.ads.players_today)} oyuncu)`],
+    ['Aktif VIP', num(d.vip.active)], ['Bugün çıkan olay', num(d.events.today)], ['Bekleyen olay', num(d.events.open)]];
+  c.innerHTML = `<div class="page-head"><h2>Finans ve İhaleler</h2><button class="btn sm" id="finRefresh">Yenile</button></div>
+    <div class="kpis">${kpis.map((k) => `<div class="kpi ${k[3] || ''}"><div class="kpi-label">${esc(k[0])}</div><div class="kpi-value">${esc(k[1])}</div></div>`).join('')}</div>
+    <section class="card"><h3>Açık kamu ihaleleri</h3>${tbl([
+      { label: 'İhale', key: 'title' }, { label: 'Şehir', key: 'city' }, { label: 'Keşif', get: (r) => tl(r.estimated_cost), cls: 'num' },
+      { label: 'Teminat', get: (r) => tl(r.deposit), cls: 'num' }, { label: 'Şart', get: (r) => `${TIER[r.min_tier - 1]} · ${num(r.min_reputation)} itibar` },
+      { label: 'Teklif', key: 'bids', cls: 'num' }, { label: 'Kapanış', get: (r) => dt(r.closes_at) }], d.tenders || [], { empty: 'Açık kamu ihalesi yok' })}</section>
+    <section class="card"><h3>Açık arsa açık artırmaları</h3>${tbl([
+      { label: 'Arsa', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'Satıcı', get: (r) => (r.is_state ? 'Devlet' : r.seller || '—') },
+      { label: 'Değer', get: (r) => tl(r.value_at_start), cls: 'num' }, { label: 'En yüksek', get: (r) => (r.current_bid ? tl(r.current_bid) : '—'), cls: 'num' },
+      { label: 'Önde', get: (r) => r.leader || '—' }, { label: 'Teklif', key: 'bid_count', cls: 'num' }, { label: 'Bitiş', get: (r) => dt(r.ends_at) },
+      { label: '', html: (r) => (can('economy.adjust') ? `<button class="btn sm danger-outline" data-cancel="${esc(r.id)}">İptal</button>` : '') }], d.auctions, { empty: 'Açık ihale yok' })}</section>
+    <section class="card"><h3>Açık krediler</h3>${tbl([
+      { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a>` },
+      { label: 'Anapara', get: (r) => tl(r.principal), cls: 'num' }, { label: 'Kalan', get: (r) => tl(r.remaining), cls: 'num' },
+      { label: 'Taksit', get: (r) => tl(r.installment), cls: 'num' },
+      { label: 'Durum', html: (r) => (r.status === 'overdue' ? `<span class="badge warn">Gecikmede · ${esc(r.missed_payments)}/3</span>` : '<span class="badge blue">Aktif</span>') + (r.collateral ? ' <span class="badge muted">teminatlı</span>' : '') },
+      { label: 'Sonraki taksit', get: (r) => dt(r.next_payment_at) },
+      { label: '', html: (r) => (can('economy.adjust') ? `<button class="btn sm danger-outline" data-closeloan="${esc(r.id)}">Borcu sil</button>` : '') }], L.list, { empty: 'Açık kredi yok' })}</section>
+    <div class="grid2">
+      <section class="card"><h3>Borsa pozisyonları</h3>${tbl([{ label: 'Araç', key: 'name_tr' }, { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' },
+        { label: 'Sahip', key: 'holders', cls: 'num' }, { label: 'Toplam değer', get: (r) => tl(r.qty * r.price), cls: 'num' }], d.market)}</section>
+      <section class="card"><h3>Son 7 günde olay kartları</h3>${tbl([{ label: 'Olay', key: 'template_id' }, { label: 'Adet', key: 'n', cls: 'num' }], d.events.by_template, { empty: 'Olay yok' })}
+        <h3 style="margin-top:16px">VIP üyeler</h3>${tbl([{ label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.id)}">${esc(r.username)}</a>` },
+        { label: 'Bitiş', get: (r) => dt(r.premium_until) }], d.vip.list, { empty: 'VIP üye yok' })}</section></div>`;
+  $('#finRefresh').addEventListener('click', () => navigate('finance'));
+  bindPlayerLinks(c);
+  $$('[data-cancel]', c).forEach((b) => b.addEventListener('click', async () => {
+    const ok = await openModal({ title: 'İhaleyi iptal et', submitText: 'İptal et', danger: true, body: reasonField,
+      note: 'Kritik işlem. En yüksek teklif sahibine parası iade edilir, arsa satıcıda kalır.',
+      onSubmit: async (v) => { await rpc('admin_cancel_auction', { p_auction: b.dataset.cancel, p_reason: v.reason }); return true; } });
+    if (ok) { toast('İhale iptal edildi', 'ok'); navigate('finance'); }
+  }));
+  $$('[data-closeloan]', c).forEach((b) => b.addEventListener('click', async () => {
+    const ok = await openModal({ title: 'Kredi borcunu sil', submitText: 'Sil', danger: true, body: reasonField,
+      note: 'Kritik işlem ve geri alınamaz. Oyuncunun kalan borcu sıfırlanır.',
+      onSubmit: async (v) => { await rpc('admin_close_loan', { p_loan: b.dataset.closeloan, p_reason: v.reason }); return true; } });
+    if (ok) { toast('Kredi kapatıldı', 'ok'); navigate('finance'); }
+  }));
+}
+
+/* ---------------- Ayar düzenleme yardımcıları ---------------- */
+function fieldInput(f, val, attr) {
+  if (f.type === 'bool') return `<input type="checkbox" ${attr} ${val ? 'checked' : ''}>`;
+  if (f.type === 'select') return `<select ${attr}>${f.options.map(([k, t]) => `<option value="${esc(k)}" ${String(val) === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  if (f.type === 'textarea') return `<textarea ${attr} rows="2">${esc(val ?? '')}</textarea>`;
+  if (f.type === 'text') return `<input ${attr} value="${esc(val ?? '')}">`;
+  return `<input ${attr} type="number" step="${f.step || 'any'}" value="${esc(val ?? '')}">`;
+}
+function fieldHtml(f, val) {
+  const attr = `name="${f.name}"`;
+  if (f.type === 'bool') return `<label class="check">${fieldInput(f, val, attr)} ${esc(f.label)}</label>`;
+  return `<label class="${f.type === 'textarea' ? 'span2' : ''}">${esc(f.label)}${fieldInput(f, val, attr)}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`;
+}
+function readChanges(getEl, fields, row) {
+  const ch = {};
+  for (const f of fields) {
+    const el = getEl(f.name);
+    if (!el) continue;
+    let v;
+    if (f.type === 'bool') v = el.checked;
+    else if (f.type === 'text' || f.type === 'textarea' || f.type === 'select') v = el.value.trim() === '' ? null : el.value.trim();
+    else {
+      if (el.value === '') continue;
+      v = Number(el.value);
+      if (!Number.isFinite(v)) throw new Error(f.label + ': geçersiz sayı');
+    }
+    const old = row[f.name];
+    const same = (f.type === 'bool' || f.type === 'text' || f.type === 'textarea' || f.type === 'select')
+      ? (v ?? null) === (old ?? null)
+      : Number(old) === v;
+    if (!same) ch[f.name] = v;
+  }
+  return ch;
+}
+async function saveChanges(getEl, table, key, fields, row, critical = true) {
+  let ch;
+  try { ch = readChanges(getEl, fields, row); } catch (e) { toast(e.message, 'error'); return; }
+  if (!Object.keys(ch).length) { toast('Değişiklik yok', 'info'); return; }
+  const label = (k) => (fields.find((f) => f.name === k) || {}).label || k;
+  const list = Object.entries(ch).map(([k, v]) => `<li>${esc(label(k))}: ${esc(fmtVal(row[k]))} → <strong>${esc(fmtVal(v))}</strong></li>`).join('');
+  const ok = await openModal({
+    title: 'Değişikliği onayla', submitText: 'Kaydet',
+    body: `<ul class="change-list">${list}</ul>${reasonField}`,
+    note: (critical ? 'Kritik ayar: 2FA kodun istenebilir. ' : '') + 'Değişiklik denetim kaydına yazılır ve Denetim Kaydı sayfasından geri alınabilir.',
+    onSubmit: async (v) => { await rpc(table === 'event_templates' ? 'admin_update_record@public' : 'admin_update_record', { p_table: table, p_key: String(key), p_changes: ch, p_reason: v.reason }); return true; }
+  });
+  if (ok) { toast('Kaydedildi', 'ok'); navigate(S.page); }
+}
+function settingsCard(title, desc, table, key, fields, row, critical = true) {
+  const fid = 'f_' + table;
+  return {
+    html: `<section class="card"><h3>${esc(title)}</h3>${desc ? `<p class="info">${esc(desc)}</p>` : ''}
+      <form id="${fid}" class="form-grid" method="post">${fields.map((f) => fieldHtml(f, row[f.name])).join('')}
+        <div class="form-actions"><button class="btn primary" type="submit">Değişiklikleri kaydet</button></div></form></section>`,
+    bind: () => $('#' + fid).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      saveChanges((n) => form.elements[n], table, key, fields, row, critical).catch((err) => toast(err.message, 'error'));
+    })
+  };
+}
+function editableTable(rows, keyName, fields, infoCols) {
+  return tbl([
+    ...infoCols,
+    ...fields.map((f) => ({ label: f.label, html: (r) => fieldInput(f, r[f.name], `class="cell-input" data-field="${f.name}"`) })),
+    { label: '', html: (r) => `<button class="btn sm" data-save="${esc(r[keyName])}">Kaydet</button>` }
+  ], rows);
+}
+function bindRowSaves(root, rows, keyName, fields, table, critical = true) {
+  $$('[data-save]', root).forEach((btn) => btn.addEventListener('click', () => {
+    const row = rows.find((r) => String(r[keyName]) === btn.dataset.save);
+    const tr = btn.closest('tr');
+    saveChanges((n) => $(`[data-field="${n}"]`, tr), table, btn.dataset.save, fields, row, critical).catch((err) => toast(err.message, 'error'));
+  }));
+}
+async function selectAll(q) {
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/* ---------------- Ekonomi ---------------- */
+/* 2.0: denge değerleri v2.game_config tablosunda anahtar/değer olarak durur */
+const MARKET_FIELDS = [
+  { name: 'inflation', label: 'Yıllık enflasyon', step: '0.0001', hint: '0,40 = %40' },
+  { name: 'interest_rate', label: 'Yıllık faiz', step: '0.0001', hint: '0,45 = %45; günlük kredi faizi bunun 1/30’u' },
+  { name: 'construction_index', label: 'İnşaat maliyet endeksi', step: '0.0001', hint: 'Yeni projelerin maliyet çarpanı' },
+  { name: 'land_index', label: 'Arsa endeksi', step: '0.0001', hint: 'Arsa fiyatı, satış ve kira gelirinin çarpanı' },
+  { name: 'crisis_level', label: 'Kriz seviyesi', step: '1', hint: '0 normal, 3 en ağır' }
+];
+const ECON_FIELDS = [
+  { name: 'company_fee', label: 'Şirket kurma ücreti (TL)', step: '1' },
+  { name: 'land_sell_ratio', label: 'Arsa satış oranı', step: '0.001', hint: '0,90 = piyasa değerinin %90’ı' },
+  { name: 'daily_bonus', label: 'Günlük ödül tabanı (TL)', step: '1', hint: 'Seri günüyle çarpılır; VIP iki katı alır' },
+  { name: 'ad_reward', label: 'Reklam ödülü (TL)', step: '1', hint: 'Oyuncu seviyesiyle çarpılır' },
+  { name: 'trade_fee', label: 'Borsa işlem ücreti', step: '0.0001', hint: '0,0025 = %0,25' },
+  { name: 'loan_late_fee', label: 'Kredi gecikme cezası', step: '0.001', hint: 'Kaçan taksitin oranı' },
+  { name: 'ad_daily_limit', label: 'Günlük reklam hakkı', step: '1' },
+  { name: 'ad_cooldown_sec', label: 'Reklamlar arası bekleme (sn)', step: '1' },
+  { name: 'ad_watch_sec', label: 'Reklam izleme süresi (sn)', step: '1', hint: 'VIP için 0' },
+  { name: 'ad_speedup_min', label: 'Reklamla hızlandırma (dk)', step: '1' },
+  { name: 'speedup_cost_per_min', label: 'Nakitle hızlandırma (TL/dk)', step: '1', hint: 'İnşaat endeksiyle çarpılır' },
+  { name: 'speedup_min_per_diamond', label: 'Bir elmasın kısalttığı süre (dk)', step: '1' },
+  { name: 'vip_income_bonus', label: 'VIP kira bonusu', step: '0.01', hint: '0,10 = %10' },
+  { name: 'vip_offline_hours', label: 'VIP çevrimdışı gelir (saat)', step: '1' },
+  { name: 'vip_daily_diamonds', label: 'VIP günlük elmas', step: '1' },
+  { name: 'auction_fee', label: 'Açık artırma satış kesintisi', step: '0.001', hint: '0,05 = %5' },
+  { name: 'auction_min_increment', label: 'En az teklif artışı', step: '0.001', hint: '0,05 = %5' },
+  { name: 'event_interval_hours', label: 'Olay kartı aralığı (saat)', step: '0.5' }
+];
+const JSON_KEYS = [
+  { key: 'tier.thresholds', label: 'Kademe şartları', hint: 'Her kademe için seviye, net servet, itibar ve teslim edilen proje sayısı' },
+  { key: 'staff.base_salary', label: 'Personel taban maaşları (TL/ay)', hint: 'Adayın maaşı bu tabana ve yeteneğine göre belirlenir' },
+  { key: 'staff.unlock_level', label: 'Personel rollerinin açıldığı seviye' }
+];
+const PT_FIELDS = [
+  { name: 'name', label: 'Ad', type: 'text' }, { name: 'min_level', label: 'Seviye', step: '1' }, { name: 'max_floors', label: 'En fazla kat', step: '1' },
+  { name: 'cost_m2', label: 'm² maliyeti (TL)', step: '1' }, { name: 'minutes_base', label: 'Taban süre (dk)', step: '1' },
+  { name: 'minutes_per_floor', label: 'Kat başı süre (dk)', step: '0.1' }, { name: 'sale_margin', label: 'Satış kârı', step: '0.001' },
+  { name: 'rent_daily_rate', label: 'Günlük kira oranı', step: '0.0001' }];
+const MAT_FIELDS = [
+  { name: 'base_price', label: 'Taban fiyat (TL)', step: '1' }, { name: 'weekly_volatility', label: 'Haftalık oynaklık', step: '0.001' },
+  { name: 'price_multiplier', label: 'Fiyat çarpanı', step: '0.01' }];
+const MACHINE_FIELDS = [
+  { name: 'price', label: 'Fiyat (TL)', step: '1' }, { name: 'build_bonus', label: 'İnşaat kısaltma', step: '0.001' }, { name: 'unlock_level', label: 'Seviye', step: '1' }];
+const INST_FIELDS = [
+  { name: 'volatility', label: 'Oynaklık (saatlik)', step: '0.0001' }, { name: 'drift', label: 'Eğilim (saatlik)', step: '0.000001' },
+  { name: 'unlock_level', label: 'Seviye', step: '1' }];
+const PRODUCT_FIELDS = [
+  { name: 'title_tr', label: 'Ad', type: 'text' }, { name: 'price_try', label: 'Fiyat (TL)', step: '0.01' },
+  { name: 'vip_days', label: 'VIP gün', step: '1' }, { name: 'diamonds', label: 'Elmas', step: '1' },
+  { name: 'highlight', label: 'Etiket', type: 'text' }, { name: 'active', label: 'Satışta', type: 'bool' }];
+const EVTPL_FIELDS = [
+  { name: 'weight', label: 'Ağırlık', step: '1' }, { name: 'min_level', label: 'En düşük seviye', step: '1' },
+  { name: 'active', label: 'Açık', type: 'bool' }];
+const ACH_FIELDS = [
+  { name: 'target', label: 'Hedef', step: 'any' }, { name: 'reward_cash', label: 'Para ödülü (TL)', step: '1' },
+  { name: 'reward_diamonds', label: 'Elmas', step: '1' }, { name: 'reward_reputation', label: 'İtibar', step: '1' }];
+const CITY_FIELDS = [{ name: 'unlock_level', label: 'Açılış seviyesi', step: '1' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' }];
+const DIST_FIELDS = [{ name: 'base_price_m2', label: 'm² taban fiyatı (TL)', step: '1' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' },
+  { name: 'growth_potential', label: 'Büyüme potansiyeli', step: '0.01' }];
+const PLOT_FIELDS = [{ name: 'base_price', label: 'Taban fiyat (TL)', step: '1000' }, { name: 'max_floors', label: 'Kat sınırı', step: '1' }];
+
+async function loadConfig() {
+  const rows = await selectAll(v2().from('game_config').select('key,value'));
+  const m = {};
+  for (const r of rows) m[r.key] = r.value;
+  return m;
+}
+/* game_config anahtarlarını tek formda düzenler; her değişen anahtar ayrı denetim kaydı olur */
+function configCard(title, desc, prefix, fields, cfg, critical = true) {
+  const row = {};
+  for (const f of fields) row[f.name] = cfg[prefix + f.name];
+  const fid = 'cf_' + prefix.replace(/\W/g, '');
+  return {
+    html: `<section class="card"><h3>${esc(title)}</h3>${desc ? `<p class="info">${esc(desc)}</p>` : ''}
+      <form id="${fid}" class="form-grid" method="post">${fields.map((f) => fieldHtml(f, row[f.name])).join('')}
+        <div class="form-actions"><button class="btn primary" type="submit">Değişiklikleri kaydet</button></div></form></section>`,
+    bind: () => $('#' + fid).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      let ch;
+      try { ch = readChanges((n) => form.elements[n], fields, row); } catch (err) { toast(err.message, 'error'); return; }
+      saveConfig(ch, prefix, fields, row, critical).catch((err) => toast(err.message, 'error'));
+    })
+  };
+}
+async function saveConfig(ch, prefix, fields, row, critical) {
+  if (!Object.keys(ch).length) { toast('Değişiklik yok', 'info'); return; }
+  const label = (k) => (fields.find((f) => f.name === k) || {}).label || k;
+  const list = Object.entries(ch).map(([k, v]) => `<li>${esc(label(k))}: ${esc(fmtVal(row[k]))} → <strong>${esc(fmtVal(v))}</strong></li>`).join('');
+  const ok = await openModal({
+    title: 'Değişikliği onayla', submitText: 'Kaydet',
+    body: `<ul class="change-list">${list}</ul>${reasonField}`,
+    note: (critical ? 'Kritik ayar: 2FA kodun istenebilir. ' : '') + 'Her alan ayrı denetim kaydına yazılır ve Denetim Kaydı sayfasından geri alınabilir.',
+    onSubmit: async (v) => {
+      for (const [k, val] of Object.entries(ch)) await rpc('admin_update_record', { p_table: 'game_config', p_key: prefix + k, p_changes: { value: val }, p_reason: v.reason });
+      return true;
+    }
+  });
+  if (ok) { toast('Kaydedildi', 'ok'); navigate(S.page); }
+}
+
+async function renderEconomy(c) {
+  const [cfg, types, mats, machines, insts, prods, evtpl, achs, cities, dists, ev, plotRes] = await Promise.all([
+    loadConfig(),
+    selectAll(v2().from('project_types').select('*').order('sort')),
+    selectAll(v2().from('materials').select('*').order('id')),
+    selectAll(v2().from('machine_types').select('*').order('unlock_level')),
+    selectAll(v2().from('instruments').select('*').order('sort')),
+    selectAll(v2().from('store_products').select('*').order('sort')),
+    selectAll(sb.from('event_templates').select('*').order('id')),
+    selectAll(v2().from('achievements').select('*').order('sort')),
+    selectAll(v2().from('cities').select('*').order('sort')),
+    selectAll(v2().from('districts').select('*').order('id')),
+    selectAll(sb.from('game_events').select('*').order('id', { ascending: false }).limit(50)),
+    rpc('admin_list_records', { p_table: 'plots' })
+  ]);
+  if (S.page !== 'economy') return;
+  const ms = {};
+  for (const f of MARKET_FIELDS) ms[f.name] = cfg['market.' + f.name];
+  const cityName = (id) => (cities.find((x) => x.id === id) || {}).name || '';
+  const distOf = (id) => dists.find((x) => x.id === id) || {};
+  const mCard = configCard('Piyasa ve oranlar', 'Değişiklikler yeni işlemlere hemen uygulanır. Başlamış projeler etkilenmez.', 'market.', MARKET_FIELDS, cfg);
+  const eCard = configCard('Ekonomi ayarları', null, 'economy.', ECON_FIELDS, cfg);
+  const econEvents = ev.filter((x) => x.effects && Object.keys(x.effects).length);
+  const active = econEvents.find((x) => !x.ended_at);
+  const plots = plotRes.data || [];
+  c.innerHTML = `
+    <div class="page-head"><h2>Ekonomi</h2></div>
+    <div class="grid2">${mCard.html}${eCard.html}</div>
+    <section class="card"><h3>Ekonomik olay</h3>
+      ${active ? `<p><span class="badge warn">Aktif</span> <strong>${esc(active.title)}</strong> · ${esc(dt(active.started_at))}'den beri${active.auto ? ' · otomatik' : ''}</p>
+        <p class="muted small">Etki: ${esc(fmtJson(active.effects))} · Önceki değerler: ${esc(fmtJson(active.previous))}</p>
+        <button class="btn danger-outline" id="endEcon">Olayı bitir ve değerleri geri yükle</button>`
+      : `<p class="muted small" style="margin-top:0">Şu an aktif ekonomik olay yok. Boş bıraktığın alanlar değişmez; olay bitince değerler eski hâline döner.</p>
+        <form id="evForm" class="form-grid" method="post">
+          <label>Olay adı<input name="title" required placeholder="Örn. Çimento krizi"></label>
+          <label class="span2">Açıklama (oyunculara görünür)<input name="description"></label>
+          ${MARKET_FIELDS.map((f) => `<label>${esc(f.label)}<input name="${f.name}" type="number" step="${f.step}" placeholder="şu an ${esc(ms[f.name])}"></label>`).join('')}
+          <div class="form-actions"><button class="btn primary" type="submit">Olayı başlat</button></div>
+        </form>`}
+      ${econEvents.length ? `<h3 style="margin-top:18px">Geçmiş ekonomik olaylar</h3>${tbl([
+        { label: 'Olay', key: 'title' }, { label: 'Etki', get: (r) => fmtJson(r.effects) },
+        { label: 'Başlangıç', get: (r) => dt(r.started_at) }, { label: 'Bitiş', get: (r) => (r.ended_at ? dt(r.ended_at) : 'Sürüyor') }], econEvents)}` : ''}
+    </section>
+    <section class="card"><h3>Proje tipleri</h3>
+      <p class="info">Maliyet = inşaat alanı × m² maliyeti × kalite × inşaat endeksi × malzeme etkisi. İnşaat alanı arsanın %40'ı × kat sayısıdır. Değişiklikler yeni projelere uygulanır.</p>
+      <div id="ptTable">${editableTable(types, 'id', PT_FIELDS, [{ label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc((r.zonings || []).join(', '))}</div>` }])}</div></section>
+    <section class="card"><h3>Ayrıntılı ayarlar (JSON)</h3><p class="info">Yanlış biçim kaydedilmez. Kaydetmeden önce değişikliği kontrol et.</p>
+      ${JSON_KEYS.map((k) => `<form class="jsonForm" data-key="${esc(k.key)}" method="post" style="margin-bottom:14px"><label class="span2">${esc(k.label)}
+        <textarea name="v" rows="4" class="mono">${esc(JSON.stringify(cfg[k.key], null, 1))}</textarea>${k.hint ? `<span class="hint">${esc(k.hint)}</span>` : ''}</label>
+        <div class="form-actions"><button class="btn sm primary" type="submit">Kaydet</button></div></form>`).join('')}</section>
+    <section class="card"><h3>Malzemeler</h3><p class="info">Malzeme fiyatları haftalık değişir ve inşaat maliyetinin %40'ını etkiler.</p>
+      <div id="matTable">${editableTable(mats, 'id', MAT_FIELDS, [{ label: 'Malzeme', html: (r) => `<strong>${esc(r.name)}</strong><div class="muted small">${esc(r.unit)}</div>` }])}</div></section>
+    <section class="card"><h3>Mağaza ürünleri</h3><p class="info">Fiyatlar gösterim içindir; Google Play sürümünde fiyatı Play Console belirler. Oyun parası satılmaz.</p>
+      <div id="prodTable">${editableTable(prods, 'id', PRODUCT_FIELDS, [{ label: 'Ürün', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${r.kind === 'vip' ? 'VIP' : 'Elmas'}</div>` }])}</div></section>
+    <section class="card"><h3>İş makineleri</h3><div id="machTable">${editableTable(machines, 'id', MACHINE_FIELDS, [{ label: 'Makine', key: 'name_tr' }])}</div></section>
+    <section class="card"><h3>Borsa araçları</h3><p class="info">Fiyatlar her saat bu oynaklık ve eğilimle güncellenir.</p>
+      <div id="instTable">${editableTable(insts, 'symbol', INST_FIELDS, [{ label: 'Araç', html: (r) => `<strong>${esc(r.name_tr)}</strong><div class="muted small">${esc(r.symbol)}</div>` }])}</div></section>
+    <section class="card"><h3>Olay kartları</h3><p class="info">Ağırlık arttıkça olay daha sık çıkar. 0 ya da kapalı olan olay hiç çıkmaz.</p>
+      <div id="evtTable">${editableTable(evtpl, 'id', EVTPL_FIELDS, [{ label: 'Olay', html: (r) => `<strong>${esc(r.icon)} ${esc(r.title_tr)}</strong><div class="muted small">${esc(r.body_tr)}</div>` }])}</div></section>
+    <section class="card"><h3>Başarımlar</h3><div id="achTable">${editableTable(achs, 'id', ACH_FIELDS, [{ label: 'Başarım', html: (r) => `<strong>${esc(r.icon)} ${esc(r.name)}</strong><div class="muted small">${esc(r.description)}</div>` }])}</div></section>
+    <section class="card"><h3>Şehirler</h3><div id="cityTable">${editableTable(cities, 'id', CITY_FIELDS, [{ label: 'Şehir', key: 'name' }])}</div></section>
+    <section class="card"><h3>İlçeler</h3><div id="distTable">${editableTable(dists, 'id', DIST_FIELDS, [{ label: 'İlçe', get: (r) => `${cityName(r.city_id)} / ${r.name}` }])}</div></section>
+    <section class="card"><h3>Pazardaki arsalar</h3>
+      <div class="toolbar"><span class="muted small">Oyuncunun ödediği tutar = taban fiyat × arsa endeksi (şu an ${esc(ms.land_index)}). Satılan her arsanın yerine aynı özellikte yenisi pazara gelir.</span></div>
+      <div id="lpTable">${editableTable(plots, 'id', PLOT_FIELDS, [
+        { label: 'Konum', get: (r) => `${cityName(distOf(r.district_id).city_id)} / ${distOf(r.district_id).name || ''}` },
+        { label: 'İmar', key: 'zoning' }, { label: 'Alan', get: (r) => num(r.area_m2) + ' m²', cls: 'num' }])}</div></section>`;
+  mCard.bind();
+  eCard.bind();
+  bindRowSaves($('#ptTable'), types, 'id', PT_FIELDS, 'project_types');
+  bindRowSaves($('#matTable'), mats, 'id', MAT_FIELDS, 'materials');
+  bindRowSaves($('#prodTable'), prods, 'id', PRODUCT_FIELDS, 'store_products');
+  bindRowSaves($('#machTable'), machines, 'id', MACHINE_FIELDS, 'machine_types');
+  bindRowSaves($('#instTable'), insts, 'symbol', INST_FIELDS, 'instruments');
+  bindRowSaves($('#evtTable'), evtpl, 'id', EVTPL_FIELDS, 'event_templates', false);
+  bindRowSaves($('#achTable'), achs, 'id', ACH_FIELDS, 'achievements', false);
+  bindRowSaves($('#cityTable'), cities, 'id', CITY_FIELDS, 'cities');
+  bindRowSaves($('#distTable'), dists, 'id', DIST_FIELDS, 'districts');
+  bindRowSaves($('#lpTable'), plots, 'id', PLOT_FIELDS, 'plots');
+  $$('.jsonForm', c).forEach((form) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = form.dataset.key;
+    let val;
+    try { val = JSON.parse(form.elements.v.value); } catch (_) { toast('Geçerli bir JSON değil', 'error'); return; }
+    if (JSON.stringify(val) === JSON.stringify(cfg[key])) { toast('Değişiklik yok', 'info'); return; }
+    const ok = await openModal({
+      title: 'Değişikliği onayla: ' + key, submitText: 'Kaydet', body: `<pre class="mono small" style="white-space:pre-wrap;margin:0">${esc(JSON.stringify(val))}</pre>${reasonField}`,
+      note: 'Kritik ayar: 2FA kodun istenebilir. Denetim kaydından geri alınabilir.',
+      onSubmit: async (v) => { await rpc('admin_update_record', { p_table: 'game_config', p_key: key, p_changes: { value: val }, p_reason: v.reason }); return true; }
+    });
+    if (ok) { toast('Kaydedildi', 'ok'); navigate('economy'); }
+  }));
+
+  if (active) {
+    $('#endEcon').addEventListener('click', () => endEvent(active).catch((err) => toast(err.message, 'error')));
+  } else {
+    $('#evForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const effects = {};
+      for (const f of MARKET_FIELDS) {
+        const val = form.elements[f.name].value;
+        if (val !== '') effects[f.name] = Number(val);
+      }
+      if (!Object.keys(effects).length) { toast('En az bir değeri değiştir', 'error'); return; }
+      const title = form.elements.title.value.trim();
+      if (title.length < 2) { toast('Olay adını yaz', 'error'); return; }
+      const ok = await openModal({
+        title: 'Ekonomik olayı başlat', submitText: 'Başlat',
+        body: `<p style="margin:0"><strong>${esc(title)}</strong>: ${esc(fmtJson(effects))}</p>${reasonField}`,
+        note: 'Kritik işlem: 2FA kodun istenebilir. Değerler oyunun tamamında hemen değişir.',
+        onSubmit: async (v) => { await rpc('admin_start_event', { p_title: title, p_description: form.elements.description.value, p_effects: effects, p_reason: v.reason }); return true; }
+      });
+      if (ok) { toast('Ekonomik olay başladı', 'ok'); navigate('economy'); }
+    });
+  }
+}
+
+async function endEvent(ev) {
+  const ok = await openModal({
+    title: 'Etkinliği bitir: ' + ev.title, submitText: 'Bitir', danger: true,
+    body: reasonField,
+    note: ev.effects && Object.keys(ev.effects).length ? 'Piyasa değerleri olaydan önceki hâline döner.' : '',
+    onSubmit: async (v) => { await rpc('admin_end_event', { p_id: ev.id, p_reason: v.reason }); return true; }
+  });
+  if (ok) { toast('Etkinlik bitti', 'ok'); navigate(S.page); }
+}
+
+/* ---------------- Oyun kontrolü ---------------- */
+const CFG_FIELDS = [
+  { name: 'maintenance', label: 'Bakım modu açık', type: 'bool' },
+  { name: 'announcement_active', label: 'Duyuru yayında', type: 'bool' },
+  { name: 'payments_enabled', label: 'Mağazada satın alma açık', type: 'bool', hint: 'Google Play ödeme doğrulaması kurulmadan açma' },
+  { name: 'min_app_version', label: 'En düşük uygulama sürümü', type: 'text', hint: 'Oyunun bu değeri okuyup güncelleme istemesi gerekir' },
+  { name: 'latest_app_version', label: 'Güncel uygulama sürümü', type: 'text' },
+  { name: 'maintenance_message', label: 'Bakım mesajı', type: 'textarea' },
+  { name: 'announcement', label: 'Sunucu duyurusu', type: 'textarea' }
+];
+const QUEST_FIELDS = [
+  { name: 'title_tr', label: 'Başlık', type: 'text' },
+  { name: 'period', label: 'Dönem', type: 'select', options: [['daily', 'Günlük'], ['weekly', 'Haftalık'], ['special', 'Özel']] },
+  { name: 'reward_cash', label: 'Para ödülü (TL)', step: '1' },
+  { name: 'reward_xp', label: 'XP ödülü', step: '1' }
+];
+
+async function renderGame(c) {
+  const [cfg, quests, events] = await Promise.all([
+    loadConfig(),
+    selectAll(v2().from('quests').select('*').order('period').order('id')),
+    selectAll(sb.from('game_events').select('*').order('id', { ascending: false }).limit(50))
+  ]);
+  if (S.page !== 'game') return;
+  const parts = ['<div class="page-head"><h2>Oyun Kontrolü</h2></div>'];
+  let cfgCard = null;
+  if (can('system.config')) {
+    cfgCard = configCard('Bakım, sürüm ve duyuru', 'Bakım modunda oyuncular para işlemi yapamaz; yönetici hesapları oynamaya devam eder.', 'app.', CFG_FIELDS, cfg);
+    parts.push(cfgCard.html);
+  }
+  if (S.role === 'owner') {
+    parts.push(`<section class="card"><h3>Tüm oyunculara ödül</h3>
+      <p class="info">Etkinlik ve telafi ödülleri için. Yönetici hesapları ve silinme bekleyen hesaplar ödül almaz. Tek seferde en fazla 1 Mr TL, 10.000 elmas ya da 1.000 itibar.</p>
+      <form id="gaForm" class="form-grid" method="post">
+        <label>Birim<select name="currency"><option value="cash">Nakit (TL)</option><option value="diamond">Elmas</option><option value="reputation">İtibar</option></select></label>
+        <label>Kişi başı miktar<input name="amount" type="number" min="1" step="1" required></label>
+        <label class="span2">Bildirim başlığı<input name="title" maxlength="80" placeholder="Örn. Bayram hediyesi"></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Ödülü gönder</button></div>
+      </form></section>`);
+  }
+  if (can('notify.broadcast')) {
+    parts.push(`<section class="card"><h3>Toplu bildirim</h3>
+      <form id="bcForm" class="form-grid" method="post">
+        <label>Başlık<input name="title" maxlength="120" required></label>
+        <label class="span2">Metin<textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Tüm oyunculara gönder</button></div>
+      </form></section>`);
+  }
+  const general = events.filter((x) => !x.effects || !Object.keys(x.effects).length);
+  if (can('content.events')) {
+    parts.push(`<section class="card"><h3>Etkinlikler</h3>
+      <p class="info">Buradaki etkinlikler oyunculara duyurulur, ekonomiyi değiştirmez. Ekonomiyi etkileyen olaylar Ekonomi sayfasındadır.</p>
+      <form id="geForm" class="form-grid" method="post">
+        <label>Etkinlik adı<input name="title" required></label>
+        <label class="span2">Açıklama<input name="description"></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Etkinliği başlat</button></div>
+      </form>
+      <div id="geList" style="margin-top:14px">${tbl([
+        { label: 'Etkinlik', key: 'title' }, { label: 'Açıklama', key: 'description' },
+        { label: 'Başlangıç', get: (r) => dt(r.started_at) },
+        { label: 'Durum', html: (r) => (r.ended_at ? `<span class="badge muted">Bitti · ${esc(dt(r.ended_at))}</span>` : `<button class="btn sm danger-outline" data-end="${esc(r.id)}">Bitir</button>`) }
+      ], general, { empty: 'Etkinlik yok' })}</div></section>`);
+  }
+  if (can('content.quests')) {
+    parts.push(`<section class="card"><h3>Görevler ve ödüller</h3>
+      <div id="qTable">${editableTable(quests, 'id', QUEST_FIELDS, [
+        { label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span>` },
+        { label: 'Hedef', html: (r) => `<span class="mono small">${esc(JSON.stringify(r.goal))}</span>` }])}</div>
+      <h3 style="margin-top:18px">Yeni görev</h3>
+      <form id="qForm" class="form-grid" method="post">
+        <label>Kod<input name="id" placeholder="ornek_gorev" pattern="[a-z0-9_]{3,40}" required></label>
+        <label>Dönem<select name="period"><option value="daily">Günlük</option><option value="weekly">Haftalık</option><option value="special">Özel</option></select></label>
+        <label>Başlık<input name="title" required></label>
+        <label>Para ödülü (TL)<input name="cash" type="number" min="0" step="1" value="0"></label>
+        <label>XP ödülü<input name="xp" type="number" min="0" step="1" value="0"></label>
+        <label class="span2">Hedef (JSON)<input name="goal" class="mono" value='{"type":"start_project","count":1}'></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Görevi oluştur</button></div>
+      </form>
+      <p class="muted small">Hedef türleri: create_company, buy_land, start_project, claim_income, earn (amount), trade, take_loan, hire, login. Sayı için "count", tutar için "amount" yaz.</p></section>`);
+  }
+  c.innerHTML = parts.join('');
+
+  if (cfgCard) cfgCard.bind();
+  const ga = $('#gaForm');
+  if (ga) ga.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, cur = f.elements.currency.value, amt = Number(f.elements.amount.value);
+    if (!(amt > 0)) return;
+    const label = cur === 'cash' ? tl(amt) : num(amt) + (cur === 'diamond' ? ' elmas' : ' itibar');
+    const ok = await openModal({
+      title: 'Toplu ödülü onayla', submitText: 'Gönder', danger: true,
+      body: `<p style="margin:0">Her oyuncuya <strong>${esc(label)}</strong> verilecek.</p>${reasonField}`,
+      note: 'Kritik işlem ve geri alınamaz. Tüm oyunculara bildirim gider.',
+      onSubmit: async (v) => { const r = await rpc('admin_grant_all', { p_currency: cur, p_amount: amt, p_title: f.elements.title.value, p_reason: v.reason }); return r.players; }
+    });
+    if (typeof ok === 'number') { toast(`${ok} oyuncuya ödül verildi`, 'ok'); f.reset(); }
+  });
+  if (can('notify.broadcast')) {
+    $('#bcForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const title = form.elements.title.value.trim();
+      const body = form.elements.body.value.trim();
+      if (!title || !body) return;
+      const ok = await openModal({
+        title: 'Toplu bildirimi onayla', submitText: 'Gönder',
+        body: `<p style="margin:0"><strong>${esc(title)}</strong></p><p class="muted" style="margin:0">${esc(body)}</p>`,
+        note: 'Bu bildirim tüm oyunculara gider ve geri alınamaz.',
+        onSubmit: async () => { await rpc('admin_send_notification', { p_player: null, p_title: title, p_body: body }); return true; }
+      });
+      if (ok) { toast('Toplu bildirim gönderildi', 'ok'); form.reset(); }
+    });
+  }
+  if (can('content.events')) {
+    $('#geForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const title = form.elements.title.value.trim();
+      if (title.length < 2) return;
+      const ok = await openModal({
+        title: 'Etkinliği başlat', submitText: 'Başlat', body: `<p style="margin:0"><strong>${esc(title)}</strong></p>${reasonField}`,
+        onSubmit: async (v) => { await rpc('admin_start_event', { p_title: title, p_description: form.elements.description.value, p_effects: {}, p_reason: v.reason }); return true; }
+      });
+      if (ok) { toast('Etkinlik başladı', 'ok'); navigate('game'); }
+    });
+    $$('[data-end]', c).forEach((b) => b.addEventListener('click', () => {
+      const ev = general.find((x) => String(x.id) === b.dataset.end);
+      endEvent(ev).catch((err) => toast(err.message, 'error'));
+    }));
+  }
+  if (can('content.quests')) {
+    bindRowSaves($('#qTable'), quests, 'id', QUEST_FIELDS, 'quests', false);
+    $('#qForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      let goal;
+      try { goal = JSON.parse(form.elements.goal.value); } catch (_) { toast('Hedef geçerli bir JSON olmalı', 'error'); return; }
+      const ok = await openModal({
+        title: 'Görevi oluştur', submitText: 'Oluştur', body: reasonField,
+        onSubmit: async (v) => {
+          await rpc('admin_create_quest', {
+            p_id: form.elements.id.value.trim(), p_period: form.elements.period.value, p_title: form.elements.title.value,
+            p_goal: goal, p_cash: Number(form.elements.cash.value || 0), p_xp: Number(form.elements.xp.value || 0), p_reason: v.reason
+          });
+          return true;
+        }
+      });
+      if (ok) { toast('Görev oluşturuldu', 'ok'); navigate('game'); }
+    });
+  }
+}
+
+/* ---------------- Satın alma ve VIP ---------------- */
+async function renderPurchases(c) {
+  c.innerHTML = `<div class="page-head"><h2>Satın Alma ve VIP</h2></div>
+    <section class="card"><h3>Satın alma kayıtları</h3>
+      <div class="toolbar">
+        <select id="puStatus"><option value="">Tüm durumlar</option>${Object.entries(PURCHASE).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
+        <label class="check"><input type="checkbox" id="puFlag"> Yalnızca şüpheli işaretliler</label>
+      </div>
+      <div id="puList"></div>
+      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme yalnızca kaydı iade edildi olarak işaretler.</p>
+    </section>
+    <section class="card"><h3>Aktif premium üyeler</h3><div id="prList"><div class="loading">Yükleniyor…</div></div></section>`;
+  const load = async () => {
+    const rows = (await rpc('admin_list_purchases', { p_status: $('#puStatus').value || null, p_flagged: $('#puFlag').checked ? true : null, p_limit: 200 })).data;
+    if (S.page !== 'purchases') return;
+    $('#puList').innerHTML = tbl([
+      { label: 'Zaman', get: (r) => dt(r.created_at) },
+      { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a><div class="muted small">${esc(r.email)}</div>` },
+      { label: 'Ürün', key: 'product_id' },
+      { label: 'Platform', key: 'platform' },
+      { label: 'Tutar', get: (r) => (r.amount_try == null ? '—' : nf.format(r.amount_try) + ' ₺'), cls: 'num' },
+      { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'verified' ? 'ok' : r.status === 'refunded' ? 'muted' : r.status === 'failed' ? 'danger' : 'warn'}">${esc(PURCHASE[r.status] || r.status)}</span>${r.flagged ? ` <span class="badge danger">Şüpheli</span><div class="muted small">${esc(r.flag_reason)}</div>` : ''}` },
+      { label: '', html: (r) => [
+        can('purchases.flag') ? `<button class="btn sm" data-flag="${esc(r.id)}" data-val="${r.flagged ? '0' : '1'}">${r.flagged ? 'İşareti kaldır' : 'Şüpheli işaretle'}</button>` : '',
+        can('purchases.refund') && r.status === 'verified' ? `<button class="btn sm danger-outline" data-refund="${esc(r.id)}">İade edildi</button>` : ''
+      ].join(' ') }
+    ], rows, { empty: 'Satın alma kaydı yok' });
+    bindPlayerLinks($('#puList'));
+    $$('[data-flag]', c).forEach((b) => b.addEventListener('click', async () => {
+      const flag = b.dataset.val === '1';
+      const ok = await openModal({
+        title: flag ? 'Şüpheli olarak işaretle' : 'İşareti kaldır', submitText: 'Uygula', body: reasonField,
+        onSubmit: async (v) => { await rpc('admin_flag_purchase', { p_id: b.dataset.flag, p_flag: flag, p_reason: v.reason }); return true; }
+      });
+      if (ok) { toast('Güncellendi', 'ok'); load().catch((err) => toast(err.message, 'error')); }
+    }));
+    $$('[data-refund]', c).forEach((b) => b.addEventListener('click', async () => {
+      const ok = await openModal({
+        title: 'İade olarak işaretle', submitText: 'İşaretle', danger: true, body: reasonField,
+        note: 'Kritik işlem: 2FA kodun istenebilir. Para iadesini mağaza panelinden ayrıca yapmalısın.',
+        onSubmit: async (v) => { await rpc('admin_refund_purchase', { p_id: b.dataset.refund, p_reason: v.reason }); return true; }
+      });
+      if (ok) { toast('İade olarak işaretlendi', 'ok'); load().catch((err) => toast(err.message, 'error')); }
+    }));
+  };
+  $('#puStatus').addEventListener('change', () => load().catch((err) => toast(err.message, 'error')));
+  $('#puFlag').addEventListener('change', () => load().catch((err) => toast(err.message, 'error')));
+  await load();
+  const prem = (await rpc('admin_list_premium')).data;
+  if (S.page !== 'purchases') return;
+  $('#prList').innerHTML = tbl([
+    { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.id)}">${esc(r.username)}</a>` },
+    { label: 'E-posta', key: 'email' },
+    { label: 'Premium bitişi', get: (r) => dt(r.premium_until) }
+  ], prem, { empty: 'Aktif premium üye yok' });
+  bindPlayerLinks($('#prList'));
+}
+
+/* ---------------- Şikâyetler ---------------- */
+async function renderReports(c) {
+  c.innerHTML = `<div class="page-head"><h2>Şikâyetler</h2></div>
+    <section class="card">
+      <div class="toolbar"><select id="rpStatus"><option value="open">Açık</option><option value="resolved">Çözüldü</option><option value="dismissed">Reddedildi</option><option value="">Tümü</option></select></div>
+      <div id="rpList"></div>
+    </section>`;
+  const load = async () => {
+    const rows = (await rpc('admin_list_reports', { p_status: $('#rpStatus').value })).data;
+    if (S.page !== 'reports') return;
+    $('#rpList').innerHTML = tbl([
+      { label: 'Zaman', get: (r) => dt(r.created_at) },
+      { label: 'Şikâyet edilen', html: (r) => `<a href="#" data-player="${esc(r.target_id)}">${esc(r.target)}</a>` },
+      { label: 'Şikâyet eden', html: (r) => `<a href="#" data-player="${esc(r.reporter_id)}">${esc(r.reporter)}</a>` },
+      { label: 'Gerekçe', key: 'reason' },
+      { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'open' ? 'warn' : 'muted'}">${esc(REPORT[r.status] || r.status)}</span>${r.resolution ? `<div class="muted small">${esc(r.resolution)}</div>` : ''}` },
+      { label: '', html: (r) => (r.status === 'open' && can('reports.resolve') ? `<button class="btn sm" data-resolve="${esc(r.id)}">Kapat</button>` : '') }
+    ], rows, { empty: 'Şikâyet yok' });
+    bindPlayerLinks($('#rpList'));
+    $$('[data-resolve]', c).forEach((b) => b.addEventListener('click', async () => {
+      const ok = await openModal({
+        title: 'Şikâyeti kapat', submitText: 'Kapat',
+        body: '<label>Sonuç<select name="status"><option value="resolved">Çözüldü (işlem yapıldı)</option><option value="dismissed">Reddedildi (ihlal yok)</option></select></label><label>Açıklama (en az 5 karakter)<textarea name="resolution" rows="2" required></textarea></label>',
+        onSubmit: async (v) => { await rpc('admin_resolve_report', { p_id: Number(b.dataset.resolve), p_status: v.status, p_resolution: v.resolution }); return true; }
+      });
+      if (ok) { toast('Şikâyet kapatıldı', 'ok'); load().catch((err) => toast(err.message, 'error')); }
+    }));
+  };
+  $('#rpStatus').addEventListener('change', () => load().catch((err) => toast(err.message, 'error')));
+  await load();
+}
+
+/* ---------------- Denetim kaydı ---------------- */
+function auditTable(rows, withRevert) {
+  return tbl([
+    { label: '#', key: 'id', cls: 'num mono' },
+    { label: 'Zaman', get: (r) => dt(r.at) },
+    { label: 'Yönetici', html: (r) => `${esc(r.actor_email || 'sunucu')}${r.actor_role ? `<div class="muted small">${esc(roleName(r.actor_role))}</div>` : ''}` },
+    { label: 'İşlem', get: (r) => ACTIONS[r.action] || r.action },
+    { label: 'Hedef', html: (r) => (r.target_type === 'player'
+        ? `<a href="#" data-player="${esc(r.target_id)}">oyuncu ${esc(short(r.target_id))}</a>`
+        : esc([r.target_type, r.target_id].filter(Boolean).join(' · '))) },
+    { label: 'Gerekçe', key: 'reason' },
+    { label: 'Eski → yeni', html: (r) => `<span class="mono small">${esc(fmtJson(r.old_value))} → ${esc(fmtJson(r.new_value))}</span>` },
+    { label: 'IP', get: (r) => r.ip || '—' },
+    { label: '', html: (r) => (r.reverted_by ? `<span class="badge muted">Geri alındı · #${esc(r.reverted_by)}</span>`
+        : r.revert_of ? `<span class="badge blue">#${esc(r.revert_of)} geri alması</span>`
+        : withRevert && r.revertible ? `<button class="btn sm danger-outline" data-revert="${esc(r.id)}">Geri al</button>` : '') }
+  ], rows, { empty: 'Kayıt yok' });
+}
+
+async function renderAudit(c) {
+  c.innerHTML = `<div class="page-head"><h2>Denetim Kaydı</h2><div class="actions"><button class="btn" id="verifyChain">Zinciri doğrula</button></div></div>
+    <section class="card">
+      <p class="info">Kayıtlar silinemez ve değiştirilemez. Her kayıt bir öncekine SHA-256 özetiyle bağlıdır; doğrulama araya girmiş bir değişikliği gösterir.</p>
+      <div class="toolbar"><select id="auAction"><option value="">Tüm işlemler</option>${Object.entries(ACTIONS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+      <div id="auList"></div>
+      <div class="center" style="margin-top:12px"><button class="btn ghost hidden" id="auMore">Daha eski kayıtlar</button></div>
+    </section>`;
+  let rows = [];
+  const load = async (more) => {
+    const before = more && rows.length ? rows[rows.length - 1].id : null;
+    const r = (await rpc('admin_audit_list', { p_limit: 100, p_before: before, p_action: $('#auAction').value || null })).data;
+    if (S.page !== 'audit') return;
+    rows = more ? rows.concat(r) : r;
+    $('#auList').innerHTML = auditTable(rows, can('audit.revert'));
+    $('#auMore').classList.toggle('hidden', r.length < 100);
+    bindPlayerLinks($('#auList'));
+    $$('[data-revert]', c).forEach((b) => b.addEventListener('click', async () => {
+      const row = rows.find((x) => String(x.id) === b.dataset.revert);
+      const ok = await openModal({
+        title: `#${row.id} işlemini geri al`, submitText: 'Geri al', danger: true,
+        body: `<p style="margin:0">${esc(ACTIONS[row.action] || row.action)}: ${esc(fmtJson(row.old_value))} → ${esc(fmtJson(row.new_value))}</p>${reasonField}`,
+        note: 'Kritik işlem: 2FA kodun istenebilir. Geri alma da ayrı bir kayıt olarak yazılır. Kayıt bu işlemden sonra yeniden değiştiyse geri alma reddedilir.',
+        onSubmit: async (v) => { await rpc('admin_revert', { p_audit_id: row.id, p_reason: v.reason }); return true; }
+      });
+      if (ok) { toast('İşlem geri alındı', 'ok'); load(false).catch((err) => toast(err.message, 'error')); }
+    }));
+  };
+  $('#auAction').addEventListener('change', () => load(false).catch((err) => toast(err.message, 'error')));
+  $('#auMore').addEventListener('click', () => load(true).catch((err) => toast(err.message, 'error')));
+  $('#verifyChain').addEventListener('click', async () => {
+    try {
+      const r = await rpc('admin_verify_audit_chain');
+      if (r.intact) toast(`Zincir sağlam: ${r.checked} kayıt doğrulandı`, 'ok');
+      else toast(`Zincir #${r.broken_at} numaralı kayıtta bozuk!`, 'error');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+  await load(false);
+}
+
+/* ---------------- Güvenlik ---------------- */
+async function renderSecurity(c) {
+  c.innerHTML = `<div class="page-head"><h2>Güvenlik</h2></div>
+    <section class="card">
+      <p class="info">Reddedilen yönetici çağrıları, yetkisiz panel girişleri, hatalı şifre ve 2FA denemeleri burada IP adresiyle kaydedilir. Kayıtlar silinemez.</p>
+      <div class="toolbar"><select id="seEvent"><option value="">Tüm olaylar</option>${Object.entries(SEC).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+      <div id="seList"></div>
+    </section>`;
+  const load = async () => {
+    const rows = (await rpc('admin_security_list', { p_limit: 300, p_event: $('#seEvent').value || null })).data;
+    if (S.page !== 'security') return;
+    const pill = $('#secPill');
+    if (pill) pill.remove();
+    $('#seList').innerHTML = tbl([
+      { label: 'Zaman', get: (r) => dt(r.at) },
+      { label: 'Olay', html: (r) => `<span class="badge ${r.event === 'panel_login' ? 'ok' : r.event === 'reauth_required' ? 'muted' : 'danger'}">${esc(SEC[r.event] || r.event)}</span>` },
+      { label: 'Hesap', get: (r) => r.email || (r.user_id ? short(r.user_id) : '—') },
+      { label: 'İşlem', key: 'action' },
+      { label: 'Ayrıntı', key: 'detail' },
+      { label: 'IP', get: (r) => r.ip || '—' }
+    ], rows, { empty: 'Güvenlik olayı yok' });
+  };
+  $('#seEvent').addEventListener('change', () => load().catch((err) => toast(err.message, 'error')));
+  await load();
+}
+
+/* ---------------- Yetkiler ---------------- */
+const MATRIX = [
+  ['Gösterge paneli, oyuncu görüntüleme', '✓', '✓', '✓'],
+  ['Oyuncuya bildirim, şikâyetleri yönetme', '✓', '✓', '✓'],
+  ['7 güne kadar geçici yasak', '✓', '✓', '✓'],
+  ['Askıya alma, kalıcı yasak, yasak kaldırma', '✓', '✓', '—'],
+  ['Bakiye düzenleme', '✓', 'İşlem başına 10 M TL', '—'],
+  ['Görevler, etkinlikler, toplu bildirim', '✓', '✓', '—'],
+  ['Satın almaları görme ve işaretleme, premium', '✓', '✓', '—'],
+  ['Denetim kaydını görme', '✓', '✓', '—'],
+  ['Ekonomi ayarları, fiyatlar, ekonomik olaylar', '✓', '—', '—'],
+  ['Bakım modu, sürüm, duyuru', '✓', '—', '—'],
+  ['İade işaretleme, geri alma, güvenlik kaydı', '✓', '—', '—'],
+  ['Rol yönetimi, yedekler', '✓', '—', '—']
+];
+
+async function renderRoles(c) {
+  const staff = (await rpc('admin_list_staff')).data;
+  if (S.page !== 'roles') return;
+  c.innerHTML = `<div class="page-head"><h2>Yetkiler</h2></div>
+    <section class="card"><h3>Yöneticiler</h3>${tbl([
+      { label: 'E-posta', key: 'email' },
+      { label: 'Rol', html: (r) => `<span class="badge ${r.role === 'owner' ? 'gold' : 'blue'}">${esc(roleName(r.role))}</span>` },
+      { label: '2FA', html: (r) => (r.has_2fa ? '<span class="badge ok">Kurulu</span>' : '<span class="badge warn">Kurulmadı</span>') },
+      { label: 'Atayan', get: (r) => r.granted_by_email || (r.role === 'owner' ? 'sunucu' : '—') },
+      { label: 'Atanma', get: (r) => dt(r.granted_at) },
+      { label: 'Son giriş', get: (r) => dt(r.last_sign_in_at) },
+      { label: '', html: (r) => (r.role !== 'owner' ? `<button class="btn sm danger-outline" data-revoke="${esc(r.user_id)}" data-email="${esc(r.email)}">Rolü kaldır</button>` : '') }
+    ], staff)}</section>
+    <section class="card"><h3>Yeni yönetici</h3>
+      <p class="info">Kişi önce oyuna veya panele e-postasıyla kayıt olup e-postasını onaylamalı. Owner rolü buradan verilemez; yalnızca sunucudan atanır.</p>
+      <form id="roleForm" class="form-grid" method="post">
+        <label>E-posta<input name="email" type="email" required></label>
+        <label>Rol<select name="role"><option value="moderator">MODERATOR</option><option value="admin">ADMIN</option></select></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Rol ver</button></div>
+      </form>
+    </section>
+    <section class="card"><h3>Yetki tablosu</h3>${tbl([
+      { label: 'İşlem', get: (r) => r[0] }, { label: 'OWNER', get: (r) => r[1] }, { label: 'ADMIN', get: (r) => r[2] }, { label: 'MODERATOR', get: (r) => r[3] }
+    ], MATRIX)}<p class="muted small">Bu tablo bilgi içindir; asıl kurallar veritabanında uygulanır. Kritik işlemler son 5 dakika içinde 2FA doğrulaması ister.</p></section>`;
+  $('#roleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const email = form.elements.email.value.trim();
+    const role = form.elements.role.value;
+    const ok = await openModal({
+      title: 'Rol ver', submitText: 'Rol ver',
+      body: `<p style="margin:0">${esc(email)} → <strong>${esc(roleName(role))}</strong></p>${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir.',
+      onSubmit: async (v) => { await rpc('admin_set_role', { p_email: email, p_role: role, p_reason: v.reason }); return true; }
+    });
+    if (ok) { toast('Rol verildi', 'ok'); navigate('roles'); }
+  });
+  $$('[data-revoke]', c).forEach((b) => b.addEventListener('click', async () => {
+    const ok = await openModal({
+      title: 'Rolü kaldır: ' + b.dataset.email, submitText: 'Kaldır', danger: true, body: reasonField,
+      note: 'Kritik işlem: 2FA kodun istenebilir.',
+      onSubmit: async (v) => { await rpc('admin_revoke_role', { p_user: b.dataset.revoke, p_reason: v.reason }); return true; }
+    });
+    if (ok) { toast('Rol kaldırıldı', 'ok'); navigate('roles'); }
+  }));
+}
+
+/* ---------------- Yedekler ---------------- */
+async function renderBackups(c) {
+  const rows = (await rpc('admin_list_backups')).data;
+  if (S.page !== 'backups') return;
+  c.innerHTML = `<div class="page-head"><h2>Yedekler</h2><div class="actions"><button class="btn primary" id="newBackup">Şimdi yedek al</button></div></div>
+    <section class="card">
+      <p class="info">Her gün 04:00'te otomatik yedek alınır ve son 30 otomatik yedek saklanır. Bu yedekler aynı veritabanında durur; veritabanının kendisi kaybolursa onları da kaybedersin. Düzenli olarak bir yedeği indirip başka bir yerde sakla.</p>
+      ${tbl([
+        { label: '#', key: 'id', cls: 'num mono' },
+        { label: 'Zaman', get: (r) => dt(r.created_at) },
+        { label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'auto' ? 'muted' : 'blue'}">${r.kind === 'auto' ? 'Otomatik' : 'Elle'}</span>` },
+        { label: 'Not', get: (r) => r.note || '—' },
+        { label: 'İçerik', get: (r) => (r.row_counts ? `${num(r.row_counts.profiles)} oyuncu · ${num(r.row_counts.companies)} şirket · ${num(r.row_counts.projects)} proje` : '—') },
+        { label: 'Boyut', get: (r) => num(Math.round(r.bytes / 1024)) + ' KB', cls: 'num' },
+        { label: 'Alan', get: (r) => r.created_by || 'sistem' },
+        { label: '', html: (r) => `<button class="btn sm" data-dl="${esc(r.id)}">İndir (JSON)</button>` }
+      ], rows, { empty: 'Henüz yedek yok' })}
+    </section>`;
+  $('#newBackup').addEventListener('click', async () => {
+    const ok = await openModal({
+      title: 'Yedek al', submitText: 'Yedek al', body: '<label>Not (isteğe bağlı)<input name="note" maxlength="200"></label>',
+      note: 'Kritik işlem: 2FA kodun istenebilir.',
+      onSubmit: async (v) => { await rpc('admin_create_backup', { p_note: v.note || null }); return true; }
+    });
+    if (ok) { toast('Yedek alındı', 'ok'); navigate('backups'); }
+  });
+  $$('[data-dl]', c).forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = await rpc('admin_download_backup', { p_id: Number(b.dataset.dl) });
+      const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `holding-yedek-${b.dataset.dl}-${String(r.created_at).slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('Yedek indirildi', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      b.disabled = false;
+    }
+  }));
+}
+
+/* ---------------- Başlangıç ---------------- */
+(async function boot() {
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { showAuth(''); return; }
+    await afterPassword();
+  } catch (err) {
+    showAuth(err.message || String(err));
+  }
+})();
+</script>
+</body>
+</html>
