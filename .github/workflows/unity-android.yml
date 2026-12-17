@@ -1,0 +1,70 @@
+name: Unity Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'unity/**'
+      - '.github/workflows/unity-android.yml'
+
+concurrency:
+  group: unity-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android APK derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Lisans kontrolü
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_LICENSE, UNITY_EMAIL ve UNITY_PASSWORD secret'ları eksik. unity/BENIOKU.md dosyasındaki adımları izle."
+            exit 1
+          fi
+
+      - name: Disk alanı aç
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Library önbelleği
+        uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Derle
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          buildName: HoldingSim
+          buildMethod: BuildScript.BuildAndroid
+          androidExportType: androidPackage
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: HoldingSim-APK-${{ github.run_number }}
+          path: build/Android
+          retention-days: 30
