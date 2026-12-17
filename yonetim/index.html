@@ -258,7 +258,11 @@ const ACTIONS = {
   'v2.record.revert': 'Ayar geri alma', 'v2.vip.set': 'VIP', 'v2.grant.all': 'Toplu ödül', 'v2.migrate.adjust': 'Eski panel işlemi aktarımı',
   'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Kademe ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
-  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.vip.revert': 'VIP geri alma', 'product.grant': 'Ürün verme',
+  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme',
+  'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
+  'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme',
+  'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
+  'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'product.grant': 'Ürün verme',
   'auction.cancel': 'Açık artırma iptali', 'loan.close': 'Kredi silme'
 };
 
@@ -368,7 +372,8 @@ async function reauth() {
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
 const V2_FNS = new Set(['admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
-  'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event']);
+  'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
+  'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -572,6 +577,7 @@ const PAGES = [
   { id: 'players', label: 'Oyuncular', icon: '◉', show: () => can('player.view'), render: renderPlayers },
   { id: 'economy', label: 'Ekonomi', icon: '₺', show: () => can('economy.settings'), render: renderEconomy },
   { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
+  { id: 'world', label: 'Dünya ve Topluluk', icon: '◍', show: () => can('economy.settings') || can('content.events'), render: renderWorld },
   { id: 'finance', label: 'Finans ve İhaleler', icon: '⚖', show: () => can('dashboard.view'), render: renderFinance },
   { id: 'purchases', label: 'Satın Alma ve VIP', icon: '★', show: () => can('purchases.view'), render: renderPurchases },
   { id: 'reports', label: 'Şikâyetler', icon: '⚑', show: () => can('reports.view'), render: renderReports },
@@ -604,6 +610,168 @@ async function navigate(id, arg) {
   } catch (err) {
     if (S.page === id) c.innerHTML = `<div class="error-box">${esc(err.message || String(err))}</div>`;
   }
+}
+
+
+/* ---------------- Dünya ve Topluluk (2.3) ---------------- */
+const QUAKE_FIELDS = [
+  { name: 'daily_chance', label: 'Günlük deprem olasılığı', step: '0.01', hint: '0,12 = her gün %12 ihtimalle bir ilde deprem' },
+  { name: 'premium_rate_week', label: 'Haftalık sigorta prim oranı', step: '0.0001', hint: 'Bina değerinin oranı; 0,004 = %0,4' },
+  { name: 'deductible', label: 'Muafiyet payı', step: '0.01', hint: 'Sigortalı hasarda oyuncunun ödediği pay' }];
+const REGION_FIELDS = [
+  { name: 'growth_per_project', label: 'Proje başına ilçe artışı', step: '0.001' },
+  { name: 'public_growth', label: 'Kamu projesinin ile katkısı', step: '0.001' },
+  { name: 'max_index', label: 'En yüksek bölge çarpanı', step: '0.01' },
+  { name: 'decay_daily', label: 'Günlük geri dönüş oranı', step: '0.001', hint: 'Çarpan her gün bu oranda 1’e yaklaşır' }];
+const RENEWAL_FIELDS = [
+  { name: 'demolish_m2', label: 'Yıkım bedeli (TL/m²)', step: '1' },
+  { name: 'floor_bonus', label: 'Kat izni çarpanı', step: '0.01' }];
+const PRESTIGE_FIELDS = [
+  { name: 'min_net_worth', label: 'İlk prestij için net servet (TL)', step: '1', hint: 'Her prestijde iki katına çıkar' },
+  { name: 'income_bonus', label: 'Prestij başına kira bonusu', step: '0.01' },
+  { name: 'speed_bonus', label: 'Prestij başına hız bonusu', step: '0.01' },
+  { name: 'start_cash', label: 'Prestij sonrası kasa (TL)', step: '1' }];
+const GUILD_FIELDS = [
+  { name: 'create_cost', label: 'Ortaklık kurma ücreti (TL)', step: '1' },
+  { name: 'max_members', label: 'En fazla üye', step: '1' }];
+const PMARKET_FIELDS = [
+  { name: 'player_fee', label: 'Oyuncu pazarı komisyonu', step: '0.001', hint: '0,05 = %5, satıcıdan kesilir' },
+  { name: 'listing_hours', label: 'İlan süresi (saat)', step: '1' }];
+const MISC23_FIELDS = [{ name: 'cost_share', label: 'Malzemenin inşaat maliyetindeki payı', step: '0.01', hint: 'Depodan malzeme kullanınca düşülen en yüksek pay' }];
+
+async function worldAction(fn, params, title, body, okText, danger = false) {
+  return openModal({
+    title, submitText: okText || 'Uygula', danger,
+    body: (body || '') + reasonField,
+    note: 'Her işlem gerekçesiyle birlikte silinemez denetim kaydına yazılır.',
+    onSubmit: async (v) => { await rpc(fn, Object.assign({}, typeof params === 'function' ? params(v) : params, { p_reason: v.reason })); return true; }
+  });
+}
+
+async function renderWorld(c) {
+  const [com, world, cfg, cities] = await Promise.all([
+    rpc('admin_community', { p_section: 'all' }), rpc('admin_world', {}), loadConfig(), selectAll(v2().from('cities').select('id,name,plate').order('plate'))
+  ]);
+  if (S.page !== 'world') return;
+  const cityOpts = cities.map((x) => `<option value="${esc(x.id)}">${x.plate ? esc(String(x.plate).padStart(2, '0')) + ' ' : ''}${esc(x.name)}</option>`).join('');
+  const cards = {
+    quake: configCard('Deprem ve sigorta ayarları', null, 'quake.', QUAKE_FIELDS, cfg),
+    region: configCard('Bölge değeri ayarları', 'Biten projeler ilçenin arsa ve satış değerini artırır; çarpan zamanla 1’e döner.', 'region.', REGION_FIELDS, cfg),
+    renewal: configCard('Kentsel dönüşüm', null, 'renewal.', RENEWAL_FIELDS, cfg),
+    prestige: configCard('Prestij', null, 'prestige.', PRESTIGE_FIELDS, cfg),
+    guild: configCard('Ortaklıklar', 'Haftalık ödüller (ilk 3 ortaklığın her üyesine elmas): ' + JSON.stringify(cfg['guild.weekly_rewards'] || []), 'guild.', GUILD_FIELDS, cfg),
+    pmarket: configCard('Oyuncu pazarı', null, 'market.', PMARKET_FIELDS, cfg),
+    material: configCard('Malzeme kullanımı', null, 'material.', MISC23_FIELDS, cfg),
+    cons: configCard('Konsorsiyum', null, 'consortium.', [{ name: 'bonus_per_partner', label: 'Ortak başına ihale puanı', step: '0.1' }], cfg)
+  };
+  const active = (world.seasons || []).find((s) => s.status === 'aktif');
+  c.innerHTML = `
+    <div class="page-head"><h2>Dünya ve Topluluk</h2><button class="btn" id="wRefresh">Yenile</button></div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Ortaklık</div><div class="kpi-value">${esc(num((com.guilds || []).length))}</div></div>
+      <div class="kpi"><div class="kpi-label">Aktif pazar ilanı</div><div class="kpi-value">${esc(num((com.listings || []).filter((l) => l.status === 'aktif').length))}</div></div>
+      <div class="kpi"><div class="kpi-label">Sigortalı oyuncu</div><div class="kpi-value">${esc(num(world.insured))}</div></div>
+      <div class="kpi"><div class="kpi-label">Hasarlı bina</div><div class="kpi-value">${esc(num(world.damaged))}</div></div>
+      <div class="kpi"><div class="kpi-label">Pazardaki dönüşüm arsası</div><div class="kpi-value">${esc(num(world.renewal_market))}</div></div>
+      <div class="kpi"><div class="kpi-label">Sezon</div><div class="kpi-value">${active ? esc(active.name) : '—'}</div></div>
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>🌋 Deprem tetikle</h3><p class="info">Seçilen ildeki inşaat ve kiradaki binalar kalitelerine göre hasar alır. Sigortalı oyuncular yalnızca muafiyet öder.</p>
+        <form id="qForm" class="form-grid"><label>İl<select name="city">${cityOpts}</select></label>
+          <label>Büyüklük (4,0-8,0)<input name="mag" type="number" min="4" max="8" step="0.1" value="5.5"></label>
+          <div class="form-actions"><button class="btn danger" type="submit">Depremi tetikle</button></div></form>
+        <h4>Son depremler</h4>${tbl([{ label: 'Tarih', get: (r) => dt(r.created_at) }, { label: 'İl', key: 'city' }, { label: 'Büyüklük', key: 'magnitude' },
+          { label: 'Hasarlı', key: 'damaged' }, { label: 'Sigortalı', key: 'insured' }, { label: 'Geciken', key: 'delayed' }, { label: 'Kaynak', get: (r) => (r.created_by ? 'Yönetici' : 'Otomatik') }], com.quakes, { empty: 'Henüz deprem olmadı' })}</section>
+      ${cards.quake.html}
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>📈 Bölge değerleri</h3>${tbl([{ label: 'İl', key: 'city' }, { label: 'Ortalama çarpan', key: 'avg_index' }, { label: 'En yüksek', key: 'max_index' }], world.regions, { empty: 'Tüm bölgeler 1,00' })}
+        <form id="rForm" class="form-grid" style="margin-top:10px"><label>İl<select name="city">${cityOpts}</select></label><label>Çarpan (0,5-3)<input name="idx" type="number" min="0.5" max="3" step="0.01" value="1.1"></label>
+          <div class="form-actions"><button class="btn primary" type="submit">İlin tüm ilçelerine uygula</button><button class="btn" type="button" id="rReset">Tümünü 1’e sıfırla</button></div></form></section>
+      ${cards.region.html}
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>🏆 Sezonlar</h3>${tbl([{ label: 'Ad', key: 'name' }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) },
+          { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'aktif' ? 'ok' : ''}">${esc(r.status === 'aktif' ? 'Aktif' : 'Bitti')}</span>` }, { label: 'Derecelenen', key: 'players' }], world.seasons)}
+        <div class="form-actions" style="margin-top:10px">${active ? '<button class="btn danger" id="sEnd">Sezonu şimdi bitir</button>' : '<button class="btn primary" id="sStart">Yeni sezon başlat</button>'}</div>
+        <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. Sezon bitince ilk 100 oyuncu kalıcı rozet alır, para ödülü yoktur. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
+      <section class="card"><h3>✨ Prestij liderleri</h3>${tbl([{ label: 'Oyuncu', key: 'name' }, { label: 'Prestij', key: 'prestige' }], world.prestige, { empty: 'Henüz prestij yapan yok' })}</section>
+    </div>
+    <div class="grid2">${cards.prestige.html}<div>${cards.renewal.html}
+      <section class="card"><h3>🏚️ Dönüşüm arsası ekle</h3><form id="rnForm" class="form-grid"><label>Adet (1-100)<input name="n" type="number" min="1" max="100" value="10"></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Büyük şehirlere ekle</button></div></form></section></div></div>
+    <section class="card"><h3>🤝 Ortaklıklar</h3>${tbl([{ label: 'Etiket', key: 'tag' }, { label: 'Ad', key: 'name' }, { label: 'Lider', key: 'owner' }, { label: 'Üye', key: 'members', cls: 'num' },
+        { label: 'Bu hafta ⭐', key: 'week_score', cls: 'num' }, { label: 'Alım', get: (r) => (r.is_open ? 'Açık' : 'Kapalı') }, { label: 'Kuruluş', get: (r) => dt(r.created_at) },
+        { label: '', html: (r) => `<button class="btn sm" data-gren="${esc(r.id)}">Ad değiştir</button> <button class="btn sm" data-gopen="${esc(r.id)}">${r.is_open ? 'Kapat' : 'Aç'}</button> <button class="btn sm danger" data-gdis="${esc(r.id)}">Dağıt</button>` }], com.guilds, { empty: 'Henüz ortaklık yok' })}</section>
+    <div class="grid2">
+      <section class="card"><h3>💬 Ortaklık sohbetleri</h3>${tbl([{ label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Ortaklık', key: 'tag' },
+          { label: 'Yazan', html: (r) => (r.player_id ? `<a href="#" data-player="${esc(r.player_id)}">${esc(r.who || '—')}</a>` : '<span class="muted">sistem</span>') },
+          { label: 'Mesaj', html: (r) => (r.deleted ? `<s class="muted">${esc(r.body)}</s>` : esc(r.body)) },
+          { label: '', html: (r) => (r.deleted || !r.player_id ? '' : `<button class="btn sm danger" data-mdel="${esc(r.id)}">Sil</button>`) }], com.messages, { empty: 'Mesaj yok' })}</section>
+      ${cards.guild.html}
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>🏷️ Oyuncu pazarı ilanları</h3><p class="info">Fiyat oranı piyasa değerine göredir. Çok düşük ya da çok yüksek oranlar hesaplar arası para aktarımı işareti olabilir.</p>
+        ${tbl([{ label: 'Tarih', get: (r) => dt(r.created_at) }, { label: 'Satıcı', html: (r) => `<a href="#" data-player="${esc(r.seller_id)}">${esc(r.seller)}</a>` },
+          { label: 'Tür', get: (r) => (r.kind === 'plot' ? 'Arsa' : (r.material_id + ' · ' + num(r.qty))) }, { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' },
+          { label: 'Oran', html: (r) => `<span class="${r.price_ratio > 2 || r.price_ratio < 0.6 ? 'neg' : ''}">×${esc(r.price_ratio ?? '—')}</span>` },
+          { label: 'Durum', key: 'status' }, { label: '', html: (r) => (r.status === 'aktif' ? `<button class="btn sm danger" data-lcan="${esc(r.id)}">Kaldır</button>` : '') }], com.listings, { empty: 'İlan yok' })}</section>
+      <div>${cards.pmarket.html}${cards.material.html}</div>
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>🏛️ Konsorsiyum ihaleleri</h3>${tbl([{ label: 'İhale', key: 'title' }, { label: 'Keşif', get: (r) => tl(r.estimated_cost), cls: 'num' },
+          { label: 'Kapanış', get: (r) => dt(r.closes_at) }, { label: 'Durum', key: 'status' }, { label: 'Teklif', key: 'bids', cls: 'num' }], com.consortium_tenders, { empty: 'Konsorsiyum ihalesi yok' })}
+        <div class="form-actions" style="margin-top:10px"><button class="btn primary" id="cNew">Yeni konsorsiyum ihalesi aç</button></div>
+        <p class="info">Teklifsiz açık konsorsiyum ihalesi varsa iptal edilip yerine yenisi açılır.</p></section>
+      ${cards.cons.html}
+    </div>`;
+  Object.values(cards).forEach((x) => x.bind());
+  bindPlayerLinks(c);
+  const again = () => navigate('world');
+  $('#wRefresh').addEventListener('click', again);
+  $('#qForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, city = Number(f.city.value), mag = Number(f.mag.value), name = f.city.selectedOptions[0].textContent;
+    const ok = await openModal({
+      title: 'Deprem: ' + name + ' · ' + mag, submitText: 'Depremi tetikle', danger: true,
+      body: `<p style="margin:0">Bu ildeki oyuncuların binaları hasar alabilir ve kira gelirleri durabilir. Emin misin?</p>${reasonField}`,
+      note: 'Kritik işlem: 2FA kodun istenebilir.',
+      onSubmit: async (v) => rpc('admin_trigger_quake', { p_city: city, p_mag: mag, p_reason: v.reason })
+    });
+    if (ok) { toast(`Deprem oldu: ${ok.damaged} hasarlı, ${ok.insured} sigortalı, ${ok.delayed} geciken`, 'ok'); again(); }
+  });
+  $('#rForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (await worldAction('admin_world_action', { p_action: 'set_region', p_params: { city_id: Number(f.city.value), index: Number(f.idx.value) } }, 'Bölge çarpanı: ' + f.city.selectedOptions[0].textContent + ' → ×' + f.idx.value)) { toast('Uygulandı', 'ok'); again(); }
+  });
+  $('#rReset').addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'reset_regions', p_params: {} }, 'Tüm bölge çarpanlarını 1’e sıfırla', '', 'Sıfırla', true)) { toast('Sıfırlandı', 'ok'); again(); } });
+  const se = $('#sEnd');
+  if (se) se.addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'end_season', p_params: {} }, 'Sezonu şimdi bitir', '<p>Sonuçlar hesaplanır, rozetler dağıtılır ve yeni sezon açılır.</p>', 'Bitir', true)) { toast('Sezon bitti', 'ok'); again(); } });
+  const ss = $('#sStart');
+  if (ss) ss.addEventListener('click', async () => {
+    if (await worldAction('admin_world_action', (v) => ({ p_action: 'start_season', p_params: { name: v.sname, days: Number(v.days) } }), 'Yeni sezon',
+      '<label>Ad (boş bırakılırsa otomatik)<input name="sname"></label><label>Süre (gün)<input name="days" type="number" min="1" max="120" value="30"></label>', 'Başlat')) { toast('Sezon başladı', 'ok'); again(); }
+  });
+  $('#rnForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const n = Number(e.target.n.value);
+    if (await worldAction('admin_world_action', { p_action: 'add_renewal_plots', p_params: { count: n } }, n + ' dönüşüm arsası ekle')) { toast('Eklendi', 'ok'); again(); }
+  });
+  $('#cNew').addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'new_consortium_tender', p_id: 'tender', p_params: {} }, 'Yeni konsorsiyum ihalesi aç')) { toast('Açıldı', 'ok'); again(); } });
+  const gName = (id) => ((com.guilds || []).find((g) => g.id === id) || {}).name || '';
+  $$('[data-gren]', c).forEach((b) => b.addEventListener('click', async () => {
+    const g = com.guilds.find((x) => x.id === b.dataset.gren);
+    if (await worldAction('admin_community_action', (v) => ({ p_action: 'rename_guild', p_id: g.id, p_params: { name: v.gname, tag: v.gtag } }), 'Ortaklığı yeniden adlandır',
+      `<label>Yeni ad<input name="gname" value="${esc(g.name)}"></label><label>Yeni etiket<input name="gtag" value="${esc(g.tag)}" maxlength="5"></label>`)) { toast('Güncellendi', 'ok'); again(); }
+  }));
+  $$('[data-gopen]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'close_guild', p_id: b.dataset.gopen, p_params: {} }, gName(b.dataset.gopen) + ': üye alımını değiştir')) { toast('Güncellendi', 'ok'); again(); } }));
+  $$('[data-gdis]', c).forEach((b) => b.addEventListener('click', async () => {
+    if (await worldAction('admin_community_action', { p_action: 'disband_guild', p_id: b.dataset.gdis, p_params: {} }, gName(b.dataset.gdis) + ' ortaklığını dağıt',
+      '<p>Tüm üyeler çıkarılır, sohbet geçmişi silinir. Bu işlem geri alınamaz.</p>', 'Dağıt', true)) { toast('Ortaklık dağıtıldı', 'ok'); again(); }
+  }));
+  $$('[data-mdel]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'delete_message', p_id: b.dataset.mdel, p_params: {} }, 'Mesajı sil', '', 'Sil', true)) { toast('Mesaj silindi', 'ok'); again(); } }));
+  $$('[data-lcan]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'cancel_listing', p_id: b.dataset.lcan, p_params: {} }, 'İlanı kaldır', '<p>Malzeme ilanıysa malzeme satıcının deposuna iade edilir.</p>', 'Kaldır', true)) { toast('İlan kaldırıldı', 'ok'); again(); } }));
 }
 
 /* ---------------- Gösterge paneli ---------------- */
@@ -858,7 +1026,8 @@ async function playerAction(act, d) {
   } else if (act === 'game') {
     const ACTS = [['set_level', 'Seviyeyi ayarla'], ['add_xp', 'XP ver'], ['set_tier', 'Kademeyi ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
       ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
-      ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et']];
+      ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et'], ['set_prestige', 'Prestij seviyesini ayarla'],
+      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar']];
     const TIERS = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
     let plots = [];
     try { plots = ((await rpc('admin_list_records', { p_table: 'plots' })).data || []).slice(0, 120); } catch (_) { /* arsa listesi isteğe bağlı */ }
@@ -871,6 +1040,8 @@ async function playerAction(act, d) {
         <label id="gLevel">Yeni seviye (1-50)<input name="level" type="number" min="1" max="50" value="${esc(d.profile.level)}"></label>
         <label id="gXp" class="hidden">Verilecek XP<input name="xp" type="number" min="1" max="1000000" value="1000"></label>
         <label id="gTier" class="hidden">Yeni kademe<select name="tier">${TIERS.map((t, i) => `<option value="${i + 1}" ${d.profile.tier === i + 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label id="gPres" class="hidden">Prestij (0-50)<input name="prestige" type="number" min="0" max="50" value="${esc(d.profile.prestige || 0)}"></label>
+        <label id="gIns" class="hidden">Sigorta süresi (gün, 1-90)<input name="days" type="number" min="1" max="90" value="7"></label>
         <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(pl.zoning)} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
         ${reasonField}`,
       note: 'Kritik işlem: 2FA kodun istenebilir. Her işlem denetim kaydına yazılır.',
@@ -881,13 +1052,16 @@ async function playerAction(act, d) {
           $('#gXp', form).classList.toggle('hidden', a !== 'add_xp');
           $('#gTier', form).classList.toggle('hidden', a !== 'set_tier');
           $('#gPlot', form).classList.toggle('hidden', a !== 'grant_plot');
+          $('#gPres', form).classList.toggle('hidden', a !== 'set_prestige');
+          $('#gIns', form).classList.toggle('hidden', a !== 'give_insurance');
         };
         form.elements.action.addEventListener('change', sync);
         sync();
       },
       onSubmit: async (v) => {
         const params = v.action === 'set_level' ? { level: Number(v.level) } : v.action === 'add_xp' ? { xp: Number(v.xp) }
-          : v.action === 'set_tier' ? { tier: Number(v.tier) } : v.action === 'grant_plot' ? { plot_id: v.plot } : {};
+          : v.action === 'set_tier' ? { tier: Number(v.tier) } : v.action === 'grant_plot' ? { plot_id: v.plot }
+          : v.action === 'set_prestige' ? { prestige: Number(v.prestige) } : v.action === 'give_insurance' ? { days: Number(v.days) } : {};
         await rpc('admin_player_action', { p_player: id, p_action: v.action, p_params: params, p_reason: v.reason });
         return (ACTS.find((x) => x[0] === v.action) || [])[1] + ': uygulandı';
       }
