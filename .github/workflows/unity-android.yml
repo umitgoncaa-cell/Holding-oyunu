@@ -16,6 +16,8 @@ jobs:
   build:
     name: Android APK derle
     runs-on: windows-latest
+    permissions:
+      contents: write
     defaults:
       run:
         shell: bash
@@ -61,6 +63,17 @@ jobs:
           name: HoldingSim-APK-${{ github.run_number }}
           path: build/Android/*.apk
           retention-days: 30
+
+      - name: APK'yı GitHub sürümü olarak yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-${{ github.run_number }}"
+          gh release create "$TAG" build/Android/HoldingSim.apk \
+            --repo "${{ github.repository }}" \
+            --title "Android 0.1.${{ github.run_number }}" \
+            --notes "Otomatik derleme (${{ github.sha }}). Web oyunundaki 'Android uygulamasını indir' düğmesi her zaman en son sürümü indirir." \
+            --latest
 
       - name: Unity hatalarını göster
         if: failure()
