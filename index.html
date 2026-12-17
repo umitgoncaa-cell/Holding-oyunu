@@ -138,6 +138,33 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + var(--safe-t));z-index:60;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
 .toast{background:#1b2a45;border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-weight:650;box-shadow:0 10px 30px #0009}
 .toast.ok{border-color:#1f6b45}.toast.err{border-color:#7a2a2a}
+/* Görevler, finans, personel */
+.who{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;cursor:pointer;flex:1}
+.who .nm{display:block;font-weight:800}
+.tabbar button{position:relative}
+.tdot{position:absolute;top:5px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #0d1729}
+.daily{background:linear-gradient(135deg,#3a2c05,#21180a);border-color:#5a4410}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+.days div{background:#0b1322aa;border:1px solid var(--line2);border-radius:10px;padding:6px 1px;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.3}
+.days div b{display:block;font-size:12px;color:var(--text)}
+.days div.done{background:#123a2a;border-color:#1f5a40;color:#6fe3a8}
+.days div.done b{color:#6fe3a8}
+.days div.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.qsec{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.4px;margin:8px 0 0}
+.quest,.role{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.quest:last-child,.role:last-child{border-bottom:0}
+.quest .prog i{background:var(--acc)}
+.quest.done .qt{color:var(--dim);text-decoration:line-through}
+.qt{font-weight:700}
+.spark{display:block;width:76px;height:30px;flex:none}
+.spark.big{width:100%;height:96px}
+.chg{font-size:12.5px;font-weight:800}
+.stepper{display:flex;align-items:center;gap:6px;flex:none}
+.stepper .btn{width:38px;padding:0;min-height:38px;font-size:19px;line-height:1}
+.stepper span{min-width:22px;text-align:center;font-weight:800}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg.inline{margin:0}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
 /* Yükleme ekranı */
 .splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:radial-gradient(120% 70% at 50% 0,#1c3158 0,#0f1a2e 45%,var(--bg) 100%);padding:24px 24px calc(24px + var(--safe-b))}
@@ -257,8 +284,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
       <g fill="#ffb703" opacity=".7"><rect x="196" y="32" width="4" height="4"/><rect x="206" y="32" width="4" height="4"/><rect x="196" y="44" width="4" height="4"/><rect x="206" y="56" width="4" height="4"/><rect x="312" y="38" width="4" height="4"/><rect x="322" y="50" width="4" height="4"/><rect x="110" y="44" width="4" height="4"/><rect x="122" y="28" width="4" height="4"/><rect x="48" y="38" width="4" height="4"/><rect x="56" y="50" width="4" height="4"/></g>
     </svg>
     <div class="row">
-      <div class="avatar" id="hudAvatar">?</div>
-      <div class="grow"><div style="font-weight:800" id="hudName">—</div><span class="lvl" id="hudLevel">Seviye 1</span></div>
+      <button class="who" id="profileBtn" type="button" aria-label="Profilim"><span class="avatar" id="hudAvatar">?</span>
+        <span class="grow"><span class="nm" id="hudName">—</span><span class="lvl" id="hudLevel">Seviye 1</span> <span class="dim small">Profil ›</span></span></button>
       <button class="bell" id="bellBtn" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
     </div>
     <div class="balance" id="hudBalance">0 ₺</div>
@@ -270,11 +297,11 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 </div>
 
 <nav class="tabbar hidden" id="tabbar"><div class="in">
-  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</button>
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa<span class="tdot hidden" id="homeDot"></span></button>
   <button data-tab="companies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l6-3v16M9 21V3l8 4v14M17 21v-9l4 2v7M3 21h18"/></svg>Şirketler</button>
   <button data-tab="land"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 1 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Arsalar</button>
+  <button data-tab="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Finans</button>
   <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11H3v10zM15 21V5h-6v16zM21 21v-7h-6v7z"/></svg>Sıralama</button>
-  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
 </div></nav>
 
 <div id="sheetRoot"></div>
@@ -288,7 +315,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '1.0.1'
+  version: '1.1.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -300,7 +327,13 @@ const TIPS = [
   'Üzerinde proje olmayan arsanı istediğin zaman <b>satabilirsin</b>.',
   'Holding kurmak için <b>10. seviyeye</b> ulaşman gerekir.',
   'Geri dönüş süresi kısa yatırımlar paranı <b>daha hızlı</b> büyütür.',
-  'Büyük projeler daha uzun sürer ama <b>daha çok gelir</b> getirir.'
+  'Büyük projeler daha uzun sürer ama <b>daha çok gelir</b> getirir.',
+  'Her gün gir, <b>günlük ödülünü</b> al. 7 gün üst üste gelirsen ödül 7 katına çıkar.',
+  'Ana sayfadaki <b>görevleri</b> tamamla, ekstra para ve XP kazan.',
+  'İşçi ve müdürler şirketinin <b>gelirini artırır</b>; maaşları kasadan düşülür.',
+  'Mühendisler ve iş makineleri yeni inşaatları <b>kısaltır</b>.',
+  'Kredi taksitleri gelir toplarken <b>otomatik ödenir</b>. Kasanda para bırak!',
+  'Borsadaki hisse ve fonlar oyun içi hayalidir; fiyatlar <b>her saat</b> değişir.'
 ];
 let tipTimer = null;
 document.getElementById('splashVer').textContent = 'Sürüm ' + CONFIG.version;
@@ -339,13 +372,16 @@ const sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {
 /* ---------------- Durum ve yardımcılar ---------------- */
 const G = { uid: null, tab: 'home', profile: null, wallet: 0, companies: [], projects: [], parcels: [], catalog: [], sectors: [],
   market: null, econ: null, config: null, events: [], moderation: null, notifications: [], landFilter: { city: '', zoning: '', min: 0 },
-  landTab: 'market', ticker: null, recovering: false };
+  landTab: 'market', ticker: null, recovering: false,
+  roles: [], machines: [], instruments: [], employees: [], vehicles: [], loans: [], quests: null, finTab: 'market', mk: null, hist: {} };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nfq = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 4 });
 const full = (v) => nf0.format(Math.round(Number(v || 0))) + ' ₺';
 function money(v) {
   const n = Number(v || 0), a = Math.abs(n);
@@ -368,7 +404,10 @@ const minsText = (m) => dur(m * 60000);
 
 const SECTOR_ICON = { housing: '🏠', contracting: '🏗️', commercial: '🏬', retail: '🛒', factory: '🏭', fuel: '⛽', hotel: '🏨', trade: '🚢', abroad: '🌍', holding: '🏛️', finance: '📈', land: '📍' };
 const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm' };
-const LEDGER = { income: 'Gelir', expense: 'Gider', tax: 'Vergi', salary: 'Maaş', loan: 'Kredi', purchase: 'Harcama', sale: 'Satış', reward: 'Ödül', iap: 'Mağaza', admin_adjust: 'Yönetici düzeltmesi' };
+const LEDGER = { income: 'Gelir', expense: 'Gider', tax: 'Vergi', salary: 'Maaş ve personel', loan: 'Kredi', purchase: 'Harcama', sale: 'Satış', reward: 'Ödül', trade: 'Borsa', iap: 'Mağaza', admin_adjust: 'Yönetici düzeltmesi' };
+const ROLE_ICON = { worker: '👷', engineer: '📐', manager: '💼' };
+const MACHINE_ICON = { truck: '🚚', excavator: '🚜', crane: '🏗️' };
+const KIND_ICON = { gold: '🥇', fx: '💱', fund: '📊', stock: '📈' };
 const sectorName = (id) => (G.sectors.find((s) => s.id === id) || {}).name_tr || id;
 const xpFor = (l) => 250 * (l - 1) * (l - 1);
 
@@ -516,15 +555,19 @@ sb.auth.onAuthStateChange((event) => {
 /* ---------------- Veri yükleme ---------------- */
 async function loadStatic() {
   if (G.catalog.length) return;
-  const [cat, sec] = await Promise.all([
+  const [cat, sec, roles, machines, instruments] = await Promise.all([
     q(sb.from('asset_catalog').select('*').order('unlock_level').order('base_cost')),
-    q(sb.from('sectors').select('*').order('unlock_level'))
+    q(sb.from('sectors').select('*').order('unlock_level')),
+    q(sb.from('employee_roles').select('*').order('unlock_level')),
+    q(sb.from('machine_types').select('*').order('unlock_level')),
+    q(sb.from('instruments').select('*').order('sort'))
   ]);
-  G.catalog = cat; G.sectors = sec;
+  Object.assign(G, { catalog: cat, sectors: sec, roles, machines, instruments });
 }
 async function loadAll() {
   const uid = G.uid;
-  const [profile, wallet, companies, projects, parcels, market, econ, config, events, moderation, notifications] = await Promise.all([
+  const [profile, wallet, companies, projects, parcels, market, econ, config, events, moderation, notifications,
+    employees, vehicles, loans, quests] = await Promise.all([
     q(sb.from('profiles').select('*').eq('id', uid).single()),
     q(sb.from('wallets').select('balance').eq('player_id', uid).single()),
     q(sb.from('companies').select('*').eq('owner_id', uid).order('created_at')),
@@ -535,9 +578,14 @@ async function loadAll() {
     q(sb.from('app_config').select('*').eq('id', 1).single()),
     q(sb.from('game_events').select('*').is('ended_at', null).order('id', { ascending: false })),
     q(sb.from('player_moderation').select('*').eq('player_id', uid).maybeSingle()),
-    q(sb.from('notifications').select('*').order('id', { ascending: false }).limit(30))
+    q(sb.from('notifications').select('*').order('id', { ascending: false }).limit(30)),
+    q(sb.from('employees').select('id,company_id,role,salary_monthly')),
+    q(sb.from('vehicles').select('*')),
+    q(sb.from('loans').select('*').eq('player_id', uid).in('status', ['active', 'overdue']).order('created_at')),
+    call('get_my_quests').catch(() => null)
   ]);
-  Object.assign(G, { profile, wallet: Number(wallet.balance), companies, projects, parcels, market, econ, config, events, moderation, notifications });
+  Object.assign(G, { profile, wallet: Number(wallet.balance), companies, projects, parcels, market, econ, config, events, moderation, notifications,
+    employees, vehicles, loans, quests });
 }
 const assetOf = (id) => G.catalog.find((a) => a.id === id) || {};
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
@@ -550,14 +598,39 @@ function blocked() {
   }
   return null;
 }
-function dailyIncome() { return G.projects.filter(isFinished).reduce((s, p) => s + Number(p.income_daily), 0); }
+const roleOf = (id) => G.roles.find((r) => r.id === id) || {};
+const machineOf = (id) => G.machines.find((m) => m.id === id) || {};
+const staffOf = (cid, role) => G.employees.filter((e) => e.company_id === cid && (!role || e.role === role));
+/* Sunucudaki company_income_mult ve company_build_reduction ile aynı hesap */
+function incomeMult(cid) { return 1 + staffOf(cid).reduce((s, e) => s + Number(roleOf(e.role).income_bonus || 0), 0); }
+function buildRed(cid) {
+  const r = staffOf(cid).reduce((s, e) => s + Number(roleOf(e.role).build_bonus || 0), 0)
+    + G.vehicles.filter((v) => v.company_id === cid).reduce((s, v) => s + Number(machineOf(v.type).build_bonus || 0), 0);
+  return Math.min(0.6, r);
+}
+function dailyCosts(cid) {
+  const emp = G.employees.filter((e) => !cid || e.company_id === cid).reduce((s, e) => s + Number(e.salary_monthly), 0) / 30;
+  const veh = G.vehicles.filter((v) => !cid || v.company_id === cid).reduce((s, v) => s + Number(v.value) * Number(machineOf(v.type).upkeep_daily_rate || 0), 0);
+  return emp + veh;
+}
+const projIncome = (p) => Number(p.income_daily) * incomeMult(p.company_id);
+function dailyIncome() { return G.projects.filter(isFinished).reduce((s, p) => s + projIncome(p), 0); }
+const tickHours = () => Math.min((Date.now() - new Date(G.profile.last_tick_at).getTime()) / 36e5, 24);
 function pendingIncome() {
-  const now = Date.now();
-  const hrs = Math.min((now - new Date(G.profile.last_tick_at).getTime()) / 36e5, 24);
+  const now = Date.now(), hrs = tickHours();
   return G.projects.filter(isFinished).reduce((s, p) => {
     const since = (now - new Date(p.finish_at).getTime()) / 36e5;
-    return s + Number(p.income_daily) / 24 * Math.max(0, Math.min(hrs, since));
+    return s + projIncome(p) / 24 * Math.max(0, Math.min(hrs, since));
   }, 0);
+}
+const pendingCosts = () => dailyCosts() / 24 * tickHours();
+const pct = (v, d = 1) => (v >= 0 ? '+' : '−') + '%' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d }).format(Math.abs(v) * 100);
+const shortMoney = (v) => (v >= 1e6 ? nf1.format(v / 1e6) + 'Mn' : nf0.format(v / 1e3) + 'B');
+function parseNum(s) {
+  const t = String(s || '').trim().replace(/\s/g, '');
+  if (!t) return NaN;
+  /* 1.250.000 ve 12,5 gibi Türkçe yazımları da kabul et */
+  return Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
 }
 
 /* ---------------- Üst panel ---------------- */
@@ -567,7 +640,11 @@ function renderHud() {
   $('#hudName').textContent = p.username;
   $('#hudLevel').textContent = 'Seviye ' + p.level;
   $('#hudBalance').textContent = full(G.wallet);
-  $('#hudIncome').textContent = 'Günlük gelir: ' + money(dailyIncome()) + ' · ' + G.companies.length + ' şirket';
+  const cost = dailyCosts();
+  $('#hudIncome').textContent = 'Günlük gelir: ' + money(dailyIncome()) + (cost >= 1 ? ' · gider ' + money(cost) : '') + ' · ' + G.companies.length + ' şirket';
+  const qs = G.quests;
+  const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)));
+  $('#homeDot').classList.toggle('hidden', !claimable);
   const lo = xpFor(p.level), hi = xpFor(p.level + 1);
   const pct = p.level >= 50 ? 100 : Math.max(0, Math.min(100, ((p.xp - lo) / (hi - lo)) * 100));
   $('#hudXp').style.width = pct + '%';
@@ -596,8 +673,10 @@ function banners() {
   if (G.config && G.config.maintenance) out.push(`<div class="banner warn">🛠️ Oyun bakımda: ${esc(G.config.maintenance_message || 'Kısa süre sonra geri döneceğiz.')} Bu sırada para işlemi yapılamaz.</div>`);
   if (G.config && G.config.announcement_active && G.config.announcement) out.push(`<div class="banner info">📣 ${esc(G.config.announcement)}</div>`);
   for (const ev of G.events) out.push(`<div class="banner event">🎉 <b>${esc(ev.title)}</b>${ev.description ? ' · ' + esc(ev.description) : ''}</div>`);
+  if (G.loans.some((l) => l.status === 'overdue')) out.push(`<div class="banner red">⚠️ Gecikmiş kredi taksitin var. Her gün taksitin %${esc(nf1.format(Number(G.econ.loan_late_fee || 0) * 100))}'i kadar ceza ekleniyor. Kasanda para varken geliri topla, taksit otomatik ödensin.</div>`);
   return out.join('');
 }
+$('#profileBtn').addEventListener('click', () => setTab('profile'));
 
 /* ---------------- Sekmeler ---------------- */
 function setTab(t) {
@@ -613,7 +692,7 @@ function render(arg) {
   const navTab = G.tab === 'company' ? 'companies' : G.tab;
   $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
   const v = $('#view');
-  const fn = { home: viewHome, companies: viewCompanies, company: viewCompany, land: viewLand, rank: viewRank, profile: viewProfile }[G.tab];
+  const fn = { home: viewHome, companies: viewCompanies, company: viewCompany, land: viewLand, finance: viewFinance, rank: viewRank, profile: viewProfile }[G.tab];
   Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
 }
 
@@ -624,14 +703,17 @@ function viewHome(v) {
   const hasProject = G.projects.length > 0;
   const collected = Number(G.profile.xp) > 0 && G.projects.some(isFinished);
   const building = G.projects.filter((p) => !isFinished(p));
-  const pend = pendingIncome();
-  const collectCard = hasProject ? `<div class="card collect">
+  const pend = pendingIncome(), pc = pendingCosts();
+  const hasCosts = dailyCosts() > 0;
+  const collectCard = hasProject || hasCosts ? `<div class="card collect">
       <div class="row"><div class="grow"><div class="muted small">Toplanmayı bekleyen gelir</div><div class="amt" id="pendAmt">${esc(full(pend))}</div>
+        <div class="red small ${hasCosts ? '' : 'hidden'}" id="pendCost">Maaş ve bakım gideri: −${esc(full(pc))}</div>
         <div class="muted small">Gelir en fazla 24 saat birikir. Her gün uğramayı unutma.</div></div></div>
-      <button class="btn green block" id="collectBtn" style="margin-top:12px" ${pend < 1 ? 'disabled' : ''}>Geliri topla</button>
+      <button class="btn green block" id="collectBtn" style="margin-top:12px" ${pend < 1 && pc < 1 ? 'disabled' : ''}>Geliri topla</button>
     </div>` : '';
   v.innerHTML = `
     ${banners()}
+    ${dailyHtml()}
     ${!(hasCompany && hasLand && hasProject) ? `<div class="card"><h3>İlk adımlar</h3><ol class="steps">
         <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>Konut sektöründe bir şirket kur (${esc(money(G.econ.company_fee))})</li>
         <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından ucuz bir konut arsası al</li>
@@ -639,6 +721,7 @@ function viewHome(v) {
         <li class="${collected ? 'done' : ''}"><b>${collected ? '✓' : '4'}</b>İnşaat bitince geliri topla, seviye atla</li></ol>
       <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Yatırım yap'}</button></div>` : ''}
     ${collectCard}
+    <div class="card"><h3 style="margin-bottom:0">🎯 Görevler</h3>${questHtml()}</div>
     <div class="card"><h3>Süren inşaatlar</h3>
       ${building.length ? `<div class="list">${building.map(projItem).join('')}</div>` : '<div class="empty">Şu an süren inşaat yok.</div>'}
     </div>
@@ -650,6 +733,9 @@ function viewHome(v) {
     </div>${G.market.crisis_level > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(G.market.crisis_level)}/3</div>` : ''}</div>`;
   const cb = $('#collectBtn');
   if (cb) cb.addEventListener('click', collect);
+  const db = $('#dailyBtn');
+  if (db) db.addEventListener('click', claimDaily);
+  $$('[data-quest]', v).forEach((b) => b.addEventListener('click', () => claimQuest(b)));
   const ns = $('#nextStep');
   if (ns) ns.addEventListener('click', () => {
     if (!hasCompany) return createCompanySheet('housing');
@@ -657,6 +743,59 @@ function viewHome(v) {
     const c = G.companies.find((x) => !x.is_holding);
     investSheet(c);
   });
+}
+function dailyHtml() {
+  const d = G.quests && G.quests.daily;
+  if (!d) return '';
+  const base = Number(d.base), st = Number(d.streak);
+  const days = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+    const done = d.claimed_today ? n <= st : n < st;
+    const today = !d.claimed_today && n === st;
+    return `<div class="${done ? 'done' : ''} ${today ? 'today' : ''}">${done ? '✓' : n + '. gün'}<b>${esc(shortMoney(base * n))}</b></div>`;
+  }).join('');
+  return `<div class="card daily"><h3 style="margin-bottom:4px">🎁 Günlük ödül</h3>
+    <div class="muted small">${d.claimed_today ? `Bugünkü ödülünü aldın. Yarın gel, ${esc(st % 7 + 1)}. gün ödülü seni bekliyor.` : 'Her gün gel, ödülün büyüsün. Bir gün kaçırırsan seri 1. güne döner.'}</div>
+    <div class="days">${days}</div>
+    ${d.claimed_today ? '' : `<button class="btn primary block" id="dailyBtn">Ödülü al: ${esc(full(d.amount))} + ${esc(10 * st)} XP</button>`}</div>`;
+}
+function questHtml() {
+  const list = (G.quests && G.quests.quests) || [];
+  if (!list.length) return '<div class="empty">Görevler yüklenemedi. Sayfayı yenile.</div>';
+  return [['daily', 'GÜNLÜK'], ['weekly', 'HAFTALIK'], ['special', 'ÖZEL']].map(([k, t]) => {
+    const qs = list.filter((x) => x.period === k);
+    if (!qs.length) return '';
+    const ends = qs[0].ends_at ? 'yenilenme: ' + dur(new Date(qs[0].ends_at) - Date.now()) : '';
+    return `<div class="qsec"><span>${t}</span><span>${esc(ends)}</span></div>` + qs.map(questItem).join('');
+  }).join('');
+}
+function questItem(x) {
+  const tgt = Number(x.target), pr = Math.min(Number(x.progress), tgt);
+  const ready = pr >= tgt && !x.claimed;
+  const fmt = (v) => (tgt >= 10000 ? money(v) : nf0.format(v));
+  const reward = (Number(x.reward_cash) > 0 ? '+' + money(x.reward_cash) + ' · ' : '') + '+' + x.reward_xp + ' XP';
+  return `<div class="quest ${x.claimed ? 'done' : ''}"><div class="grow"><div class="qt">${esc(x.title_tr)}</div>
+    <div class="muted small">${x.claimed ? 'Ödül alındı' : esc(fmt(pr) + ' / ' + fmt(tgt))} · <span class="${x.claimed ? '' : 'green'}">${esc(reward)}</span></div>
+    ${x.claimed ? '' : `<div class="prog"><i style="width:${Math.max(3, (pr / tgt) * 100)}%"></i></div>`}</div>
+    ${ready ? `<button class="btn sm primary" data-quest="${esc(x.id)}">Ödülü al</button>` : x.claimed ? '<span class="chip green">✓</span>' : ''}</div>`;
+}
+async function claimDaily() {
+  const b = $('#dailyBtn');
+  if (b) b.disabled = true;
+  try {
+    const r = await call('claim_daily_bonus');
+    await loadAll();
+    render();
+    toast(`${r.streak}. gün ödülü: +${full(r.amount)} ve +${r.xp} XP`, 'ok');
+  } catch (err) { toast(errText(err), 'err'); if (b) b.disabled = false; }
+}
+async function claimQuest(b) {
+  b.disabled = true;
+  try {
+    const r = await call('claim_quest', { p_quest: b.dataset.quest });
+    await loadAll();
+    render();
+    toast('Görev tamamlandı: ' + (Number(r.cash) > 0 ? '+' + full(r.cash) + ' ve ' : '') + '+' + r.xp + ' XP', 'ok');
+  } catch (err) { toast(errText(err), 'err'); b.disabled = false; }
 }
 function projItem(p) {
   const a = assetOf(p.asset_id), c = companyOf(p.company_id);
@@ -666,7 +805,7 @@ function projItem(p) {
   const pct = fin ? 100 : Math.max(2, Math.min(100, ((Date.now() - new Date(p.started_at)) / total) * 100));
   return `<div class="item"><div class="ico">${SECTOR_ICON[a.sector] || '🏗️'}</div><div class="grow">
     <div class="t">${esc(a.name_tr || p.asset_id)}</div>
-    <div class="s">${esc(c.name || '')}${lp ? ' · ' + esc(lp.city) : ''} · ${esc(money(p.income_daily))}/gün</div>
+    <div class="s">${esc(c.name || '')}${lp ? ' · ' + esc(lp.city) : ''} · ${esc(money(projIncome(p)))}/gün</div>
     ${fin ? `<div class="s green">Çalışıyor</div>` : `<div class="prog"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pct}%"></i></div>
       <div class="s" data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</div>`}
   </div></div>`;
@@ -678,7 +817,9 @@ async function collect() {
     const net = Number(await call('claim_offline_progress'));
     await loadAll();
     render();
-    toast(net > 0 ? `+${full(net)} gelir toplandı` : 'Toplanacak gelir yok', net > 0 ? 'ok' : '');
+    if (net >= 1) toast(`Giderler düşüldü, net +${full(net)} kasana eklendi`, 'ok');
+    else if (net <= -1) toast(`Gelir giderleri karşılamadı: net ${full(net)}`, 'err');
+    else toast('Toplanacak gelir yok');
   } catch (err) {
     toast(errText(err), 'err');
     if (btn) btn.disabled = false;
@@ -687,7 +828,7 @@ async function collect() {
 
 /* ---------- Şirketler ---------- */
 function companyIncome(c) {
-  return G.projects.filter((p) => p.company_id === c.id && isFinished(p)).reduce((s, p) => s + Number(p.income_daily), 0);
+  return G.projects.filter((p) => p.company_id === c.id && isFinished(p)).reduce((s, p) => s + projIncome(p), 0);
 }
 function viewCompanies(v) {
   const list = G.companies;
@@ -755,17 +896,103 @@ function viewCompany(v, id) {
     <div class="card"><div class="row"><div class="ico">${SECTOR_ICON[c.sector] || '🏢'}</div><div class="grow"><h2>${esc(c.name)}</h2>
       <div class="muted">${esc(sectorName(c.sector))} · kuruluş ${esc(dt(c.created_at))}</div></div></div>
       ${c.is_holding ? '' : `<div class="grid2" style="margin-top:12px"><div class="stat"><div class="k">Proje</div><div class="v">${esc(projects.length)}</div></div>
-        <div class="stat"><div class="k">Günlük gelir</div><div class="v">${esc(money(companyIncome(c)))}</div></div></div>
+        <div class="stat"><div class="k">Günlük gelir</div><div class="v green">${esc(money(companyIncome(c)))}</div></div>
+        <div class="stat"><div class="k">Gelir artışı</div><div class="v">${esc(pct(incomeMult(c.id) - 1, 0))}</div></div>
+        <div class="stat"><div class="k">İnşaat süresi</div><div class="v">${buildRed(c.id) > 0 ? esc(pct(-buildRed(c.id), 0)) : 'Normal'}</div></div>
+        <div class="stat"><div class="k">Günlük gider</div><div class="v red">${esc(money(dailyCosts(c.id)))}</div></div>
+        <div class="stat"><div class="k">Personel</div><div class="v">${esc(staffOf(c.id).length)} kişi</div></div></div>
         <button class="btn primary block" id="invest" style="margin-top:12px">Yatırım yap</button>`}</div>
     ${c.is_holding ? `<div class="card"><h3>İştirakler</h3>${subs.length ? `<div class="list">${subs.map((s) => `<div class="item tap" data-co="${esc(s.id)}"><div class="ico">${SECTOR_ICON[s.sector] || '🏢'}</div><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(sectorName(s.sector))} · ${esc(money(companyIncome(s)))}/gün</div></div></div>`).join('')}</div>`
       : '<div class="empty">Henüz iştirak yok. Şirket kurarken bu holdingi seçerek bağlayabilirsin.</div>'}</div>`
-      : `<div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>`}`;
+      : `<div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>
+        ${staffCard(c)}${machineCard(c)}`}`;
   $('#back').addEventListener('click', () => setTab('companies'));
   const inv = $('#invest');
   if (inv) inv.addEventListener('click', () => investSheet(c));
+  $$('[data-hire]', v).forEach((b) => b.addEventListener('click', () => staffSheet(c, roleOf(b.dataset.hire), true)));
+  $$('[data-fire]', v).forEach((b) => b.addEventListener('click', () => staffSheet(c, roleOf(b.dataset.fire), false)));
+  $$('[data-mbuy]', v).forEach((b) => b.addEventListener('click', () => machineBuySheet(c, machineOf(b.dataset.mbuy))));
+  $$('[data-msell]', v).forEach((b) => b.addEventListener('click', () => machineSellSheet(c, G.vehicles.find((x) => x.id === b.dataset.msell))));
   $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { render(el.dataset.co); window.scrollTo(0, 0); }));
 }
 
+function staffCard(c) {
+  const lvl = G.profile.level;
+  const rows = G.roles.map((r) => {
+    const n = staffOf(c.id, r.id).length;
+    const locked = lvl < r.unlock_level;
+    return `<div class="role"><div class="ico">${ROLE_ICON[r.id] || '👤'}</div><div class="grow"><div style="font-weight:750">${esc(r.name_tr)} <span class="dim small">en fazla ${esc(r.max_per_company)}</span></div>
+      <div class="muted small">${esc(r.description_tr)} · ${esc(money(r.salary_monthly))}/ay</div></div>
+      ${locked ? `<span class="chip">Seviye ${esc(r.unlock_level)}</span>` : `<div class="stepper">
+        <button class="btn" data-fire="${esc(r.id)}" ${n ? '' : 'disabled'} aria-label="${esc(r.name_tr)} işten çıkar">−</button><span>${esc(n)}</span>
+        <button class="btn primary" data-hire="${esc(r.id)}" ${n < r.max_per_company ? '' : 'disabled'} aria-label="${esc(r.name_tr)} işe al">+</button></div>`}</div>`;
+  }).join('');
+  return `<div class="card"><h3 style="margin-bottom:2px">👥 Personel</h3>
+    <div class="muted small">Maaşlar gelir toplanırken saat saat kasadan düşülür. Kasada para kalmazsa tüm personel işten ayrılır.</div>${rows}</div>`;
+}
+function staffSheet(c, r, hire) {
+  const n = staffOf(c.id, r.id).length;
+  const max = hire ? Math.min(20, r.max_per_company - n) : n;
+  sheet({
+    title: (hire ? 'İşe al: ' : 'İşten çıkar: ') + r.name_tr, submit: hire ? 'İşe al' : 'İşten çıkar', danger: !hire,
+    body: `<label>Kişi sayısı (1-${esc(max)})<input name="count" type="text" inputmode="numeric" value="1" autocomplete="off"></label>
+      <div class="kv"><span>${hire ? 'İşe alım ücreti (1 aylık maaş)' : 'Tazminat (1 aylık maaş)'}</span><span id="sFee">—</span>
+        <span>Kişi başı maaş</span><span>${esc(full(r.salary_monthly))}/ay</span>
+        <span>Etkisi</span><span>${esc(r.description_tr)}</span>
+        <span>Şu an bu şirkette</span><span>${esc(n)} kişi</span></div>`,
+    onOpen: (form) => {
+      const upd = () => { const k = Math.round(parseNum(form.count.value)); $('#sFee', form).textContent = k >= 1 && k <= max ? full(r.salary_monthly * k) : '—'; };
+      form.count.addEventListener('input', upd);
+      upd();
+    },
+    onSubmit: async (vals) => {
+      const k = parseNum(vals.count);
+      if (!Number.isInteger(k) || k < 1 || k > max) throw new Error(`1 ile ${max} arasında bir sayı yaz`);
+      await call(hire ? 'hire_employee' : 'fire_employee', { p_company: c.id, p_role: r.id, p_count: k });
+      await loadAll();
+      return k;
+    }
+  }).then((k) => {
+    if (!k) return;
+    toast(hire ? `${k} ${r.name_tr.toLocaleLowerCase('tr')} işe alındı` : `${k} ${r.name_tr.toLocaleLowerCase('tr')} işten çıkarıldı`, 'ok');
+    G.tab = 'company'; render(c.id);
+  });
+}
+function machineCard(c) {
+  const lvl = G.profile.level;
+  const rows = G.machines.map((m) => {
+    const own = G.vehicles.find((x) => x.company_id === c.id && x.type === m.id);
+    const locked = lvl < m.unlock_level;
+    const poor = G.wallet < Number(m.price);
+    return `<div class="role"><div class="ico">${MACHINE_ICON[m.id] || '🚛'}</div><div class="grow"><div style="font-weight:750">${esc(m.name_tr)}${own ? ' <span class="chip green">Sende</span>' : ''}</div>
+      <div class="muted small">${esc(m.description_tr)} · bakım ${esc(money(Number(m.price) * Number(m.upkeep_daily_rate)))}/gün</div></div>
+      ${own ? `<button class="btn sm danger" data-msell="${esc(own.id)}">Sat</button>`
+        : locked ? `<span class="chip">Seviye ${esc(m.unlock_level)}</span>`
+        : `<button class="btn sm ${poor ? '' : 'primary'}" data-mbuy="${esc(m.id)}" ${poor ? 'disabled' : ''}>${esc(money(m.price))}</button>`}</div>`;
+  }).join('');
+  return `<div class="card"><h3 style="margin-bottom:2px">🚜 İş makineleri</h3>
+    <div class="muted small">Her şirkete her makineden bir tane alınır. Mühendislerle birlikte inşaat süresi en fazla %60 kısalır.</div>${rows}</div>`;
+}
+function machineBuySheet(c, m) {
+  sheet({
+    title: m.name_tr + ' satın al', submit: 'Satın al',
+    body: `<div class="kv"><span>Şirket</span><span>${esc(c.name)}</span><span>Fiyat</span><span>${esc(full(m.price))}</span>
+      <span>Etkisi</span><span>${esc(m.description_tr)}</span><span>Günlük bakım</span><span>${esc(full(Number(m.price) * Number(m.upkeep_daily_rate)))}</span>
+      <span>Kalan bakiye</span><span>${esc(full(G.wallet - m.price))}</span></div>
+      <p class="muted small" style="margin:0">Etkisi bundan sonra başlatacağın inşaatlarda geçerli olur. İstediğin zaman fiyatının %60'ına satabilirsin.</p>`,
+    onSubmit: async () => { await call('buy_machine', { p_company: c.id, p_type: m.id }); await loadAll(); return true; }
+  }).then((ok) => { if (ok) { toast(m.name_tr + ' şantiyede!', 'ok'); G.tab = 'company'; render(c.id); } });
+}
+function machineSellSheet(c, veh) {
+  const m = machineOf(veh.type), pay = Number(veh.value) * 0.6;
+  sheet({
+    title: m.name_tr + ' sat', submit: 'Sat', danger: true,
+    body: `<p style="margin:0">${esc(c.name)} şirketindeki ${esc(m.name_tr.toLocaleLowerCase('tr'))} <b>${esc(full(pay))}</b> karşılığında satılsın mı?</p>
+      <p class="muted small" style="margin:0">Satış fiyatı alış fiyatının %60'ıdır. Süren inşaatlar etkilenmez.</p>`,
+    onSubmit: async () => { await call('sell_machine', { p_vehicle: veh.id }); await loadAll(); return true; }
+  }).then((ok) => { if (ok) { toast(m.name_tr + ' satıldı', 'ok'); G.tab = 'company'; render(c.id); } });
+}
+const buildMins = (c, a) => a.build_minutes * (1 - buildRed(c.id));
 function landNeed(a) {
   if (!a.land_zones) return 'Arsa gerekmez';
   return a.land_zones.map((z) => ZONING[z] || z).join(' veya ') + ' arsası, en az ' + nf0.format(a.min_area_m2) + ' m²';
@@ -780,7 +1007,7 @@ function investSheet(c) {
   const assets = G.catalog.filter((a) => a.sector === c.sector);
   const body = `<p class="muted small" style="margin:0">${esc(c.name)} · ${esc(sectorName(c.sector))} · bakiye ${esc(full(G.wallet))}</p>` + assets.map((a) => {
     const cost = a.base_cost * G.market.construction_index;
-    const inc = a.base_income_daily * G.market.land_index;
+    const inc = a.base_income_daily * G.market.land_index * incomeMult(c.id);
     const locked = lvl < a.unlock_level;
     const poor = G.wallet < cost;
     return `<div class="asset ${locked ? 'locked' : ''}"><div class="row"><div class="grow"><div style="font-weight:800">${esc(a.name_tr)}</div>
@@ -788,7 +1015,7 @@ function investSheet(c) {
       <div class="grid3"><div><div class="k">Maliyet</div><div class="v">${esc(money(cost))}</div></div>
         <div><div class="k">Günlük gelir</div><div class="v green">${esc(money(inc))}</div></div>
         <div><div class="k">Geri dönüş</div><div class="v">${esc(Math.round(cost / inc))} gün</div></div></div>
-      <div class="row"><span class="muted small grow">İnşaat: ${esc(minsText(a.build_minutes))} · risk %${esc(Math.round(a.risk * 100))}</span>
+      <div class="row"><span class="muted small grow">İnşaat: ${esc(minsText(buildMins(c, a)))}${buildRed(c.id) > 0 ? ' <s class="dim">' + esc(minsText(a.build_minutes)) + '</s>' : ''} · risk %${esc(Math.round(a.risk * 100))}</span>
         <button type="button" class="btn sm ${locked || poor ? '' : 'primary'}" data-asset="${esc(a.id)}" ${locked || poor ? 'disabled' : ''}>${locked ? 'Kilitli' : poor ? 'Bakiye yetmez' : 'Seç'}</button></div></div>`;
   }).join('');
   sheet({
@@ -823,8 +1050,8 @@ function confirmProject(c, a, lp, cost) {
     title: 'Projeyi başlat', submit: 'Başlat',
     body: `<div class="kv"><span>Yatırım</span><span>${esc(a.name_tr)}</span><span>Şirket</span><span>${esc(c.name)}</span>
       <span>Arsa</span><span>${lp ? esc(lp.city + ' / ' + (lp.district || '')) : 'Gerekmez'}</span>
-      <span>Maliyet</span><span>${esc(full(cost))}</span><span>İnşaat süresi</span><span>${esc(minsText(a.build_minutes))}</span>
-      <span>Günlük gelir</span><span class="green">${esc(full(a.base_income_daily * G.market.land_index))}</span>
+      <span>Maliyet</span><span>${esc(full(cost))}</span><span>İnşaat süresi</span><span>${esc(minsText(buildMins(c, a)))}</span>
+      <span>Günlük gelir</span><span class="green">${esc(full(a.base_income_daily * G.market.land_index * incomeMult(c.id)))}</span>
       <span>Kalan bakiye</span><span>${esc(full(G.wallet - cost))}</span></div>`,
     onSubmit: async () => {
       await call('start_project', { p_company: c.id, p_asset: a.id, p_parcel: lp ? lp.id : null });
@@ -900,6 +1127,196 @@ function landMine() {
   }));
 }
 
+/* ---------- Finans: borsa ve kredi ---------- */
+async function viewFinance(v) {
+  v.innerHTML = `${banners()}<div class="tabs"><button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button>
+    <button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button></div>
+    <div id="finBody" class="stack"><div class="empty">Yükleniyor…</div></div>`;
+  $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; viewFinance(v); }));
+  return G.finTab === 'loan' ? viewLoans() : viewMarket();
+}
+const priceText = (p) => nf2.format(Number(p)) + ' ₺';
+const unitDecimals = (unit) => (unit === 'lot' ? 0 : 2);
+function spark(pts, up, big = false) {
+  const w = big ? 320 : 76, h = big ? 96 : 30;
+  if (!pts || pts.length < 2) return `<svg class="spark${big ? ' big' : ''}" viewBox="0 0 ${w} ${h}" aria-hidden="true"></svg>`;
+  const lo = Math.min(...pts), hi = Math.max(...pts), r = hi - lo || 1;
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * w, h - 3 - ((p - lo) / r) * (h - 6)]);
+  const line = xy.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ');
+  const col = up ? '#2bd47d' : '#ff6b6b';
+  return `<svg class="spark${big ? ' big' : ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    ${big ? `<polygon points="0,${h} ${line} ${w},${h}" fill="${col}" opacity=".12"/>` : ''}
+    <polyline points="${line}" fill="none" stroke="${col}" stroke-width="${big ? 2 : 1.6}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const change24 = (i) => (i.price_24h ? Number(i.price) / Number(i.price_24h) - 1 : null);
+const seriesOf = (i) => [...(G.hist[i.symbol] || []), Number(i.price)];
+async function viewMarket() {
+  const since = new Date(Date.now() - 48 * 36e5).toISOString();
+  const [m, hist] = await Promise.all([
+    call('get_market'),
+    q(sb.from('price_history').select('symbol,at,price').gte('at', since).order('at').limit(2000))
+  ]);
+  if (G.tab !== 'finance' || G.finTab !== 'market') return;
+  G.mk = m;
+  G.hist = {};
+  for (const h of hist) (G.hist[h.symbol] = G.hist[h.symbol] || []).push(Number(h.price));
+  const items = m.items || [];
+  const held = items.filter((i) => Number(i.qty) > 0);
+  const value = held.reduce((s, i) => s + Number(i.qty) * Number(i.price), 0);
+  const cost = held.reduce((s, i) => s + Number(i.qty) * Number(i.avg_cost), 0);
+  const pl = value - cost;
+  const lvl = G.profile.level;
+  $('#finBody').innerHTML = `<div class="card"><div class="row"><div class="grow"><div class="muted small">Portföy değeri</div>
+      <div style="font-size:22px;font-weight:850">${esc(full(value))}</div></div>
+      ${held.length ? `<div style="text-align:right"><div class="muted small">Kâr / zarar</div><div class="${pl >= 0 ? 'green' : 'red'}" style="font-weight:800">${pl >= 0 ? '+' : ''}${esc(money(pl))}</div>
+        <div class="small ${pl >= 0 ? 'green' : 'red'}">${cost ? esc(pct(pl / cost, 2)) : ''}</div></div>` : ''}</div>
+      ${held.length ? '' : '<div class="muted small" style="margin-top:6px">Henüz yatırımın yok. Aşağıdan bir araç seçip alım yapabilirsin.</div>'}</div>
+    <p class="muted small" style="margin:0">Fiyatlar her saat güncellenir. Şirket hisseleri ve fonlar oyun içi hayalidir, gerçek piyasayla ilgisi yoktur. Her alım ve satışta %${esc(nf2.format(Number(m.fee) * 100))} işlem ücreti alınır.</p>
+    <div class="list">${items.map((i) => {
+      const ch = change24(i), locked = lvl < i.unlock_level;
+      return `<div class="item tap" data-sym="${esc(i.symbol)}"><div class="ico">${KIND_ICON[i.kind] || '📈'}</div>
+        <div class="grow"><div class="t">${esc(i.name)}</div><div class="s">${esc(priceText(i.price))} / ${esc(i.unit)}</div>
+          ${Number(i.qty) > 0 ? `<div class="s acc" style="color:var(--acc2)">Sende ${esc(nfq.format(i.qty))} ${esc(i.unit)}</div>` : ''}</div>
+        ${locked ? `<span class="chip">Seviye ${esc(i.unlock_level)}</span>` : `<div style="text-align:right">${spark(seriesOf(i), ch === null || ch >= 0)}
+          <div class="chg ${ch === null || ch >= 0 ? 'green' : 'red'}">${ch === null ? '—' : esc(pct(ch, 2))}</div></div>`}</div>`;
+    }).join('')}</div>`;
+  $$('[data-sym]').forEach((el) => el.addEventListener('click', () => tradeSheet(items.find((x) => x.symbol === el.dataset.sym))));
+}
+function tradeSheet(i) {
+  if (G.profile.level < i.unlock_level) return toast(`${i.name} ${i.unlock_level}. seviyede açılır`, 'err');
+  const fee = Number(G.mk.fee), price = Number(i.price), held = Number(i.qty || 0), dec = unitDecimals(i.unit);
+  const ch = change24(i), avg = Number(i.avg_cost || 0);
+  const floorTo = (x) => Math.floor(x * 10 ** dec) / 10 ** dec;
+  sheet({
+    title: i.name, submit: 'Satın al',
+    body: `<div><div style="font-size:24px;font-weight:850">${esc(priceText(price))} <span class="muted small">/ ${esc(i.unit)}</span></div>
+        <div class="small ${ch === null || ch >= 0 ? 'green' : 'red'}">${ch === null ? '' : 'Son 24 saat: ' + esc(pct(ch, 2))}</div></div>
+      ${spark(seriesOf(i), ch === null || ch >= 0, true)}
+      <div class="dim small" style="margin-top:-6px">Son 48 saat</div>
+      ${held ? `<div class="kv"><span>Elindeki</span><span>${esc(nfq.format(held))} ${esc(i.unit)}</span><span>Ortalama maliyet</span><span>${esc(priceText(avg))}</span>
+        <span>Güncel değer</span><span>${esc(full(held * price))}</span><span>Kâr / zarar</span><span class="${price >= avg ? 'green' : 'red'}">${price >= avg ? '+' : ''}${esc(full(held * (price - avg)))}</span></div>` : ''}
+      <div class="seg inline" id="sideSeg"><button type="button" data-side="buy" class="on">Alış</button><button type="button" data-side="sell" ${held ? '' : 'disabled'}>Satış</button></div>
+      <input type="hidden" name="side" value="buy">
+      <label>Miktar (${esc(i.unit)})<input name="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
+        <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Tümü</button></div>
+      <div class="kv"><span>Tutar</span><span id="tGross">0 ₺</span><span>İşlem ücreti</span><span id="tFee">0 ₺</span>
+        <span id="tLbl">Ödenecek</span><span id="tNet">0 ₺</span><span>İşlem sonrası kasa</span><span id="tAfter">${esc(full(G.wallet))}</span></div>`,
+    onOpen: (form) => {
+      const submit = $('button[type=submit]', form);
+      const upd = () => {
+        const sell = form.side.value === 'sell';
+        const qv = parseNum(form.qty.value), g = qv > 0 ? qv * price : 0, f = g * fee, net = sell ? g - f : g + f;
+        $('#tGross', form).textContent = full(g);
+        $('#tFee', form).textContent = full(f);
+        $('#tLbl', form).textContent = sell ? 'Kasana girecek' : 'Ödenecek';
+        $('#tNet', form).textContent = full(net);
+        $('#tAfter', form).textContent = full(G.wallet + (sell ? net : -net));
+        submit.textContent = sell ? 'Sat' : 'Satın al';
+        submit.className = 'btn ' + (sell ? 'danger' : 'primary');
+      };
+      $$('#sideSeg button', form).forEach((b) => b.addEventListener('click', () => {
+        if (b.disabled) return;
+        form.side.value = b.dataset.side;
+        $$('#sideSeg button', form).forEach((x) => x.classList.toggle('on', x === b));
+        form.qty.value = '';
+        upd();
+      }));
+      $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => {
+        const f = Number(b.dataset.f);
+        const qv = form.side.value === 'sell' ? (f === 1 ? held : floorTo(held * f)) : floorTo((Math.max(0, G.wallet) * f) / (price * (1 + fee)));
+        form.qty.value = String(qv).replace('.', ',');
+        upd();
+      }));
+      form.qty.addEventListener('input', upd);
+      upd();
+    },
+    onSubmit: async (vals) => {
+      const qv = parseNum(vals.qty), sell = vals.side === 'sell';
+      if (!(qv > 0)) throw new Error('Geçerli bir miktar yaz');
+      if (!sell && qv * price < 1000) throw new Error("En az 1.000 ₺'lik alım yapabilirsin");
+      if (sell && qv > held + 1e-6) throw new Error('Elindeki miktardan fazlasını satamazsın');
+      const r = await call('trade', { p_symbol: i.symbol, p_side: sell ? 'sell' : 'buy', p_qty: sell ? Math.min(qv, held) : qv });
+      await loadAll();
+      return { sell, qty: Number(r.qty), total: Number(r.total) };
+    }
+  }).then((r) => {
+    if (!r) return;
+    toast(`${nfq.format(r.qty)} ${i.unit} ${i.name} ${r.sell ? 'satıldı: +' : 'alındı: −'}${full(r.total)}`, 'ok');
+    render();
+  });
+}
+async function viewLoans() {
+  const o = await call('loan_offer');
+  if (G.tab !== 'finance' || G.finTab !== 'loan') return;
+  const rate = Number(o.daily_rate), late = Number(o.late_fee);
+  const cannot = o.overdue ? 'Gecikmiş kredin varken yeni kredi çekemezsin.' : Number(o.active_count) >= 3 ? 'En fazla 3 aktif kredin olabilir.' : Number(o.limit) < 100000 ? 'Kredi limitin şu an yeterli değil. Seviye atlayınca ve servetin büyüdükçe artar.' : '';
+  $('#finBody').innerHTML = `<div class="card"><h3>Banka kredisi</h3>
+      <div class="grid2"><div class="stat"><div class="k">Kredi limitin</div><div class="v">${esc(money(o.limit))}</div></div>
+        <div class="stat"><div class="k">Günlük faiz</div><div class="v">%${esc(nf2.format(rate * 100))}</div></div></div>
+      ${cannot ? `<div class="banner warn" style="margin-top:10px">${esc(cannot)}</div>` : ''}
+      <button class="btn primary block" id="newLoan" style="margin-top:12px" ${cannot ? 'disabled' : ''}>Kredi çek</button>
+      <p class="muted small" style="margin:10px 0 0">Limit seviyene ve net servetine göre belirlenir. Taksitler her gün, geliri topladığında kasandan otomatik ödenir.
+        Kasada para yoksa kredi gecikmeye düşer ve her gün taksitin %${esc(nf1.format(late * 100))}'i kadar ceza eklenir. Krediyi istediğin zaman erken kapatıp kalan faizin yarısından kurtulabilirsin.</p></div>
+    <div class="card"><h3>Kredilerim</h3>${G.loans.length ? `<div class="list">${G.loans.map((l) => {
+      const od = l.status === 'overdue', paid = Math.max(0, Math.min(100, (1 - Number(l.remaining) / Number(l.total || 1)) * 100));
+      return `<div class="item" style="align-items:flex-start"><div class="ico">🏦</div><div class="grow">
+        <div class="t">${esc(money(l.principal))} · ${esc(l.term_days)} gün</div>
+        <div class="s">Kalan borç <b>${esc(full(l.remaining))}</b> · taksit ${esc(money(l.installment))}/gün</div>
+        <div class="s ${od ? 'red' : ''}">${od ? '⚠️ Gecikmede! Kasana para ekleyip geliri topla.' : 'Sonraki taksit: ' + esc(dt(l.next_payment_at))}</div>
+        <div class="prog"><i style="width:${paid}%;background:var(--green)"></i></div></div>
+        <button class="btn sm" data-repay="${esc(l.id)}">Erken kapat</button></div>`;
+    }).join('')}</div>` : '<div class="empty">Aktif kredin yok.</div>'}</div>`;
+  const nl = $('#newLoan');
+  if (nl) nl.addEventListener('click', () => loanSheet(o));
+  $$('[data-repay]').forEach((b) => b.addEventListener('click', () => repaySheet(G.loans.find((x) => x.id === b.dataset.repay))));
+}
+function loanSheet(o) {
+  const rate = Number(o.daily_rate), lim = Number(o.limit);
+  sheet({
+    title: 'Kredi çek', submit: 'Krediyi çek',
+    body: `<label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
+      <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
+        <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div>
+      <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label>
+      <div class="kv"><span>Kredi limitin</span><span>${esc(full(lim))}</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
+        <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>
+      <p class="muted small" style="margin:0">İlk taksit yarın ödenir. Taksitler geliri topladığında kasandan otomatik düşülür.</p>`,
+    onOpen: (form) => {
+      const upd = () => {
+        const a = parseNum(form.amount.value), d = Number(form.days.value);
+        const ok = a >= 100000 && a <= lim, tot = a * (1 + rate * d);
+        $('#lInt', form).textContent = ok ? full(tot - a) : '—';
+        $('#lTot', form).textContent = ok ? full(tot) : '—';
+        $('#lInst', form).textContent = ok ? full(tot / d) : '—';
+      };
+      $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => { form.amount.value = nf0.format(Math.floor((lim * Number(b.dataset.f)) / 1000) * 1000); upd(); }));
+      form.amount.addEventListener('input', upd);
+      form.days.addEventListener('change', upd);
+      upd();
+    },
+    onSubmit: async (vals) => {
+      const a = Math.round(parseNum(vals.amount));
+      if (!(a >= 100000)) throw new Error('En az 100.000 ₺ kredi çekebilirsin');
+      if (a > lim) throw new Error('Bu tutar kredi limitini aşıyor');
+      const r = await call('take_loan', { p_amount: a, p_days: Number(vals.days) });
+      await loadAll();
+      return r;
+    }
+  }).then((r) => { if (r) { toast(`${full(r.amount)} kredi kasana yattı. Günlük taksit: ${full(r.installment)}`, 'ok'); render(); } });
+}
+function repaySheet(l) {
+  const rem = Number(l.remaining), total = Number(l.total || rem), principal = Number(l.principal);
+  const pay = rem - 0.5 * rem * ((total - principal) / (total || 1));
+  sheet({
+    title: 'Krediyi erken kapat', submit: 'Öde ve kapat',
+    body: `<div class="kv"><span>Kalan borç</span><span>${esc(full(rem))}</span><span>Faiz indirimi</span><span class="green">−${esc(full(rem - pay))}</span>
+      <span>Ödenecek</span><span>${esc(full(pay))}</span><span>Kalan bakiye</span><span class="${G.wallet - pay < 0 ? 'red' : ''}">${esc(full(G.wallet - pay))}</span></div>
+      ${G.wallet < pay ? '<div class="banner warn">Kasandaki para bu krediyi kapatmaya yetmiyor.</div>' : ''}`,
+    onSubmit: async () => { const r = await call('repay_loan', { p_loan: l.id }); await loadAll(); return Number(r); }
+  }).then((r) => { if (r) { toast(`Kredi kapandı: −${full(r)}`, 'ok'); render(); } });
+}
+
 /* ---------- Sıralama ---------- */
 async function viewRank(v) {
   v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="empty">Yükleniyor…</div>`;
@@ -908,7 +1325,7 @@ async function viewRank(v) {
   v.innerHTML = `${banners()}<h2>Sıralama</h2>
     ${me ? `<div class="card me"><div class="row"><div class="grow"><div class="muted small">Senin sıran</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}. / ${esc(me.total)}</div></div>
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
-    <p class="muted small" style="margin:0">Net servet = nakit + projelerin maliyeti + arsaların değeri</p>
+    <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + borsa yatırımları + iş makineleri − kredi borcu</p>
     <div class="list">${rows.map((r, i) => `<div class="item ${r.id === G.uid ? 'me' : 'tap'}" data-pl="${esc(r.id)}" data-name="${esc(r.username)}">
       <div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(r.username)}${r.id === G.uid ? ' (sen)' : ''}</div>
       <div class="s">Seviye ${esc(r.level)}</div></div><div style="font-weight:800">${esc(money(r.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>`;
@@ -945,7 +1362,8 @@ async function viewProfile(v) {
       </div></div>
     <div class="card"><h3>XP nasıl kazanılır?</h3><div class="kv">
       <span>Şirket kurmak</span><span>+100 XP</span><span>Holding kurmak</span><span>+500 XP</span><span>Arsa almak</span><span>+50 XP</span>
-      <span>Proje başlatmak</span><span>her 50 B ₺ için +1</span><span>Gelir toplamak</span><span>her 10 B ₺ için +1</span></div></div>
+      <span>Proje başlatmak</span><span>her 50 B ₺ için +1</span><span>Gelir toplamak</span><span>her 10 B ₺ için +1</span>
+      <span>Günlük ödül</span><span>+10 ile +70 XP</span><span>Görevler</span><span>görevine göre</span></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
       <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button></div>`;
@@ -977,10 +1395,12 @@ function startTicker() {
     $$('[data-left]').forEach((el) => { el.textContent = 'Kalan: ' + dur(new Date(el.dataset.left) - Date.now()); });
     const pa = $('#pendAmt');
     if (pa && G.profile) {
-      const pend = pendingIncome();
+      const pend = pendingIncome(), pc = pendingCosts();
       pa.textContent = full(pend);
+      const pce = $('#pendCost');
+      if (pce) pce.textContent = 'Maaş ve bakım gideri: −' + full(pc);
       const cb = $('#collectBtn');
-      if (cb) cb.disabled = pend < 1;
+      if (cb) cb.disabled = pend < 1 && pc < 1;
     }
     if (finishedNow && (G.tab === 'home' || G.tab === 'company')) render(G.openCompany);
   }, 1000);
@@ -999,7 +1419,8 @@ async function startGame(isNew) {
     splash('Şirketlerin yükleniyor…', 65);
     await loadAll();
     let gained = 0;
-    if (!blocked() && !G.config.maintenance && G.projects.some(isFinished)) {
+    /* Her açılışta hesap kapatılır: gelir, maaş, bakım ve kredi taksitleri */
+    if (!blocked() && !G.config.maintenance && (G.projects.length || G.employees.length || G.vehicles.length || G.loans.length)) {
       splash('Gelirlerin hesaplanıyor…', 85);
       try { gained = Number(await call('claim_offline_progress')); await loadAll(); } catch (_) { /* sessizce geç */ }
     }
@@ -1012,7 +1433,9 @@ async function startGame(isNew) {
     setTab('home');
     startTicker();
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
-    else if (gained > 0) toast(`Sen yokken ${full(gained)} kazandın`, 'ok');
+    else if (gained >= 1) toast(`Sen yokken giderler düşüldükten sonra ${full(gained)} kazandın`, 'ok');
+    else if (gained <= -1) toast(`Sen yokken giderler gelirini aştı: ${full(gained)}`, 'err');
+    if (G.loans.some((l) => l.status === 'overdue')) toast('Gecikmiş kredi taksitin var. Finans sekmesine bak.', 'err');
   } catch (err) {
     showAuth('login', errText(err));
   }
