@@ -45,7 +45,17 @@ jobs:
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/unityhub.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
           sudo apt-get update
           sudo apt-get install -y unityhub xvfb
-          ls -la /opt/unityhub/unityhub
+          echo "Kurulan Hub dosyaları:"
+          dpkg -L unityhub | grep -iE '/unityhub[^/]*$' || true
+          if [ ! -x /opt/unityhub/unityhub ]; then
+            HUB=$(dpkg -L unityhub | grep -iE '/(unityhub|unityhub-bin)$' | while read f; do [ -f "$f" ] && [ -x "$f" ] && echo "$f"; done | head -n1)
+            [ -z "$HUB" ] && HUB=$(command -v unityhub || true)
+            echo "Bulunan Hub: $HUB"
+            if [ -z "$HUB" ]; then echo "::error::Unity Hub kuruldu ama çalıştırılabilir dosyası bulunamadı"; exit 1; fi
+            sudo mkdir -p /opt/unityhub
+            sudo ln -sf "$HUB" /opt/unityhub/unityhub
+          fi
+          ls -la /opt/unityhub/
 
       - name: Unity kur (Android modülüyle)
         uses: buildalon/unity-setup@v2
