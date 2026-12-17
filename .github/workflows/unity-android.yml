@@ -15,7 +15,10 @@ concurrency:
 jobs:
   build:
     name: Android APK derle
-    runs-on: ubuntu-22.04
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 120
     steps:
       - name: Hesap bilgisi kontrolü
@@ -28,34 +31,7 @@ jobs:
             exit 1
           fi
 
-      - name: Disk alanı aç
-        uses: jlumbroso/free-disk-space@v1.3.1
-        with:
-          android: false
-          dotnet: true
-          haskell: true
-          large-packages: false
-
       - uses: actions/checkout@v4
-
-      - name: Unity Hub kur (resmi apt deposu)
-        run: |
-          sudo install -d /etc/apt/keyrings
-          curl -fsSL https://hub.unity3d.com/linux/keys/public | sudo gpg --dearmor -o /etc/apt/keyrings/unityhub.gpg
-          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/unityhub.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
-          sudo apt-get update
-          sudo apt-get install -y unityhub xvfb
-          echo "Kurulan Hub dosyaları:"
-          dpkg -L unityhub | grep -iE '/unityhub[^/]*$' || true
-          if [ ! -x /opt/unityhub/unityhub ]; then
-            HUB=$(dpkg -L unityhub | grep -iE '/(unityhub|unityhub-bin)$' | while read f; do [ -f "$f" ] && [ -x "$f" ] && echo "$f"; done | head -n1)
-            [ -z "$HUB" ] && HUB=$(command -v unityhub || true)
-            echo "Bulunan Hub: $HUB"
-            if [ -z "$HUB" ]; then echo "::error::Unity Hub kuruldu ama çalıştırılabilir dosyası bulunamadı"; exit 1; fi
-            sudo mkdir -p /opt/unityhub
-            sudo ln -sf "$HUB" /opt/unityhub/unityhub
-          fi
-          ls -la /opt/unityhub/
 
       - name: Unity kur (Android modülüyle)
         uses: buildalon/unity-setup@v2
