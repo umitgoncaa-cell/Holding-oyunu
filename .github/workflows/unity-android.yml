@@ -62,6 +62,15 @@ jobs:
           path: build/Android/*.apk
           retention-days: 30
 
+      - name: Unity hatalarını göster
+        if: failure()
+        run: |
+          find . -name "*.log" -size +0 2>/dev/null | while read f; do
+            grep -iE "error|exception|failed|cannot|could not" "$f" | grep -viE "warning|0 error" | head -n 25 | while IFS= read -r line; do
+              echo "::error title=$(basename "$f")::${line:0:400}"
+            done
+          done
+
       - name: Hata kayıtlarını yükle
         if: failure()
         uses: actions/upload-artifact@v4
