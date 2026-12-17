@@ -252,6 +252,9 @@ input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px;padding:0;ba
 .herostats b{font-size:13px}.herostats span{font-size:11px;color:var(--muted)}
 .mapwrap{background:radial-gradient(100% 120% at 50% 0%,#14253f,#0c1525);border:1px solid var(--line);border-radius:16px;padding:8px 6px 10px}
 .trmap{width:100%;height:auto;display:block}
+.maptools{display:flex;gap:8px;margin-bottom:8px}.maptools .btn.on{border-color:var(--acc)}
+.mapwrap.zoomed{overflow:auto;-webkit-overflow-scrolling:touch}.mapwrap.zoomed .trmap{width:260%;max-width:none}
+.maplabels text{fill:#f1f5f6;text-anchor:middle;font-weight:700;pointer-events:none;paint-order:stroke;stroke:#0b1322;stroke-width:1.6px;stroke-linejoin:round}
 .trmap .il{stroke:#0b1322;stroke-width:.8;cursor:pointer;transition:filter .15s}
 .trmap .il.has{opacity:1}
 .trmap .il.locked{opacity:.38;filter:grayscale(.6)}
@@ -739,7 +742,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.7.0'
+  version: '2.7.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2019,10 +2022,32 @@ function landMarket() {
   if (f.view === 'map' && window.TR_MAP) return drawMap(byCity, mine);
   drawList();
 }
+/* İl isimleri: her ilin şeklinin ortasına, şekle sığacak büyüklükte yazılır (Büyüt ile okunur hale gelir) */
+function mapLabels(svg) {
+  if (!svg) return;
+  const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
+  g.setAttribute('class', 'maplabels');
+  svg.appendChild(g);
+  $$('path.il', svg).forEach((el) => {
+    const c = G.cities.find((x) => x.plate === Number(el.dataset.pl));
+    if (!c) return;
+    let bb;
+    try { bb = el.getBBox(); } catch (_) { return; }
+    const size = Math.max(4.5, Math.min(11, bb.width / (c.name.length * 0.62), bb.height * 0.45));
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', (bb.x + bb.width / 2).toFixed(1));
+    t.setAttribute('y', (bb.y + bb.height / 2 + size / 3).toFixed(1));
+    t.setAttribute('font-size', size.toFixed(1));
+    t.textContent = c.name;
+    g.appendChild(t);
+  });
+}
 function drawMap(byCity, mine) {
   const m = window.TR_MAP, f = G.landFilter;
   const box = $('#landView');
-  box.innerHTML = `<div class="mapwrap"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
+  box.innerHTML = `<div class="maptools"><button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>
+      <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İl isimlerini göster' : 'İl isimlerini gizle'}</button></div>
+    <div class="mapwrap${f.zoom ? ' zoomed' : ''}"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
       ${Object.entries(m.paths).map(([pl, d]) => {
         const st = byCity[pl];
         const fill = st ? tierColor(st.min) : '#2a3a58';
@@ -2031,6 +2056,9 @@ function drawMap(byCity, mine) {
       }).join('')}</svg>
       <div class="maplegend">${PRICE_TIERS.map((t, i) => `<i style="background:${t[1]}"></i>${i === 0 || i === PRICE_TIERS.length - 1 ? `<span>${t[2]}</span>` : ''}`).join('')}<span class="dim">· en ucuz ilana göre · <b style="color:var(--acc)">▢</b> arsan var</span></div></div>
     <div id="cityCard"></div>`;
+  $('#mapZoom', box).addEventListener('click', () => { f.zoom = !f.zoom; drawMap(byCity, mine); });
+  $('#mapNames', box).addEventListener('click', () => { f.names = f.names === false; drawMap(byCity, mine); });
+  if (f.names !== false) mapLabels($('.trmap', box));
   $$('.trmap .il', box).forEach((el) => el.addEventListener('click', () => {
     f.plate = el.dataset.pl;
     $$('.trmap .il', box).forEach((x) => x.classList.toggle('sel', x === el));
