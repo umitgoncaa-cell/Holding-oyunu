@@ -64,7 +64,8 @@ namespace HoldingSim.Screens
                 int renew = g.Count(pl => S(pl, "renewal_state") != null);
                 var card = UIKit.CardBox(body, UIKit.Card, 22, 6);
                 card.gameObject.AddComponent<Button>().onClick.AddListener(() => { city = id; A.Redraw(); });
-                UIKit.Label(card, $"{((int)c["plate"]).ToString("00")} · {(string)c["name"]}", 34, UIKit.Text, FontStyle.Bold);
+                bool locked = HoldingSim.Game.RegionManager.Instance != null && !HoldingSim.Game.RegionManager.Instance.IsRegionUnlocked(id);
+                UIKit.Label(card, $"{((int)c["plate"]).ToString("00")} · {(string)c["name"]}" + (locked ? " · KİLİTLİ" : ""), 34, locked ? UIKit.Dim : UIKit.Text, FontStyle.Bold);
                 UIKit.Label(card, $"{g.Count()} arsa · {UIKit.Money(min)} – {UIKit.Money(max)}" + (renew > 0 ? $" · {renew} dönüşüm" : ""), 26, UIKit.Dim);
             }
         }
@@ -74,13 +75,16 @@ namespace HoldingSim.Screens
             var c = A.Cities[city];
             UIKit.Button(body, "‹ Tüm iller", () => { city = -1; A.Redraw(); }, false, 28);
             UIKit.Label(body, (string)c["name"], 44, UIKit.Text, FontStyle.Bold);
+            var rm = HoldingSim.Game.RegionManager.Instance;
+            bool locked = rm != null && !rm.IsRegionUnlocked(city);
+            if (locked) RegionsScreen.RegionCard(body, rm.Region(city), () => A.Refresh());
             foreach (var pl in market.Where(p => CityOf(p) == city).OrderBy(p => A.PlotValue(p)))
             {
                 var card = UIKit.CardBox(body);
                 PlotInfo(card, pl);
                 double price = A.PlotValue(pl);
-                var b = UIKit.Button(card, "Satın al · " + UIKit.Money(price), () => BuySheet(pl), true, 28);
-                b.interactable = A.Cash >= price;
+                var b = UIKit.Button(card, locked ? "Kilitli bölge" : "Satın al · " + UIKit.Money(price), () => BuySheet(pl), true, 28);
+                b.interactable = !locked && A.Cash >= price;
             }
         }
 

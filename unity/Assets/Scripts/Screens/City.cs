@@ -90,12 +90,12 @@ namespace HoldingSim.Screens
             {
                 int id = cityId;
                 bool open = rm.IsRegionUnlocked(id);
-                var b = UIKit.Button(c, rm.CityName(id) + " · " + count + " parsel" + (open ? "" : " · " + rm.RequiredLevel(id) + ". seviye"),
+                var b = UIKit.Button(c, rm.CityName(id) + " · " + count + " parsel" + (open ? "" : " · kilitli"),
                     () => { close(); rm.LoadRegion(id); A.Redraw(); }, rm.CurrentCityId == id, 28);
                 b.interactable = open;
             }
-            UIKit.Label(c, "Yeni bir ilde arsa almak için Arsalar sekmesine git. İller oyuncu seviyesi yükseldikçe açılır.", 24, UIKit.Dim);
-            UIKit.Button(c, "Arsalar", () => { close(); A.Show(new LandScreen()); }, false, 26);
+            UIKit.Label(c, "Yeni bir bölge açmak ya da açık illeri görmek için Bölgeler ekranına git.", 24, UIKit.Dim);
+            UIKit.Button(c, "Tüm bölgeler", () => { close(); A.Show(new RegionsScreen()); }, false, 26);
         }
 
         void OnSelect(ConstructionSite site)

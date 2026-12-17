@@ -70,6 +70,18 @@ namespace HoldingSim.Screens
             else
                 UIKit.Label(card, $"Maliyet {UIKit.Money(N(p, "total_cost"))} · {(mode == "hakedis" ? "hakediş" : "satış")} {UIKit.Money(N(p, "expected_revenue"))}", 28, UIKit.Dim);
 
+            if (st == "build")
+            {
+                var rmw = HoldingSim.Game.RegionManager.Instance;
+                var wx = rmw != null ? A.WeatherOfCity(rmw.CityOfProject(p)) : null;
+                if (wx != null && (double)wx["mult"] < 1)
+                {
+                    var wrow = UIKit.Row(card, 10);
+                    string w = (string)wx["weather"];
+                    UIKit.Icon(wrow, App.WxIcon[w], 36, UIKit.Blue);
+                    UIKit.Label(wrow, App.WxName[w] + " · inşaat ×" + UIKit.Fmt((double)wx["mult"], "0.00"), 24, UIKit.Blue);
+                }
+            }
             if (st == "build" || st == "due")
             {
                 var bar = UIKit.ProgressBar(card, Pct(p));

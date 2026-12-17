@@ -34,7 +34,8 @@ namespace HoldingSim
         public JObject Profile;
         public JArray Projects = new JArray(), Companies = new JArray(), Plots = new JArray(), Staff = new JArray(), Loans = new JArray();
         public JArray Invites = new JArray(), MyListings = new JArray(), MyAuctions = new JArray();
-        public JObject Insurance, Quests, GuildMember, CurrentEvent;
+        public JObject Insurance, Quests, GuildMember, CurrentEvent, Weather;
+        public JArray Regions;
 
         RectTransform safeRoot, screenHost, navBar;
         Text toastText; CanvasGroup toastGroup; Coroutine toastCo;
@@ -297,6 +298,8 @@ namespace HoldingSim
             yield return Db.Rpc("my_consortium_invites", null, (r, e) => Invites = r as JArray ?? new JArray());
             yield return Db.Rpc("get_my_quests", null, (r, e) => Quests = r as JObject);
             yield return Db.Rpc("get_my_event", null, (r, e) => CurrentEvent = r as JObject);
+            yield return Db.Rpc("get_weather", new JObject(), (r, e) => Weather = r as JObject);
+            yield return Db.Rpc("get_regions", new JObject(), (r, e) => Regions = r as JArray);
             HoldingSim.Game.ContractorManager.Instance?.Sync(Profile, Staff);
             done(Profile == null ? "Profil bulunamadı." : null);
         }
@@ -351,6 +354,36 @@ namespace HoldingSim
         public bool PlotInAuction(string plotId) { foreach (var a in MyAuctions) if ((string)a["plot_id"] == plotId) return true; return false; }
         public JObject PlotListing(string plotId) { foreach (JObject l in MyListings) if ((string)l["plot_id"] == plotId) return l; return null; }
         public bool PlotIsCollateral(string plotId) { foreach (var l in Loans) if ((string)l["collateral_plot_id"] == plotId) return true; return false; }
+
+        /* ---------------- Hava ---------------- */
+        public static readonly Dictionary<string, string> WxName = new Dictionary<string, string>
+        { ["gunesli"] = "Güneşli", ["yagmurlu"] = "Yağmurlu", ["karli"] = "Karlı", ["firtina"] = "Fırtına" };
+        public static readonly Dictionary<string, string> WxIcon = new Dictionary<string, string>
+        { ["gunesli"] = "gunes", ["yagmurlu"] = "yagmur", ["karli"] = "kar", ["firtina"] = "firtina" };
+
+        public JToken WeatherOfCity(int? cityId)
+        {
+            if (cityId == null || !(Weather?["cities"] is JArray list)) return null;
+            foreach (var c in list) if ((int)c["city_id"] == cityId.Value) return c;
+            return null;
+        }
+
+        /// <summary>En ileri giden inşaatın ilindeki hava; yoksa listedeki ilk il</summary>
+        public JToken MainWeather()
+        {
+            if (!(Weather?["cities"] is JArray list) || list.Count == 0) return null;
+            var rm = HoldingSim.Game.RegionManager.Instance;
+            JToken best = null; float bestPct = -1;
+            foreach (JObject p in Projects)
+            {
+                if ((string)p["status"] != "insaat") continue;
+                float v = HoldingSim.Screens.ProjectsScreen.Pct(p);
+                if (v >= 1 || v <= bestPct) continue;
+                var w = rm != null ? WeatherOfCity(rm.CityOfProject(p)) : null;
+                if (w != null) { best = w; bestPct = v; }
+            }
+            return best ?? list[0];
+        }
 
         public double Cash => Profile == null ? 0 : (double)Profile["cash"];
         public int Level => Profile == null ? 1 : (int)Profile["level"];

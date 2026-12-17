@@ -35,19 +35,41 @@ namespace HoldingSim.Game
 
         static App A => App.I;
 
-        public bool IsRegionUnlocked(int cityId)
+        /// <summary>Sunucudan gelen bölge bilgisi (get_regions): unlocked, unlock_cost, unlock_rep, my_plots, for_sale, value_index</summary>
+        public JToken Region(int cityId)
         {
-            if (!A.Cities.TryGetValue(cityId, out var c)) return false;
-            var lvl = c["unlock_level"];
-            int need = lvl == null || lvl.Type == JTokenType.Null ? 1 : (int)lvl;
-            return A.Level >= need;
+            if (A.Regions == null) return null;
+            foreach (var r in A.Regions) if ((int)r["city_id"] == cityId) return r;
+            return null;
         }
 
-        public int RequiredLevel(int cityId)
+        /// <summary>Bilgi henüz gelmediyse açık sayılır; asıl denetimi sunucu yapar</summary>
+        public bool IsRegionUnlocked(int cityId)
         {
-            if (!A.Cities.TryGetValue(cityId, out var c)) return 1;
-            var lvl = c["unlock_level"];
-            return lvl == null || lvl.Type == JTokenType.Null ? 1 : (int)lvl;
+            var r = Region(cityId);
+            return r == null || (bool)r["unlocked"];
+        }
+
+        public double UnlockCost(int cityId) { var r = Region(cityId); return r == null ? 0 : (double)r["unlock_cost"]; }
+        public int UnlockRep(int cityId) { var r = Region(cityId); return r == null ? 0 : (int)r["unlock_rep"]; }
+
+        public bool CanUnlock(int cityId)
+        {
+            var cm = ContractorManager.Instance;
+            double rep = cm != null ? cm.Reputation : 0;
+            return !IsRegionUnlocked(cityId) && A.Cash >= UnlockCost(cityId) && rep >= UnlockRep(cityId);
+        }
+
+        /// <summary>Bölgeyi sunucuda açar (ücret sunucuda kesilir), sonra veriyi yeniler</summary>
+        public void TryUnlockRegion(int cityId, Action onDone = null)
+        {
+            if (IsRegionUnlocked(cityId)) { onDone?.Invoke(); return; }
+            var cm = ContractorManager.Instance;
+            if (cm != null && cm.Reputation < UnlockRep(cityId)) { A.Toast($"En az {UnlockRep(cityId)} itibar gerekli", true); return; }
+            var args = new JObject { ["p_city"] = cityId };
+            Action<JToken> ok = r => { A.Toast(CityName(cityId) + " bölgesi açıldı!"); onDone?.Invoke(); };
+            if (cm != null) cm.Spend("unlock_region", args, UnlockCost(cityId), ok);
+            else A.Call("unlock_region", args, r => { ok(r); A.Refresh(); });
         }
 
         public string CityName(int? cityId) =>
@@ -116,7 +138,7 @@ namespace HoldingSim.Game
         {
             if (cityId != null && !IsRegionUnlocked(cityId.Value))
             {
-                A.Toast($"{CityName(cityId)} {RequiredLevel(cityId.Value)}. seviyede açılır", true);
+                A.Toast($"{CityName(cityId)} bölgesi kilitli", true);
                 return;
             }
             CurrentCityId = cityId;

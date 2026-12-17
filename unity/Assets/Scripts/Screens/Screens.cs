@@ -157,6 +157,17 @@ namespace HoldingSim.Screens
             UIKit.Icon(dateRow, "takvim", 36, UIKit.Acc);
             dateLabel = UIKit.Flex(UIKit.Label(dateRow, "", 26, UIKit.Text, FontStyle.Bold));
             UpdateDate();
+            var mw = A.MainWeather();
+            if (mw != null)
+            {
+                string w = (string)mw["weather"];
+                double mult = (double)mw["mult"];
+                var wxCard = UIKit.CardBox(hud, UIKit.Card2, 18, 0);
+                wxCard.gameObject.AddComponent<Button>().onClick.AddListener(WeatherSheet);
+                var wxRow = UIKit.Row(wxCard, 14);
+                UIKit.Icon(wxRow, App.WxIcon.TryGetValue(w, out var ic) ? ic : "gunes", 48, w == "gunesli" ? UIKit.Acc : UIKit.Blue);
+                UIKit.Flex(UIKit.Label(wxRow, $"{(string)mw["city"]}: {App.WxName[w]}" + (mult < 1 ? $" · inşaat ×{UIKit.Fmt(mult, "0.00")}" : " · inşaat normal hızda"), 26, UIKit.Text));
+            }
             int prestige = (int)N(p, "prestige");
             UIKit.Label(hud, $"Seviye {N(p, "level")} · {App.Tiers[Mathf.Clamp((int)N(p, "tier", 1) - 1, 0, 5)]} · {UIKit.N0(N(p, "reputation"))} itibar · {N(p, "diamonds")} elmas" + (prestige > 0 ? $" · Prestij {prestige}" : ""), 28, UIKit.Dim);
 
@@ -256,6 +267,28 @@ namespace HoldingSim.Screens
             else UIKit.Label(info, "İlk projeni başlattığında şantiyen burada yükselecek.", 28, UIKit.Dim);
             if (best == null && (A.Projects.Count > 0 || A.Plots.Count > 0))
                 UIKit.Button(info, "Şantiye haritası", () => A.Show(new CityScreen()), false, 28);
+        }
+
+        public static void WeatherSheet()
+        {
+            var a = App.I;
+            var c = UIKit.Sheet("Hava durumu", out var close);
+            UIKit.Label(c, "Her ilin havası her oyun gününde (1 gerçek saat) değişir. Kötü hava o ildeki inşaatları yavaşlatır: bitiş süresi her saat başı kaybedilen süre kadar uzar.", 24, UIKit.Dim);
+            if (!(a.Weather?["cities"] is JArray list) || list.Count == 0) { UIKit.Label(c, "Arsan olan illerin havası burada görünür.", 28, UIKit.Dim); return; }
+            foreach (var x in list)
+            {
+                string w = (string)x["weather"], nx = (string)x["next"];
+                double mult = (double)x["mult"];
+                var card = UIKit.CardBox(c, UIKit.Card2, 18, 4);
+                var row = UIKit.Row(card, 16);
+                UIKit.Icon(row, App.WxIcon[w], 56, w == "gunesli" ? UIKit.Acc : UIKit.Blue);
+                var col = UIKit.Flex(UIKit.VStack(row, 2));
+                UIKit.Label(col, (string)x["city"], 30, UIKit.Text, FontStyle.Bold);
+                UIKit.Label(col, App.WxName[w] + (mult < 1 ? " · inşaat hızı ×" + UIKit.Fmt(mult, "0.00") : " · inşaat normal hızda"), 24, UIKit.Dim);
+                UIKit.Label(col, "Sonraki gün: " + (App.WxName.TryGetValue(nx ?? "", out var nn) ? nn : "—"), 22, UIKit.Dim);
+            }
+            var nxt = a.Weather["next_change_at"];
+            if (nxt != null && nxt.Type != JTokenType.Null) UIKit.Label(c, "Hava yeni oyun gününde değişir · kalan " + Left(nxt), 22, UIKit.Dim);
         }
 
         static void Stat(Transform parent, string value, string label)
@@ -374,6 +407,7 @@ namespace HoldingSim.Screens
             base.Build(host);
             var c = Page("Diğer");
             Item(c, "isci", "Ekip ve şirketler", "Şirket kur, personel ve iş makinesi", () => A.Show(new TeamScreen()));
+            Item(c, "harita", "Bölgeler", "İlleri aç, bölgeler arasında geç", () => A.Show(new RegionsScreen()));
             Item(c, "ortaklik", "Ortaklık", A.GuildMember != null ? "Ortaklığın, sohbet ve üyeler" : "Ortaklık kur ya da katıl", () => A.Show(new GuildScreen()));
             Item(c, "kredi", "Banka ve borsa", A.Loans.Count > 0 ? A.Loans.Count + " aktif kredi" : "Kredi çek, yatırım yap", () => A.Show(new BankScreen()));
             Item(c, "siralama", "Sıralama", "Haftalık, sezon, ortaklıklar, tüm zamanlar", () => A.Show(new RankScreen()));

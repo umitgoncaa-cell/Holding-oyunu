@@ -17,7 +17,7 @@ namespace HoldingSim.Screens
             ["hizlandirma"] = "Hızlandırma", ["acik_artirma"] = "Açık artırma", ["magaza"] = "Mağaza", ["vip"] = "VIP", ["ihale"] = "Kamu ihalesi",
             ["hakedis"] = "Hakediş", ["malzeme"] = "Malzeme", ["egitim"] = "Eğitim", ["basarim"] = "Başarım ödülü", ["olay"] = "Olay",
             ["admin"] = "Yönetici düzeltmesi", ["sigorta"] = "Deprem sigortası", ["onarim"] = "Deprem onarımı", ["ortaklik"] = "Ortaklık",
-            ["pazar"] = "Oyuncu pazarı", ["donusum"] = "Kentsel dönüşüm", ["prestij"] = "Prestij"
+            ["pazar"] = "Oyuncu pazarı", ["donusum"] = "Kentsel dönüşüm", ["prestij"] = "Prestij", ["bolge"] = "Bölge açma"
         };
 
         public override void Build(RectTransform host)
