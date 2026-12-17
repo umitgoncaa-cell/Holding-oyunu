@@ -205,6 +205,33 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 @keyframes swing{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
 .splash.fail .b,.splash.fail .win,.splash.fail .line,.splash.fail .block,.splash.fail .jib{animation:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 2.0 */
+.dia.rep{color:var(--acc2)}
+.hud .dia{padding:0 9px;margin-right:6px}
+.who .lvl{white-space:nowrap}
+.who .dim.small{white-space:nowrap}
+.stages{display:flex;gap:3px;margin-top:6px}
+.stg{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.stg i{display:block;height:100%;background:var(--acc)}
+.stg.done i{background:var(--green)}
+.stagecard{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.stagecard.run{border-color:var(--acc)}
+.stagecard.done{opacity:.75}
+.wlabel{font-size:13px;color:var(--muted);margin-bottom:-6px}
+.ptypes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ptype{background:var(--card2);border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:10px 4px;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ptype span{font-size:24px}
+.ptype small{color:var(--dim);font-weight:600}
+.ptype.on{border-color:var(--acc);background:rgba(255,183,3,.12)}
+.ptype:disabled{opacity:.45}
+.quote{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;transition:opacity .2s}
+.quote.busy{opacity:.5}
+input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px;padding:0;background:none;border:0}
+.tendercta{display:flex;align-items:center;gap:12px;text-align:left;width:100%;color:var(--text);font:inherit;cursor:pointer}
+.stat.tap{cursor:pointer}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button.on{box-shadow:inset 0 0 0 1px var(--acc)}
 </style>
 </head>
 <body>
@@ -299,10 +326,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
     <div class="row">
       <button class="who" id="profileBtn" type="button" aria-label="Profilim"><span class="avatar" id="hudAvatar">?</span>
         <span class="grow"><span class="nm" id="hudName">—</span><span class="lvl" id="hudLevel">Seviye 1</span> <span class="dim small">Profil ›</span></span></button>
-      <button class="dia" id="diaBtn" type="button" aria-label="Mağaza ve elmas">💎 <span id="hudDia">0</span></button><button class="bell" id="bellBtn" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
+      <button class="dia rep" id="repBtn" type="button" aria-label="İtibar ve kademe">⭐ <span id="hudRep">0</span></button><button class="dia" id="diaBtn" type="button" aria-label="Mağaza ve elmas">💎 <span id="hudDia">0</span></button><button class="bell" id="bellBtn" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
     </div>
     <div class="balance" id="hudBalance">0 ₺</div>
-    <div class="subline" id="hudIncome">Günlük gelir: 0 ₺</div>
+    <div class="subline" id="hudIncome">Günlük kira: 0 ₺</div>
     <div class="xpbar"><i id="hudXp" style="width:0"></i></div>
     <div class="subline small" id="hudXpText" style="margin-top:4px"></div>
   </header>
@@ -328,24 +355,23 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '1.2.0'
+  version: '2.0.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
 const TIPS = [
-  'Gelir en fazla <b>24 saat</b> birikir. Her gün uğrayıp topla.',
-  'Her şirket yalnızca <b>kendi sektöründe</b> yatırım yapabilir.',
-  'Arsanın imarı yatırıma uygun olmalı: <b>konut, ticari, sanayi, turizm</b>.',
-  'Seviye atladıkça <b>yeni sektörler</b> açılır.',
-  'Üzerinde proje olmayan arsanı istediğin zaman <b>satabilirsin</b>.',
-  'Holding kurmak için <b>10. seviyeye</b> ulaşman gerekir.',
-  'Geri dönüş süresi kısa yatırımlar paranı <b>daha hızlı</b> büyütür.',
-  'Büyük projeler daha uzun sürer ama <b>daha çok gelir</b> getirir.',
+  'Kira geliri en fazla <b>24 saat</b> birikir. Her gün uğrayıp topla.',
+  'Proje sihirbazında <b>kat, kalite ve satış ya da kira</b> seçimiyle kârını hesapla.',
+  'Her inşaat <b>5 aşamadan</b> geçer: hafriyat, temel, kaba inşaat, ince işler ve teslim.',
+  'Arsanın imarı projeye uygun olmalı: <b>konut, ticari, turizm</b>.',
+  'Teslim ettiğin her proje <b>itibar</b> kazandırır. Kalitesiz iş itibar kaybettirebilir.',
+  'Kademe atlamak için seviye, servet, itibar ve teslim edilen proje gerekir.',
+  'Kamu ihalelerinde puanı <b>fiyat, itibar ve kalite</b> belirler.',
+  'Aday havuzu her gün yenilenir. <b>Mühendis ve şantiye şefi</b> inşaatı kısaltır.',
+  'Sadakati düşen çalışan istifa edebilir. <b>Zam ve eğitim</b> sadakati artırır.',
+  'Arsanı teminat gösterirsen daha çok ve daha ucuz <b>kredi</b> çekebilirsin.',
+  'Üç kredi taksiti kaçarsa <b>teminattaki arsa bankaya geçer</b>.',
   'Her gün gir, <b>günlük ödülünü</b> al. 7 gün üst üste gelirsen ödül 7 katına çıkar.',
-  'Ana sayfadaki <b>görevleri</b> tamamla, ekstra para ve XP kazan.',
-  'İşçi ve müdürler şirketinin <b>gelirini artırır</b>; maaşları kasadan düşülür.',
-  'Mühendisler ve iş makineleri yeni inşaatları <b>kısaltır</b>.',
-  'Kredi taksitleri gelir toplarken <b>otomatik ödenir</b>. Kasanda para bırak!',
   'Borsadaki hisse ve fonlar oyun içi hayalidir; fiyatlar <b>her saat</b> değişir.'
 ];
 let tipTimer = null;
@@ -379,14 +405,15 @@ if (!window.supabase) {
   throw new Error('supabase-js yüklenemedi');
 }
 const sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  db: { schema: 'v2' }
 });
 
 /* ---------------- Durum ve yardımcılar ---------------- */
-const G = { uid: null, tab: 'home', profile: null, wallet: 0, companies: [], projects: [], parcels: [], catalog: [], sectors: [],
-  market: null, econ: null, config: null, events: [], moderation: null, notifications: [], landFilter: { city: '', zoning: '', min: 0 },
-  landTab: 'market', ticker: null, recovering: false, effects: [], event: null, ad: null,
-  roles: [], machines: [], instruments: [], employees: [], vehicles: [], loans: [], quests: null, finTab: 'market', mk: null, hist: {} };
+const G = { uid: null, tab: 'home', profile: null, companies: [], projects: [], plots: [], marketPlots: [], staff: [], stages: [], vehicles: [], loans: [],
+  types: [], cities: [], districts: [], materials: [], machines: [], instruments: [], config: {}, events: [], effects: [], moderation: null, notifications: [],
+  landFilter: { city: '', zoning: '' }, landTab: 'market', finTab: 'market', ticker: null, recovering: false, event: null, ad: null, quests: null,
+  mk: null, hist: {}, myAuctions: [], pendingName: null, netWorth: 0 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -415,13 +442,7 @@ function dur(ms) {
 }
 const minsText = (m) => dur(m * 60000);
 
-const SECTOR_ICON = { housing: '🏠', contracting: '🏗️', commercial: '🏬', retail: '🛒', factory: '🏭', fuel: '⛽', hotel: '🏨', trade: '🚢', abroad: '🌍', holding: '🏛️', finance: '📈', land: '📍' };
-const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm' };
-const LEDGER = { income: 'Gelir', expense: 'Gider', tax: 'Vergi', salary: 'Maaş ve personel', loan: 'Kredi', purchase: 'Harcama', sale: 'Satış', reward: 'Ödül', trade: 'Borsa', auction: 'İhale', iap: 'Mağaza', admin_adjust: 'Yönetici düzeltmesi' };
-const ROLE_ICON = { worker: '👷', engineer: '📐', manager: '💼' };
-const MACHINE_ICON = { truck: '🚚', excavator: '🚜', crane: '🏗️' };
-const KIND_ICON = { gold: '🥇', fx: '💱', fund: '📊', stock: '📈' };
-const sectorName = (id) => (G.sectors.find((s) => s.id === id) || {}).name_tr || id;
+const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm', kamu: 'Kamu' };
 const xpFor = (l) => 250 * (l - 1) * (l - 1);
 
 function toast(msg, type = '') {
@@ -534,8 +555,7 @@ $('#registerForm').addEventListener('submit', async (e) => {
     showAuth('login', 'Kayıt alındı. E-postana gelen onay bağlantısına tıkladıktan sonra giriş yapabilirsin.', 'ok');
     return;
   }
-  try { await call('set_username', { p_name: username }); }
-  catch (err) { toast('Kullanıcı adın kaydedilemedi: ' + err.message + ' Profil sekmesinden değiştirebilirsin.', 'err'); }
+  G.pendingName = username;
   f.reset();
   startGame(true);
 });
@@ -565,47 +585,77 @@ sb.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') { stopTicker(); showAuth('login'); }
 });
 
+/* ---------------- Sabitler ---------------- */
+const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
+const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', diger: '🏗️' };
+const QUALITY = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
+const MODE = { satis: 'Satış', kira: 'Kiralama', hakedis: 'Hakediş' };
+const STAGE_ICON = ['⛏️', '🧱', '🏗️', '🎨', '🌳'];
+const ROLES = {
+  usta_ekibi: { name: 'Usta ekibi', icon: '👷', eff: (s) => `İnşaatı %${nf1.format(s * 0.04)} hızlandırır` },
+  muhendis: { name: 'Mühendis', icon: '📐', eff: (s) => `İnşaatı %${nf1.format(s * 0.08)} hızlandırır` },
+  mimar: { name: 'Mimar', icon: '✏️', eff: (s) => `Kaliteye +${nf1.format(s / 10)} puan` },
+  satis: { name: 'Satış uzmanı', icon: '🤝', eff: (s) => `Satış kârını %${nf1.format(s * 0.05)} artırır` },
+  santiye_sefi: { name: 'Şantiye şefi', icon: '🦺', eff: (s) => `İnşaatı %${nf1.format(s * 0.06)} hızlandırır` },
+  finans: { name: 'Finans müdürü', icon: '💼', eff: (s) => `Kredi faizini %${nf1.format(s * 0.2)} düşürür` }
+};
+const MAT_ICON = { demir: '🔩', beton: '🪨', tugla: '🧱', cam: '🪟', kereste: '🪵' };
+const LOAN_ST = { aktif: 'Aktif', gecikmede: 'Gecikmede', temerrut: 'Temerrüt', odendi: 'Ödendi' };
+const TENDER_ST = { acik: 'Açık', sonuclandi: 'Sonuçlandı', iptal: 'İptal' };
+const plotOf = (id) => G.plots.find((x) => x.id === id) || G.marketPlots.find((x) => x.id === id) || {};
+const districtOf = (id) => G.districts.find((d) => d.id === id) || {};
+const cityOf = (id) => G.cities.find((c) => c.id === id) || {};
+const plotPlace = (pl) => { const d = districtOf(pl.district_id); return (cityOf(d.city_id).name || '') + ' / ' + (d.name || ''); };
+const ptOf = (id) => G.types.find((t) => t.id === id) || { name: id };
+const cfg = (k, d = 0) => (G.config[k] === undefined || G.config[k] === null ? d : G.config[k]);
+const landIdx = () => Number(cfg('market.land_index', 1));
+const plotValue = (pl) => Number(pl.base_price) * landIdx();
+const inAuction = (pid) => (G.myAuctions || []).includes(pid);
+const pledged = (pid) => G.loans.some((l) => l.collateral_plot_id === pid && ['aktif', 'gecikmede'].includes(l.status));
+
 /* ---------------- Veri yükleme ---------------- */
 async function loadStatic() {
-  if (G.catalog.length) return;
-  const [cat, sec, roles, machines, instruments] = await Promise.all([
-    q(sb.from('asset_catalog').select('*').order('unlock_level').order('base_cost')),
-    q(sb.from('sectors').select('*').order('unlock_level')),
-    q(sb.from('employee_roles').select('*').order('unlock_level')),
+  if (G.types.length) return;
+  const [cities, districts, types, materials, machines, instruments] = await Promise.all([
+    q(sb.from('cities').select('*').order('sort')),
+    q(sb.from('districts').select('*')),
+    q(sb.from('project_types').select('*').order('sort')),
+    q(sb.from('materials').select('*')),
     q(sb.from('machine_types').select('*').order('unlock_level')),
     q(sb.from('instruments').select('*').order('sort'))
   ]);
-  Object.assign(G, { catalog: cat, sectors: sec, roles, machines, instruments });
+  Object.assign(G, { cities, districts, types, materials, machines, instruments });
 }
 async function loadAll() {
   const uid = G.uid;
-  const [profile, wallet, companies, projects, parcels, market, econ, config, events, moderation, notifications,
-    employees, vehicles, loans, quests, effects, event, ad] = await Promise.all([
+  const pub = sb.schema('public');
+  const [profile, companies, projects, plots, staff, vehicles, loans, config, effects, gEvents, moderation, notifications, quests, event, ad, auctions] = await Promise.all([
     q(sb.from('profiles').select('*').eq('id', uid).single()),
-    q(sb.from('wallets').select('balance').eq('player_id', uid).single()),
     q(sb.from('companies').select('*').eq('owner_id', uid).order('created_at')),
     q(sb.from('projects').select('*').order('started_at', { ascending: false })),
-    q(sb.from('land_parcels').select('*').eq('owner_id', uid).order('city')),
-    q(sb.from('market_state').select('*').eq('id', 1).single()),
-    q(sb.from('economy_settings').select('*').eq('id', 1).single()),
-    q(sb.from('app_config').select('*').eq('id', 1).single()),
-    q(sb.from('game_events').select('*').is('ended_at', null).order('id', { ascending: false })),
-    q(sb.from('player_moderation').select('*').eq('player_id', uid).maybeSingle()),
-    q(sb.from('notifications').select('*').order('id', { ascending: false }).limit(30)),
-    q(sb.from('employees').select('id,company_id,role,salary_monthly')),
+    q(sb.from('plots').select('*').eq('owner_id', uid).order('created_at')),
+    q(sb.from('staff').select('*').eq('status', 'calisiyor').order('hired_at')),
     q(sb.from('vehicles').select('*')),
-    q(sb.from('loans').select('*').eq('player_id', uid).in('status', ['active', 'overdue']).order('created_at')),
+    q(sb.from('loans').select('*').eq('player_id', uid).in('status', ['aktif', 'gecikmede', 'temerrut']).order('created_at')),
+    q(sb.from('game_config').select('key,value')),
+    q(sb.from('events').select('id,effects').eq('player_id', uid).not('effects', 'is', null)).catch(() => []),
+    q(pub.from('game_events').select('*').is('ended_at', null).order('id', { ascending: false })).catch(() => []),
+    q(pub.from('player_moderation').select('*').eq('player_id', uid).maybeSingle()).catch(() => null),
+    q(pub.from('notifications').select('*').order('id', { ascending: false }).limit(30)).catch(() => []),
     call('get_my_quests').catch(() => null),
-    q(sb.from('player_effects').select('*').gt('ends_at', new Date(Date.now() - 48 * 36e5).toISOString())).catch(() => []),
     call('get_my_event').catch(() => null),
-    call('ad_status').catch(() => null)
+    call('ad_status').catch(() => null),
+    q(sb.from('auctions').select('plot_id').eq('seller_id', uid).eq('status', 'active')).catch(() => [])
   ]);
-  Object.assign(G, { profile, wallet: Number(wallet.balance), companies, projects, parcels, market, econ, config, events, moderation, notifications,
-    employees, vehicles, loans, quests, effects: effects || [], event, ad });
+  const building = projects.filter((p) => p.status === 'insaat').map((p) => p.id);
+  const stages = building.length ? await q(sb.from('project_stages').select('*').in('project_id', building).order('stage')) : [];
+  const conf = {};
+  for (const r of config) conf[r.key] = r.value;
+  Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
+    moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id) });
 }
-const assetOf = (id) => G.catalog.find((a) => a.id === id) || {};
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
-const isFinished = (p) => new Date(p.finish_at) <= new Date();
+const isDue = (p) => p.status === 'insaat' && new Date(p.finish_at) <= new Date();
 function blocked() {
   const m = G.moderation;
   if (m && m.status === 'suspended') return 'Hesabın askıya alındı. ' + (m.reason ? 'Gerekçe: ' + m.reason : '');
@@ -614,47 +664,53 @@ function blocked() {
   }
   return null;
 }
-const roleOf = (id) => G.roles.find((r) => r.id === id) || {};
 const machineOf = (id) => G.machines.find((m) => m.id === id) || {};
-const staffOf = (cid, role) => G.employees.filter((e) => e.company_id === cid && (!role || e.role === role));
-/* Sunucudaki company_income_mult ve company_build_reduction ile aynı hesap */
-function incomeMult(cid) { return 1 + staffOf(cid).reduce((s, e) => s + Number(roleOf(e.role).income_bonus || 0), 0); }
-function buildRed(cid) {
-  const r = staffOf(cid).reduce((s, e) => s + Number(roleOf(e.role).build_bonus || 0), 0)
+const staffOf = (cid) => G.staff.filter((s) => s.company_id === cid);
+/* Sunucudaki v2.staff_effects ile aynı hesap */
+function effectsOf(cid) {
+  const st = staffOf(cid);
+  const sum = (f) => st.reduce((s, e) => s + f(e), 0);
+  const speed = sum((e) => (e.role === 'muhendis' ? e.skill / 100 * 0.08 : e.role === 'usta_ekibi' ? e.skill / 100 * 0.04 : e.role === 'santiye_sefi' ? e.skill / 100 * 0.06 : 0))
     + G.vehicles.filter((v) => v.company_id === cid).reduce((s, v) => s + Number(machineOf(v.type).build_bonus || 0), 0);
-  return Math.min(0.6, r);
+  return {
+    speed: Math.min(0.5, speed),
+    quality: Math.min(20, sum((e) => (e.role === 'mimar' ? e.skill / 10 : 0))),
+    price: Math.min(0.15, sum((e) => (e.role === 'satis' ? e.skill / 100 * 0.05 : 0)))
+  };
 }
-function dailyCosts(cid) {
-  const emp = G.employees.filter((e) => !cid || e.company_id === cid).reduce((s, e) => s + Number(e.salary_monthly), 0) / 30;
-  const veh = G.vehicles.filter((v) => !cid || v.company_id === cid).reduce((s, v) => s + Number(v.value) * Number(machineOf(v.type).upkeep_daily_rate || 0), 0);
-  return emp + veh;
-}
-const projIncome = (p) => Number(p.income_daily) * incomeMult(p.company_id);
-function dailyIncome() { return G.projects.filter(isFinished).reduce((s, p) => s + projIncome(p), 0); }
-const isVip = () => !!(G.profile && G.profile.premium_until && new Date(G.profile.premium_until) > new Date());
-const capHours = () => (isVip() ? Number(G.econ.vip_offline_hours || 48) : 24);
-const tickHours = () => Math.min((Date.now() - new Date(G.profile.last_tick_at).getTime()) / 36e5, capHours());
-/* Sunucudaki claim_offline_progress ile aynı: olay etkilerinin zaman ağırlıklı ortalaması ve VIP bonusu */
+const monthlySalaries = (cid) => G.staff.filter((s) => !cid || s.company_id === cid).reduce((s, e) => s + Number(e.salary_monthly), 0);
+const rentDaily = (p) => Number(p.monthly_rent) / 30;
+const myProjects = (cid) => G.projects.filter((p) => !cid || p.company_id === cid);
+function dailyIncome(cid) { return myProjects(cid).filter((p) => p.status === 'kirada').reduce((s, p) => s + rentDaily(p), 0); }
+const isVip = () => !!(G.profile && G.profile.vip_until && new Date(G.profile.vip_until) > new Date());
+const capHours = () => (isVip() ? Number(cfg('economy.vip_offline_hours', 48)) : 24);
+const tickHours = () => Math.max(0, Math.min((Date.now() - new Date(G.profile.last_collect_at).getTime()) / 36e5, capHours()));
+/* Sunucudaki collect_income ile aynı: olay etkilerinin zaman ağırlıklı ortalaması ve VIP bonusu */
 function bonusMult() {
   const hrs = tickHours(), now = Date.now(), from = now - hrs * 36e5;
   let eff = 1;
-  if (hrs > 0) eff = 1 + (G.effects || []).reduce((s, e) => s + (Number(e.mult) - 1) * Math.max(0, (Math.min(new Date(e.ends_at).getTime(), now) - Math.max(new Date(e.starts_at).getTime(), from)) / 36e5), 0) / hrs;
-  return eff * (isVip() ? 1 + Number(G.econ.vip_income_bonus || 0) : 1);
+  if (hrs > 0) {
+    eff = 1 + G.effects.filter((e) => e.effects && e.effects.effect_until).reduce((s, e) => {
+      const f = e.effects, a = Math.max(new Date(f.effect_from).getTime(), from), b = Math.min(new Date(f.effect_until).getTime(), now);
+      return s + (Number(f.income_mult || 1) - 1) * Math.max(0, (b - a) / 36e5);
+    }, 0) / hrs;
+  }
+  return eff * (isVip() ? 1 + Number(cfg('economy.vip_income_bonus', 0)) : 1);
 }
-function pendingIncome() {
+function pendingRent() {
   const now = Date.now(), hrs = tickHours();
-  return bonusMult() * G.projects.filter(isFinished).reduce((s, p) => {
-    const since = (now - new Date(p.finish_at).getTime()) / 36e5;
-    return s + projIncome(p) / 24 * Math.max(0, Math.min(hrs, since));
+  return bonusMult() * G.projects.filter((p) => p.status === 'kirada').reduce((s, p) => {
+    const since = (now - new Date(p.completed_at || p.finish_at).getTime()) / 36e5;
+    return s + Number(p.monthly_rent) / 720 * Math.max(0, Math.min(hrs, since));
   }, 0);
 }
-const pendingCosts = () => dailyCosts() / 24 * tickHours();
+const pendingSalaries = () => monthlySalaries() / 720 * tickHours();
+const dueProjects = () => G.projects.filter(isDue);
 const pct = (v, d = 1) => (v >= 0 ? '+' : '−') + '%' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d }).format(Math.abs(v) * 100);
 const shortMoney = (v) => (v >= 1e6 ? nf1.format(v / 1e6) + 'Mn' : nf0.format(v / 1e3) + 'B');
 function parseNum(s) {
   const t = String(s || '').trim().replace(/\s/g, '');
   if (!t) return NaN;
-  /* 1.250.000 ve 12,5 gibi Türkçe yazımları da kabul et */
   return Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
 }
 
@@ -665,15 +721,16 @@ function renderHud() {
   $('#hudName').textContent = p.username;
   $('#hudLevel').innerHTML = 'Seviye ' + esc(p.level) + (isVip() ? '<span class="vipchip">VIP</span>' : '');
   $('#hudDia').textContent = nf0.format(p.diamonds || 0);
-  $('#hudBalance').textContent = full(G.wallet);
-  const cost = dailyCosts();
-  $('#hudIncome').textContent = 'Günlük gelir: ' + money(dailyIncome()) + (cost >= 1 ? ' · gider ' + money(cost) : '') + ' · ' + G.companies.length + ' şirket';
+  $('#hudRep').textContent = nf0.format(p.reputation || 0);
+  $('#hudBalance').textContent = full(p.cash);
+  const sal = monthlySalaries() / 30;
+  $('#hudIncome').textContent = TIER[(p.tier || 1) - 1] + ' · kira ' + money(dailyIncome()) + '/gün' + (sal >= 1 ? ' · maaş ' + money(sal) : '') + ' · ' + G.companies.length + ' şirket';
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)));
   $('#homeDot').classList.toggle('hidden', !claimable);
   const lo = xpFor(p.level), hi = xpFor(p.level + 1);
-  const pct = p.level >= 50 ? 100 : Math.max(0, Math.min(100, ((p.xp - lo) / (hi - lo)) * 100));
-  $('#hudXp').style.width = pct + '%';
+  const w = p.level >= 50 ? 100 : Math.max(0, Math.min(100, ((p.xp - lo) / (hi - lo)) * 100));
+  $('#hudXp').style.width = w + '%';
   $('#hudXpText').textContent = p.level >= 50 ? 'En yüksek seviye' : `${nf0.format(p.xp)} / ${nf0.format(hi)} XP · sonraki seviye`;
   const seen = Number(localStorage.getItem('seenNotif_' + G.uid) || 0);
   const unread = G.notifications.filter((n) => n.id > seen).length;
@@ -691,15 +748,17 @@ $('#bellBtn').addEventListener('click', () => {
       : '<div class="empty">Henüz bildirim yok.</div>'
   });
 });
+$('#repBtn').addEventListener('click', () => tierSheet());
 
 function banners() {
   const out = [];
   const b = blocked();
   if (b) out.push(`<div class="banner red">⛔ ${esc(b)}</div>`);
-  if (G.config && G.config.maintenance) out.push(`<div class="banner warn">🛠️ Oyun bakımda: ${esc(G.config.maintenance_message || 'Kısa süre sonra geri döneceğiz.')} Bu sırada para işlemi yapılamaz.</div>`);
-  if (G.config && G.config.announcement_active && G.config.announcement) out.push(`<div class="banner info">📣 ${esc(G.config.announcement)}</div>`);
+  if (cfg('app.maintenance', false)) out.push(`<div class="banner warn">🛠️ Oyun bakımda: ${esc(cfg('app.maintenance_message', '') || 'Kısa süre sonra geri döneceğiz.')} Bu sırada para işlemi yapılamaz.</div>`);
+  if (cfg('app.announcement_active', false) && cfg('app.announcement', '')) out.push(`<div class="banner info">📣 ${esc(cfg('app.announcement', ''))}</div>`);
   for (const ev of G.events) out.push(`<div class="banner event">🎉 <b>${esc(ev.title)}</b>${ev.description ? ' · ' + esc(ev.description) : ''}</div>`);
-  if (G.loans.some((l) => l.status === 'overdue')) out.push(`<div class="banner red">⚠️ Gecikmiş kredi taksitin var. Her gün taksitin %${esc(nf1.format(Number(G.econ.loan_late_fee || 0) * 100))}'i kadar ceza ekleniyor. Kasanda para varken geliri topla, taksit otomatik ödensin.</div>`);
+  if (G.profile.delete_requested_at) out.push(`<div class="banner red">🗑️ Hesabın ${esc(dt(new Date(new Date(G.profile.delete_requested_at).getTime() + 7 * 864e5)))} tarihinde silinecek. Vazgeçmek için Profil sekmesine git.</div>`);
+  if (G.loans.some((l) => l.status !== 'aktif')) out.push(`<div class="banner red">⚠️ Ödenmemiş kredi taksitin var. Üç taksit kaçarsa teminattaki arsa bankaya geçer. Kasanda para varken geliri topla, taksit otomatik ödensin.</div>`);
   return out.join('');
 }
 $('#profileBtn').addEventListener('click', () => setTab('profile'));
@@ -707,58 +766,60 @@ $('#profileBtn').addEventListener('click', () => setTab('profile'));
 /* ---------------- Sekmeler ---------------- */
 function setTab(t) {
   G.tab = t;
-  $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   render();
   window.scrollTo(0, 0);
 }
 $$('#tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-
 function render(arg) {
   renderHud();
-  const navTab = G.tab === 'company' ? 'companies' : G.tab;
+  const navTab = { company: 'companies', tenders: 'companies' }[G.tab] || G.tab;
   $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
   const v = $('#view');
-  const fn = { home: viewHome, companies: viewCompanies, company: viewCompany, land: viewLand, finance: viewFinance, rank: viewRank, profile: viewProfile }[G.tab];
+  const fn = { home: viewHome, companies: viewCompanies, company: viewCompany, tenders: viewTenders, land: viewLand, finance: viewFinance, rank: viewRank, profile: viewProfile }[G.tab];
   Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
 }
+async function refresh(arg) { await loadAll(); render(arg); }
 
 /* ---------- Ana sayfa ---------- */
 function viewHome(v) {
-  const hasCompany = G.companies.some((c) => !c.is_holding);
-  const hasLand = G.parcels.length > 0;
+  const hasCompany = G.companies.length > 0;
+  const hasLand = G.plots.length > 0 || G.projects.length > 0;
   const hasProject = G.projects.length > 0;
-  const collected = Number(G.profile.xp) > 0 && G.projects.some(isFinished);
-  const building = G.projects.filter((p) => !isFinished(p));
-  const pend = pendingIncome(), pc = pendingCosts();
-  const hasCosts = dailyCosts() > 0;
-  const collectCard = hasProject || hasCosts ? `<div class="card collect">
-      <div class="row"><div class="grow"><div class="muted small">Toplanmayı bekleyen gelir</div><div class="amt" id="pendAmt">${esc(full(pend))}</div>
-        <div class="red small ${hasCosts ? '' : 'hidden'}" id="pendCost">Maaş ve bakım gideri: −${esc(full(pc))}</div>
-        <div class="muted small">Gelir en fazla ${esc(capHours())} saat birikir. Her gün uğramayı unutma.</div></div></div>
-      <button class="btn green block" id="collectBtn" style="margin-top:12px" ${pend < 1 && pc < 1 ? 'disabled' : ''}>Geliri topla</button>
-    </div>` : '';
+  const delivered = G.projects.some((p) => p.status !== 'insaat');
+  const building = G.projects.filter((p) => p.status === 'insaat' && !isDue(p));
+  const due = dueProjects();
+  const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue), 0);
+  const rent = pendingRent(), sal = pendingSalaries();
+  const show = G.projects.some((p) => p.status === 'kirada') || due.length || G.staff.length;
+  const collectCard = show ? `<div class="card collect">
+      <div class="muted small">Toplanmayı bekleyen kira</div><div class="amt" id="pendAmt">${esc(full(rent))}</div>
+      <div class="red small ${G.staff.length ? '' : 'hidden'}" id="pendCost">Maaşlar: −${esc(full(sal))}</div>
+      ${due.length ? `<div class="green small">🏁 ${esc(due.length)} proje teslime hazır${dueCash ? ' · satış ve hakediş ' + esc(money(dueCash)) : ''}</div>` : ''}
+      <div class="muted small">Kira en fazla ${esc(capHours())} saat birikir. Toplarken kredi taksitleri de ödenir.</div>
+      <button class="btn green block" id="collectBtn" style="margin-top:12px">${due.length ? 'Teslim et ve topla' : 'Geliri topla'}</button></div>` : '';
   v.innerHTML = `
     ${banners()}
     ${eventHtml()}
     ${dailyHtml()}
     ${adHtml()}
-    ${!(hasCompany && hasLand && hasProject) ? `<div class="card"><h3>İlk adımlar</h3><ol class="steps">
-        <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>Konut sektöründe bir şirket kur (${esc(money(G.econ.company_fee))})</li>
-        <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından ucuz bir konut arsası al</li>
-        <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Arsana Küçük Apartman başlat</li>
-        <li class="${collected ? 'done' : ''}"><b>${collected ? '✓' : '4'}</b>İnşaat bitince geliri topla, seviye atla</li></ol>
-      <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Yatırım yap'}</button></div>` : ''}
+    ${!(hasCompany && hasLand && hasProject && delivered) ? `<div class="card"><h3>İlk adımlar</h3><ol class="steps">
+        <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>İnşaat şirketini kur (${esc(money(cfg('economy.company_fee', 250000)))})</li>
+        <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından konut imarlı bir arsa al</li>
+        <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Proje sihirbazıyla apartman ya da villa başlat</li>
+        <li class="${delivered ? 'done' : ''}"><b>${delivered ? '✓' : '4'}</b>İnşaat bitince teslim et: sat ya da kiraya ver</li></ol>
+      <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Proje başlat'}</button></div>` : ''}
     ${collectCard}
     <div class="card"><h3 style="margin-bottom:0">🎯 Görevler</h3>${questHtml()}</div>
-    <div class="card"><h3>Süren inşaatlar</h3>
-      ${building.length ? `<div class="list">${building.map(projItem).join('')}</div>` : '<div class="empty">Şu an süren inşaat yok.</div>'}
+    <div class="card"><div class="row"><h3 class="grow" style="margin:0">Süren inşaatlar</h3>${hasCompany ? '<button class="btn sm" id="homeNew">+ Proje</button>' : ''}</div>
+      ${building.length ? `<div class="list" style="margin-top:10px">${building.map(projItem).join('')}</div>` : '<div class="empty">Şu an süren inşaat yok.</div>'}
     </div>
+    ${hasCompany ? `<button class="card tap tendercta" id="homeTenders"><span style="font-size:26px">🏛️</span><span class="grow"><b>Kamu ihaleleri</b><br><span class="muted small">Okul, hastane ve yol ihalelerine teklif ver, hakediş kazan</span></span><span class="dim">›</span></button>` : ''}
     <div class="card"><h3>Piyasa</h3><div class="grid2">
-      <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf1.format(G.market.construction_index))}</div></div>
-      <div class="stat"><div class="k">Arsa ve gelir çarpanı</div><div class="v">×${esc(nf1.format(G.market.land_index))}</div></div>
-      <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(G.market.inflation * 100))}</div></div>
-      <div class="stat"><div class="k">Faiz</div><div class="v">%${esc(nf1.format(G.market.interest_rate * 100))}</div></div>
-    </div>${G.market.crisis_level > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(G.market.crisis_level)}/3</div>` : ''}</div>`;
+      <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf2.format(cfg('market.construction_index', 1)))}</div></div>
+      <div class="stat"><div class="k">Arsa ve gelir çarpanı</div><div class="v">×${esc(nf2.format(landIdx()))}</div></div>
+      <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(cfg('market.inflation', 0) * 100))}</div></div>
+      <div class="stat"><div class="k">Faiz (yıllık)</div><div class="v">%${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}</div></div>
+    </div>${cfg('market.crisis_level', 0) > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(cfg('market.crisis_level', 0))}/3</div>` : ''}</div>`;
   const cb = $('#collectBtn');
   if (cb) cb.addEventListener('click', collect);
   $$('[data-choice]', v).forEach((b) => b.addEventListener('click', () => chooseEvent(b)));
@@ -767,12 +828,15 @@ function viewHome(v) {
   const db = $('#dailyBtn');
   if (db) db.addEventListener('click', claimDaily);
   $$('[data-quest]', v).forEach((b) => b.addEventListener('click', () => claimQuest(b)));
+  const hn = $('#homeNew');
+  if (hn) hn.addEventListener('click', () => projectWizard());
+  const ht = $('#homeTenders');
+  if (ht) ht.addEventListener('click', () => setTab('tenders'));
   const ns = $('#nextStep');
   if (ns) ns.addEventListener('click', () => {
-    if (!hasCompany) return createCompanySheet('housing');
-    if (!hasLand) { G.landFilter = { city: '', zoning: 'konut', min: 300 }; G.landTab = 'market'; return setTab('land'); }
-    const c = G.companies.find((x) => !x.is_holding);
-    investSheet(c);
+    if (!hasCompany) return createCompanySheet();
+    if (!hasLand) { G.landFilter = { city: '', zoning: 'konut' }; G.landTab = 'market'; return setTab('land'); }
+    projectWizard();
   });
 }
 function dailyHtml() {
@@ -802,7 +866,7 @@ function questHtml() {
 function questItem(x) {
   const tgt = Number(x.target), pr = Math.min(Number(x.progress), tgt);
   const ready = pr >= tgt && !x.claimed;
-  const fmt = (v) => (tgt >= 10000 ? money(v) : nf0.format(v));
+  const fmt = (val) => (tgt >= 10000 ? money(val) : nf0.format(val));
   const reward = (Number(x.reward_cash) > 0 ? '+' + money(x.reward_cash) + ' · ' : '') + '+' + x.reward_xp + ' XP';
   return `<div class="quest ${x.claimed ? 'done' : ''}"><div class="grow"><div class="qt">${esc(x.title_tr)}</div>
     <div class="muted small">${x.claimed ? 'Ödül alındı' : esc(fmt(pr) + ' / ' + fmt(tgt))} · <span class="${x.claimed ? '' : 'green'}">${esc(reward)}</span></div>
@@ -814,202 +878,245 @@ async function claimDaily() {
   if (b) b.disabled = true;
   try {
     const r = await call('claim_daily_bonus');
-    await loadAll();
-    render();
-    toast(`${r.streak}. gün ödülü: +${full(r.amount)} ve +${r.xp} XP`, 'ok');
+    await refresh();
+    toast(`${r.streak}. gün ödülü: +${full(r.amount)} ve +${r.xp} XP${Number(r.diamonds) ? ' ve ' + r.diamonds + ' elmas' : ''}`, 'ok');
   } catch (err) { toast(errText(err), 'err'); if (b) b.disabled = false; }
 }
 async function claimQuest(b) {
   b.disabled = true;
   try {
     const r = await call('claim_quest', { p_quest: b.dataset.quest });
-    await loadAll();
-    render();
+    await refresh();
     toast('Görev tamamlandı: ' + (Number(r.cash) > 0 ? '+' + full(r.cash) + ' ve ' : '') + '+' + r.xp + ' XP', 'ok');
   } catch (err) { toast(errText(err), 'err'); b.disabled = false; }
 }
+function stageBar(p) {
+  const st = G.stages.filter((s) => s.project_id === p.id);
+  if (!st.length) return '';
+  const now = Date.now();
+  return `<div class="stages">${st.map((s) => {
+    const a = new Date(s.started_at).getTime(), b = new Date(s.finish_at).getTime();
+    const w = now >= b ? 100 : now <= a ? 0 : ((now - a) / (b - a)) * 100;
+    return `<div class="stg ${now >= b ? 'done' : now >= a ? 'run' : ''}" title="${esc(s.name)}"><i data-start="${esc(s.started_at)}" data-finish="${esc(s.finish_at)}" style="width:${w}%"></i></div>`;
+  }).join('')}</div>`;
+}
+function currentStage(p) {
+  const now = Date.now();
+  const st = G.stages.filter((s) => s.project_id === p.id);
+  return st.find((s) => new Date(s.finish_at).getTime() > now) || st[st.length - 1];
+}
 function projItem(p) {
-  const a = assetOf(p.asset_id), c = companyOf(p.company_id);
-  const lp = G.parcels.find((x) => x.id === p.parcel_id);
-  const fin = isFinished(p);
-  const total = new Date(p.finish_at) - new Date(p.started_at);
-  const pct = fin ? 100 : Math.max(2, Math.min(100, ((Date.now() - new Date(p.started_at)) / total) * 100));
-  return `<div class="item"><div class="ico">${SECTOR_ICON[a.sector] || '🏗️'}</div><div class="grow">
-    <div class="t">${esc(a.name_tr || p.asset_id)}</div>
-    <div class="s">${esc(c.name || '')}${lp ? ' · ' + esc(lp.city) : ''} · ${esc(money(projIncome(p)))}/gün</div>
-    ${fin ? `<div class="s green">Çalışıyor</div>` : `<div class="prog"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pct}%"></i></div>
-      <div class="s" data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</div>`}
-  </div>${fin ? '' : `<button class="btn sm" data-speed="${esc(p.id)}">⚡ Hızlandır</button>`}</div>`;
+  const c = companyOf(p.company_id), t = ptOf(p.type), pl = plotOf(p.plot_id);
+  const cur = p.status === 'insaat' ? currentStage(p) : null;
+  const due = isDue(p);
+  let line;
+  if (p.status === 'kirada') line = `<div class="s green">Kirada · ${esc(money(rentDaily(p)))}/gün</div>`;
+  else if (p.status === 'teslim') line = `<div class="s">Teslim edildi · ${esc(MODE[p.mode] || '')} ${esc(money(p.expected_revenue))}</div>`;
+  else if (due) line = '<div class="s green">🏁 Teslime hazır · ana sayfadan topla</div>';
+  else line = `${stageBar(p)}<div class="s">${cur ? esc(STAGE_ICON[cur.stage - 1] + ' ' + cur.stage + '/5 ' + cur.name) + ' · ' : ''}<span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></div>`;
+  return `<div class="item tap" data-proj="${esc(p.id)}"><div class="ico">${PT_ICON[p.type] || '🏗️'}</div><div class="grow">
+    <div class="t">${esc(t.name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}${p.quality_tier ? ` <span class="chip">${esc(QUALITY[p.quality_tier])}</span>` : ''}</div>
+    <div class="s">${esc(c.name || '')}${pl.district_id ? ' · ' + esc(plotPlace(pl)) : ''}${p.tender_id ? ' · kamu ihalesi' : ''}</div>${line}
+  </div>${p.status === 'insaat' && !due ? `<button class="btn sm" data-speed="${esc(p.id)}">⚡</button>` : ''}</div>`;
 }
 async function collect() {
   const btn = $('#collectBtn');
   if (btn) btn.disabled = true;
   try {
-    const net = Number(await call('claim_offline_progress'));
-    await loadAll();
-    render();
-    if (net >= 1) toast(`Giderler düşüldü, net +${full(net)} kasana eklendi`, 'ok');
-    else if (net <= -1) toast(`Gelir giderleri karşılamadı: net ${full(net)}`, 'err');
-    else toast('Toplanacak gelir yok');
+    const r = await call('collect_income');
+    await refresh();
+    const parts = [];
+    if (Number(r.completed)) parts.push(`${r.completed} proje teslim edildi`);
+    if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
+    if (Number(r.rent)) parts.push(`kira +${full(r.rent)}`);
+    if (Number(r.salaries)) parts.push(`maaş −${full(r.salaries)}`);
+    toast(parts.length ? parts.join(' · ') : 'Toplanacak gelir yok', parts.length ? 'ok' : '');
   } catch (err) {
     toast(errText(err), 'err');
     if (btn) btn.disabled = false;
   }
 }
+document.addEventListener('click', (e) => {
+  const sp = e.target.closest && e.target.closest('[data-speed]');
+  if (sp) { e.stopPropagation(); return speedSheet(G.projects.find((p) => p.id === sp.dataset.speed)); }
+  const pj = e.target.closest && e.target.closest('[data-proj]');
+  if (pj) projectSheet(G.projects.find((p) => p.id === pj.dataset.proj));
+}, true);
+function projectSheet(p) {
+  if (!p) return;
+  const t = ptOf(p.type), pl = plotOf(p.plot_id), st = G.stages.filter((s) => s.project_id === p.id), now = Date.now();
+  sheet({
+    title: t.name + (p.floors ? ' · ' + p.floors + ' kat' : ''),
+    body: `<div class="kv"><span>Şirket</span><span>${esc(companyOf(p.company_id).name || '')}</span>
+      <span>Arsa</span><span>${pl.district_id ? esc(plotPlace(pl)) : '—'}</span>
+      ${p.quality_tier ? `<span>Kalite</span><span>${esc(QUALITY[p.quality_tier])} · ${esc(p.quality_score)} puan</span>` : ''}
+      <span>Değerlendirme</span><span>${esc(MODE[p.mode] || p.mode)}</span>
+      <span>Maliyet</span><span>${esc(full(p.total_cost))}</span>
+      ${p.mode === 'kira' ? `<span>Kira geliri</span><span class="green">${esc(full(rentDaily(p)))}/gün</span>` : `<span>${p.mode === 'hakedis' ? 'Hakediş' : 'Satış geliri'}</span><span class="green">${esc(full(p.expected_revenue))}</span>`}
+      <span>Başlangıç</span><span>${esc(dt(p.started_at))}</span><span>${p.status === 'insaat' ? 'Bitiş' : 'Teslim'}</span><span>${esc(dt(p.completed_at || p.finish_at))}</span></div>
+      ${st.length ? `<h3 style="margin:6px 0 0">İnşaat aşamaları</h3><div class="list">${st.map((s) => {
+        const a = new Date(s.started_at).getTime(), b = new Date(s.finish_at).getTime();
+        const w = now >= b ? 100 : now <= a ? 0 : ((now - a) / (b - a)) * 100;
+        const mats = Object.entries(s.materials || {}).map(([k, val]) => (MAT_ICON[k] || '') + ' ' + nf0.format(val)).join(' · ');
+        return `<div class="stagecard ${now >= b ? 'done' : now >= a ? 'run' : ''}"><div class="row"><span style="font-size:20px">${STAGE_ICON[s.stage - 1]}</span>
+          <div class="grow"><b>${esc(s.stage)}. ${esc(s.name)}</b><div class="dim small">${esc(minsText(s.duration_min))} · ${esc(s.workers)} işçi${mats ? ' · ' + esc(mats) : ''}</div></div>
+          <span class="small ${now >= b ? 'green' : ''}">${now >= b ? '✓' : now >= a ? esc(dur(b - now)) : 'Sırada'}</span></div>
+          <div class="prog"><i data-start="${esc(s.started_at)}" data-finish="${esc(s.finish_at)}" style="width:${w}%"></i></div></div>`;
+      }).join('')}</div>` : ''}`,
+    submit: p.status === 'insaat' && !isDue(p) ? '⚡ Hızlandır' : null,
+    onSubmit: async () => 'speed'
+  }).then((r) => { if (r === 'speed') speedSheet(p); });
+}
+
+/* ---------- Kademe ve itibar ---------- */
+function tierSheet() {
+  const p = G.profile, th = cfg('tier.thresholds', []);
+  const next = th.find((x) => x.tier === (p.tier || 1) + 1);
+  const done = G.projects.filter((x) => x.status !== 'insaat').length;
+  const row = (label, have, need, fmt) => `<span>${label}</span><span class="${have >= need ? 'green' : ''}">${esc(fmt(have))} / ${esc(fmt(need))}${have >= need ? ' ✓' : ''}</span>`;
+  sheet({
+    title: 'Kademe ve itibar',
+    body: `<div class="card daily"><div class="muted small">Şu anki kademen</div><div style="font-size:20px;font-weight:850">${esc(TIER[(p.tier || 1) - 1])}</div>
+        <div class="muted small" style="margin-top:4px">⭐ İtibar: ${esc(nf0.format(p.reputation || 0))}</div></div>
+      <p class="muted small" style="margin:0">İtibar, teslim ettiğin her projeyle artar. Kalitesiz projeler şikâyet alıp itibar kaybettirebilir. Kamu ihaleleri belli bir kademe ve itibar ister; teklif puanında itibarın da payı vardır.</p>
+      ${next ? `<h3 style="margin:4px 0 0">Sonraki kademe: ${esc(TIER[next.tier - 1])}</h3><div class="kv">
+        ${row('Seviye', p.level, next.level, nf0.format)}
+        ${row('Net servet', G.netWorth || 0, next.net_worth, money)}
+        ${row('İtibar', p.reputation || 0, next.reputation, nf0.format)}
+        ${row('Teslim edilen proje', done, next.projects, nf0.format)}</div>
+        <p class="dim small" style="margin:0">Şartlar tamamlanınca gelir toplarken kademen kendiliğinden yükselir.</p>` : '<div class="banner info">En üst kademedesin.</div>'}`
+  });
+}
 
 /* ---------- Şirketler ---------- */
-function companyIncome(c) {
-  return G.projects.filter((p) => p.company_id === c.id && isFinished(p)).reduce((s, p) => s + projIncome(p), 0);
-}
 function viewCompanies(v) {
   const list = G.companies;
   v.innerHTML = `${banners()}
     <div class="row"><h2 class="grow">Şirketlerim</h2><button class="btn primary sm" id="newCo">+ Şirket kur</button></div>
     ${list.length ? `<div class="list">${list.map((c) => {
-      const n = G.projects.filter((p) => p.company_id === c.id).length;
-      const parent = c.parent_id ? companyOf(c.parent_id).name : null;
-      return `<div class="item tap" data-co="${esc(c.id)}"><div class="ico">${SECTOR_ICON[c.sector] || '🏢'}</div><div class="grow">
+      const pr = myProjects(c.id), b = pr.filter((p) => p.status === 'insaat').length;
+      return `<div class="item tap" data-co="${esc(c.id)}"><div class="ico">🏗️</div><div class="grow">
         <div class="t">${esc(c.name)}</div>
-        <div class="s">${esc(sectorName(c.sector))}${parent ? ' · ' + esc(parent) + ' iştiraki' : ''}</div>
-        <div class="s">${c.is_holding ? esc(G.companies.filter((x) => x.parent_id === c.id).length + ' iştirak') : esc(n + ' proje · ' + money(companyIncome(c)) + '/gün')}</div>
+        <div class="s">${esc(TIER[(G.profile.tier || 1) - 1])} · ${esc(staffOf(c.id).length)} personel</div>
+        <div class="s">${esc(pr.length)} proje${b ? ' (' + b + ' süren)' : ''} · ${esc(money(dailyIncome(c.id)))}/gün kira</div>
       </div><span class="dim">›</span></div>`;
     }).join('')}</div>` : '<div class="card empty">Henüz şirketin yok. İlk şirketini kurarak başla.</div>'}
-    <div class="card"><h3>Sektörler</h3><div class="list">${G.sectors.filter((s) => s.id !== 'land' && s.id !== 'finance').map((s) =>
-      `<div class="row"><span style="font-size:20px">${SECTOR_ICON[s.id] || '🏢'}</span><span class="grow">${esc(s.name_tr)}</span>
-        ${G.profile.level >= s.unlock_level ? '<span class="chip green">Açık</span>' : `<span class="chip">Seviye ${esc(s.unlock_level)}</span>`}</div>`).join('')}</div></div>`;
+    <button class="card tap tendercta" id="toTenders"><span style="font-size:26px">🏛️</span><span class="grow"><b>Kamu ihaleleri</b><br><span class="muted small">Devletin açtığı ihalelere teklif ver</span></span><span class="dim">›</span></button>
+    <div class="card"><h3>Proje tipleri</h3><div class="list">${G.types.map((t) =>
+      `<div class="row"><span style="font-size:20px">${PT_ICON[t.id] || '🏗️'}</span><span class="grow">${esc(t.name)}<div class="dim small">${esc(t.zonings.map((z) => ZONING[z] || z).join(', '))} · en fazla ${esc(t.max_floors)} kat${t.zonings.includes('kamu') ? ' · yalnızca kamu ihalesiyle' : ''}</div></span>
+        ${G.profile.level >= t.min_level ? '<span class="chip green">Açık</span>' : `<span class="chip">Seviye ${esc(t.min_level)}</span>`}</div>`).join('')}</div></div>`;
   $('#newCo').addEventListener('click', () => createCompanySheet());
+  $('#toTenders').addEventListener('click', () => setTab('tenders'));
   $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { G.tab = 'company'; render(el.dataset.co); window.scrollTo(0, 0); }));
 }
-
-function createCompanySheet(preset) {
-  const lvl = G.profile.level;
-  const usable = G.sectors.filter((s) => s.id !== 'holding' && G.catalog.some((a) => a.sector === s.id));
-  const holdings = G.companies.filter((c) => c.is_holding);
-  const canHolding = lvl >= ((G.sectors.find((s) => s.id === 'holding') || {}).unlock_level || 10);
+function createCompanySheet() {
   sheet({
     title: 'Şirket kur', submit: 'Kur',
     body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Örn. Kuzey İnşaat" required></label>
-      <label>Tür<select name="kind"><option value="company">Şirket (${esc(money(G.econ.company_fee))})</option>
-        <option value="holding" ${canHolding ? '' : 'disabled'}>Holding (${esc(money(G.econ.holding_fee))})${canHolding ? '' : ' · Seviye 10'}</option></select></label>
-      <label id="secWrap">Sektör<select name="sector">${usable.map((s) =>
-        `<option value="${esc(s.id)}" ${lvl < s.unlock_level ? 'disabled' : ''} ${preset === s.id ? 'selected' : ''}>${esc(s.name_tr)}${lvl < s.unlock_level ? ' · Seviye ' + s.unlock_level : ''}</option>`).join('')}</select></label>
-      ${holdings.length ? `<label id="parWrap">Bağlı olacağı holding<select name="parent"><option value="">Bağımsız</option>${holdings.map((h) => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('')}</select></label>` : ''}
-      <p class="muted small" style="margin:0">Her şirket yalnızca kendi sektöründe yatırım yapabilir. Holding, şirketlerini iştirak olarak bağladığın çatı şirkettir.</p>`,
-    onOpen: (form) => {
-      const sync = () => {
-        const h = form.kind.value === 'holding';
-        $('#secWrap', form).classList.toggle('hidden', h);
-        const pw = $('#parWrap', form);
-        if (pw) pw.classList.toggle('hidden', h);
-      };
-      form.kind.addEventListener('change', sync);
-      sync();
-    },
-    onSubmit: async (vals) => {
-      const holding = vals.kind === 'holding';
-      await call('create_company', { p_name: vals.name, p_sector: holding ? 'holding' : vals.sector, p_is_holding: holding, p_parent: holding ? null : (vals.parent || null) });
-      await loadAll();
-      return holding ? 'holding' : 'company';
-    }
-  }).then((r) => {
-    if (r) { toast(r === 'holding' ? 'Holding kuruldu! +500 XP' : 'Şirket kuruldu! +100 XP', 'ok'); render(); }
-  });
+      <div class="kv"><span>Kuruluş ücreti</span><span>${esc(full(cfg('economy.company_fee', 250000)))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
+      <p class="muted small" style="margin:0">Şirketin, kademen yükseldikçe şahıs firmasından limited ve anonim şirkete dönüşür.</p>`,
+    onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await loadAll(); return true; }
+  }).then((r) => { if (r) { toast('Şirket kuruldu! +100 XP', 'ok'); render(); } });
 }
-
 function viewCompany(v, id) {
   const c = companyOf(id || G.openCompany);
   G.openCompany = c.id;
   if (!c.id) { G.tab = 'companies'; return viewCompanies(v); }
-  const projects = G.projects.filter((p) => p.company_id === c.id);
-  const subs = G.companies.filter((x) => x.parent_id === c.id);
+  const projects = myProjects(c.id), ef = effectsOf(c.id);
   v.innerHTML = `${banners()}
     <button class="btn ghost sm" id="back" style="align-self:flex-start">← Şirketler</button>
-    <div class="card"><div class="row"><div class="ico">${SECTOR_ICON[c.sector] || '🏢'}</div><div class="grow"><h2>${esc(c.name)}</h2>
-      <div class="muted">${esc(sectorName(c.sector))} · kuruluş ${esc(dt(c.created_at))}</div></div></div>
-      ${c.is_holding ? '' : `<div class="grid2" style="margin-top:12px"><div class="stat"><div class="k">Proje</div><div class="v">${esc(projects.length)}</div></div>
-        <div class="stat"><div class="k">Günlük gelir</div><div class="v green">${esc(money(companyIncome(c)))}</div></div>
-        <div class="stat"><div class="k">Gelir artışı</div><div class="v">${esc(pct(incomeMult(c.id) - 1, 0))}</div></div>
-        <div class="stat"><div class="k">İnşaat süresi</div><div class="v">${buildRed(c.id) > 0 ? esc(pct(-buildRed(c.id), 0)) : 'Normal'}</div></div>
-        <div class="stat"><div class="k">Günlük gider</div><div class="v red">${esc(money(dailyCosts(c.id)))}</div></div>
-        <div class="stat"><div class="k">Personel</div><div class="v">${esc(staffOf(c.id).length)} kişi</div></div></div>
-        <button class="btn primary block" id="invest" style="margin-top:12px">Yatırım yap</button>`}</div>
-    ${c.is_holding ? `<div class="card"><h3>İştirakler</h3>${subs.length ? `<div class="list">${subs.map((s) => `<div class="item tap" data-co="${esc(s.id)}"><div class="ico">${SECTOR_ICON[s.sector] || '🏢'}</div><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(sectorName(s.sector))} · ${esc(money(companyIncome(s)))}/gün</div></div></div>`).join('')}</div>`
-      : '<div class="empty">Henüz iştirak yok. Şirket kurarken bu holdingi seçerek bağlayabilirsin.</div>'}</div>`
-      : `<div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>
-        ${staffCard(c)}${machineCard(c)}`}`;
+    <div class="card"><div class="row"><div class="ico">🏗️</div><div class="grow"><h2>${esc(c.name)}</h2>
+      <div class="muted">${esc(TIER[(G.profile.tier || 1) - 1])} · kuruluş ${esc(dt(c.created_at))}</div></div></div>
+      <div class="grid2" style="margin-top:12px"><div class="stat"><div class="k">Proje</div><div class="v">${esc(projects.length)}</div></div>
+        <div class="stat"><div class="k">Günlük kira</div><div class="v green">${esc(money(dailyIncome(c.id)))}</div></div>
+        <div class="stat"><div class="k">İnşaat hızı</div><div class="v">${ef.speed > 0 ? esc(pct(-ef.speed, 0)) + ' süre' : 'Normal'}</div></div>
+        <div class="stat"><div class="k">Kalite bonusu</div><div class="v">+${esc(nf1.format(ef.quality))} puan</div></div>
+        <div class="stat"><div class="k">Satış kârı</div><div class="v">${esc(pct(ef.price, 1))}</div></div>
+        <div class="stat"><div class="k">Aylık maaş</div><div class="v red">${esc(money(monthlySalaries(c.id)))}</div></div></div>
+      <button class="btn primary block" id="invest" style="margin-top:12px">Proje başlat</button></div>
+    <div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>
+    ${staffCard(c)}${machineCard(c)}`;
   $('#back').addEventListener('click', () => setTab('companies'));
-  const inv = $('#invest');
-  if (inv) inv.addEventListener('click', () => investSheet(c));
-  $$('[data-hire]', v).forEach((b) => b.addEventListener('click', () => staffSheet(c, roleOf(b.dataset.hire), true)));
-  $$('[data-fire]', v).forEach((b) => b.addEventListener('click', () => staffSheet(c, roleOf(b.dataset.fire), false)));
+  $('#invest').addEventListener('click', () => projectWizard(c));
+  $('#candBtn').addEventListener('click', () => candidatesSheet(c));
+  $$('[data-st]', v).forEach((b) => b.addEventListener('click', () => staffSheet(c, G.staff.find((s) => s.id === b.dataset.st))));
   $$('[data-mbuy]', v).forEach((b) => b.addEventListener('click', () => machineBuySheet(c, machineOf(b.dataset.mbuy))));
   $$('[data-msell]', v).forEach((b) => b.addEventListener('click', () => machineSellSheet(c, G.vehicles.find((x) => x.id === b.dataset.msell))));
-  $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { render(el.dataset.co); window.scrollTo(0, 0); }));
 }
-
+const loyaltyCls = (l) => (l < 30 ? 'red' : l < 60 ? '' : 'green');
 function staffCard(c) {
-  const lvl = G.profile.level;
-  const rows = G.roles.map((r) => {
-    const n = staffOf(c.id, r.id).length;
-    const locked = lvl < r.unlock_level;
-    return `<div class="role"><div class="ico">${ROLE_ICON[r.id] || '👤'}</div><div class="grow"><div style="font-weight:750">${esc(r.name_tr)} <span class="dim small">en fazla ${esc(r.max_per_company)}</span></div>
-      <div class="muted small">${esc(r.description_tr)} · ${esc(money(r.salary_monthly))}/ay</div></div>
-      ${locked ? `<span class="chip">Seviye ${esc(r.unlock_level)}</span>` : `<div class="stepper">
-        <button class="btn" data-fire="${esc(r.id)}" ${n ? '' : 'disabled'} aria-label="${esc(r.name_tr)} işten çıkar">−</button><span>${esc(n)}</span>
-        <button class="btn primary" data-hire="${esc(r.id)}" ${n < r.max_per_company ? '' : 'disabled'} aria-label="${esc(r.name_tr)} işe al">+</button></div>`}</div>`;
-  }).join('');
-  return `<div class="card"><h3 style="margin-bottom:2px">👥 Personel</h3>
-    <div class="muted small">Maaşlar gelir toplanırken saat saat kasadan düşülür. Kasada para kalmazsa tüm personel işten ayrılır.</div>${rows}</div>`;
+  const st = staffOf(c.id);
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">👥 Personel</h3><button class="btn sm primary" id="candBtn">Aday havuzu</button></div>
+    <div class="muted small" style="margin-top:4px">Her gün 3 yeni aday gelir. Maaşlar gelir toplanırken düşülür. Sadakati 30'un altına inen çalışan istifa edebilir; zam ve eğitim sadakati artırır.</div>
+    ${st.length ? `<div class="list" style="margin-top:10px">${st.map((s) => `<div class="item tap" data-st="${esc(s.id)}"><div class="ico">${ROLES[s.role] ? ROLES[s.role].icon : '👤'}</div>
+      <div class="grow"><div class="t">${esc(s.full_name)} <span class="dim small">${esc((ROLES[s.role] || {}).name || s.role)}</span></div>
+      <div class="s">Yetenek ${esc(s.skill)} · sadakat <span class="${loyaltyCls(s.loyalty)}">${esc(s.loyalty)}</span> · ${esc(money(s.salary_monthly))}/ay</div>
+      <div class="s dim">${esc(ROLES[s.role] ? ROLES[s.role].eff(s.skill) : '')}</div></div><span class="dim">›</span></div>`).join('')}</div>` : '<div class="empty">Bu şirkette çalışan yok.</div>'}</div>`;
 }
-function staffSheet(c, r, hire) {
-  const n = staffOf(c.id, r.id).length;
-  const max = hire ? Math.min(20, r.max_per_company - n) : n;
+async function candidatesSheet(c) {
+  let list;
+  try { list = await call('refresh_candidates'); } catch (err) { return toast(errText(err), 'err'); }
   sheet({
-    title: (hire ? 'İşe al: ' : 'İşten çıkar: ') + r.name_tr, submit: hire ? 'İşe al' : 'İşten çıkar', danger: !hire,
-    body: `<label>Kişi sayısı (1-${esc(max)})<input name="count" type="text" inputmode="numeric" value="1" autocomplete="off"></label>
-      <div class="kv"><span>${hire ? 'İşe alım ücreti (1 aylık maaş)' : 'Tazminat (1 aylık maaş)'}</span><span id="sFee">—</span>
-        <span>Kişi başı maaş</span><span>${esc(full(r.salary_monthly))}/ay</span>
-        <span>Etkisi</span><span>${esc(r.description_tr)}</span>
-        <span>Şu an bu şirkette</span><span>${esc(n)} kişi</span></div>`,
-    onOpen: (form) => {
-      const upd = () => { const k = Math.round(parseNum(form.count.value)); $('#sFee', form).textContent = k >= 1 && k <= max ? full(r.salary_monthly * k) : '—'; };
-      form.count.addEventListener('input', upd);
-      upd();
-    },
-    onSubmit: async (vals) => {
-      const k = parseNum(vals.count);
-      if (!Number.isInteger(k) || k < 1 || k > max) throw new Error(`1 ile ${max} arasında bir sayı yaz`);
-      await call(hire ? 'hire_employee' : 'fire_employee', { p_company: c.id, p_role: r.id, p_count: k });
-      await loadAll();
-      return k;
+    title: 'Aday havuzu',
+    body: `<p class="muted small" style="margin:0">${esc(c.name)} için bugünkü adaylar. İşe alırken bir aylık maaş peşin ödenir.</p>
+      ${list.length ? `<div class="list">${list.map((s) => `<div class="item"><div class="ico">${ROLES[s.role] ? ROLES[s.role].icon : '👤'}</div><div class="grow">
+        <div class="t">${esc(s.full_name)}</div><div class="s">${esc((ROLES[s.role] || {}).name || s.role)} · yetenek <b>${esc(s.skill)}</b> · sadakat ${esc(s.loyalty)}</div>
+        <div class="s dim">${esc(ROLES[s.role] ? ROLES[s.role].eff(s.skill) : '')} · ${esc(money(s.salary_monthly))}/ay</div></div>
+        <button type="button" class="btn sm ${G.profile.cash >= s.salary_monthly ? 'primary' : ''}" data-hire="${esc(s.id)}" ${G.profile.cash >= s.salary_monthly ? '' : 'disabled'}>İşe al</button></div>`).join('')}</div>`
+        : '<div class="empty">Bugünkü adayların hepsini işe aldın. Yarın yenileri gelir.</div>'}
+      <p class="dim small" style="margin:0">Yeni roller seviye atladıkça açılır: mühendis ve usta 3, mimar ve satış 6, şantiye şefi 10, finans 11.</p>`,
+    onOpen: (form, close) => $$('[data-hire]', form).forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await call('hire_staff', { p_staff: b.dataset.hire, p_company: c.id }); close(null); toast('İşe alındı', 'ok'); await refresh(c.id); }
+      catch (err) { toast(errText(err), 'err'); b.disabled = false; }
+    }))
+  });
+}
+function staffSheet(c, s) {
+  if (!s) return;
+  const train = Math.round(Number(s.salary_monthly) * 0.5);
+  sheet({
+    title: s.full_name,
+    body: `<div class="kv"><span>Rol</span><span>${esc((ROLES[s.role] || {}).name || s.role)}</span><span>Yetenek</span><span>${esc(s.skill)} / 100</span>
+      <span>Sadakat</span><span class="${loyaltyCls(s.loyalty)}">${esc(s.loyalty)} / 100</span><span>Maaş</span><span>${esc(full(s.salary_monthly))}/ay</span>
+      <span>Etkisi</span><span>${esc(ROLES[s.role] ? ROLES[s.role].eff(s.skill) : '')}</span><span>İşe giriş</span><span>${esc(dt(s.hired_at))}</span></div>
+      <h3 style="margin:4px 0 0">Zam yap</h3><div class="quick">${[5, 10, 20].map((p) => `<button type="button" class="btn sm" data-raise="${p}">%${p}</button>`).join('')}</div>
+      <p class="dim small" style="margin:0">Zam oranı kadar sadakat artar.</p>
+      <button type="button" class="btn block" id="trainBtn" ${s.skill >= 100 ? 'disabled' : ''}>🎓 Eğitime gönder: ${esc(full(train))} (+5 yetenek, +3 sadakat)</button>
+      <button type="button" class="btn block danger" id="fireBtn">İşten çıkar (tazminat ${esc(full(s.salary_monthly))})</button>`,
+    onOpen: (form, close) => {
+      const act = async (fn, params, msg) => {
+        try { const r = await call(fn, params); close(null); toast(msg(r), 'ok'); await refresh(c.id); }
+        catch (err) { toast(errText(err), 'err'); }
+      };
+      $$('[data-raise]', form).forEach((b) => b.addEventListener('click', () => act('raise_salary', { p_staff: s.id, p_pct: Number(b.dataset.raise) }, (r) => 'Yeni maaş: ' + full(r) + '/ay')));
+      $('#trainBtn', form).addEventListener('click', () => act('train_staff', { p_staff: s.id }, (r) => 'Yeni yetenek: ' + r));
+      $('#fireBtn', form).addEventListener('click', () => {
+        if (!confirm(s.full_name + ' işten çıkarılsın mı?')) return;
+        act('fire_staff', { p_staff: s.id }, () => s.full_name + ' işten çıkarıldı');
+      });
     }
-  }).then((k) => {
-    if (!k) return;
-    toast(hire ? `${k} ${r.name_tr.toLocaleLowerCase('tr')} işe alındı` : `${k} ${r.name_tr.toLocaleLowerCase('tr')} işten çıkarıldı`, 'ok');
-    G.tab = 'company'; render(c.id);
   });
 }
 function machineCard(c) {
   const lvl = G.profile.level;
   const rows = G.machines.map((m) => {
     const own = G.vehicles.find((x) => x.company_id === c.id && x.type === m.id);
-    const locked = lvl < m.unlock_level;
-    const poor = G.wallet < Number(m.price);
-    return `<div class="role"><div class="ico">${MACHINE_ICON[m.id] || '🚛'}</div><div class="grow"><div style="font-weight:750">${esc(m.name_tr)}${own ? ' <span class="chip green">Sende</span>' : ''}</div>
-      <div class="muted small">${esc(m.description_tr)} · bakım ${esc(money(Number(m.price) * Number(m.upkeep_daily_rate)))}/gün</div></div>
+    const locked = lvl < m.unlock_level, poor = G.profile.cash < Number(m.price);
+    return `<div class="role"><div class="ico">${({ truck: '🚚', excavator: '🚜', crane: '🏗️' })[m.id] || '🚛'}</div><div class="grow"><div style="font-weight:750">${esc(m.name_tr)}${own ? ' <span class="chip green">Sende</span>' : ''}</div>
+      <div class="muted small">İnşaatı ${esc(pct(-Number(m.build_bonus), 0))} kısaltır</div></div>
       ${own ? `<button class="btn sm danger" data-msell="${esc(own.id)}">Sat</button>`
         : locked ? `<span class="chip">Seviye ${esc(m.unlock_level)}</span>`
         : `<button class="btn sm ${poor ? '' : 'primary'}" data-mbuy="${esc(m.id)}" ${poor ? 'disabled' : ''}>${esc(money(m.price))}</button>`}</div>`;
   }).join('');
   return `<div class="card"><h3 style="margin-bottom:2px">🚜 İş makineleri</h3>
-    <div class="muted small">Her şirkete her makineden bir tane alınır. Mühendislerle birlikte inşaat süresi en fazla %60 kısalır.</div>${rows}</div>`;
+    <div class="muted small">Her şirkete her makineden bir tane alınır. Personel ve makineler birlikte inşaat süresini en fazla yarı yarıya kısaltır.</div>${rows}</div>`;
 }
 function machineBuySheet(c, m) {
   sheet({
     title: m.name_tr + ' satın al', submit: 'Satın al',
     body: `<div class="kv"><span>Şirket</span><span>${esc(c.name)}</span><span>Fiyat</span><span>${esc(full(m.price))}</span>
-      <span>Etkisi</span><span>${esc(m.description_tr)}</span><span>Günlük bakım</span><span>${esc(full(Number(m.price) * Number(m.upkeep_daily_rate)))}</span>
-      <span>Kalan bakiye</span><span>${esc(full(G.wallet - m.price))}</span></div>
+      <span>Etkisi</span><span>İnşaat süresi ${esc(pct(-Number(m.build_bonus), 0))}</span><span>Kalan bakiye</span><span>${esc(full(G.profile.cash - m.price))}</span></div>
       <p class="muted small" style="margin:0">Etkisi bundan sonra başlatacağın inşaatlarda geçerli olur. İstediğin zaman fiyatının %60'ına satabilirsin.</p>`,
     onSubmit: async () => { await call('buy_machine', { p_company: c.id, p_type: m.id }); await loadAll(); return true; }
   }).then((ok) => { if (ok) { toast(m.name_tr + ' şantiyede!', 'ok'); G.tab = 'company'; render(c.id); } });
@@ -1018,156 +1125,302 @@ function machineSellSheet(c, veh) {
   const m = machineOf(veh.type), pay = Number(veh.value) * 0.6;
   sheet({
     title: m.name_tr + ' sat', submit: 'Sat', danger: true,
-    body: `<p style="margin:0">${esc(c.name)} şirketindeki ${esc(m.name_tr.toLocaleLowerCase('tr'))} <b>${esc(full(pay))}</b> karşılığında satılsın mı?</p>
-      <p class="muted small" style="margin:0">Satış fiyatı alış fiyatının %60'ıdır. Süren inşaatlar etkilenmez.</p>`,
+    body: `<p style="margin:0">${esc(c.name)} şirketindeki ${esc(m.name_tr.toLocaleLowerCase('tr'))} <b>${esc(full(pay))}</b> karşılığında satılsın mı?</p>`,
     onSubmit: async () => { await call('sell_machine', { p_vehicle: veh.id }); await loadAll(); return true; }
   }).then((ok) => { if (ok) { toast(m.name_tr + ' satıldı', 'ok'); G.tab = 'company'; render(c.id); } });
 }
-const buildMins = (c, a) => a.build_minutes * (1 - buildRed(c.id));
-function landNeed(a) {
-  if (!a.land_zones) return 'Arsa gerekmez';
-  return a.land_zones.map((z) => ZONING[z] || z).join(' veya ') + ' arsası, en az ' + nf0.format(a.min_area_m2) + ' m²';
-}
-function eligibleParcels(a) {
-  if (!a.land_zones) return [];
-  return G.parcels.filter((lp) => a.land_zones.includes(lp.zoning) && lp.area_m2 >= a.min_area_m2 && !G.projects.some((p) => p.parcel_id === lp.id));
-}
-function investSheet(c) {
-  if (!c || !c.id) return toast('Önce bir şirket kur', 'err');
-  const lvl = G.profile.level;
-  const assets = G.catalog.filter((a) => a.sector === c.sector);
-  const body = `<p class="muted small" style="margin:0">${esc(c.name)} · ${esc(sectorName(c.sector))} · bakiye ${esc(full(G.wallet))}</p>` + assets.map((a) => {
-    const cost = a.base_cost * G.market.construction_index;
-    const inc = a.base_income_daily * G.market.land_index * incomeMult(c.id);
-    const locked = lvl < a.unlock_level;
-    const poor = G.wallet < cost;
-    return `<div class="asset ${locked ? 'locked' : ''}"><div class="row"><div class="grow"><div style="font-weight:800">${esc(a.name_tr)}</div>
-      <div class="muted small">${esc(landNeed(a))}</div></div>${locked ? `<span class="chip">Seviye ${esc(a.unlock_level)}</span>` : ''}</div>
-      <div class="grid3"><div><div class="k">Maliyet</div><div class="v">${esc(money(cost))}</div></div>
-        <div><div class="k">Günlük gelir</div><div class="v green">${esc(money(inc))}</div></div>
-        <div><div class="k">Geri dönüş</div><div class="v">${esc(Math.round(cost / inc))} gün</div></div></div>
-      <div class="row"><span class="muted small grow">İnşaat: ${esc(minsText(buildMins(c, a)))}${buildRed(c.id) > 0 ? ' <s class="dim">' + esc(minsText(a.build_minutes)) + '</s>' : ''} · risk %${esc(Math.round(a.risk * 100))}</span>
-        <button type="button" class="btn sm ${locked || poor ? '' : 'primary'}" data-asset="${esc(a.id)}" ${locked || poor ? 'disabled' : ''}>${locked ? 'Kilitli' : poor ? 'Bakiye yetmez' : 'Seç'}</button></div></div>`;
-  }).join('');
-  sheet({
-    title: 'Yatırım yap', body,
-    onOpen: (form, close) => $$('[data-asset]', form).forEach((b) => b.addEventListener('click', () => { close(null); chooseParcel(c, assetOf(b.dataset.asset)); }))
-  });
-}
-function chooseParcel(c, a) {
-  const cost = a.base_cost * G.market.construction_index;
-  if (!a.land_zones) return confirmProject(c, a, null, cost);
-  const list = eligibleParcels(a);
-  if (!list.length) {
-    sheet({
-      title: a.name_tr, submit: 'Arsa pazarına git',
-      body: `<div class="banner warn">Bu yatırım için uygun arsan yok. Gereken: ${esc(landNeed(a))}.</div>
-        <p class="muted small" style="margin:0">Arsa pazarı bu şarta göre süzülerek açılacak.</p>`
-    }).then((ok) => {
-      if (ok) { G.landFilter = { city: '', zoning: a.land_zones[0], min: a.min_area_m2 }; G.landTab = 'market'; setTab('land'); }
-    });
-    return;
+
+/* ---------- Proje sihirbazı ---------- */
+const freePlots = () => G.plots.filter((pl) => !G.projects.some((p) => p.plot_id === pl.id) && !inAuction(pl.id));
+function projectWizard(c, plot) {
+  if (!G.companies.length) return createCompanySheet();
+  const co = c && c.id ? c : G.companies[0];
+  const plots = freePlots();
+  if (!plots.length) {
+    return sheet({
+      title: 'Proje başlat', submit: 'Arsa pazarına git',
+      body: '<div class="banner warn">Üzerinde proje olmayan arsan yok. Önce bir arsa satın al.</div>'
+    }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
   }
+  const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
+  const typesFor = (pl) => G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
   sheet({
-    title: 'Arsa seç: ' + a.name_tr,
-    body: `<div class="list">${list.map((lp) => `<button type="button" class="item tap" data-lp="${esc(lp.id)}" style="text-align:left;width:100%">
-      <div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
-      <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m²</div></div></button>`).join('')}</div>`,
-    onOpen: (form, close) => $$('[data-lp]', form).forEach((b) => b.addEventListener('click', () => { close(null); confirmProject(c, a, G.parcels.find((x) => x.id === b.dataset.lp), cost); }))
-  });
-}
-function confirmProject(c, a, lp, cost) {
-  sheet({
-    title: 'Projeyi başlat', submit: 'Başlat',
-    body: `<div class="kv"><span>Yatırım</span><span>${esc(a.name_tr)}</span><span>Şirket</span><span>${esc(c.name)}</span>
-      <span>Arsa</span><span>${lp ? esc(lp.city + ' / ' + (lp.district || '')) : 'Gerekmez'}</span>
-      <span>Maliyet</span><span>${esc(full(cost))}</span><span>İnşaat süresi</span><span>${esc(minsText(buildMins(c, a)))}</span>
-      <span>Günlük gelir</span><span class="green">${esc(full(a.base_income_daily * G.market.land_index * incomeMult(c.id)))}</span>
-      <span>Kalan bakiye</span><span>${esc(full(G.wallet - cost))}</span></div>`,
+    title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
+    body: `<label>Şirket<select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <label>Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}" ${pl.id === W.plot ? 'selected' : ''}>${esc(plotPlace(pl))} · ${esc(ZONING[pl.zoning] || pl.zoning)} · ${esc(nf0.format(pl.area_m2))} m²</option>`).join('')}</select></label>
+      <div class="wlabel">Proje tipi</div><div class="ptypes" id="wTypes"></div>
+      <label>Kat sayısı: <b id="wFl">1</b><input type="range" name="floors" min="1" max="8" value="1" id="wFloors"></label>
+      <div class="wlabel">Kalite</div><div class="seg inline three" id="wQ">${Object.entries(QUALITY).map(([k, t]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="wlabel">Bitince</div><div class="seg inline" id="wM"><button type="button" data-m="satis" class="on">Sat</button><button type="button" data-m="kira">Kiraya ver</button></div>
+      <div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div>`,
+    onOpen: (form) => {
+      const submit = $('button[type=submit]', form);
+      const pl = () => G.plots.find((x) => x.id === W.plot);
+      const drawTypes = () => {
+        const list = typesFor(pl());
+        if (!list.some((t) => t.id === W.type)) W.type = (list.find((t) => G.profile.level >= t.min_level) || {}).id || null;
+        $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
+          const lk = G.profile.level < t.min_level;
+          return `<button type="button" class="ptype ${t.id === W.type ? 'on' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><span>${PT_ICON[t.id] || '🏗️'}</span>${esc(t.name)}${lk ? `<small>Seviye ${esc(t.min_level)}</small>` : ''}</button>`;
+        }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
+        $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); requote(); }));
+        const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number(pl().max_floors || 1)));
+        const r = $('#wFloors', form);
+        r.max = mx;
+        if (W.floors > mx) W.floors = mx;
+        r.value = W.floors;
+        $('#wFl', form).textContent = W.floors + ' / ' + mx;
+      };
+      let timer = null;
+      const requote = () => {
+        clearTimeout(timer);
+        submit.disabled = true;
+        if (!W.type) { $('#wQuote', form).innerHTML = '<div class="empty">Bu arsaya uygun proje tipi yok.</div>'; return; }
+        $('#wQuote', form).classList.add('busy');
+        timer = setTimeout(async () => {
+          const seq = ++W.seq;
+          try {
+            const qd = await call('quote_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality });
+            if (seq !== W.seq) return;
+            W.quote = qd;
+            const kira = W.mode === 'kira';
+            $('#wQuote', form).innerHTML = `<div class="grid3"><div><div class="k">Maliyet</div><div class="v">${esc(money(qd.cost))}</div></div>
+              <div><div class="k">Süre</div><div class="v">${esc(minsText(qd.minutes))}</div></div>
+              <div><div class="k">Kalite</div><div class="v">${esc(qd.quality_score)}</div></div></div>
+              <div class="kv" style="margin-top:8px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m²</span>
+              ${kira ? `<span>Kira geliri</span><span class="green">${esc(full(qd.rent_daily))}/gün</span><span>Geri dönüş</span><span>${esc(nf1.format(qd.payback_days))} gün</span>`
+                : `<span>Satış geliri</span><span class="green">${esc(full(qd.sale_revenue))}</span><span>Kâr</span><span class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(full(qd.sale_profit))} (${esc(pct(Number(qd.margin), 1))})</span>`}
+              <span>Kalan bakiye</span><span class="${G.profile.cash - qd.cost < 0 ? 'red' : ''}">${esc(full(G.profile.cash - qd.cost))}</span></div>
+              ${qd.risk ? `<div class="banner warn" style="margin-top:8px">${esc(qd.risk)}</div>` : ''}`;
+            submit.disabled = G.profile.cash < Number(qd.cost);
+            if (submit.disabled) $('#wQuote', form).insertAdjacentHTML('beforeend', '<div class="banner warn" style="margin-top:8px">Kasandaki para bu projeye yetmiyor. Katı ya da kaliteyi düşür, ya da kredi çek.</div>');
+          } catch (err) {
+            if (seq === W.seq) $('#wQuote', form).innerHTML = `<div class="banner red">${esc(errText(err))}</div>`;
+          } finally { $('#wQuote', form).classList.remove('busy'); }
+        }, 250);
+      };
+      form.co.addEventListener('change', () => { W.co = form.co.value; requote(); });
+      form.plot.addEventListener('change', () => { W.plot = form.plot.value; drawTypes(); requote(); });
+      $('#wFloors', form).addEventListener('input', (e) => { W.floors = Number(e.target.value); $('#wFl', form).textContent = W.floors + ' / ' + e.target.max; requote(); });
+      $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
+      $$('[data-m]', form).forEach((b) => b.addEventListener('click', () => { W.mode = b.dataset.m; $$('[data-m]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
+      drawTypes();
+      requote();
+    },
     onSubmit: async () => {
-      await call('start_project', { p_company: c.id, p_asset: a.id, p_parcel: lp ? lp.id : null });
+      if (!W.type) throw new Error('Proje tipi seç');
+      await call('start_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality, p_mode: W.mode });
+      await loadAll();
+      return W.co;
+    }
+  }).then((cid) => { if (cid) { toast('İnşaat başladı! Hafriyat aşaması sürüyor.', 'ok'); G.tab = 'company'; render(cid); } });
+}
+
+/* ---------- Kamu ihaleleri ---------- */
+async function viewTenders(v) {
+  v.innerHTML = `${banners()}<button class="btn ghost sm" id="back" style="align-self:flex-start">← Şirketler</button><h2>🏛️ Kamu ihaleleri</h2><div class="empty">Yükleniyor…</div>`;
+  $('#back').addEventListener('click', () => setTab('companies'));
+  const [open, done, bids] = await Promise.all([
+    q(sb.from('tenders').select('*').eq('status', 'acik').gt('closes_at', new Date().toISOString()).order('closes_at')),
+    q(sb.from('tenders').select('*').neq('status', 'acik').order('closes_at', { ascending: false }).limit(10)),
+    q(sb.from('tender_bids').select('*').order('created_at', { ascending: false }).limit(50))
+  ]);
+  if (G.tab !== 'tenders') return;
+  const mine = new Set(G.companies.map((c) => c.id));
+  const myBid = (t) => bids.find((b) => b.tender_id === t.id && mine.has(b.company_id));
+  const p = G.profile;
+  v.innerHTML = `${banners()}<button class="btn ghost sm" id="back" style="align-self:flex-start">← Şirketler</button><h2>🏛️ Kamu ihaleleri</h2>
+    <p class="muted small" style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p>
+    <div class="grid2"><div class="stat"><div class="k">Kademen</div><div class="v">${esc(TIER[(p.tier || 1) - 1])}</div></div><div class="stat"><div class="k">İtibarın</div><div class="v">⭐ ${esc(nf0.format(p.reputation || 0))}</div></div></div>
+    ${open.length ? `<div class="list">${open.map((t) => {
+      const mb = myBid(t), ok = (p.tier || 1) >= t.min_tier && (p.reputation || 0) >= t.min_reputation;
+      return `<div class="item ${mb || !ok ? '' : 'tap'}" data-tender="${esc(t.id)}"><div class="ico">${PT_ICON[t.type] || '🏛️'}</div><div class="grow">
+        <div class="t">${esc(t.title)}</div><div class="s">${esc(cityOf(t.city_id).name || '')} · keşif ${esc(money(t.estimated_cost))} · teminat ${esc(money(t.deposit))}</div>
+        <div class="s ${ok ? '' : 'red'}">${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}</div>
+        <div class="s" data-left="${esc(t.closes_at)}">Kalan: ${esc(dur(new Date(t.closes_at) - Date.now()))}</div></div>
+        ${mb ? `<span class="chip green">Teklifin: ${esc(money(mb.amount))}</span>` : ok ? '<span class="dim">›</span>' : '<span class="chip">Şart yok</span>'}</div>`;
+    }).join('')}</div>` : '<div class="card empty">Şu an açık ihale yok. Yenileri birkaç dakikada bir açılır.</div>'}
+    ${done.length ? `<div class="card"><h3>Sonuçlananlar</h3>${done.map((t) => {
+      const mb = myBid(t), won = mb && t.winner_bid_id === mb.id;
+      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}</div></div>
+        ${mb ? `<span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span>` : ''}</div>`;
+    }).join('')}</div>` : ''}`;
+  $('#back').addEventListener('click', () => setTab('companies'));
+  $$('.tap[data-tender]', v).forEach((el) => el.addEventListener('click', () => tenderSheet(open.find((t) => t.id === el.dataset.tender))));
+}
+function tenderSheet(t) {
+  const est = Number(t.estimated_cost), lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * 1.1 / 1000) * 1000;
+  sheet({
+    title: t.title, submit: 'Teklif ver',
+    body: `<div class="kv"><span>Şehir</span><span>${esc(cityOf(t.city_id).name || '')}</span><span>Keşif bedeli</span><span>${esc(full(est))}</span>
+        <span>Teminat</span><span>${esc(full(t.deposit))}</span><span>Kapanış</span><span>${esc(dt(t.closes_at))}</span></div>
+      <label>Şirket<select name="co">${G.companies.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Teklifin: <b id="tAmt"></b><input type="range" name="amount" min="${lo}" max="${hi}" step="1000" value="${Math.round(est * 0.95 / 1000) * 1000}"></label>
+      <div class="kv"><span>Keşfe göre</span><span id="tPct"></span><span>Fiyat puanın</span><span id="tScore"></span>
+        <span>Kazanırsan inşaat maliyeti</span><span>${esc(full(est * 0.8 * cfg('market.construction_index', 1)))}</span></div>
+      <p class="dim small" style="margin:0">Düşük teklif fiyat puanını artırır ama kazanırsan hakediş de o kadar olur. Teklif keşif bedelinin %70 ile %110'u arasında olmalı. Bir ihaleye yalnızca bir teklif verebilirsin. İhale kapandığında kasanda inşaat maliyeti kadar para yoksa ihaleyi kaybedersin.</p>`,
+    onOpen: (form) => {
+      const upd = () => {
+        const a = Number(form.amount.value);
+        $('#tAmt', form).textContent = full(a);
+        $('#tPct', form).textContent = '%' + nf0.format((a / est) * 100);
+        $('#tScore', form).textContent = nf1.format((est / a) * 60);
+      };
+      form.amount.addEventListener('input', upd);
+      upd();
+    },
+    onSubmit: async (vals) => {
+      if (G.profile.cash < Number(t.deposit)) throw new Error('Teminat için kasanda yeterli para yok');
+      await call('place_tender_bid', { p_tender: t.id, p_company: vals.co, p_amount: Number(vals.amount) });
       await loadAll();
       return true;
     }
-  }).then((ok) => { if (ok) { toast('İnşaat başladı!', 'ok'); G.tab = 'company'; render(c.id); } });
+  }).then((ok) => { if (ok) { toast('Teklifin verildi, teminat yatırıldı', 'ok'); render(); } });
 }
 
 /* ---------- Arsalar ---------- */
 async function viewLand(v) {
   v.innerHTML = `${banners()}<div class="tabs"><button data-lt="market" class="${G.landTab === 'market' ? 'on' : ''}">Pazar</button>
-    <button data-lt="mine" class="${G.landTab === 'mine' ? 'on' : ''}">Arsalarım (${esc(G.parcels.length)})</button>
-    <button data-lt="auctions" class="${G.landTab === 'auctions' ? 'on' : ''}">İhaleler</button></div><div id="landBody"><div class="empty">Yükleniyor…</div></div>`;
+    <button data-lt="mine" class="${G.landTab === 'mine' ? 'on' : ''}">Arsalarım (${esc(G.plots.length)})</button>
+    <button data-lt="auctions" class="${G.landTab === 'auctions' ? 'on' : ''}">Açık artırma</button></div><div id="landBody"><div class="empty">Yükleniyor…</div></div>`;
   $$('[data-lt]', v).forEach((b) => b.addEventListener('click', () => { G.landTab = b.dataset.lt; viewLand(v); }));
   if (G.landTab === 'mine') return landMine();
   if (G.landTab === 'auctions') return landAuctions();
-  const market = await q(sb.from('land_parcels').select('*').is('owner_id', null).eq('reserved', false).order('price').limit(400));
+  const market = await q(sb.from('plots').select('*').is('owner_id', null).eq('listed_for_sale', true).order('base_price').limit(400));
   if (G.tab !== 'land' || G.landTab !== 'market') return;
-  const cities = [...new Set(market.map((x) => x.city))].sort((a, b) => a.localeCompare(b, 'tr'));
+  G.marketPlots = market;
+  const unlocked = (pl) => G.profile.level >= Number(cityOf(districtOf(pl.district_id).city_id).unlock_level || 1);
+  const cities = [...new Set(market.map((pl) => districtOf(pl.district_id).city_id))].map(cityOf).filter((c) => c.id).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const f = G.landFilter;
   $('#landBody').innerHTML = `<div class="filters" style="margin-bottom:10px">
-      <select id="fCity"><option value="">Tüm şehirler</option>${cities.map((c) => `<option ${f.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-      <select id="fZone"><option value="">Tüm imarlar</option>${Object.entries(ZONING).map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-    ${f.min ? `<div class="banner info" style="margin-bottom:10px">En az ${esc(nf0.format(f.min))} m² olan arsalar gösteriliyor. <button class="link" id="clrMin" style="display:inline;margin:0">Kaldır</button></div>` : ''}
+      <select id="fCity"><option value="">Tüm şehirler</option>${cities.map((c) => `<option value="${esc(c.id)}" ${String(f.city) === String(c.id) ? 'selected' : ''}>${esc(c.name)}${G.profile.level < c.unlock_level ? ' · Sv ' + c.unlock_level : ''}</option>`).join('')}</select>
+      <select id="fZone"><option value="">Tüm imarlar</option>${Object.entries(ZONING).filter(([k]) => k !== 'kamu').map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="list" id="mList"></div>`;
   const draw = () => {
-    const rows = market.filter((lp) => (!f.city || lp.city === f.city) && (!f.zoning || lp.zoning === f.zoning) && lp.area_m2 >= (f.min || 0)).slice(0, 60);
-    $('#mList').innerHTML = rows.length ? rows.map((lp) => {
-      const fits = G.catalog.filter((a) => a.land_zones && a.land_zones.includes(lp.zoning) && a.min_area_m2 <= lp.area_m2).slice(0, 3).map((a) => a.name_tr);
-      const price = lp.price * G.market.land_index;
-      return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
-        <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m² · <b>${esc(money(price))}</b></div>
-        <div class="s dim">${fits.length ? 'Uygun: ' + esc(fits.join(', ')) : 'Şu an uygun yatırım yok'}</div></div>
-        <button class="btn sm ${G.wallet >= price ? 'primary' : ''}" data-buy="${esc(lp.id)}" ${G.wallet >= price ? '' : 'disabled'}>Satın al</button></div>`;
+    const rows = market.filter((pl) => (!f.city || String(districtOf(pl.district_id).city_id) === String(f.city)) && (!f.zoning || pl.zoning === f.zoning)).slice(0, 60);
+    $('#mList').innerHTML = rows.length ? rows.map((pl) => {
+      const price = plotValue(pl), d = districtOf(pl.district_id), lk = !unlocked(pl);
+      const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu')).map((t) => t.name).slice(0, 3);
+      return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(plotPlace(pl))}</div>
+        <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · en fazla ${esc(pl.max_floors)} kat · <b>${esc(money(price))}</b></div>
+        <div class="s dim">Talep ×${esc(nf2.format(d.demand_index || 1))}${fits.length ? ' · ' + esc(fits.join(', ')) : ''}</div></div>
+        ${lk ? `<span class="chip">Seviye ${esc(cityOf(d.city_id).unlock_level)}</span>` : `<button class="btn sm ${G.profile.cash >= price ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${G.profile.cash >= price ? '' : 'disabled'}>Satın al</button>`}</div>`;
     }).join('') : '<div class="empty">Bu filtreye uyan arsa yok.</div>';
     $$('[data-buy]').forEach((b) => b.addEventListener('click', () => buyLand(market.find((x) => x.id === b.dataset.buy))));
   };
   $('#fCity').addEventListener('change', (e) => { f.city = e.target.value; draw(); });
   $('#fZone').addEventListener('change', (e) => { f.zoning = e.target.value; draw(); });
-  const cm = $('#clrMin');
-  if (cm) cm.addEventListener('click', () => { f.min = 0; viewLand(v); });
   draw();
 }
-function buyLand(lp) {
-  const price = lp.price * G.market.land_index;
+function buyLand(pl) {
+  const price = plotValue(pl);
   sheet({
     title: 'Arsa satın al', submit: 'Satın al',
-    body: `<div class="kv"><span>Konum</span><span>${esc(lp.city)} / ${esc(lp.district || '')}</span><span>İmar</span><span>${esc(ZONING[lp.zoning] || lp.zoning)}</span>
-      <span>Alan</span><span>${esc(nf0.format(lp.area_m2))} m²</span><span>Fiyat</span><span>${esc(full(price))}</span>
-      <span>Kalan bakiye</span><span>${esc(full(G.wallet - price))}</span></div>
-      <p class="muted small" style="margin:0">Üzerinde proje olmayan arsayı istediğin zaman piyasa değerinin %${esc(Math.round(G.econ.land_sell_ratio * 100))}'ına satabilirsin.</p>`,
-    onSubmit: async () => { await call('buy_land', { p_parcel: lp.id }); await loadAll(); return true; }
-  }).then((ok) => { if (ok) { toast('Arsa senin! Şimdi üzerine proje başlatabilirsin.', 'ok'); G.landTab = 'mine'; render(); } });
+    body: `<div class="kv"><span>Konum</span><span>${esc(plotPlace(pl))}</span><span>İmar</span><span>${esc(ZONING[pl.zoning] || pl.zoning)}</span>
+      <span>Alan</span><span>${esc(nf0.format(pl.area_m2))} m²</span><span>Kat sınırı</span><span>${esc(pl.max_floors)}</span><span>Fiyat</span><span>${esc(full(price))}</span>
+      <span>Kalan bakiye</span><span>${esc(full(G.profile.cash - price))}</span></div>
+      <p class="muted small" style="margin:0">Üzerinde proje olmayan arsayı istediğin zaman piyasa değerinin %${esc(Math.round(cfg('economy.land_sell_ratio', 0.9) * 100))}'ına satabilirsin.</p>`,
+    onSubmit: async () => { await call('buy_plot', { p_plot: pl.id }); await loadAll(); return true; }
+  }).then((ok) => {
+    if (!ok) return;
+    toast('Arsa senin! +50 XP', 'ok');
+    const mine = G.plots.find((x) => x.id === pl.id);
+    if (G.companies.length && mine) projectWizard(null, mine);
+    else { G.landTab = 'mine'; render(); }
+  });
 }
 function landMine() {
   const body = $('#landBody');
-  if (!G.parcels.length) { body.innerHTML = '<div class="card empty">Henüz arsan yok. Arsa pazarından satın alabilirsin.</div>'; return; }
-  body.innerHTML = `<div class="list">${G.parcels.map((lp) => {
-    const pr = G.projects.find((p) => p.parcel_id === lp.id);
-    const sell = lp.price * G.market.land_index * G.econ.land_sell_ratio;
-    return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
-      <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m²</div>
-      <div class="s">${pr ? '🏗️ ' + esc(assetOf(pr.asset_id).name_tr || '') : 'Boş · satış değeri ' + esc(money(sell))}</div></div>
-      ${pr ? '' : `<div class="stack" style="gap:6px"><button class="btn sm" data-list="${esc(lp.id)}">🔨 İhaleye çıkar</button><button class="btn sm danger" data-sell="${esc(lp.id)}">Sat</button></div>`}</div>`;
+  if (!G.plots.length) { body.innerHTML = '<div class="card empty">Henüz arsan yok. Arsa pazarından satın alabilirsin.</div>'; return; }
+  body.innerHTML = `<div class="list">${G.plots.map((pl) => {
+    const pr = G.projects.find((p) => p.plot_id === pl.id);
+    const sell = plotValue(pl) * cfg('economy.land_sell_ratio', 0.9);
+    const auc = inAuction(pl.id), pg = pledged(pl.id);
+    const busy = pr || auc;
+    return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(plotPlace(pl))}</div>
+      <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · en fazla ${esc(pl.max_floors)} kat</div>
+      <div class="s">${pr ? (PT_ICON[pr.type] || '🏗️') + ' ' + esc(ptOf(pr.type).name) + ' · ' + esc(pr.status === 'insaat' ? 'inşaatta' : pr.status === 'kirada' ? 'kirada' : 'teslim edildi') : auc ? '🔨 Açık artırmada' : 'Boş · satış değeri ' + esc(money(sell))}${pg ? ' · 🏦 teminatta' : ''}</div></div>
+      ${busy ? '' : `<div class="stack" style="gap:6px"><button class="btn sm primary" data-build="${esc(pl.id)}">Proje</button>${pg ? '' : `<button class="btn sm" data-list="${esc(pl.id)}">🔨</button><button class="btn sm danger" data-sell="${esc(pl.id)}">Sat</button>`}</div>`}</div>`;
   }).join('')}</div>`;
-  $$('[data-list]', body).forEach((b) => b.addEventListener('click', () => listSheet(G.parcels.find((x) => x.id === b.dataset.list))));
+  $$('[data-build]', body).forEach((b) => b.addEventListener('click', () => projectWizard(null, G.plots.find((x) => x.id === b.dataset.build))));
+  $$('[data-list]', body).forEach((b) => b.addEventListener('click', () => listSheet(G.plots.find((x) => x.id === b.dataset.list))));
   $$('[data-sell]', body).forEach((b) => b.addEventListener('click', () => {
-    const lp = G.parcels.find((x) => x.id === b.dataset.sell);
-    const sell = lp.price * G.market.land_index * G.econ.land_sell_ratio;
+    const pl = G.plots.find((x) => x.id === b.dataset.sell);
+    const sell = plotValue(pl) * cfg('economy.land_sell_ratio', 0.9);
     sheet({
       title: 'Arsayı sat', submit: 'Sat', danger: true,
-      body: `<p style="margin:0">${esc(lp.city)} / ${esc(lp.district || '')} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
-      onSubmit: async () => { await call('sell_land', { p_parcel: lp.id }); await loadAll(); return true; }
+      body: `<p style="margin:0">${esc(plotPlace(pl))} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
+      onSubmit: async () => { await call('sell_plot', { p_plot: pl.id }); await loadAll(); return true; }
     }).then((ok) => { if (ok) { toast('Arsa satıldı', 'ok'); render(); } });
   }));
 }
+async function landAuctions() {
+  const body = $('#landBody');
+  const r = await call('get_auctions');
+  if (G.tab !== 'land' || G.landTab !== 'auctions') return;
+  const act = r.active || [];
+  body.innerHTML = `<p class="muted small" style="margin:0 0 10px">Devlet düzenli olarak değerli arsaları açık artırmaya çıkarır. Sen de boş arsanı açık artırmaya koyabilirsin. Teklifin geçilirse paran hemen iade edilir; son 2 dakikada gelen teklif süreyi uzatır. Satıcıdan %${esc(nf1.format(Number(r.fee) * 100))} kesinti alınır.</p>
+    ${act.length ? `<div class="list">${act.map((a) => `<div class="item tap" data-auc="${esc(a.id)}"><div class="ico">${a.is_state ? '🏛️' : '🔨'}</div><div class="grow">
+      <div class="t">${esc(a.city)} / ${esc(a.district || '')}</div>
+      <div class="s"><span class="chip ${esc(a.zoning)}">${esc(ZONING[a.zoning] || a.zoning)}</span> ${esc(nf0.format(a.area_m2))} m² · değer ${esc(money(a.value))}</div>
+      <div class="s">${a.current_bid ? 'En yüksek: <b>' + esc(money(a.current_bid)) + '</b> · ' + esc(a.bid_count) + ' teklif' : 'Başlangıç: <b>' + esc(money(a.start_price)) + '</b>'} · ${a.is_state ? 'Devlet' : esc(a.seller || 'Oyuncu')}</div>
+      <div class="s ${a.i_lead ? 'green' : ''}" data-left="${esc(a.ends_at)}">Kalan: ${esc(dur(new Date(a.ends_at) - Date.now()))}</div></div>
+      ${a.i_lead ? '<span class="chip green">Sende</span>' : a.is_mine ? '<span class="chip">Senin</span>' : ''}</div>`).join('')}</div>` : '<div class="card empty">Şu an açık artırma yok. Yenisi en geç iki saat içinde gelir.</div>'}
+    ${(r.history || []).length ? `<div class="card" style="margin-top:12px"><h3>Geçmiş</h3>${r.history.map((h) => `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0">
+      <div class="grow">${esc(h.city)} / ${esc(h.district || '')}<div class="dim small">${esc(dt(h.settled_at))}</div></div>
+      <span class="chip ${h.role === 'winner' ? 'green' : ''}">${h.role === 'winner' ? 'Kazandın' : h.role === 'seller' ? (h.status === 'sold' ? 'Sattın' : h.status === 'cancelled' ? 'İptal' : 'Satılmadı') : 'Kaybettin'}</span></div>`).join('')}</div>` : ''}`;
+  $$('[data-auc]', body).forEach((el) => el.addEventListener('click', () => bidSheet(act.find((a) => a.id === el.dataset.auc))));
+}
+function bidSheet(a) {
+  if (a.is_mine) {
+    return sheet({
+      title: 'Açık artırman', submit: a.bid_count ? null : 'İptal et', danger: true,
+      body: `<p style="margin:0">${esc(a.city)} / ${esc(a.district || '')} · ${a.current_bid ? 'En yüksek teklif ' + esc(full(a.current_bid)) : 'Henüz teklif yok'}</p>
+        <p class="muted small" style="margin:0">${a.bid_count ? 'Teklif gelmiş açık artırma iptal edilemez.' : 'Teklif gelmeden iptal edebilirsin.'}</p>`,
+      onSubmit: async () => { await call('cancel_auction', { p_auction: a.id }); await loadAll(); return true; }
+    }).then((ok) => { if (ok) { toast('Açık artırma iptal edildi', 'ok'); render(); } });
+  }
+  if (a.i_lead) return toast('En yüksek teklif zaten sende');
+  sheet({
+    title: 'Teklif ver', submit: 'Teklifi gönder',
+    body: `<div class="kv"><span>Arsa</span><span>${esc(a.city)} / ${esc(a.district || '')}</span><span>Alan</span><span>${esc(nf0.format(a.area_m2))} m² · ${esc(ZONING[a.zoning] || a.zoning)}</span>
+        <span>Piyasa değeri</span><span>${esc(full(a.value))}</span><span>Şu anki teklif</span><span>${a.current_bid ? esc(full(a.current_bid)) : '—'}</span>
+        <span>En az</span><span>${esc(full(a.min_bid))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
+      <label>Teklif (₺)<input name="amount" type="text" inputmode="numeric" value="${esc(nf0.format(a.min_bid))}" autocomplete="off"></label>
+      <p class="dim small" style="margin:0">Teklif tutarı hemen kasandan düşer. Geçilirsen tamamı iade edilir.</p>`,
+    onSubmit: async (vals) => {
+      const amt = Math.round(parseNum(vals.amount));
+      if (!(amt >= Number(a.min_bid))) throw new Error('Teklif en az ' + full(a.min_bid) + ' olmalı');
+      const r = await call('place_bid', { p_auction: a.id, p_amount: amt });
+      await loadAll();
+      return r;
+    }
+  }).then((r) => { if (r) { toast('Teklifin alındı: ' + full(r.amount), 'ok'); render(); } });
+}
+function listSheet(pl) {
+  const val = plotValue(pl);
+  sheet({
+    title: 'Açık artırmaya çıkar', submit: 'Başlat',
+    body: `<p class="muted" style="margin:0">${esc(plotPlace(pl))} · piyasa değeri ${esc(full(val))}</p>
+      <label>Başlangıç fiyatı (₺)<input name="start" type="text" inputmode="numeric" value="${esc(nf0.format(Math.round(val / 1000) * 1000))}" autocomplete="off"></label>
+      <label>Süre<select name="hours"><option value="1">1 saat</option><option value="3">3 saat</option><option value="6" selected>6 saat</option><option value="12">12 saat</option><option value="24">24 saat</option></select></label>
+      <p class="dim small" style="margin:0">Başlangıç fiyatı değerin yarısı ile 3 katı arasında olmalı. Satışta %${esc(nf1.format(Number(cfg('economy.auction_fee', 0.05)) * 100))} kesinti alınır. Açık artırma sürerken arsayı satamaz ve üzerine proje başlatamazsın.</p>`,
+    onSubmit: async (vals) => {
+      await call('list_auction', { p_plot: pl.id, p_start: Math.round(parseNum(vals.start)), p_hours: Number(vals.hours) });
+      await loadAll();
+      return true;
+    }
+  }).then((ok) => { if (ok) { toast('Arsan açık artırmaya çıktı', 'ok'); G.landTab = 'auctions'; render(); } });
+}
 
-/* ---------- Finans: borsa ve kredi ---------- */
+/* ---------- Finans: borsa, kredi, malzeme ---------- */
 async function viewFinance(v) {
   v.innerHTML = `${banners()}<div class="tabs"><button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button>
-    <button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button></div>
+    <button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button>
+    <button data-ft="mat" class="${G.finTab === 'mat' ? 'on' : ''}">🧱 Malzeme</button></div>
     <div id="finBody" class="stack"><div class="empty">Yükleniyor…</div></div>`;
   $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; viewFinance(v); }));
-  return G.finTab === 'loan' ? viewLoans() : viewMarket();
+  return G.finTab === 'loan' ? viewLoans() : G.finTab === 'mat' ? viewMaterials() : viewMarket();
 }
 const priceText = (p) => nf2.format(Number(p)) + ' ₺';
 const unitDecimals = (unit) => (unit === 'lot' ? 0 : 2);
@@ -1208,9 +1461,9 @@ async function viewMarket() {
     <p class="muted small" style="margin:0">Fiyatlar her saat güncellenir. Şirket hisseleri ve fonlar oyun içi hayalidir, gerçek piyasayla ilgisi yoktur. Her alım ve satışta %${esc(nf2.format(Number(m.fee) * 100))} işlem ücreti alınır.</p>
     <div class="list">${items.map((i) => {
       const ch = change24(i), locked = lvl < i.unlock_level;
-      return `<div class="item tap" data-sym="${esc(i.symbol)}"><div class="ico">${KIND_ICON[i.kind] || '📈'}</div>
+      return `<div class="item tap" data-sym="${esc(i.symbol)}"><div class="ico">${({ gold: '🥇', fx: '💱', fund: '📊', stock: '📈' })[i.kind] || '📈'}</div>
         <div class="grow"><div class="t">${esc(i.name)}</div><div class="s">${esc(priceText(i.price))} / ${esc(i.unit)}</div>
-          ${Number(i.qty) > 0 ? `<div class="s acc" style="color:var(--acc2)">Sende ${esc(nfq.format(i.qty))} ${esc(i.unit)}</div>` : ''}</div>
+          ${Number(i.qty) > 0 ? `<div class="s" style="color:var(--acc2)">Sende ${esc(nfq.format(i.qty))} ${esc(i.unit)}</div>` : ''}</div>
         ${locked ? `<span class="chip">Seviye ${esc(i.unlock_level)}</span>` : `<div style="text-align:right">${spark(seriesOf(i), ch === null || ch >= 0)}
           <div class="chg ${ch === null || ch >= 0 ? 'green' : 'red'}">${ch === null ? '—' : esc(pct(ch, 2))}</div></div>`}</div>`;
     }).join('')}</div>`;
@@ -1219,7 +1472,7 @@ async function viewMarket() {
 function tradeSheet(i) {
   if (G.profile.level < i.unlock_level) return toast(`${i.name} ${i.unlock_level}. seviyede açılır`, 'err');
   const fee = Number(G.mk.fee), price = Number(i.price), held = Number(i.qty || 0), dec = unitDecimals(i.unit);
-  const ch = change24(i), avg = Number(i.avg_cost || 0);
+  const ch = change24(i), avg = Number(i.avg_cost || 0), cash = Number(G.profile.cash);
   const floorTo = (x) => Math.floor(x * 10 ** dec) / 10 ** dec;
   sheet({
     title: i.name, submit: 'Satın al',
@@ -1235,7 +1488,7 @@ function tradeSheet(i) {
       <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
         <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Tümü</button></div>
       <div class="kv"><span>Tutar</span><span id="tGross">0 ₺</span><span>İşlem ücreti</span><span id="tFee">0 ₺</span>
-        <span id="tLbl">Ödenecek</span><span id="tNet">0 ₺</span><span>İşlem sonrası kasa</span><span id="tAfter">${esc(full(G.wallet))}</span></div>`,
+        <span id="tLbl">Ödenecek</span><span id="tNet">0 ₺</span><span>İşlem sonrası kasa</span><span id="tAfter">${esc(full(cash))}</span></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const upd = () => {
@@ -1245,7 +1498,7 @@ function tradeSheet(i) {
         $('#tFee', form).textContent = full(f);
         $('#tLbl', form).textContent = sell ? 'Kasana girecek' : 'Ödenecek';
         $('#tNet', form).textContent = full(net);
-        $('#tAfter', form).textContent = full(G.wallet + (sell ? net : -net));
+        $('#tAfter', form).textContent = full(cash + (sell ? net : -net));
         submit.textContent = sell ? 'Sat' : 'Satın al';
         submit.className = 'btn ' + (sell ? 'danger' : 'primary');
       };
@@ -1258,7 +1511,7 @@ function tradeSheet(i) {
       }));
       $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => {
         const f = Number(b.dataset.f);
-        const qv = form.side.value === 'sell' ? (f === 1 ? held : floorTo(held * f)) : floorTo((Math.max(0, G.wallet) * f) / (price * (1 + fee)));
+        const qv = form.side.value === 'sell' ? (f === 1 ? held : floorTo(held * f)) : floorTo((Math.max(0, cash) * f) / (price * (1 + fee)));
         form.qty.value = String(qv).replace('.', ',');
         upd();
       }));
@@ -1283,128 +1536,169 @@ function tradeSheet(i) {
 async function viewLoans() {
   const o = await call('loan_offer');
   if (G.tab !== 'finance' || G.finTab !== 'loan') return;
-  const rate = Number(o.daily_rate), late = Number(o.late_fee);
-  const cannot = o.overdue ? 'Gecikmiş kredin varken yeni kredi çekemezsin.' : Number(o.active_count) >= 3 ? 'En fazla 3 aktif kredin olabilir.' : Number(o.limit) < 100000 ? 'Kredi limitin şu an yeterli değil. Seviye atlayınca ve servetin büyüdükçe artar.' : '';
+  const rate = Number(o.daily_rate);
+  const cannot = o.overdue ? 'Ödenmemiş taksitin varken yeni kredi çekemezsin.' : Number(o.active_count) >= 3 ? 'En fazla 3 aktif kredin olabilir.' : (Number(o.limit) < 100000 && !(o.collateral || []).length) ? 'Kredi limitin şu an yeterli değil. Seviye atlayınca ve servetin büyüdükçe artar; arsanı teminat göstererek de kredi çekebilirsin.' : '';
   $('#finBody').innerHTML = `<div class="card"><h3>Banka kredisi</h3>
-      <div class="grid2"><div class="stat"><div class="k">Kredi limitin</div><div class="v">${esc(money(o.limit))}</div></div>
+      <div class="grid2"><div class="stat"><div class="k">Teminatsız limit</div><div class="v">${esc(money(o.limit))}</div></div>
         <div class="stat"><div class="k">Günlük faiz</div><div class="v">%${esc(nf2.format(rate * 100))}</div></div></div>
       ${cannot ? `<div class="banner warn" style="margin-top:10px">${esc(cannot)}</div>` : ''}
       <button class="btn primary block" id="newLoan" style="margin-top:12px" ${cannot ? 'disabled' : ''}>Kredi çek</button>
-      <p class="muted small" style="margin:10px 0 0">Limit seviyene ve net servetine göre belirlenir. Taksitler her gün, geliri topladığında kasandan otomatik ödenir.
-        Kasada para yoksa kredi gecikmeye düşer ve her gün taksitin %${esc(nf1.format(late * 100))}'i kadar ceza eklenir. Krediyi istediğin zaman erken kapatıp kalan faizin yarısından kurtulabilirsin.</p></div>
+      <p class="muted small" style="margin:10px 0 0">Arsanı teminat gösterirsen limitin arsa değerinin %70'i kadar artar ve faiz %20 düşer. Taksitler her gün, geliri topladığında kasandan otomatik ödenir.
+        <b>Üç taksit kaçarsa teminattaki arsa bankaya geçer.</b> Krediyi istediğin zaman erken kapatıp kalan faizin yarısından kurtulabilirsin.</p></div>
     <div class="card"><h3>Kredilerim</h3>${G.loans.length ? `<div class="list">${G.loans.map((l) => {
-      const od = l.status === 'overdue', paid = Math.max(0, Math.min(100, (1 - Number(l.remaining) / Number(l.total || 1)) * 100));
+      const bad = l.status !== 'aktif', paid = Math.max(0, Math.min(100, (1 - Number(l.remaining) / Number(l.total_due || 1)) * 100));
       return `<div class="item" style="align-items:flex-start"><div class="ico">🏦</div><div class="grow">
-        <div class="t">${esc(money(l.principal))} · ${esc(l.term_days)} gün</div>
+        <div class="t">${esc(money(l.principal))} · ${esc(l.term_days)} gün${l.collateral_plot_id ? ' · 📍 teminatlı' : ''}</div>
         <div class="s">Kalan borç <b>${esc(full(l.remaining))}</b> · taksit ${esc(money(l.installment))}/gün</div>
-        <div class="s ${od ? 'red' : ''}">${od ? '⚠️ Gecikmede! Kasana para ekleyip geliri topla.' : 'Sonraki taksit: ' + esc(dt(l.next_payment_at))}</div>
+        <div class="s ${bad ? 'red' : ''}">${bad ? '⚠️ ' + esc(LOAN_ST[l.status]) + ' · kaçan taksit: ' + esc(l.missed_payments) + '/3' : 'Sonraki taksit: ' + esc(dt(l.next_payment_at))}</div>
         <div class="prog"><i style="width:${paid}%;background:var(--green)"></i></div></div>
-        <button class="btn sm" data-repay="${esc(l.id)}">Erken kapat</button></div>`;
+        ${l.status === 'temerrut' ? '' : `<button class="btn sm" data-repay="${esc(l.id)}">Erken kapat</button>`}</div>`;
     }).join('')}</div>` : '<div class="empty">Aktif kredin yok.</div>'}</div>`;
   const nl = $('#newLoan');
   if (nl) nl.addEventListener('click', () => loanSheet(o));
   $$('[data-repay]').forEach((b) => b.addEventListener('click', () => repaySheet(G.loans.find((x) => x.id === b.dataset.repay))));
 }
 function loanSheet(o) {
-  const rate = Number(o.daily_rate), lim = Number(o.limit);
+  const col = o.collateral || [];
   sheet({
     title: 'Kredi çek', submit: 'Krediyi çek',
-    body: `<label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
+    body: `<label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+      <label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
       <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
         <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div>
       <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label>
-      <div class="kv"><span>Kredi limitin</span><span>${esc(full(lim))}</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
-        <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>
-      <p class="muted small" style="margin:0">İlk taksit yarın ödenir. Taksitler geliri topladığında kasandan otomatik düşülür.</p>`,
+      <div class="kv"><span>Limit</span><span id="lLim">—</span><span>Günlük faiz</span><span id="lRate">—</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
+        <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>`,
     onOpen: (form) => {
+      const st = () => {
+        const c = col.find((x) => x.id === form.col.value);
+        return { lim: Number(o.limit) + (c ? Number(c.extra) : 0), rate: c ? Number(o.collateral_rate) : Number(o.daily_rate) };
+      };
       const upd = () => {
-        const a = parseNum(form.amount.value), d = Number(form.days.value);
+        const { lim, rate } = st(), a = parseNum(form.amount.value), d = Number(form.days.value);
         const ok = a >= 100000 && a <= lim, tot = a * (1 + rate * d);
+        $('#lLim', form).textContent = full(lim);
+        $('#lRate', form).textContent = '%' + nf2.format(rate * 100);
         $('#lInt', form).textContent = ok ? full(tot - a) : '—';
         $('#lTot', form).textContent = ok ? full(tot) : '—';
         $('#lInst', form).textContent = ok ? full(tot / d) : '—';
       };
-      $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => { form.amount.value = nf0.format(Math.floor((lim * Number(b.dataset.f)) / 1000) * 1000); upd(); }));
+      $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => { form.amount.value = nf0.format(Math.floor((st().lim * Number(b.dataset.f)) / 1000) * 1000); upd(); }));
       form.amount.addEventListener('input', upd);
       form.days.addEventListener('change', upd);
+      form.col.addEventListener('change', upd);
       upd();
     },
     onSubmit: async (vals) => {
       const a = Math.round(parseNum(vals.amount));
       if (!(a >= 100000)) throw new Error('En az 100.000 ₺ kredi çekebilirsin');
-      if (a > lim) throw new Error('Bu tutar kredi limitini aşıyor');
-      const r = await call('take_loan', { p_amount: a, p_days: Number(vals.days) });
+      const r = await call('take_loan', { p_amount: a, p_days: Number(vals.days), p_collateral: vals.col || null });
       await loadAll();
-      return r;
+      return { amount: a, installment: r.installment };
     }
   }).then((r) => { if (r) { toast(`${full(r.amount)} kredi kasana yattı. Günlük taksit: ${full(r.installment)}`, 'ok'); render(); } });
 }
 function repaySheet(l) {
-  const rem = Number(l.remaining), total = Number(l.total || rem), principal = Number(l.principal);
+  const rem = Number(l.remaining), total = Number(l.total_due || rem), principal = Number(l.principal);
   const pay = rem - 0.5 * rem * ((total - principal) / (total || 1));
   sheet({
     title: 'Krediyi erken kapat', submit: 'Öde ve kapat',
     body: `<div class="kv"><span>Kalan borç</span><span>${esc(full(rem))}</span><span>Faiz indirimi</span><span class="green">−${esc(full(rem - pay))}</span>
-      <span>Ödenecek</span><span>${esc(full(pay))}</span><span>Kalan bakiye</span><span class="${G.wallet - pay < 0 ? 'red' : ''}">${esc(full(G.wallet - pay))}</span></div>
-      ${G.wallet < pay ? '<div class="banner warn">Kasandaki para bu krediyi kapatmaya yetmiyor.</div>' : ''}`,
+      <span>Ödenecek</span><span>${esc(full(pay))}</span><span>Kalan bakiye</span><span class="${G.profile.cash - pay < 0 ? 'red' : ''}">${esc(full(G.profile.cash - pay))}</span></div>
+      ${G.profile.cash < pay ? '<div class="banner warn">Kasandaki para bu krediyi kapatmaya yetmiyor.</div>' : ''}`,
     onSubmit: async () => { const r = await call('repay_loan', { p_loan: l.id }); await loadAll(); return Number(r); }
   }).then((r) => { if (r) { toast(`Kredi kapandı: −${full(r)}`, 'ok'); render(); } });
+}
+async function viewMaterials() {
+  const [prices, inv] = await Promise.all([
+    q(sb.from('material_prices').select('*').order('week_start', { ascending: false }).limit(60)),
+    q(sb.from('inventory').select('*'))
+  ]);
+  if (G.tab !== 'finance' || G.finTab !== 'mat') return;
+  const latest = (id) => prices.filter((p) => p.material_id === id);
+  G.matPrice = {};
+  $('#finBody').innerHTML = `<p class="muted small" style="margin:0">Malzeme fiyatları her hafta değişir ve inşaat maliyetlerini etkiler. Fiyat düşükken depoya alıp servetini koruyabilirsin. 100 birim ve üstü alımda %5, 500 ve üstünde %10 indirim uygulanır.</p>
+    <div class="list">${G.materials.map((m) => {
+      const ps = latest(m.id), cur = ps[0] ? Number(ps[0].price) * Number(m.price_multiplier || 1) : Number(m.base_price), prev = ps[1] ? Number(ps[1].price) * Number(m.price_multiplier || 1) : null;
+      const own = inv.find((x) => x.material_id === m.id), ch = prev ? cur / prev - 1 : null;
+      G.matPrice[m.id] = cur;
+      return `<div class="item tap" data-mat="${esc(m.id)}"><div class="ico">${MAT_ICON[m.id] || '📦'}</div><div class="grow"><div class="t">${esc(m.name)}</div>
+        <div class="s">${esc(priceText(cur))} / ${esc(m.unit)}${ch === null ? '' : ` <span class="${ch >= 0 ? 'red' : 'green'}">${esc(pct(ch, 1))} bu hafta</span>`}</div>
+        ${own ? `<div class="s" style="color:var(--acc2)">Depoda ${esc(nf0.format(own.quantity))} ${esc(m.unit)} · ort. ${esc(priceText(own.avg_cost))}</div>` : ''}</div><span class="dim">›</span></div>`;
+    }).join('')}</div>`;
+  $$('[data-mat]').forEach((el) => el.addEventListener('click', () => matSheet(G.materials.find((m) => m.id === el.dataset.mat))));
+}
+function matSheet(m) {
+  const price = G.matPrice[m.id];
+  sheet({
+    title: m.name + ' al', submit: 'Satın al',
+    body: `<div class="kv"><span>Birim fiyat</span><span>${esc(priceText(price))} / ${esc(m.unit)}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
+      <label>Miktar (${esc(m.unit)})<input name="qty" type="text" inputmode="numeric" value="100" autocomplete="off"></label>
+      <div class="quick"><button type="button" class="btn sm" data-q="100">100</button><button type="button" class="btn sm" data-q="500">500</button><button type="button" class="btn sm" data-q="1000">1.000</button></div>
+      <div class="kv"><span>İndirim</span><span id="mDisc">—</span><span>Ödenecek</span><span id="mTot">—</span></div>`,
+    onOpen: (form) => {
+      const upd = () => {
+        const qv = parseNum(form.qty.value), d = qv >= 500 ? 0.1 : qv >= 100 ? 0.05 : 0;
+        $('#mDisc', form).textContent = d ? '%' + d * 100 : 'Yok';
+        $('#mTot', form).textContent = qv > 0 ? full(qv * price * (1 - d)) : '—';
+      };
+      $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { form.qty.value = b.dataset.q; upd(); }));
+      form.qty.addEventListener('input', upd);
+      upd();
+    },
+    onSubmit: async (vals) => {
+      const qv = parseNum(vals.qty);
+      if (!(qv > 0)) throw new Error('Geçerli bir miktar yaz');
+      const r = await call('buy_material', { p_material: m.id, p_qty: qv });
+      await loadAll();
+      return Number(r);
+    }
+  }).then((r) => { if (r) { toast(`${m.name} depoya girdi: −${full(r)}`, 'ok'); render(); } });
 }
 
 /* ---------- Sıralama ---------- */
 async function viewRank(v) {
-  v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="empty">Yükleniyor…</div>`;
-  const [rows, me] = await Promise.all([call('get_leaderboard', { p_limit: 100 }), call('get_my_rank')]);
-  if (G.tab !== 'rank') return;
-  v.innerHTML = `${banners()}<h2>Sıralama</h2>
-    ${me ? `<div class="card me"><div class="row"><div class="grow"><div class="muted small">Senin sıran</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}. / ${esc(me.total)}</div></div>
+  const per = G.rankPeriod || 'weekly';
+  v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="tabs"><button data-rp="weekly" class="${per === 'weekly' ? 'on' : ''}">Haftalık</button>
+    <button data-rp="season" class="${per === 'season' ? 'on' : ''}">Sezon</button><button data-rp="all_time" class="${per === 'all_time' ? 'on' : ''}">Tüm zamanlar</button></div><div id="rankBody"><div class="empty">Yükleniyor…</div></div>`;
+  $$('[data-rp]', v).forEach((b) => b.addEventListener('click', () => { G.rankPeriod = b.dataset.rp; viewRank(v); }));
+  const r = await call('get_leaderboard', { p_period: per });
+  if (G.tab !== 'rank' || (G.rankPeriod || 'weekly') !== per) return;
+  const rows = r.top || [], me = r.me;
+  $('#rankBody').innerHTML = `${me ? `<div class="card me"><div class="row"><div class="grow"><div class="muted small">Senin sıran</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
-    <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + borsa yatırımları + iş makineleri − kredi borcu</p>
-    <div class="list">${rows.map((r, i) => `<div class="item ${r.id === G.uid ? 'me' : 'tap'}" data-pl="${esc(r.id)}" data-name="${esc(r.username)}">
-      <div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(r.username)}${r.id === G.uid ? ' (sen)' : ''}</div>
-      <div class="s">Seviye ${esc(r.level)}</div></div><div style="font-weight:800">${esc(money(r.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>`;
-  $$('[data-pl]', v).forEach((el) => {
-    if (el.dataset.pl === G.uid) return;
-    el.addEventListener('click', () => reportSheet(el.dataset.pl, el.dataset.name));
-  });
-}
-function reportSheet(id, name) {
-  sheet({
-    title: name, submit: 'Şikâyet et', danger: true,
-    body: `<p class="muted" style="margin:0">Bu oyuncu kurallara aykırı davranıyorsa yöneticilere bildirebilirsin.</p>
-      <label>Şikâyet nedeni<textarea name="reason" rows="3" maxlength="1000" placeholder="En az 5 karakter" required></textarea></label>`,
-    onSubmit: async (vals) => {
-      if (vals.reason.trim().length < 5) throw new Error('Şikâyet nedeni en az 5 karakter olmalı');
-      await call('report_player', { p_target: id, p_reason: vals.reason });
-      return true;
-    }
-  }).then((ok) => { if (ok) toast('Şikâyetin yöneticilere iletildi', 'ok'); });
+    <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : per === 'season' ? 'Sezon üç ay sürer.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
+    <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div></div>
+      <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>`;
 }
 
 /* ---------- Profil ---------- */
+const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
+  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
+  hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
+  basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi' };
+const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
 async function viewProfile(v) {
   const p = G.profile;
   v.innerHTML = `${banners()}
     <div class="card"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
-      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Seviye ${esc(p.level)} · ${esc(nf0.format(p.xp))} XP</div></div>
+      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Seviye ${esc(p.level)} · ${esc(nf0.format(p.xp))} XP · ${esc(TIER[(p.tier || 1) - 1])}</div></div>
       <button class="btn sm" id="rename">Adı değiştir</button></div>
       <div class="grid2" style="margin-top:12px">
-        <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(G.wallet))}</div></div>
-        <div class="stat"><div class="k">Günlük gelir</div><div class="v green">${esc(money(dailyIncome()))}</div></div>
-        <div class="stat"><div class="k">Şirket</div><div class="v">${esc(G.companies.length)}</div></div>
+        <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(p.cash))}</div></div>
+        <div class="stat"><div class="k">Günlük kira</div><div class="v green">${esc(money(dailyIncome()))}</div></div>
+        <div class="stat tap" id="tierStat"><div class="k">İtibar</div><div class="v">⭐ ${esc(nf0.format(p.reputation || 0))}</div></div>
         <div class="stat"><div class="k">Proje</div><div class="v">${esc(G.projects.length)}</div></div>
       </div></div>
     <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">${isVip() ? '👑 VIP üyesin' : '💎 Mağaza'}</h3>
-      <div class="muted small">${isVip() ? 'Bitiş: ' + esc(dt(p.premium_until)) : 'VIP ve elmas paketleri'} · ${esc(nf0.format(p.diamonds || 0))} elmas</div></div>
+      <div class="muted small">${isVip() ? 'Bitiş: ' + esc(dt(p.vip_until)) : 'VIP ve elmas paketleri'} · ${esc(nf0.format(p.diamonds || 0))} elmas</div></div>
       <button class="btn sm primary" id="openStore">Mağaza</button></div></div>
-    <div class="card"><h3>🏅 Rozetler</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
-    <div class="card"><h3>XP nasıl kazanılır?</h3><div class="kv">
-      <span>Şirket kurmak</span><span>+100 XP</span><span>Holding kurmak</span><span>+500 XP</span><span>Arsa almak</span><span>+50 XP</span>
-      <span>Proje başlatmak</span><span>her 50 B ₺ için +1</span><span>Gelir toplamak</span><span>her 10 B ₺ için +1</span>
-      <span>Günlük ödül</span><span>+10 ile +70 XP</span><span>Görevler</span><span>görevine göre</span></div></div>
+    <div class="card"><h3>🏅 Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
-      <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button></div>`;
+      <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button>
+      ${p.delete_requested_at ? '<button class="btn block" id="undoDel" style="margin-top:8px">Hesap silmeyi iptal et</button>' : '<button class="link" id="delAcc" style="margin-top:8px;color:var(--red)">Hesabımı sil</button>'}</div>`;
   $('#rename').addEventListener('click', () => sheet({
     title: 'Kullanıcı adı', submit: 'Kaydet',
     body: `<label>Yeni kullanıcı adı<input name="name" maxlength="20" value="${esc(p.username)}" required></label><p class="muted small" style="margin:0">3-20 karakter; harf, rakam ve alt çizgi.</p>`,
@@ -1412,20 +1706,37 @@ async function viewProfile(v) {
   }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
   $('#logout').addEventListener('click', () => sb.auth.signOut());
   $('#openStore').addEventListener('click', storeSheet);
-  call('get_my_badges').then((bs) => {
+  $('#tierStat').addEventListener('click', tierSheet);
+  const del = $('#delAcc');
+  if (del) del.addEventListener('click', () => sheet({
+    title: 'Hesabımı sil', submit: 'Silme talebi oluştur', danger: true,
+    body: `<p style="margin:0">Hesabın ve tüm oyun verilerin <b>7 gün sonra</b> kalıcı olarak silinir. Bu süre içinde Profil sekmesinden vazgeçebilirsin.</p>
+      <label>Onaylamak için <b>SİL</b> yaz<input name="ok" autocomplete="off"></label>`,
+    onSubmit: async (vals) => {
+      if (vals.ok.trim().toLocaleUpperCase('tr') !== 'SİL') throw new Error('Onay için SİL yaz');
+      const r = await call('request_account_deletion');
+      await loadAll();
+      return r;
+    }
+  }).then((r) => { if (r) { toast('Hesabın ' + dt(r) + ' tarihinde silinecek', 'err'); render(); } }));
+  const undo = $('#undoDel');
+  if (undo) undo.addEventListener('click', async () => {
+    try { await call('cancel_account_deletion'); await refresh(); toast('Hesap silme iptal edildi', 'ok'); } catch (err) { toast(errText(err), 'err'); }
+  });
+  call('get_my_achievements').then((bs) => {
     if (G.tab !== 'profile' || !$('#badgeBox')) return;
     const got = bs.filter((b) => b.earned_at).length;
-    $('#badgeBox').innerHTML = `<div class="muted small" style="margin-bottom:8px">${esc(got)} / ${esc(bs.length)} rozet</div><div class="badges">${bs.map((b) => `<div class="badge ${b.earned_at ? '' : 'off'}" title="${esc(b.description)}">
+    $('#badgeBox').innerHTML = `<div class="muted small" style="margin-bottom:8px">${esc(got)} / ${esc(bs.length)} başarım</div><div class="badges">${bs.map((b) => `<div class="badge ${b.earned_at ? '' : 'off'}" title="${esc(b.description)}">
       <span class="bi">${esc(b.icon)}</span><b>${esc(b.name)}</b><span class="muted">${esc(b.description)}</span>
       ${b.earned_at ? '' : `<div class="prog"><i style="width:${Math.max(3, (Number(b.value) / Number(b.target)) * 100)}%"></i></div>`}</div>`).join('')}</div>`;
   }).catch((err) => { if ($('#badgeBox')) $('#badgeBox').innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
   const { data: u } = await sb.auth.getUser();
   if (u && u.user && $('#myEmail')) $('#myEmail').textContent = u.user.email;
-  const led = await q(sb.from('ledger').select('*').eq('player_id', G.uid).order('id', { ascending: false }).limit(40));
+  const led = await q(sb.from('transactions').select('*').eq('player_id', G.uid).order('id', { ascending: false }).limit(40));
   if (G.tab !== 'profile') return;
   $('#ledger').innerHTML = led.length ? led.map((l) => `<div class="row" style="border-bottom:1px solid var(--line);padding-bottom:8px">
-    <div class="grow"><div style="font-weight:650">${esc(LEDGER[l.kind] || l.kind)}</div><div class="dim small">${esc(l.ref || '')} · ${esc(dt(l.created_at))}</div></div>
-    <div class="${Number(l.amount) < 0 ? 'red' : 'green'}" style="font-weight:800">${Number(l.amount) > 0 ? '+' : ''}${esc(money(l.amount))}</div></div>`).join('') : '<div class="empty">Hareket yok.</div>';
+    <div class="grow"><div style="font-weight:650">${esc(LEDGER[l.kind] || l.kind)}</div><div class="dim small">${esc(l.note || '')}${l.note ? ' · ' : ''}${esc(dt(l.created_at))}</div></div>
+    <div class="${Number(l.amount) < 0 ? 'red' : 'green'}" style="font-weight:800">${Number(l.amount) > 0 ? '+' : ''}${esc((CUR[l.currency] || CUR.cash)(l.amount))}</div></div>`).join('') : '<div class="empty">Hareket yok.</div>';
 }
 
 /* ---------------- Olay kartı ---------------- */
@@ -1444,12 +1755,12 @@ async function chooseEvent(b) {
     const r = await call('resolve_event', { p_event: G.event.id, p_choice: Number(b.dataset.choice) });
     const parts = [];
     if (Number(r.cash)) parts.push((Number(r.cash) > 0 ? '+' : '') + full(r.cash));
-    if (Number(r.income_mult) !== 1 && Number(r.hours) > 0) parts.push(`gelir ${pct(Number(r.income_mult) - 1, 0)} (${r.hours} sa)`);
+    if (Number(r.income_mult) !== 1 && Number(r.hours) > 0) parts.push(`kira geliri ${pct(Number(r.income_mult) - 1, 0)} (${r.hours} sa)`);
     if (Number(r.build_delay_min)) parts.push(`inşaat ${Number(r.build_delay_min) > 0 ? '+' : ''}${r.build_delay_min} dk`);
+    if (Number(r.reputation)) parts.push(`${Number(r.reputation) > 0 ? '+' : ''}${r.reputation} itibar`);
     if (Number(r.xp)) parts.push(`+${r.xp} XP`);
-    await loadAll();
-    render();
-    sheet({ title: 'Sonuç', body: `<p style="margin:0;font-size:16px">${esc(r.text)}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
+    await refresh();
+    sheet({ title: 'Sonuç', body: `<p style="margin:0;font-size:16px">${esc(r.text || 'Kararın uygulandı.')}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
   } catch (err) { toast(errText(err), 'err'); $$('[data-choice]').forEach((x) => { x.disabled = false; }); }
 }
 
@@ -1495,28 +1806,23 @@ async function adFlow(kind, projectId) {
 }
 
 /* ---------------- İnşaat hızlandırma ---------------- */
-document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('[data-speed]');
-  if (b) speedSheet(G.projects.find((p) => p.id === b.dataset.speed));
-});
 function speedSheet(p) {
-  if (!p || isFinished(p)) return;
+  if (!p || p.status !== 'insaat' || isDue(p)) return;
   const mins = Math.ceil((new Date(p.finish_at) - Date.now()) / 6e4);
-  const dia = Math.max(1, Math.ceil(mins / Number(G.econ.speedup_min_per_diamond || 10)));
-  const cash = mins * Number(G.econ.speedup_cost_per_min || 0) * Number(G.market.construction_index || 1);
+  const dia = Math.max(1, Math.ceil(mins / Number(cfg('economy.speedup_min_per_diamond', 10))));
+  const cash = Math.round(mins * Number(cfg('economy.speedup_cost_per_min', 10000)) * Number(cfg('market.construction_index', 1)));
   const a = G.ad, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
   sheet({
     title: 'İnşaatı hızlandır',
-    body: `<p class="muted" style="margin:0">${esc(assetOf(p.asset_id).name_tr || '')} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
+    body: `<p class="muted" style="margin:0">${esc(ptOf(p.type).name)} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
       <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎬 ${a && a.is_vip ? 'VIP' : 'Reklam izle'}: ${esc((a && a.speedup_min) || 15)} dk kısalt${adOk ? '' : ' (hak yok)'}</button>
       <button type="button" class="btn block" id="spDia" ${(G.profile.diamonds || 0) >= dia ? '' : 'disabled'}>💎 ${esc(dia)} elmasla hemen bitir</button>
-      <button type="button" class="btn block primary" id="spCash" ${G.wallet >= cash ? '' : 'disabled'}>💰 ${esc(full(cash))} ile hemen bitir</button>
+      <button type="button" class="btn block primary" id="spCash" ${G.profile.cash >= cash ? '' : 'disabled'}>💰 ${esc(full(cash))} ile hemen bitir</button>
       <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))}. Elmas mağazadan ya da VIP günlük ödülünden gelir.</p>`,
-    onOpen: (form) => {
-      const close = () => { const x = $('[data-close]', form.closest('.sheet') || document); if (x) x.click(); };
-      $('#spAd', form).addEventListener('click', () => { close(); adFlow('speedup', p.id); });
+    onOpen: (form, close) => {
+      $('#spAd', form).addEventListener('click', () => { close(null); adFlow('speedup', p.id); });
       const pay = async (kind) => {
-        try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(); await loadAll(); toast('İnşaat tamamlandı!', 'ok'); render(G.openCompany); }
+        try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(null); await refresh(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
         catch (err) { toast(errText(err), 'err'); }
       };
       $('#spDia', form).addEventListener('click', () => pay('diamond'));
@@ -1539,73 +1845,12 @@ async function storeSheet() {
     body: `<div class="card daily"><h3 style="margin:0 0 6px">👑 VIP ${st.is_vip ? '· aktif' : ''}</h3>
         ${st.is_vip ? `<div class="muted small">Bitiş: ${esc(dt(st.vip_until))}</div>` : ''}
         <div class="kv" style="margin-top:8px"><span>Reklamsız ödül</span><span>✓</span><span>Günlük elmas</span><span>${esc(b.daily_diamonds)}</span>
-          <span>Gelir bonusu</span><span>${esc(pct(Number(b.income_bonus || 0), 0))}</span><span>Günlük ödül</span><span>×${esc(b.daily_mult)}</span>
+          <span>Kira bonusu</span><span>${esc(pct(Number(b.income_bonus || 0), 0))}</span><span>Günlük ödül</span><span>×${esc(b.daily_mult)}</span>
           <span>Çevrimdışı gelir</span><span>${esc(b.offline_hours)} saat</span></div></div>
       <div class="list">${prods.map(row).join('')}</div>
       ${st.payments_enabled ? '' : '<div class="banner info">Satın almalar Google Play sürümüyle açılacak. Şimdilik VIP ve elmas yalnızca etkinlik ödülü olarak verilir.</div>'}
-      <p class="dim small" style="margin:0">Mağazada oyun parası satılmaz. Elmas yalnızca hızlandırma ve görünüm için kullanılır.</p>`
+      <p class="dim small" style="margin:0">Mağazada oyun parası satılmaz. Elmas yalnızca hızlandırma için kullanılır ve gerçek paraya çevrilemez.</p>`
   });
-}
-
-/* ---------------- Arsa ihaleleri ---------------- */
-async function landAuctions() {
-  const body = $('#landBody');
-  const r = await call('get_auctions');
-  if (G.tab !== 'land' || G.landTab !== 'auctions') return;
-  G.auctionData = r;
-  const act = r.active || [];
-  body.innerHTML = `<p class="muted small" style="margin:0 0 10px">Devlet her iki saatte bir değerli arsaları ihaleye çıkarır. Oyuncular da kendi boş arsalarını ihaleye koyabilir. Teklifin geçilirse paran hemen iade edilir; son 2 dakikada gelen teklif süreyi uzatır. Satıcıdan %${esc(nf1.format(Number(r.fee) * 100))} kesinti alınır.</p>
-    ${act.length ? `<div class="list">${act.map((a) => `<div class="item tap" data-auc="${esc(a.id)}"><div class="ico">${a.is_state ? '🏛️' : '🔨'}</div><div class="grow">
-      <div class="t">${esc(a.city)} / ${esc(a.district || '')}</div>
-      <div class="s"><span class="chip ${esc(a.zoning)}">${esc(ZONING[a.zoning] || a.zoning)}</span> ${esc(nf0.format(a.area_m2))} m² · değer ${esc(money(a.value))}</div>
-      <div class="s">${a.current_bid ? 'En yüksek: <b>' + esc(money(a.current_bid)) + '</b> · ' + esc(a.bid_count) + ' teklif' : 'Başlangıç: <b>' + esc(money(a.start_price)) + '</b>'} · ${a.is_state ? 'Devlet' : esc(a.seller || 'Oyuncu')}</div>
-      <div class="s ${a.i_lead ? 'green' : ''}" data-left="${esc(a.ends_at)}">Kalan: ${esc(dur(new Date(a.ends_at) - Date.now()))}</div></div>
-      ${a.i_lead ? '<span class="chip green">Sende</span>' : a.is_mine ? '<span class="chip">Senin</span>' : ''}</div>`).join('')}</div>` : '<div class="card empty">Şu an açık ihale yok. Yenisi en geç iki saat içinde gelir.</div>'}
-    ${(r.history || []).length ? `<div class="card" style="margin-top:12px"><h3>Geçmiş</h3>${r.history.map((h) => `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0">
-      <div class="grow">${esc(h.city)} / ${esc(h.district || '')}<div class="dim small">${esc(dt(h.settled_at))}</div></div>
-      <span class="chip ${h.role === 'winner' ? 'green' : ''}">${h.role === 'winner' ? 'Kazandın' : h.role === 'seller' ? (h.status === 'sold' ? 'Sattın' : h.status === 'cancelled' ? 'İptal' : 'Satılmadı') : 'Kaybettin'}</span></div>`).join('')}</div>` : ''}`;
-  $$('[data-auc]', body).forEach((el) => el.addEventListener('click', () => bidSheet(act.find((a) => a.id === el.dataset.auc))));
-}
-function bidSheet(a) {
-  if (a.is_mine) {
-    return sheet({
-      title: 'İhalen', submit: a.bid_count ? null : 'İhaleyi iptal et', danger: true,
-      body: `<p style="margin:0">${esc(a.city)} / ${esc(a.district || '')} · ${a.current_bid ? 'En yüksek teklif ' + esc(full(a.current_bid)) : 'Henüz teklif yok'}</p>
-        <p class="muted small" style="margin:0">${a.bid_count ? 'Teklif gelmiş ihale iptal edilemez.' : 'Teklif gelmeden iptal edebilirsin.'}</p>`,
-      onSubmit: async () => { await call('cancel_auction', { p_auction: a.id }); await loadAll(); return true; }
-    }).then((ok) => { if (ok) { toast('İhale iptal edildi', 'ok'); render(); } });
-  }
-  if (a.i_lead) return toast('En yüksek teklif zaten sende');
-  sheet({
-    title: 'Teklif ver', submit: 'Teklifi gönder',
-    body: `<div class="kv"><span>Arsa</span><span>${esc(a.city)} / ${esc(a.district || '')}</span><span>Alan</span><span>${esc(nf0.format(a.area_m2))} m² · ${esc(ZONING[a.zoning] || a.zoning)}</span>
-        <span>Piyasa değeri</span><span>${esc(full(a.value))}</span><span>Şu anki teklif</span><span>${a.current_bid ? esc(full(a.current_bid)) : '—'}</span>
-        <span>En az</span><span>${esc(full(a.min_bid))}</span><span>Kasan</span><span>${esc(full(G.wallet))}</span></div>
-      <label>Teklif (₺)<input name="amount" type="text" inputmode="numeric" value="${esc(nf0.format(a.min_bid))}" autocomplete="off"></label>
-      <p class="dim small" style="margin:0">Teklif tutarı hemen kasandan düşer. Geçilirsen tamamı iade edilir.</p>`,
-    onSubmit: async (vals) => {
-      const amt = Math.round(parseNum(vals.amount));
-      if (!(amt >= Number(a.min_bid))) throw new Error('Teklif en az ' + full(a.min_bid) + ' olmalı');
-      const r = await call('place_bid', { p_auction: a.id, p_amount: amt });
-      await loadAll();
-      return r;
-    }
-  }).then((r) => { if (r) { toast('Teklifin alındı: ' + full(r.amount), 'ok'); render(); } });
-}
-function listSheet(lp) {
-  const val = Number(lp.price) * Number(G.market.land_index);
-  sheet({
-    title: 'İhaleye çıkar', submit: 'İhaleyi başlat',
-    body: `<p class="muted" style="margin:0">${esc(lp.city)} / ${esc(lp.district || '')} · piyasa değeri ${esc(full(val))}</p>
-      <label>Başlangıç fiyatı (₺)<input name="start" type="text" inputmode="numeric" value="${esc(nf0.format(Math.round(val / 1000) * 1000))}" autocomplete="off"></label>
-      <label>Süre<select name="hours"><option value="1">1 saat</option><option value="3">3 saat</option><option value="6" selected>6 saat</option><option value="12">12 saat</option><option value="24">24 saat</option></select></label>
-      <p class="dim small" style="margin:0">Başlangıç fiyatı değerin yarısı ile 3 katı arasında olmalı. Satışta %${esc(nf1.format(Number(G.econ.auction_fee || 0.05) * 100))} kesinti alınır. İhale sürerken arsayı satamaz ve üzerine proje başlatamazsın.</p>`,
-    onSubmit: async (vals) => {
-      await call('list_auction', { p_parcel: lp.id, p_start: Math.round(parseNum(vals.start)), p_hours: Number(vals.hours) });
-      await loadAll();
-      return true;
-    }
-  }).then((ok) => { if (ok) { toast('Arsan ihaleye çıktı', 'ok'); G.landTab = 'auctions'; render(); } });
 }
 
 /* ---------------- Canlı sayaç ---------------- */
@@ -1615,20 +1860,22 @@ function startTicker() {
     let finishedNow = false;
     $$('[data-finish]').forEach((el) => {
       const s = new Date(el.dataset.start).getTime(), f = new Date(el.dataset.finish).getTime();
-      el.style.width = Math.max(2, Math.min(100, ((Date.now() - s) / (f - s)) * 100)) + '%';
-      if (Date.now() >= f) finishedNow = true;
+      el.style.width = Math.max(0, Math.min(100, ((Date.now() - s) / (f - s)) * 100)) + '%';
+      const par = el.parentElement;
+      if (par && par.classList.contains('stg')) { par.classList.toggle('done', Date.now() >= f); par.classList.toggle('run', Date.now() >= s && Date.now() < f); }
     });
     $$('[data-left]').forEach((el) => { el.textContent = 'Kalan: ' + dur(new Date(el.dataset.left) - Date.now()); });
+    if (G.profile && G.projects.some((p) => p.status === 'insaat' && !p._due && isDue(p))) {
+      G.projects.forEach((p) => { if (isDue(p)) p._due = true; });
+      finishedNow = true;
+    }
     const pa = $('#pendAmt');
     if (pa && G.profile) {
-      const pend = pendingIncome(), pc = pendingCosts();
-      pa.textContent = full(pend);
+      pa.textContent = full(pendingRent());
       const pce = $('#pendCost');
-      if (pce) pce.textContent = 'Maaş ve bakım gideri: −' + full(pc);
-      const cb = $('#collectBtn');
-      if (cb) cb.disabled = pend < 1 && pc < 1;
+      if (pce) pce.textContent = 'Maaşlar: −' + full(pendingSalaries());
     }
-    if (finishedNow && (G.tab === 'home' || G.tab === 'company')) render(G.openCompany);
+    if (finishedNow && (G.tab === 'home' || G.tab === 'company') && !$('.sheet-back')) render(G.openCompany);
   }, 1000);
 }
 function stopTicker() { if (G.ticker) clearInterval(G.ticker); G.ticker = null; }
@@ -1640,15 +1887,20 @@ async function startGame(isNew) {
     const { data } = await sb.auth.getSession();
     if (!data.session) return showAuth('login');
     G.uid = data.session.user.id;
+    const ep = await call('ensure_profile');
+    if (ep && ep.created) isNew = true;
+    if (G.pendingName) {
+      try { await call('set_username', { p_name: G.pendingName }); } catch (err) { toast('Kullanıcı adın kaydedilemedi: ' + errText(err) + ' Profil sekmesinden değiştirebilirsin.', 'err'); }
+      G.pendingName = null;
+    }
     splash('Piyasa verileri alınıyor…', 45);
     await loadStatic();
     splash('Şirketlerin yükleniyor…', 65);
     await loadAll();
-    let gained = 0;
-    /* Her açılışta hesap kapatılır: gelir, maaş, bakım ve kredi taksitleri */
-    if (!blocked() && !G.config.maintenance && (G.projects.length || G.employees.length || G.vehicles.length || G.loans.length)) {
+    let got = null;
+    if (!blocked() && !cfg('app.maintenance', false) && (G.projects.length || G.staff.length || G.loans.length)) {
       splash('Gelirlerin hesaplanıyor…', 85);
-      try { gained = Number(await call('claim_offline_progress')); await loadAll(); } catch (_) { /* sessizce geç */ }
+      try { got = await call('collect_income'); await loadAll(); } catch (_) { /* sessizce geç */ }
     }
     splash('Hazır!', 100);
     await new Promise((r) => setTimeout(r, 250));
@@ -1659,9 +1911,15 @@ async function startGame(isNew) {
     setTab('home');
     startTicker();
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
-    else if (gained >= 1) toast(`Sen yokken giderler düşüldükten sonra ${full(gained)} kazandın`, 'ok');
-    else if (gained <= -1) toast(`Sen yokken giderler gelirini aştı: ${full(gained)}`, 'err');
-    if (G.loans.some((l) => l.status === 'overdue')) toast('Gecikmiş kredi taksitin var. Finans sekmesine bak.', 'err');
+    else if (got) {
+      const parts = [];
+      if (Number(got.completed)) parts.push(`${got.completed} proje teslim edildi`);
+      if (Number(got.sold)) parts.push(`satış +${full(got.sold)}`);
+      if (Number(got.rent)) parts.push(`kira +${full(got.rent)}`);
+      if (parts.length) toast('Sen yokken: ' + parts.join(' · '), 'ok');
+    }
+    if (G.loans.some((l) => l.status !== 'aktif')) toast('Ödenmemiş kredi taksitin var. Finans sekmesine bak.', 'err');
+    call('get_leaderboard', { p_period: 'all_time' }).then((r) => { if (r && r.me) G.netWorth = Number(r.me.net_worth); }).catch(() => {});
   } catch (err) {
     showAuth('login', errText(err));
   }
