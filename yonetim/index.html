@@ -370,7 +370,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23']);
@@ -656,8 +656,9 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
 }
 
 async function renderWorld(c) {
-  const [com, world, cfg, cities] = await Promise.all([
-    rpc('admin_community', { p_section: 'all' }), rpc('admin_world', {}), loadConfig(), selectAll(v2().from('cities').select('id,name,plate').order('plate'))
+  const [com, world, cfg, cities, ru] = await Promise.all([
+    rpc('admin_community', { p_section: 'all' }), rpc('admin_world', {}), loadConfig(), selectAll(v2().from('cities').select('id,name,plate').order('plate')),
+    rpc('admin_region_unlocks', {}).catch(() => ({ cities: [] }))
   ]);
   if (S.page !== 'world') return;
   const cityOpts = cities.map((x) => `<option value="${esc(x.id)}">${x.plate ? esc(String(x.plate).padStart(2, '0')) + ' ' : ''}${esc(x.name)}</option>`).join('');
@@ -724,6 +725,16 @@ async function renderWorld(c) {
           <form id="wxMult" class="form-grid">${['yagmurlu', 'karli', 'firtina'].map((k) => `<label>${WXN[k]}<input name="${k}" type="number" min="0.1" max="1" step="0.01" value="${esc(wm[k] ?? 1)}"></label>`).join('')}
             <div class="form-actions"><button class="btn primary" type="submit">Kaydet</button></div></form></section></div>
     </div>
+    <section class="card"><h3>🔒 Bölge kilitleri</h3>
+      <p class="info">Ücreti 0 olan iller herkese açıktır. Diğerleri oyuncunun parası ve itibarıyla açılır; ücret sunucuda kesilir ve hesap hareketlerine "Bölge açma" olarak yazılır. Arsası olan oyuncular için o il zaten açıktır.</p>
+      <form id="ruForm" class="form-grid"><label>İl<select name="city">${cityOpts}</select></label>
+        <label>Açma ücreti (TL, 0 = açık)<input name="cost" type="number" min="0" step="100000" value="4000000"></label>
+        <label>Gereken itibar<input name="rep" type="number" min="0" step="10" value="40"></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Kaydet</button></div></form>
+      ${tbl([{ label: 'İl', get: (r) => String(r.plate || '').padStart(2, '0') + ' ' + r.name }, { label: 'Ücret', get: (r) => (Number(r.unlock_cost) > 0 ? tl(r.unlock_cost) : 'Açık'), cls: 'num' },
+        { label: 'İtibar', key: 'unlock_rep', cls: 'num' }, { label: 'Açan oyuncu', key: 'players', cls: 'num' }, { label: 'Toplanan', get: (r) => tl(r.income), cls: 'num' }],
+        (ru.cities || []).slice(0, 25), { empty: 'İl yok' })}
+      <p class="info">İlk 25 il gösteriliyor (en pahalıdan ucuza).</p></section>
     <div class="grid2">${cards.quality.html}<div></div></div>
     <div class="grid2">${cards.prestige.html}<div>${cards.renewal.html}
       <section class="card"><h3>🏚️ Dönüşüm arsası ekle</h3><form id="rnForm" class="form-grid"><label>Adet (1-100)<input name="n" type="number" min="1" max="100" value="10"></label>
@@ -772,6 +783,12 @@ async function renderWorld(c) {
     e.preventDefault();
     const f = e.target;
     if (await worldAction('admin_world_action', { p_action: 'set_region', p_params: { city_id: Number(f.city.value), index: Number(f.idx.value) } }, 'Bölge çarpanı: ' + f.city.selectedOptions[0].textContent + ' → ×' + f.idx.value)) { toast('Uygulandı', 'ok'); again(); }
+  });
+  $('#ruForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (await worldAction('admin_world_action', { p_action: 'set_region_unlock', p_params: { city_id: Number(f.city.value), cost: Number(f.cost.value), rep: Number(f.rep.value) } },
+      'Bölge kilidi: ' + f.city.selectedOptions[0].textContent + ' → ' + (Number(f.cost.value) > 0 ? tl(f.cost.value) + ' + ' + f.rep.value + ' itibar' : 'herkese açık'))) { toast('Kaydedildi', 'ok'); again(); }
   });
   $('#wxForm').addEventListener('submit', async (e) => {
     e.preventDefault();

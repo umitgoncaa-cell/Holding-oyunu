@@ -254,6 +254,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px;padding:0;ba
 .trmap{width:100%;height:auto;display:block}
 .trmap .il{stroke:#0b1322;stroke-width:.8;cursor:pointer;transition:filter .15s}
 .trmap .il.has{opacity:1}
+.trmap .il.locked{opacity:.38;filter:grayscale(.6)}
 .trmap .il.mine{stroke:var(--acc);stroke-width:2.2}
 .trmap .il.sel{stroke:#fff;stroke-width:2.6;filter:brightness(1.35)}
 .maplegend{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:6px 4px 0}
@@ -738,7 +739,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.6.0'
+  version: '2.7.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1031,9 +1032,9 @@ async function loadAll() {
     call('ad_status').catch(() => null),
     q(sb.from('auctions').select('plot_id').eq('seller_id', uid).eq('status', 'active')).catch(() => [])
   ]);
-  const [ins, invites, weather, gm, listings] = await Promise.all([
+  const [ins, invites, weather, regions, gm, listings] = await Promise.all([
     call('insurance_quote').catch(() => null), call('my_consortium_invites').catch(() => []),
-    call('get_weather', {}).catch(() => null),
+    call('get_weather', {}).catch(() => null), call('get_regions', {}).catch(() => null),
     q(sb.from('guild_members').select('*').eq('player_id', uid).maybeSingle()).catch(() => null),
     q(sb.from('market_listings').select('id,kind,plot_id,material_id,qty,price').eq('seller_id', uid).eq('status', 'aktif')).catch(() => [])
   ]);
@@ -1043,7 +1044,7 @@ async function loadAll() {
   for (const r of config) conf[r.key] = r.value;
   Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
     moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id),
-    ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather });
+    ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather, regions: regions || [] });
 }
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
 const isDue = (p) => p.status === 'insaat' && new Date(p.finish_at) <= new Date();
@@ -1965,6 +1966,29 @@ function loadMap() {
   return G.mapLoading;
 }
 const cityOfPlot = (pl) => cityOf(districtOf(pl.district_id).city_id);
+/* Bölge kilitleri: başlangıçta 5 büyük il açık, diğerleri para + itibarla açılır (sunucu denetler) */
+const regionOf = (cityId) => (G.regions || []).find((r) => r.city_id === cityId) || null;
+const regionOpen = (cityId) => { const r = regionOf(cityId); return !r || r.unlocked; };
+function regionLockHtml(c) {
+  const r = regionOf(c.id);
+  if (!r || r.unlocked) return '';
+  const cashOk = G.profile.cash >= Number(r.unlock_cost), repOk = Number(G.profile.reputation) >= Number(r.unlock_rep);
+  return `<div class="banner warn" style="margin-top:10px"><b>🔒 Bu bölge kilitli.</b> Arsa almak için önce ${esc(c.name)} ilini aç.
+    <div style="margin-top:6px"><span class="${cashOk ? 'green' : 'red'}">${esc(full(r.unlock_cost))}</span> · <span class="${repOk ? 'green' : 'red'}">${esc(nf0.format(r.unlock_rep))} itibar</span></div>
+    <button class="btn sm ${cashOk && repOk ? 'primary' : ''}" data-unlock="${esc(c.id)}" style="margin-top:8px" ${cashOk && repOk ? '' : 'disabled'}>Bölgeyi aç</button></div>`;
+}
+function bindUnlock(root, after) {
+  $$('[data-unlock]', root).forEach((b) => b.addEventListener('click', () => {
+    const c = cityOf(Number(b.dataset.unlock)), r = regionOf(c.id);
+    sheet({
+      title: '🔓 ' + c.name + ' bölgesini aç', submit: 'Bölgeyi aç',
+      body: `<div class="kv"><span>Ücret</span><span>${esc(full(r.unlock_cost))}</span><span>Gereken itibar</span><span>${esc(nf0.format(r.unlock_rep))}</span>
+        <span>Kasan</span><span>${esc(full(G.profile.cash))}</span><span>İtibarın</span><span>${esc(nf0.format(G.profile.reputation))}</span></div>
+        <p class="muted small" style="margin:0">Bölge açılınca bu ildeki tüm arsaları alabilir, ihalelere girebilirsin. Ücret bir kez ödenir.</p>`,
+      onSubmit: async () => { await call('unlock_region', { p_city: c.id }); await loadAll(); return true; }
+    }).then((ok) => { if (ok) { toast(c.name + ' bölgesi açıldı!', 'ok'); renderHud(); after(); } });
+  }));
+}
 const PRICE_TIERS = [[0, '#1f6f5c', 'Ucuz'], [4e6, '#3f8f4a', ''], [10e6, '#b48a1a', ''], [25e6, '#c4602a', ''], [60e6, '#b8323d', 'Pahalı']];
 const tierColor = (v) => PRICE_TIERS.reduce((c, t) => (v >= t[0] ? t[1] : c), PRICE_TIERS[0][1]);
 function landMarket() {
@@ -2002,7 +2026,8 @@ function drawMap(byCity, mine) {
       ${Object.entries(m.paths).map(([pl, d]) => {
         const st = byCity[pl];
         const fill = st ? tierColor(st.min) : '#2a3a58';
-        return `<path d="${d}" data-pl="${pl}" class="il${st ? ' has' : ''}${mine.has(Number(pl)) ? ' mine' : ''}${String(f.plate) === pl ? ' sel' : ''}" style="fill:${fill}"></path>`;
+        const cc = G.cities.find((x) => x.plate === Number(pl));
+        return `<path d="${d}" data-pl="${pl}" class="il${st ? ' has' : ''}${cc && !regionOpen(cc.id) ? ' locked' : ''}${mine.has(Number(pl)) ? ' mine' : ''}${String(f.plate) === pl ? ' sel' : ''}" style="fill:${fill}"></path>`;
       }).join('')}</svg>
       <div class="maplegend">${PRICE_TIERS.map((t, i) => `<i style="background:${t[1]}"></i>${i === 0 || i === PRICE_TIERS.length - 1 ? `<span>${t[2]}</span>` : ''}`).join('')}<span class="dim">· en ucuz ilana göre · <b style="color:var(--acc)">▢</b> arsan var</span></div></div>
     <div id="cityCard"></div>`;
@@ -2024,22 +2049,23 @@ function cityCard(plate, st) {
   el.innerHTML = `<div class="card citycard"><div class="row"><div class="plate">${esc(String(plate).padStart(2, '0'))}</div><div class="grow"><h3 style="margin:0">${esc(c.name || '')}</h3>
       <div class="muted small">${esc(c.region || '')} · ${esc(nf0.format(c.population || 0))} kişi · ${esc(dists.length)} ilçe</div></div></div>
     <div class="herostats cstats"><div><b>${esc(prices.length ? nf0.format(Math.min(...prices)) + '–' + nf0.format(Math.max(...prices)) + ' ₺' : '—')}</b><span>m² fiyatı</span></div>
-      <div><b>×${esc(nf2.format(c.demand_index || 1))}</b><span>talep</span></div><div><b>${esc(rows.length)}</b><span>ilan</span></div></div>
+      <div><b>×${esc(nf2.format(c.demand_index || 1))}</b><span>talep</span></div><div><b>${esc(rows.length)}</b><span>ilan</span></div></div>${regionLockHtml(c)}
     <select id="fDist" style="margin-top:10px"><option value="">Tüm ilçeler</option>${dists.map((d) => `<option value="${esc(d.id)}" ${String(f.district) === String(d.id) ? 'selected' : ''}>${esc(d.name)} · ${esc(nf0.format(d.base_price_m2))} ₺/m²</option>`).join('')}</select>
     <div class="list" style="margin-top:10px">${rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu ilde şu an uygun ilan yok. Satılan her arsanın yerine yenisi gelir.</div>'}</div></div>`;
   $('#fDist', el).addEventListener('change', (e) => { f.district = e.target.value; cityCard(plate, null); });
   bindBuy(el);
+  bindUnlock(el, () => cityCard(plate, null));
   if (G.landFilter.scroll !== false) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function plotRow(pl) {
   const price = plotValue(pl), d = districtOf(pl.district_id);
   const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu')).map((t) => t.name).slice(0, 3);
-  const ok = G.profile.cash >= price;
+  const open = regionOpen(d.city_id), ok = open && G.profile.cash >= price;
   return `<div class="item plotitem"><div class="ico zone-${esc(pl.zoning)}">${({ konut: '🏘️', ticari: '🏬', turizm: '🏖️', sanayi: '🏭' })[pl.zoning] || '📍'}</div><div class="grow"><div class="t">${esc(plotPlace(pl))}</div>
     <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · ${esc(pl.max_floors)} kat</div>
     <div class="s dim">Talep ×${esc(nf2.format(d.demand_index || 1))}${Number(d.dev_index || 1) > 1.005 ? ' · <span class="green">bölge ×' + esc(nf2.format(d.dev_index)) + '</span>' : ''}${fits.length ? ' · ' + esc(fits.join(', ')) : ''}</div>
     ${pl.renewal_state === 'bekliyor' ? '<div class="s"><span class="chip acc">🏚️ Kentsel dönüşüm · ucuz ama anlaşma gerekir</span></div>' : ''}</div>
-    <div class="buycol"><b>${esc(money(price))}</b><button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>Satın al</button></div></div>`;
+    <div class="buycol"><b>${esc(money(price))}</b><button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? 'Satın al' : '🔒 Kilitli'}</button></div></div>`;
 }
 function bindBuy(root) {
   $$('[data-buy]', root).forEach((b) => b.addEventListener('click', () => buyLand(G.marketPlots.find((x) => x.id === b.dataset.buy))));
@@ -2451,7 +2477,7 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
-  pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij' };
+  pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
 async function viewProfile(v) {
   const p = G.profile;
