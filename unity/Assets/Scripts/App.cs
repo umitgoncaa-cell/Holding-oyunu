@@ -12,23 +12,29 @@ using UnityEngine.UI;
 namespace HoldingSim
 {
     /// <summary>
-    /// Uygulamanın giriş noktası. Sahnede tek bir boş nesneye eklenir (derleme betiği bunu otomatik yapar);
-    /// kamera, tuval, olay sistemi ve tüm ekranları kodla kurar.
+    /// Uygulamanın giriş noktası. Kamera, tuval, olay sistemi ve tüm ekranları kodla kurar.
+    /// Veriler web sürümüyle aynı Supabase veritabanından gelir.
     /// </summary>
     public class App : MonoBehaviour
     {
-        public const string Version = "0.1.0-unity";
+        public const string Version = "0.2.0-unity";
         public const string WebUrl = "https://umitgoncaa-cell.github.io/Holding-oyunu/";
 
         public static App I { get; private set; }
         public Supa Db { get; private set; }
 
-        /* Oyun verisi (web sürümündeki G nesnesinin karşılığı) */
+        /* ---------- Sabit veriler (bir kez yüklenir) ---------- */
+        public readonly Dictionary<int, JObject> Cities = new Dictionary<int, JObject>();
+        public readonly Dictionary<int, JObject> Districts = new Dictionary<int, JObject>();
+        public JArray Types = new JArray();
+        public readonly Dictionary<string, JToken> Config = new Dictionary<string, JToken>();
+        bool staticLoaded;
+
+        /* ---------- Oyuncu verisi ---------- */
         public JObject Profile;
-        public JArray Projects = new JArray();
-        public JArray Companies = new JArray();
-        public readonly Dictionary<string, string> TypeNames = new Dictionary<string, string>();
-        public JObject CurrentEvent;
+        public JArray Projects = new JArray(), Companies = new JArray(), Plots = new JArray(), Staff = new JArray(), Loans = new JArray();
+        public JArray Invites = new JArray(), MyListings = new JArray(), MyAuctions = new JArray();
+        public JObject Insurance, Quests, GuildMember, CurrentEvent;
 
         RectTransform safeRoot, screenHost, navBar;
         Text toastText; CanvasGroup toastGroup; Coroutine toastCo;
@@ -47,7 +53,6 @@ namespace HoldingSim
             I = this;
             DontDestroyOnLoad(gameObject);
             Application.targetFrameRate = 60;
-            Screen.sleepTimeout = SleepTimeout.SystemSetting;
             Db = gameObject.AddComponent<Supa>();
             BuildShell();
         }
@@ -81,23 +86,28 @@ namespace HoldingSim
             safeRoot = UIKit.Rect("SafeArea", canvasGo.transform);
             ApplySafeArea();
 
+            screenHost = UIKit.Rect("Screens", safeRoot);
+            UIKit.Stretch(screenHost);
+
             navBar = UIKit.Panel(safeRoot, UIKit.Hex("#121c20"), "Nav").rectTransform;
             navBar.anchorMin = Vector2.zero; navBar.anchorMax = new Vector2(1, 0); navBar.pivot = new Vector2(0.5f, 0);
             navBar.sizeDelta = new Vector2(0, 150); navBar.anchoredPosition = Vector2.zero;
             var hl = navBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
             AddNav("home", "Ana ekran", () => Show(new HomeScreen()));
+            AddNav("land", "Arsalar", () => Show(new LandScreen()));
             AddNav("projects", "Projeler", () => Show(new ProjectsScreen()));
+            AddNav("tenders", "İhaleler", () => Show(new TendersScreen()));
             AddNav("more", "Diğer", () => Show(new MoreScreen()));
             navBar.gameObject.SetActive(false);
 
-            screenHost = UIKit.Rect("Screens", safeRoot);
-            UIKit.Stretch(screenHost, 0, 0, 0, 0);
+            var overlay = UIKit.Rect("Overlay", safeRoot);
+            UIKit.Stretch(overlay);
+            UIKit.OverlayHost = overlay;
 
-            // Bildirim balonu
             var toast = UIKit.Panel(safeRoot, UIKit.Hex("#0f1a1e"), "Toast");
             toast.rectTransform.anchorMin = new Vector2(0, 1); toast.rectTransform.anchorMax = new Vector2(1, 1); toast.rectTransform.pivot = new Vector2(0.5f, 1);
-            toast.rectTransform.sizeDelta = new Vector2(-60, 150); toast.rectTransform.anchoredPosition = new Vector2(0, -30);
+            toast.rectTransform.sizeDelta = new Vector2(-60, 170); toast.rectTransform.anchoredPosition = new Vector2(0, -30);
             toastText = UIKit.Label(toast.transform, "", 30, UIKit.Text, FontStyle.Bold, TextAnchor.MiddleCenter);
             UIKit.Stretch(toastText.rectTransform, 24, 8, 24, 8);
             toastGroup = toast.gameObject.AddComponent<CanvasGroup>(); toastGroup.alpha = 0; toastGroup.blocksRaycasts = false;
@@ -116,7 +126,7 @@ namespace HoldingSim
             var img = UIKit.Panel(navBar, new Color(0, 0, 0, 0), "Nav_" + id);
             var b = img.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => onClick());
-            var t = UIKit.Label(img.transform, label, 30, UIKit.Dim, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var t = UIKit.Label(img.transform, label, 27, UIKit.Dim, FontStyle.Bold, TextAnchor.MiddleCenter);
             UIKit.Stretch(t.rectTransform);
             navButtons[id] = b;
         }
@@ -125,6 +135,7 @@ namespace HoldingSim
         {
             current?.Leave();
             UIKit.Clear(screenHost);
+            UIKit.Clear(UIKit.OverlayHost);
             current = s;
             bool nav = s.NavId != null;
             navBar.gameObject.SetActive(nav);
@@ -133,16 +144,29 @@ namespace HoldingSim
             s.Build(screenHost);
         }
 
+        /// <summary>Geçerli ekranı verileri koruyarak yeniden çizer</summary>
+        public void Redraw()
+        {
+            if (current == null) return;
+            UIKit.Clear(screenHost);
+            current.Build(screenHost);
+        }
+
         void Update()
         {
             current?.Tick(Time.unscaledDeltaTime);
-            if (Input.GetKeyDown(KeyCode.Escape) && current is ProjectsScreen) Show(new HomeScreen());
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (UIKit.OverlayHost.childCount > 0) UIKit.Clear(UIKit.OverlayHost);
+                else if (current != null && current.NavId != "home" && current.NavId != null) Show(new HomeScreen());
+            }
         }
 
         public void Toast(string msg, bool error = false)
         {
             toastText.text = msg;
             toastText.color = error ? UIKit.Red : UIKit.Text;
+            toastText.transform.parent.SetAsLastSibling();
             if (toastCo != null) StopCoroutine(toastCo);
             toastCo = StartCoroutine(ToastRoutine());
         }
@@ -150,9 +174,31 @@ namespace HoldingSim
         IEnumerator ToastRoutine()
         {
             toastGroup.alpha = 1;
-            yield return new WaitForSecondsRealtime(3.2f);
+            yield return new WaitForSecondsRealtime(3.4f);
             for (float a = 1; a > 0; a -= Time.unscaledDeltaTime * 3) { toastGroup.alpha = a; yield return null; }
             toastGroup.alpha = 0;
+        }
+
+        /* ---------------- Sunucu çağrısı kısayolu ---------------- */
+        /// <summary>RPC çağırır; hata olursa kırmızı bildirim gösterir, başarılıysa onOk çalışır.</summary>
+        public void Call(string fn, JObject args, Action<JToken> onOk, Action onFail = null)
+        {
+            StartCoroutine(Db.Rpc(fn, args, (r, err) =>
+            {
+                if (err != null) { Toast(err, true); onFail?.Invoke(); return; }
+                onOk?.Invoke(r);
+            }));
+        }
+
+        /// <summary>Tüm oyuncu verisini yeniler, ardından geçerli ekranı yeniden çizer</summary>
+        public void Refresh(Action then = null)
+        {
+            StartCoroutine(LoadAll(err =>
+            {
+                if (err != null) Toast(err, true);
+                Redraw();
+                then?.Invoke();
+            }));
         }
 
         /* ---------------- Veri ---------------- */
@@ -162,23 +208,39 @@ namespace HoldingSim
             string err = null;
             yield return Db.Rpc("ensure_profile", null, (r, e) => err = e);
             if (err != null && !Db.SignedIn) { Show(new LoginScreen()); Toast(err, true); yield break; }
+            yield return LoadStatic();
             yield return LoadAll(e => err = e);
             if (err != null) { Show(new LoginScreen()); Toast(err, true); yield break; }
             Show(new HomeScreen());
         }
 
+        IEnumerator LoadStatic()
+        {
+            if (staticLoaded) yield break;
+            yield return Db.Select("cities?select=*&order=plate", (rows, e) => { if (rows != null) foreach (JObject r in rows) Cities[(int)r["id"]] = r; });
+            yield return Db.Select("districts?select=id,city_id,name,base_price_m2,demand_index,dev_index&limit=3000", (rows, e) => { if (rows != null) foreach (JObject r in rows) Districts[(int)r["id"]] = r; });
+            yield return Db.Select("project_types?select=*&order=sort", (rows, e) => { if (rows != null) Types = rows; });
+            yield return Db.Select("game_config?select=key,value", (rows, e) => { if (rows != null) foreach (JObject r in rows) Config[(string)r["key"]] = r["value"]; });
+            staticLoaded = true;
+        }
+
         public IEnumerator LoadAll(Action<string> done)
         {
             string err = null;
-            yield return Db.Select("profiles?select=*&id=eq." + Db.UserId, (rows, e) => { err = e; if (rows != null && rows.Count > 0) Profile = (JObject)rows[0]; });
+            string uid = Db.UserId;
+            yield return Db.Select("profiles?select=*&id=eq." + uid, (rows, e) => { err = e; if (rows != null && rows.Count > 0) Profile = (JObject)rows[0]; });
             if (err != null) { done(err); yield break; }
-            yield return Db.Select("companies?select=*&order=created_at", (rows, e) => { if (rows != null) Companies = rows; });
+            yield return Db.Select("companies?select=*&owner_id=eq." + uid + "&order=created_at", (rows, e) => { if (rows != null) Companies = rows; });
             yield return Db.Select("projects?select=*&order=started_at.desc", (rows, e) => { if (rows != null) Projects = rows; });
-            if (TypeNames.Count == 0)
-                yield return Db.Select("project_types?select=id,name", (rows, e) =>
-                {
-                    if (rows != null) foreach (var r in rows) TypeNames[(string)r["id"]] = (string)r["name"];
-                });
+            yield return Db.Select("plots?select=*&owner_id=eq." + uid + "&order=created_at", (rows, e) => { if (rows != null) Plots = rows; });
+            yield return Db.Select("staff?select=*&status=eq.calisiyor&order=hired_at", (rows, e) => { if (rows != null) Staff = rows; });
+            yield return Db.Select("loans?select=*&player_id=eq." + uid + "&status=in.(aktif,gecikmede,temerrut)&order=created_at", (rows, e) => { if (rows != null) Loans = rows; });
+            yield return Db.Select("market_listings?select=id,kind,plot_id,price&seller_id=eq." + uid + "&status=eq.aktif", (rows, e) => { if (rows != null) MyListings = rows; });
+            yield return Db.Select("auctions?select=plot_id&seller_id=eq." + uid + "&status=eq.active", (rows, e) => { if (rows != null) MyAuctions = rows; });
+            yield return Db.Select("guild_members?select=*&player_id=eq." + uid, (rows, e) => { GuildMember = rows != null && rows.Count > 0 ? (JObject)rows[0] : null; });
+            yield return Db.Rpc("insurance_quote", null, (r, e) => Insurance = r as JObject);
+            yield return Db.Rpc("my_consortium_invites", null, (r, e) => Invites = r as JArray ?? new JArray());
+            yield return Db.Rpc("get_my_quests", null, (r, e) => Quests = r as JObject);
             yield return Db.Rpc("get_my_event", null, (r, e) => CurrentEvent = r as JObject);
             done(Profile == null ? "Profil bulunamadı." : null);
         }
@@ -190,6 +252,57 @@ namespace HoldingSim
             Show(new LoginScreen());
         }
 
-        public string TypeName(string id) => id != null && TypeNames.TryGetValue(id, out var n) ? n : id ?? "Proje";
+        /* ---------------- Yardımcılar ---------------- */
+        public double Cfg(string key, double def)
+        {
+            if (!Config.TryGetValue(key, out var v) || v == null) return def;
+            try { return v.Type == JTokenType.String ? double.Parse((string)v, System.Globalization.CultureInfo.InvariantCulture) : (double)v; }
+            catch { return def; }
+        }
+
+        public JObject TypeOf(string id)
+        {
+            foreach (JObject t in Types) if ((string)t["id"] == id) return t;
+            return null;
+        }
+
+        public string TypeName(string id) => (string)TypeOf(id)?["name"] ?? id ?? "Proje";
+
+        public string Place(JToken plot)
+        {
+            if (plot == null) return "";
+            int did = (int)plot["district_id"];
+            if (!Districts.TryGetValue(did, out var d)) return "";
+            string city = Cities.TryGetValue((int)d["city_id"], out var c) ? (string)c["name"] : "";
+            return city + " / " + (string)d["name"];
+        }
+
+        public double LandIndex => Cfg("market.land_index", 1);
+
+        public double PlotValue(JToken plot)
+        {
+            double dev = 1;
+            if (Districts.TryGetValue((int)plot["district_id"], out var d) && d["dev_index"] != null && d["dev_index"].Type != JTokenType.Null) dev = (double)d["dev_index"];
+            return (double)plot["base_price"] * LandIndex * dev;
+        }
+
+        public JObject ProjectOnPlot(string plotId)
+        {
+            foreach (JObject p in Projects) if ((string)p["plot_id"] == plotId) return p;
+            return null;
+        }
+
+        public bool PlotInAuction(string plotId) { foreach (var a in MyAuctions) if ((string)a["plot_id"] == plotId) return true; return false; }
+        public JObject PlotListing(string plotId) { foreach (JObject l in MyListings) if ((string)l["plot_id"] == plotId) return l; return null; }
+        public bool PlotIsCollateral(string plotId) { foreach (var l in Loans) if ((string)l["collateral_plot_id"] == plotId) return true; return false; }
+
+        public double Cash => Profile == null ? 0 : (double)Profile["cash"];
+        public int Level => Profile == null ? 1 : (int)Profile["level"];
+
+        public static readonly string[] Tiers = { "Şahıs firması", "Limited şirket", "Anonim şirket", "Holding", "Halka arz", "Uluslararası" };
+        public static readonly Dictionary<string, string> Zoning = new Dictionary<string, string>
+        { ["konut"] = "Konut", ["ticari"] = "Ticari", ["sanayi"] = "Sanayi", ["turizm"] = "Turizm", ["kamu"] = "Kamu" };
+        public static readonly Dictionary<string, string> Quality = new Dictionary<string, string>
+        { ["ekonomik"] = "Ekonomik", ["standart"] = "Standart", ["luks"] = "Lüks" };
     }
 }

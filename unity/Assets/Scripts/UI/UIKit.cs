@@ -182,6 +182,109 @@ namespace HoldingSim.UI
             for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
         }
 
+
+        /* ---------------- Açılır pencere, seçim, sayaç ---------------- */
+        public static RectTransform OverlayHost;
+
+        /// <summary>Alttan açılan pencere. İçerik eklenecek alanı döndürür; close ile kapatılır.</summary>
+        public static RectTransform Sheet(string title, out Action close)
+        {
+            var root = Rect("Sheet", OverlayHost);
+            Stretch(root);
+            root.SetAsLastSibling();
+            var back = Panel(root, new Color(0, 0, 0, 0.62f), "Backdrop");
+            Stretch(back.rectTransform);
+            var go = root.gameObject;
+            Action doClose = () => { if (go != null) UnityEngine.Object.Destroy(go); };
+            var bb = back.gameObject.AddComponent<Button>(); bb.transition = Selectable.Transition.None; bb.onClick.AddListener(() => doClose());
+            var panel = Panel(root, Card, "SheetPanel");
+            panel.rectTransform.anchorMin = new Vector2(0, 0); panel.rectTransform.anchorMax = new Vector2(1, 0.9f);
+            panel.rectTransform.offsetMin = Vector2.zero; panel.rectTransform.offsetMax = Vector2.zero;
+            var head = Panel(panel.transform, Card2, "SheetHead");
+            head.rectTransform.anchorMin = new Vector2(0, 1); head.rectTransform.anchorMax = new Vector2(1, 1); head.rectTransform.pivot = new Vector2(0.5f, 1);
+            head.rectTransform.sizeDelta = new Vector2(0, 130); head.rectTransform.anchoredPosition = Vector2.zero;
+            var t = Label(head.transform, title, 38, Text, FontStyle.Bold);
+            Stretch(t.rectTransform, 36, 0, 220, 0);
+            var cb = Button(head.transform, "Kapat", () => doClose(), false, 28);
+            var cr = (RectTransform)cb.transform; cr.anchorMin = new Vector2(1, 0.5f); cr.anchorMax = new Vector2(1, 0.5f); cr.pivot = new Vector2(1, 0.5f);
+            cr.sizeDelta = new Vector2(180, 88); cr.anchoredPosition = new Vector2(-24, 0);
+            var body = Rect("SheetBody", panel.transform);
+            Stretch(body, 0, 130, 0, 0);
+            var content = Scroll(body, out _, 32, 20);
+            Stretch((RectTransform)content.parent.parent);
+            close = doClose;
+            return content;
+        }
+
+        /// <summary>Yan yana seçim düğmeleri. Seçim değişince onChange çağrılır.</summary>
+        public static void Segment(Transform parent, string[] labels, int selected, Action<int> onChange, int size = 26)
+        {
+            var row = HStack(parent, 10);
+            var buttons = new Button[labels.Length];
+            Action<int> paint = sel =>
+            {
+                for (int k = 0; k < buttons.Length; k++)
+                {
+                    buttons[k].GetComponent<Image>().color = k == sel ? Acc : Card2;
+                    buttons[k].GetComponentInChildren<Text>().color = k == sel ? Hex("#1a1205") : Text;
+                }
+            };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int idx = i;
+                buttons[i] = Button(row, labels[i], () => { paint(idx); onChange(idx); }, false, size);
+                Height(buttons[i].gameObject, 84);
+            }
+            paint(selected);
+        }
+
+        /// <summary>Eksi / değer / artı sayacı</summary>
+        public static Text Stepper(Transform parent, string label, int value, int min, int max, Action<int> onChange)
+        {
+            var row = HStack(parent, 12);
+            var l = Label(row, label, 30, Dim);
+            Width(l.gameObject, 300, true);
+            int v = value;
+            Text val = null;
+            var minus = Button(row, "−", () => { if (v > min) { v--; val.text = v.ToString(); onChange(v); } }, false, 40);
+            Width(minus.gameObject, 110);
+            val = Label(row, v.ToString(), 40, Text, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Width(val.gameObject, 130);
+            var plus = Button(row, "+", () => { if (v < max) { v++; val.text = v.ToString(); onChange(v); } }, false, 40);
+            Width(plus.gameObject, 110);
+            return val;
+        }
+
+        /// <summary>Anahtar · değer satırları</summary>
+        public static Text KV(Transform parent, string key, string value, Color? valueColor = null)
+        {
+            var row = HStack(parent, 10);
+            var k = Label(row, key, 28, Dim);
+            Width(k.gameObject, 420, true);
+            var v = Label(row, value, 28, valueColor ?? Text, FontStyle.Bold, TextAnchor.MiddleRight);
+            Width(v.gameObject, 420, true);
+            return v;
+        }
+
+        public static void Divider(Transform parent)
+        {
+            var d = Panel(parent, Line, "Divider");
+            Height(d.gameObject, 2);
+        }
+
+        public static string Pct(double v, int dec = 0) => "%" + (v * 100).ToString(dec == 0 ? "0" : "0." + new string('0', dec), Tr);
+        public static string N0(double v) => v.ToString("#,0", Tr);
+        public static string Fmt(double v, string format) => v.ToString(format, Tr);
+        public static string TrUpper(string s) => (s ?? "").Replace("i", "İ").Replace("ı", "I").ToUpperInvariant();
+
+        public static double ParseNum(string s)
+        {
+            if (string.IsNullOrWhiteSpace(s)) return 0;
+            s = s.Replace(".", "").Replace(" ", "").Replace("TL", "").Replace(",", ".");
+            double.TryParse(s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var r);
+            return r;
+        }
+
         /* ---------------- Biçimlendirme ---------------- */
         static readonly System.Globalization.NumberFormatInfo Tr = new System.Globalization.NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
