@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Holding">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Müteahhit ve holding yönetim simülasyonu: 10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffb703'/%3E%3Cpath d='M14 50V26h10v24zM28 50V12h12v38zM44 50V30h8v20z' fill='%230b1322'/%3E%3C/svg%3E">
+<title>Holding Simülasyonu</title>
+<style>
+:root{
+  --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
+  --text:#eaf0f8;--muted:#8ea0b8;--dim:#61728c;--acc:#ffb703;--acc2:#ffd166;
+  --green:#2bd47d;--red:#ff6b6b;--blue:#4aa3ff;--purple:#b38cff;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:750}
+h2{font-size:19px}h3{font-size:15.5px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:12.5px}.green{color:var(--green)}.red{color:var(--red)}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--card2);color:var(--text);min-height:44px}
+.btn.primary{background:var(--acc);color:#1d1400}
+.btn.green{background:var(--green);color:#03210f}
+.btn.ghost{background:transparent;border:1px solid var(--line2)}
+.btn.danger{background:#3a1820;color:#ff9a9a;border:1px solid #5c2430}
+.btn.sm{padding:7px 12px;min-height:34px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:#0c1527;border:1px solid var(--line2);border-radius:12px;padding:12px 13px}
+input:focus,select:focus,textarea:focus{outline:2px solid #ffb70366;border-color:var(--acc)}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:650}
+.stack{display:flex;flex-direction:column;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#1d2b45;color:#c6d3e6}
+.chip.konut{background:#123a2a;color:#6fe3a8}.chip.ticari{background:#13294d;color:#8fc2ff}
+.chip.sanayi{background:#3a2a12;color:#ffc27a}.chip.turizm{background:#2d1d47;color:#cfb3ff}
+.chip.acc{background:#3a2c05;color:var(--acc2)}.chip.red{background:#3a1820;color:#ff9a9a}.chip.green{background:#123a2a;color:#6fe3a8}
+
+/* Giriş */
+.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px calc(28px + var(--safe-b));
+  background:linear-gradient(180deg,#14233d 0,var(--bg) 55%)}
+.auth-card{width:100%;max-width:420px}
+.logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;text-align:center}
+.logo svg{width:76px;height:76px}
+.logo h1{font-size:26px;letter-spacing:.3px}
+.logo p{margin:0;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;margin-bottom:16px}
+.seg button{background:transparent;border:0;padding:10px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--text)}
+.auth-msg{min-height:20px;margin-top:12px;font-size:13.5px;text-align:center}
+.auth-msg.err{color:#ff9a9a}.auth-msg.ok{color:#7be3ae}
+.link{background:none;border:0;color:var(--acc2);font-weight:650;cursor:pointer;padding:6px;margin:4px auto 0;display:block}
+
+/* Üst panel */
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+.hud{position:relative;overflow:hidden;padding:calc(14px + var(--safe-t)) 16px 16px;background:linear-gradient(180deg,#18294a,#0f1a2e)}
+.hud .sky{position:absolute;inset:auto 0 0 0;height:96px;opacity:.35;pointer-events:none}
+.hud>*:not(.sky){position:relative}
+.avatar{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#1d1400;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.lvl{background:#0b1322cc;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;color:var(--acc2)}
+.bell{position:relative;background:#0b1322aa;border:1px solid var(--line2);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bell .dot{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 6px}
+.balance{font-size:32px;font-weight:850;letter-spacing:-.5px;margin-top:14px}
+.subline{color:#b9c7da;font-size:13.5px}
+.xpbar{height:8px;background:#0b1322;border-radius:99px;overflow:hidden;margin-top:12px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+
+/* İçerik */
+.view{padding:14px 14px 8px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{margin-bottom:10px}
+.banner{border-radius:14px;padding:12px 14px;font-size:14px;border:1px solid}
+.banner.warn{background:#2e2307;border-color:#5a4410;color:#ffd98a}
+.banner.red{background:#2e1218;border-color:#5c2430;color:#ffb0b0}
+.banner.info{background:#0f2242;border-color:#1f3e70;color:#b7d3ff}
+.banner.event{background:#24183f;border-color:#43307a;color:#dccbff}
+.collect{background:linear-gradient(135deg,#123a2a,#0f2a22);border-color:#1f5a40}
+.collect .amt{font-size:26px;font-weight:850;color:var(--green)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.item.tap{cursor:pointer}.item.tap:active{background:var(--card2)}
+.ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.item .t{font-weight:750}
+.item .s{color:var(--muted);font-size:13px}
+.prog{height:6px;background:#0b1322;border-radius:99px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;color:#c9d5e6}
+.steps li b{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--card2)}
+.steps li.done{color:var(--dim);text-decoration:line-through}
+.steps li.done b{background:var(--green);color:#03210f}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:10px 12px}
+.stat .k{color:var(--muted);font-size:12px}.stat .v{font-weight:800;font-size:16px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:10px;font-weight:750;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#1d1400;border-color:var(--acc)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{text-align:center;color:var(--muted);padding:22px 10px}
+.rank{width:30px;text-align:center;font-weight:850;color:var(--muted)}
+.rank.top{color:var(--acc2)}
+.me{border-color:var(--acc)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-weight:700;text-align:right}
+
+/* Alt menü */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0d1729f2;border-top:1px solid var(--line);backdrop-filter:blur(8px);
+  padding:6px 6px calc(6px + var(--safe-b));display:flex;justify-content:center}
+.tabbar .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--dim);font-size:11.5px;font-weight:700;cursor:pointer;min-height:52px}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--acc)}
+
+/* Alt pencere */
+.sheet-back{position:fixed;inset:0;background:#02060dcc;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:90vh;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet-head h3{flex:1;margin:0}
+.x{background:var(--card2);border:0;width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px}
+.sheet-body{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.sheet-foot{padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);display:flex;gap:10px}
+.sheet-foot .btn{flex:1}
+.form-err{color:#ff9a9a;font-size:13.5px;margin:0;min-height:0}
+.asset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.asset.locked{opacity:.55}
+.asset .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.asset .grid3 div{background:var(--card2);border-radius:10px;padding:6px 8px}
+.asset .grid3 .k{font-size:11px;color:var(--muted)}.asset .grid3 .v{font-weight:800;font-size:13.5px}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + var(--safe-t));z-index:60;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:#1b2a45;border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-weight:650;box-shadow:0 10px 30px #0009}
+.toast.ok{border-color:#1f6b45}.toast.err{border-color:#7a2a2a}
+.splash{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">Oyun JavaScript gerektirir.</p></noscript>
+<div id="splash" class="splash">Yükleniyor…</div>
+
+<!-- Giriş -->
+<section id="auth" class="auth hidden">
+  <div class="auth-card">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffb703"/><path d="M12 52V28h11v24zM27 52V10h13v42zM44 52V32h9v20z" fill="#0b1322"/><path d="M31 16h2v3h-2zM35 16h2v3h-2zM31 23h2v3h-2zM35 23h2v3h-2zM31 30h2v3h-2zM35 30h2v3h-2zM31 37h2v3h-2zM35 37h2v3h-2z" fill="#ffb703"/></svg>
+      <h1>Holding Simülasyonu</h1>
+      <p>10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.</p>
+    </div>
+    <div class="seg" id="authSeg"><button data-mode="login" class="on" type="button">Giriş</button><button data-mode="register" type="button">Kayıt ol</button></div>
+    <form id="loginForm" class="stack" method="post">
+      <label>E-posta<input name="email" type="email" autocomplete="email" required></label>
+      <label>Şifre<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary block" type="submit">Giriş yap</button>
+      <button class="link" type="button" id="forgotBtn">Şifremi unuttum</button>
+    </form>
+    <form id="registerForm" class="stack hidden" method="post">
+      <label>Kullanıcı adı<input name="username" maxlength="20" autocomplete="nickname" placeholder="3-20 karakter" required></label>
+      <label>E-posta<input name="email" type="email" autocomplete="email" required></label>
+      <label>Şifre<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="En az 8 karakter" required></label>
+      <label>Şifre tekrar<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn primary block" type="submit">Kayıt ol ve başla</button>
+    </form>
+    <form id="resetForm" class="stack hidden" method="post">
+      <h2>Yeni şifre belirle</h2>
+      <label>Yeni şifre<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn primary block" type="submit">Şifreyi kaydet</button>
+    </form>
+    <p id="authMsg" class="auth-msg"></p>
+  </div>
+</section>
+
+<!-- Oyun -->
+<div id="app" class="app hidden">
+  <header class="hud">
+    <svg class="sky" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#0b1322" d="M0 96V62h18V44h14v18h10V30h22v32h8V50h16v46zM104 96V36h12V20h18v16h10v60zM150 96V56h20V40h16v56zM190 96V24h26v72zM222 96V48h14V34h20v62zM262 96V58h16V42h22v54zM306 96V30h24v66zM336 96V52h18V40h14v56zM374 96V60h26v36z"/>
+      <g fill="#ffb703" opacity=".7"><rect x="196" y="32" width="4" height="4"/><rect x="206" y="32" width="4" height="4"/><rect x="196" y="44" width="4" height="4"/><rect x="206" y="56" width="4" height="4"/><rect x="312" y="38" width="4" height="4"/><rect x="322" y="50" width="4" height="4"/><rect x="110" y="44" width="4" height="4"/><rect x="122" y="28" width="4" height="4"/><rect x="48" y="38" width="4" height="4"/><rect x="56" y="50" width="4" height="4"/></g>
+    </svg>
+    <div class="row">
+      <div class="avatar" id="hudAvatar">?</div>
+      <div class="grow"><div style="font-weight:800" id="hudName">—</div><span class="lvl" id="hudLevel">Seviye 1</span></div>
+      <button class="bell" id="bellBtn" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
+    </div>
+    <div class="balance" id="hudBalance">0 ₺</div>
+    <div class="subline" id="hudIncome">Günlük gelir: 0 ₺</div>
+    <div class="xpbar"><i id="hudXp" style="width:0"></i></div>
+    <div class="subline small" id="hudXpText" style="margin-top:4px"></div>
+  </header>
+  <main class="view" id="view"></main>
+</div>
+
+<nav class="tabbar hidden" id="tabbar"><div class="in">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</button>
+  <button data-tab="companies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l6-3v16M9 21V3l8 4v14M17 21v-9l4 2v7M3 21h18"/></svg>Şirketler</button>
+  <button data-tab="land"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 1 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Arsalar</button>
+  <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11H3v10zM15 21V5h-6v16zM21 21v-7h-6v7z"/></svg>Sıralama</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
+</div></nav>
+
+<div id="sheetRoot"></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+{
+/* Herkese açık bağlantı bilgisi. Güvenlik sunucudaki kurallarla sağlanır. */
+const CONFIG = {
+  url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
+  key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
+  version: '1.0.0'
+};
+
+if (!window.supabase) {
+  document.getElementById('splash').textContent = 'Oyun yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
+  throw new Error('supabase-js yüklenemedi');
+}
+const sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+/* ---------------- Durum ve yardımcılar ---------------- */
+const G = { uid: null, tab: 'home', profile: null, wallet: 0, companies: [], projects: [], parcels: [], catalog: [], sectors: [],
+  market: null, econ: null, config: null, events: [], moderation: null, notifications: [], landFilter: { city: '', zoning: '', min: 0 },
+  landTab: 'market', ticker: null, recovering: false };
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const full = (v) => nf0.format(Math.round(Number(v || 0))) + ' ₺';
+function money(v) {
+  const n = Number(v || 0), a = Math.abs(n);
+  if (a >= 1e9) return nf1.format(n / 1e9) + ' Mr ₺';
+  if (a >= 1e6) return nf1.format(n / 1e6) + ' Mn ₺';
+  if (a >= 1e4) return nf0.format(n / 1e3) + ' B ₺';
+  return nf0.format(n) + ' ₺';
+}
+const dt = (v) => (v ? new Date(v).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+function dur(ms) {
+  if (ms <= 0) return 'hazır';
+  const m = Math.ceil(ms / 60000);
+  if (m < 60) return m + ' dk';
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h < 24) return h + ' sa' + (r ? ' ' + r + ' dk' : '');
+  const d = Math.floor(h / 24);
+  return d + ' gün' + (h % 24 ? ' ' + (h % 24) + ' sa' : '');
+}
+const minsText = (m) => dur(m * 60000);
+
+const SECTOR_ICON = { housing: '🏠', contracting: '🏗️', commercial: '🏬', retail: '🛒', factory: '🏭', fuel: '⛽', hotel: '🏨', trade: '🚢', abroad: '🌍', holding: '🏛️', finance: '📈', land: '📍' };
+const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm' };
+const LEDGER = { income: 'Gelir', expense: 'Gider', tax: 'Vergi', salary: 'Maaş', loan: 'Kredi', purchase: 'Harcama', sale: 'Satış', reward: 'Ödül', iap: 'Mağaza', admin_adjust: 'Yönetici düzeltmesi' };
+const sectorName = (id) => (G.sectors.find((s) => s.id === id) || {}).name_tr || id;
+const xpFor = (l) => 250 * (l - 1) * (l - 1);
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function errText(e) {
+  const m = (e && (e.message || e.error_description)) || String(e || '');
+  if (/already registered|already been registered/i.test(m)) return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
+  if (/Invalid login credentials/i.test(m)) return 'E-posta veya şifre hatalı.';
+  if (/Email not confirmed/i.test(m)) return 'E-postan henüz onaylanmamış.';
+  if (/not authorized|sending .*email|confirmation email/i.test(m)) return 'E-posta gönderilemedi. Kayıt ve şifre sıfırlama şu an kapalı olabilir.';
+  if (/rate limit|too many/i.test(m)) return 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.';
+  if (/Password should be/i.test(m)) return 'Şifre en az 8 karakter olmalı.';
+  if (/permission denied|JWT|not allowed/i.test(m)) return 'Bu işlem yapılamadı. Sayfayı yenileyip tekrar dene.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Bağlantı kurulamadı. İnternetini kontrol et.';
+  return m;
+}
+async function call(fn, params = {}) {
+  const { data, error } = await sb.rpc(fn, params);
+  if (error) throw new Error(errText(error));
+  return data;
+}
+async function q(builder) {
+  const { data, error } = await builder;
+  if (error) throw new Error(errText(error));
+  return data;
+}
+
+/* ---------------- Alt pencere ---------------- */
+function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', onSubmit, onOpen }) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.className = 'sheet-back';
+    back.innerHTML = `<form class="sheet" novalidate>
+      <div class="sheet-head"><h3>${esc(title)}</h3><button type="button" class="x" data-close aria-label="Kapat">✕</button></div>
+      <div class="sheet-body">${body}<p class="form-err"></p></div>
+      <div class="sheet-foot"><button type="button" class="btn ghost" data-close>${esc(cancel)}</button>
+        ${submit ? `<button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${esc(submit)}</button>` : ''}</div></form>`;
+    $('#sheetRoot').appendChild(back);
+    const form = $('form', back);
+    const close = (v) => { back.remove(); resolve(v); };
+    back.addEventListener('click', (e) => { if (e.target === back) close(null); });
+    $$('[data-close]', back).forEach((b) => b.addEventListener('click', () => close(null)));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!onSubmit) return close(true);
+      const btn = $('button[type=submit]', form);
+      if (btn) btn.disabled = true;
+      $('.form-err', form).textContent = '';
+      try {
+        const vals = {};
+        for (const el of form.elements) if (el.name) vals[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+        const r = await onSubmit(vals, form);
+        close(r === undefined ? true : r);
+      } catch (err) {
+        $('.form-err', form).textContent = errText(err);
+        if (btn) btn.disabled = false;
+      }
+    });
+    if (onOpen) onOpen(form, close);
+  });
+}
+
+/* ---------------- Giriş ekranı ---------------- */
+function authMsg(m, t = 'err') { const el = $('#authMsg'); el.textContent = m || ''; el.className = 'auth-msg ' + t; }
+function showAuth(mode = 'login', msg = '', t = 'err') {
+  $('#splash').classList.add('hidden');
+  $('#app').classList.add('hidden');
+  $('#tabbar').classList.add('hidden');
+  $('#auth').classList.remove('hidden');
+  $('#authSeg').classList.toggle('hidden', mode === 'reset');
+  $('#loginForm').classList.toggle('hidden', mode !== 'login');
+  $('#registerForm').classList.toggle('hidden', mode !== 'register');
+  $('#resetForm').classList.toggle('hidden', mode !== 'reset');
+  $$('#authSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  authMsg(msg, t);
+}
+$$('#authSeg button').forEach((b) => b.addEventListener('click', () => showAuth(b.dataset.mode)));
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = $('button[type=submit]', f);
+  btn.disabled = true; authMsg('');
+  const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  btn.disabled = false;
+  if (error) return authMsg(errText(error));
+  f.reset();
+  startGame();
+});
+
+$('#registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = $('button[type=submit]', f);
+  const username = f.username.value.trim();
+  if (!/^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{3,20}$/.test(username)) return authMsg('Kullanıcı adı 3-20 karakter olmalı; harf, rakam ve alt çizgi kullanılabilir.');
+  if (f.password.value.length < 8) return authMsg('Şifre en az 8 karakter olmalı.');
+  if (f.password.value !== f.password2.value) return authMsg('Şifreler aynı değil.');
+  btn.disabled = true; authMsg('');
+  const { data, error } = await sb.auth.signUp({
+    email: f.email.value.trim(), password: f.password.value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  btn.disabled = false;
+  if (error) return authMsg(errText(error));
+  if (!data.session) {
+    showAuth('login', 'Kayıt alındı. E-postana gelen onay bağlantısına tıkladıktan sonra giriş yapabilirsin.', 'ok');
+    return;
+  }
+  try { await call('set_username', { p_name: username }); }
+  catch (err) { toast('Kullanıcı adın kaydedilemedi: ' + err.message + ' Profil sekmesinden değiştirebilirsin.', 'err'); }
+  f.reset();
+  startGame(true);
+});
+
+$('#forgotBtn').addEventListener('click', async () => {
+  const email = $('#loginForm').email.value.trim();
+  if (!email) return authMsg('Önce e-posta adresini yaz.');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) return authMsg(errText(error));
+  authMsg('Şifre sıfırlama bağlantısı e-postana gönderildi.', 'ok');
+});
+
+$('#resetForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.password.value.length < 8) return authMsg('Şifre en az 8 karakter olmalı.');
+  const { error } = await sb.auth.updateUser({ password: f.password.value });
+  if (error) return authMsg(errText(error));
+  G.recovering = false;
+  f.reset();
+  toast('Şifren güncellendi', 'ok');
+  startGame();
+});
+
+sb.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') { G.recovering = true; showAuth('reset', 'Yeni şifreni belirle.', 'ok'); }
+  if (event === 'SIGNED_OUT') { stopTicker(); showAuth('login'); }
+});
+
+/* ---------------- Veri yükleme ---------------- */
+async function loadStatic() {
+  if (G.catalog.length) return;
+  const [cat, sec] = await Promise.all([
+    q(sb.from('asset_catalog').select('*').order('unlock_level').order('base_cost')),
+    q(sb.from('sectors').select('*').order('unlock_level'))
+  ]);
+  G.catalog = cat; G.sectors = sec;
+}
+async function loadAll() {
+  const uid = G.uid;
+  const [profile, wallet, companies, projects, parcels, market, econ, config, events, moderation, notifications] = await Promise.all([
+    q(sb.from('profiles').select('*').eq('id', uid).single()),
+    q(sb.from('wallets').select('balance').eq('player_id', uid).single()),
+    q(sb.from('companies').select('*').eq('owner_id', uid).order('created_at')),
+    q(sb.from('projects').select('*').order('started_at', { ascending: false })),
+    q(sb.from('land_parcels').select('*').eq('owner_id', uid).order('city')),
+    q(sb.from('market_state').select('*').eq('id', 1).single()),
+    q(sb.from('economy_settings').select('*').eq('id', 1).single()),
+    q(sb.from('app_config').select('*').eq('id', 1).single()),
+    q(sb.from('game_events').select('*').is('ended_at', null).order('id', { ascending: false })),
+    q(sb.from('player_moderation').select('*').eq('player_id', uid).maybeSingle()),
+    q(sb.from('notifications').select('*').order('id', { ascending: false }).limit(30))
+  ]);
+  Object.assign(G, { profile, wallet: Number(wallet.balance), companies, projects, parcels, market, econ, config, events, moderation, notifications });
+}
+const assetOf = (id) => G.catalog.find((a) => a.id === id) || {};
+const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
+const isFinished = (p) => new Date(p.finish_at) <= new Date();
+function blocked() {
+  const m = G.moderation;
+  if (m && m.status === 'suspended') return 'Hesabın askıya alındı. ' + (m.reason ? 'Gerekçe: ' + m.reason : '');
+  if (m && m.status === 'banned' && (!m.banned_until || new Date(m.banned_until) > new Date())) {
+    return 'Hesabın ' + (m.banned_until ? dt(m.banned_until) + ' tarihine kadar' : 'süresiz olarak') + ' yasaklandı.' + (m.reason ? ' Gerekçe: ' + m.reason : '');
+  }
+  return null;
+}
+function dailyIncome() { return G.projects.filter(isFinished).reduce((s, p) => s + Number(p.income_daily), 0); }
+function pendingIncome() {
+  const now = Date.now();
+  const hrs = Math.min((now - new Date(G.profile.last_tick_at).getTime()) / 36e5, 24);
+  return G.projects.filter(isFinished).reduce((s, p) => {
+    const since = (now - new Date(p.finish_at).getTime()) / 36e5;
+    return s + Number(p.income_daily) / 24 * Math.max(0, Math.min(hrs, since));
+  }, 0);
+}
+
+/* ---------------- Üst panel ---------------- */
+function renderHud() {
+  const p = G.profile;
+  $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
+  $('#hudName').textContent = p.username;
+  $('#hudLevel').textContent = 'Seviye ' + p.level;
+  $('#hudBalance').textContent = full(G.wallet);
+  $('#hudIncome').textContent = 'Günlük gelir: ' + money(dailyIncome()) + ' · ' + G.companies.length + ' şirket';
+  const lo = xpFor(p.level), hi = xpFor(p.level + 1);
+  const pct = p.level >= 50 ? 100 : Math.max(0, Math.min(100, ((p.xp - lo) / (hi - lo)) * 100));
+  $('#hudXp').style.width = pct + '%';
+  $('#hudXpText').textContent = p.level >= 50 ? 'En yüksek seviye' : `${nf0.format(p.xp)} / ${nf0.format(hi)} XP · sonraki seviye`;
+  const seen = Number(localStorage.getItem('seenNotif_' + G.uid) || 0);
+  const unread = G.notifications.filter((n) => n.id > seen).length;
+  $('#bellDot').textContent = unread;
+  $('#bellDot').classList.toggle('hidden', unread === 0);
+}
+$('#bellBtn').addEventListener('click', () => {
+  const top = G.notifications[0];
+  if (top) { try { localStorage.setItem('seenNotif_' + G.uid, String(top.id)); } catch (_) { /* depolama kapalı */ } }
+  renderHud();
+  sheet({
+    title: 'Bildirimler',
+    body: G.notifications.length ? `<div class="list">${G.notifications.map((n) => `<div class="card"><div style="font-weight:750">${esc(n.title)}</div>
+      <div class="muted" style="margin-top:4px">${esc(n.body)}</div><div class="dim small" style="margin-top:6px">${esc(dt(n.created_at))}${n.player_id ? '' : ' · herkese'}</div></div>`).join('')}</div>`
+      : '<div class="empty">Henüz bildirim yok.</div>'
+  });
+});
+
+function banners() {
+  const out = [];
+  const b = blocked();
+  if (b) out.push(`<div class="banner red">⛔ ${esc(b)}</div>`);
+  if (G.config && G.config.maintenance) out.push(`<div class="banner warn">🛠️ Oyun bakımda: ${esc(G.config.maintenance_message || 'Kısa süre sonra geri döneceğiz.')} Bu sırada para işlemi yapılamaz.</div>`);
+  if (G.config && G.config.announcement_active && G.config.announcement) out.push(`<div class="banner info">📣 ${esc(G.config.announcement)}</div>`);
+  for (const ev of G.events) out.push(`<div class="banner event">🎉 <b>${esc(ev.title)}</b>${ev.description ? ' · ' + esc(ev.description) : ''}</div>`);
+  return out.join('');
+}
+
+/* ---------------- Sekmeler ---------------- */
+function setTab(t) {
+  G.tab = t;
+  $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  render();
+  window.scrollTo(0, 0);
+}
+$$('#tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+function render(arg) {
+  renderHud();
+  const navTab = G.tab === 'company' ? 'companies' : G.tab;
+  $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
+  const v = $('#view');
+  const fn = { home: viewHome, companies: viewCompanies, company: viewCompany, land: viewLand, rank: viewRank, profile: viewProfile }[G.tab];
+  Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
+}
+
+/* ---------- Ana sayfa ---------- */
+function viewHome(v) {
+  const hasCompany = G.companies.some((c) => !c.is_holding);
+  const hasLand = G.parcels.length > 0;
+  const hasProject = G.projects.length > 0;
+  const collected = Number(G.profile.xp) > 0 && G.projects.some(isFinished);
+  const building = G.projects.filter((p) => !isFinished(p));
+  const pend = pendingIncome();
+  const collectCard = hasProject ? `<div class="card collect">
+      <div class="row"><div class="grow"><div class="muted small">Toplanmayı bekleyen gelir</div><div class="amt" id="pendAmt">${esc(full(pend))}</div>
+        <div class="muted small">Gelir en fazla 24 saat birikir. Her gün uğramayı unutma.</div></div></div>
+      <button class="btn green block" id="collectBtn" style="margin-top:12px" ${pend < 1 ? 'disabled' : ''}>Geliri topla</button>
+    </div>` : '';
+  v.innerHTML = `
+    ${banners()}
+    ${!(hasCompany && hasLand && hasProject) ? `<div class="card"><h3>İlk adımlar</h3><ol class="steps">
+        <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>Konut sektöründe bir şirket kur (${esc(money(G.econ.company_fee))})</li>
+        <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından ucuz bir konut arsası al</li>
+        <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Arsana Küçük Apartman başlat</li>
+        <li class="${collected ? 'done' : ''}"><b>${collected ? '✓' : '4'}</b>İnşaat bitince geliri topla, seviye atla</li></ol>
+      <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Yatırım yap'}</button></div>` : ''}
+    ${collectCard}
+    <div class="card"><h3>Süren inşaatlar</h3>
+      ${building.length ? `<div class="list">${building.map(projItem).join('')}</div>` : '<div class="empty">Şu an süren inşaat yok.</div>'}
+    </div>
+    <div class="card"><h3>Piyasa</h3><div class="grid2">
+      <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf1.format(G.market.construction_index))}</div></div>
+      <div class="stat"><div class="k">Arsa ve gelir çarpanı</div><div class="v">×${esc(nf1.format(G.market.land_index))}</div></div>
+      <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(G.market.inflation * 100))}</div></div>
+      <div class="stat"><div class="k">Faiz</div><div class="v">%${esc(nf1.format(G.market.interest_rate * 100))}</div></div>
+    </div>${G.market.crisis_level > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(G.market.crisis_level)}/3</div>` : ''}</div>`;
+  const cb = $('#collectBtn');
+  if (cb) cb.addEventListener('click', collect);
+  const ns = $('#nextStep');
+  if (ns) ns.addEventListener('click', () => {
+    if (!hasCompany) return createCompanySheet('housing');
+    if (!hasLand) { G.landFilter = { city: '', zoning: 'konut', min: 300 }; G.landTab = 'market'; return setTab('land'); }
+    const c = G.companies.find((x) => !x.is_holding);
+    investSheet(c);
+  });
+}
+function projItem(p) {
+  const a = assetOf(p.asset_id), c = companyOf(p.company_id);
+  const lp = G.parcels.find((x) => x.id === p.parcel_id);
+  const fin = isFinished(p);
+  const total = new Date(p.finish_at) - new Date(p.started_at);
+  const pct = fin ? 100 : Math.max(2, Math.min(100, ((Date.now() - new Date(p.started_at)) / total) * 100));
+  return `<div class="item"><div class="ico">${SECTOR_ICON[a.sector] || '🏗️'}</div><div class="grow">
+    <div class="t">${esc(a.name_tr || p.asset_id)}</div>
+    <div class="s">${esc(c.name || '')}${lp ? ' · ' + esc(lp.city) : ''} · ${esc(money(p.income_daily))}/gün</div>
+    ${fin ? `<div class="s green">Çalışıyor</div>` : `<div class="prog"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pct}%"></i></div>
+      <div class="s" data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</div>`}
+  </div></div>`;
+}
+async function collect() {
+  const btn = $('#collectBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const net = Number(await call('claim_offline_progress'));
+    await loadAll();
+    render();
+    toast(net > 0 ? `+${full(net)} gelir toplandı` : 'Toplanacak gelir yok', net > 0 ? 'ok' : '');
+  } catch (err) {
+    toast(errText(err), 'err');
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ---------- Şirketler ---------- */
+function companyIncome(c) {
+  return G.projects.filter((p) => p.company_id === c.id && isFinished(p)).reduce((s, p) => s + Number(p.income_daily), 0);
+}
+function viewCompanies(v) {
+  const list = G.companies;
+  v.innerHTML = `${banners()}
+    <div class="row"><h2 class="grow">Şirketlerim</h2><button class="btn primary sm" id="newCo">+ Şirket kur</button></div>
+    ${list.length ? `<div class="list">${list.map((c) => {
+      const n = G.projects.filter((p) => p.company_id === c.id).length;
+      const parent = c.parent_id ? companyOf(c.parent_id).name : null;
+      return `<div class="item tap" data-co="${esc(c.id)}"><div class="ico">${SECTOR_ICON[c.sector] || '🏢'}</div><div class="grow">
+        <div class="t">${esc(c.name)}</div>
+        <div class="s">${esc(sectorName(c.sector))}${parent ? ' · ' + esc(parent) + ' iştiraki' : ''}</div>
+        <div class="s">${c.is_holding ? esc(G.companies.filter((x) => x.parent_id === c.id).length + ' iştirak') : esc(n + ' proje · ' + money(companyIncome(c)) + '/gün')}</div>
+      </div><span class="dim">›</span></div>`;
+    }).join('')}</div>` : '<div class="card empty">Henüz şirketin yok. İlk şirketini kurarak başla.</div>'}
+    <div class="card"><h3>Sektörler</h3><div class="list">${G.sectors.filter((s) => s.id !== 'land' && s.id !== 'finance').map((s) =>
+      `<div class="row"><span style="font-size:20px">${SECTOR_ICON[s.id] || '🏢'}</span><span class="grow">${esc(s.name_tr)}</span>
+        ${G.profile.level >= s.unlock_level ? '<span class="chip green">Açık</span>' : `<span class="chip">Seviye ${esc(s.unlock_level)}</span>`}</div>`).join('')}</div></div>`;
+  $('#newCo').addEventListener('click', () => createCompanySheet());
+  $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { G.tab = 'company'; render(el.dataset.co); window.scrollTo(0, 0); }));
+}
+
+function createCompanySheet(preset) {
+  const lvl = G.profile.level;
+  const usable = G.sectors.filter((s) => s.id !== 'holding' && G.catalog.some((a) => a.sector === s.id));
+  const holdings = G.companies.filter((c) => c.is_holding);
+  const canHolding = lvl >= ((G.sectors.find((s) => s.id === 'holding') || {}).unlock_level || 10);
+  sheet({
+    title: 'Şirket kur', submit: 'Kur',
+    body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Örn. Kuzey İnşaat" required></label>
+      <label>Tür<select name="kind"><option value="company">Şirket (${esc(money(G.econ.company_fee))})</option>
+        <option value="holding" ${canHolding ? '' : 'disabled'}>Holding (${esc(money(G.econ.holding_fee))})${canHolding ? '' : ' · Seviye 10'}</option></select></label>
+      <label id="secWrap">Sektör<select name="sector">${usable.map((s) =>
+        `<option value="${esc(s.id)}" ${lvl < s.unlock_level ? 'disabled' : ''} ${preset === s.id ? 'selected' : ''}>${esc(s.name_tr)}${lvl < s.unlock_level ? ' · Seviye ' + s.unlock_level : ''}</option>`).join('')}</select></label>
+      ${holdings.length ? `<label id="parWrap">Bağlı olacağı holding<select name="parent"><option value="">Bağımsız</option>${holdings.map((h) => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('')}</select></label>` : ''}
+      <p class="muted small" style="margin:0">Her şirket yalnızca kendi sektöründe yatırım yapabilir. Holding, şirketlerini iştirak olarak bağladığın çatı şirkettir.</p>`,
+    onOpen: (form) => {
+      const sync = () => {
+        const h = form.kind.value === 'holding';
+        $('#secWrap', form).classList.toggle('hidden', h);
+        const pw = $('#parWrap', form);
+        if (pw) pw.classList.toggle('hidden', h);
+      };
+      form.kind.addEventListener('change', sync);
+      sync();
+    },
+    onSubmit: async (vals) => {
+      const holding = vals.kind === 'holding';
+      await call('create_company', { p_name: vals.name, p_sector: holding ? 'holding' : vals.sector, p_is_holding: holding, p_parent: holding ? null : (vals.parent || null) });
+      await loadAll();
+      return holding ? 'holding' : 'company';
+    }
+  }).then((r) => {
+    if (r) { toast(r === 'holding' ? 'Holding kuruldu! +500 XP' : 'Şirket kuruldu! +100 XP', 'ok'); render(); }
+  });
+}
+
+function viewCompany(v, id) {
+  const c = companyOf(id || G.openCompany);
+  G.openCompany = c.id;
+  if (!c.id) { G.tab = 'companies'; return viewCompanies(v); }
+  const projects = G.projects.filter((p) => p.company_id === c.id);
+  const subs = G.companies.filter((x) => x.parent_id === c.id);
+  v.innerHTML = `${banners()}
+    <button class="btn ghost sm" id="back" style="align-self:flex-start">← Şirketler</button>
+    <div class="card"><div class="row"><div class="ico">${SECTOR_ICON[c.sector] || '🏢'}</div><div class="grow"><h2>${esc(c.name)}</h2>
+      <div class="muted">${esc(sectorName(c.sector))} · kuruluş ${esc(dt(c.created_at))}</div></div></div>
+      ${c.is_holding ? '' : `<div class="grid2" style="margin-top:12px"><div class="stat"><div class="k">Proje</div><div class="v">${esc(projects.length)}</div></div>
+        <div class="stat"><div class="k">Günlük gelir</div><div class="v">${esc(money(companyIncome(c)))}</div></div></div>
+        <button class="btn primary block" id="invest" style="margin-top:12px">Yatırım yap</button>`}</div>
+    ${c.is_holding ? `<div class="card"><h3>İştirakler</h3>${subs.length ? `<div class="list">${subs.map((s) => `<div class="item tap" data-co="${esc(s.id)}"><div class="ico">${SECTOR_ICON[s.sector] || '🏢'}</div><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(sectorName(s.sector))} · ${esc(money(companyIncome(s)))}/gün</div></div></div>`).join('')}</div>`
+      : '<div class="empty">Henüz iştirak yok. Şirket kurarken bu holdingi seçerek bağlayabilirsin.</div>'}</div>`
+      : `<div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>`}`;
+  $('#back').addEventListener('click', () => setTab('companies'));
+  const inv = $('#invest');
+  if (inv) inv.addEventListener('click', () => investSheet(c));
+  $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { render(el.dataset.co); window.scrollTo(0, 0); }));
+}
+
+function landNeed(a) {
+  if (!a.land_zones) return 'Arsa gerekmez';
+  return a.land_zones.map((z) => ZONING[z] || z).join(' veya ') + ' arsası, en az ' + nf0.format(a.min_area_m2) + ' m²';
+}
+function eligibleParcels(a) {
+  if (!a.land_zones) return [];
+  return G.parcels.filter((lp) => a.land_zones.includes(lp.zoning) && lp.area_m2 >= a.min_area_m2 && !G.projects.some((p) => p.parcel_id === lp.id));
+}
+function investSheet(c) {
+  if (!c || !c.id) return toast('Önce bir şirket kur', 'err');
+  const lvl = G.profile.level;
+  const assets = G.catalog.filter((a) => a.sector === c.sector);
+  const body = `<p class="muted small" style="margin:0">${esc(c.name)} · ${esc(sectorName(c.sector))} · bakiye ${esc(full(G.wallet))}</p>` + assets.map((a) => {
+    const cost = a.base_cost * G.market.construction_index;
+    const inc = a.base_income_daily * G.market.land_index;
+    const locked = lvl < a.unlock_level;
+    const poor = G.wallet < cost;
+    return `<div class="asset ${locked ? 'locked' : ''}"><div class="row"><div class="grow"><div style="font-weight:800">${esc(a.name_tr)}</div>
+      <div class="muted small">${esc(landNeed(a))}</div></div>${locked ? `<span class="chip">Seviye ${esc(a.unlock_level)}</span>` : ''}</div>
+      <div class="grid3"><div><div class="k">Maliyet</div><div class="v">${esc(money(cost))}</div></div>
+        <div><div class="k">Günlük gelir</div><div class="v green">${esc(money(inc))}</div></div>
+        <div><div class="k">Geri dönüş</div><div class="v">${esc(Math.round(cost / inc))} gün</div></div></div>
+      <div class="row"><span class="muted small grow">İnşaat: ${esc(minsText(a.build_minutes))} · risk %${esc(Math.round(a.risk * 100))}</span>
+        <button type="button" class="btn sm ${locked || poor ? '' : 'primary'}" data-asset="${esc(a.id)}" ${locked || poor ? 'disabled' : ''}>${locked ? 'Kilitli' : poor ? 'Bakiye yetmez' : 'Seç'}</button></div></div>`;
+  }).join('');
+  sheet({
+    title: 'Yatırım yap', body,
+    onOpen: (form, close) => $$('[data-asset]', form).forEach((b) => b.addEventListener('click', () => { close(null); chooseParcel(c, assetOf(b.dataset.asset)); }))
+  });
+}
+function chooseParcel(c, a) {
+  const cost = a.base_cost * G.market.construction_index;
+  if (!a.land_zones) return confirmProject(c, a, null, cost);
+  const list = eligibleParcels(a);
+  if (!list.length) {
+    sheet({
+      title: a.name_tr, submit: 'Arsa pazarına git',
+      body: `<div class="banner warn">Bu yatırım için uygun arsan yok. Gereken: ${esc(landNeed(a))}.</div>
+        <p class="muted small" style="margin:0">Arsa pazarı bu şarta göre süzülerek açılacak.</p>`
+    }).then((ok) => {
+      if (ok) { G.landFilter = { city: '', zoning: a.land_zones[0], min: a.min_area_m2 }; G.landTab = 'market'; setTab('land'); }
+    });
+    return;
+  }
+  sheet({
+    title: 'Arsa seç: ' + a.name_tr,
+    body: `<div class="list">${list.map((lp) => `<button type="button" class="item tap" data-lp="${esc(lp.id)}" style="text-align:left;width:100%">
+      <div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
+      <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m²</div></div></button>`).join('')}</div>`,
+    onOpen: (form, close) => $$('[data-lp]', form).forEach((b) => b.addEventListener('click', () => { close(null); confirmProject(c, a, G.parcels.find((x) => x.id === b.dataset.lp), cost); }))
+  });
+}
+function confirmProject(c, a, lp, cost) {
+  sheet({
+    title: 'Projeyi başlat', submit: 'Başlat',
+    body: `<div class="kv"><span>Yatırım</span><span>${esc(a.name_tr)}</span><span>Şirket</span><span>${esc(c.name)}</span>
+      <span>Arsa</span><span>${lp ? esc(lp.city + ' / ' + (lp.district || '')) : 'Gerekmez'}</span>
+      <span>Maliyet</span><span>${esc(full(cost))}</span><span>İnşaat süresi</span><span>${esc(minsText(a.build_minutes))}</span>
+      <span>Günlük gelir</span><span class="green">${esc(full(a.base_income_daily * G.market.land_index))}</span>
+      <span>Kalan bakiye</span><span>${esc(full(G.wallet - cost))}</span></div>`,
+    onSubmit: async () => {
+      await call('start_project', { p_company: c.id, p_asset: a.id, p_parcel: lp ? lp.id : null });
+      await loadAll();
+      return true;
+    }
+  }).then((ok) => { if (ok) { toast('İnşaat başladı!', 'ok'); G.tab = 'company'; render(c.id); } });
+}
+
+/* ---------- Arsalar ---------- */
+async function viewLand(v) {
+  v.innerHTML = `${banners()}<div class="tabs"><button data-lt="market" class="${G.landTab === 'market' ? 'on' : ''}">Arsa pazarı</button>
+    <button data-lt="mine" class="${G.landTab === 'mine' ? 'on' : ''}">Arsalarım (${esc(G.parcels.length)})</button></div><div id="landBody"><div class="empty">Yükleniyor…</div></div>`;
+  $$('[data-lt]', v).forEach((b) => b.addEventListener('click', () => { G.landTab = b.dataset.lt; viewLand(v); }));
+  if (G.landTab === 'mine') return landMine();
+  const market = await q(sb.from('land_parcels').select('*').is('owner_id', null).order('price').limit(400));
+  if (G.tab !== 'land' || G.landTab !== 'market') return;
+  const cities = [...new Set(market.map((x) => x.city))].sort((a, b) => a.localeCompare(b, 'tr'));
+  const f = G.landFilter;
+  $('#landBody').innerHTML = `<div class="filters" style="margin-bottom:10px">
+      <select id="fCity"><option value="">Tüm şehirler</option>${cities.map((c) => `<option ${f.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="fZone"><option value="">Tüm imarlar</option>${Object.entries(ZONING).map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    ${f.min ? `<div class="banner info" style="margin-bottom:10px">En az ${esc(nf0.format(f.min))} m² olan arsalar gösteriliyor. <button class="link" id="clrMin" style="display:inline;margin:0">Kaldır</button></div>` : ''}
+    <div class="list" id="mList"></div>`;
+  const draw = () => {
+    const rows = market.filter((lp) => (!f.city || lp.city === f.city) && (!f.zoning || lp.zoning === f.zoning) && lp.area_m2 >= (f.min || 0)).slice(0, 60);
+    $('#mList').innerHTML = rows.length ? rows.map((lp) => {
+      const fits = G.catalog.filter((a) => a.land_zones && a.land_zones.includes(lp.zoning) && a.min_area_m2 <= lp.area_m2).slice(0, 3).map((a) => a.name_tr);
+      const price = lp.price * G.market.land_index;
+      return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
+        <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m² · <b>${esc(money(price))}</b></div>
+        <div class="s dim">${fits.length ? 'Uygun: ' + esc(fits.join(', ')) : 'Şu an uygun yatırım yok'}</div></div>
+        <button class="btn sm ${G.wallet >= price ? 'primary' : ''}" data-buy="${esc(lp.id)}" ${G.wallet >= price ? '' : 'disabled'}>Satın al</button></div>`;
+    }).join('') : '<div class="empty">Bu filtreye uyan arsa yok.</div>';
+    $$('[data-buy]').forEach((b) => b.addEventListener('click', () => buyLand(market.find((x) => x.id === b.dataset.buy))));
+  };
+  $('#fCity').addEventListener('change', (e) => { f.city = e.target.value; draw(); });
+  $('#fZone').addEventListener('change', (e) => { f.zoning = e.target.value; draw(); });
+  const cm = $('#clrMin');
+  if (cm) cm.addEventListener('click', () => { f.min = 0; viewLand(v); });
+  draw();
+}
+function buyLand(lp) {
+  const price = lp.price * G.market.land_index;
+  sheet({
+    title: 'Arsa satın al', submit: 'Satın al',
+    body: `<div class="kv"><span>Konum</span><span>${esc(lp.city)} / ${esc(lp.district || '')}</span><span>İmar</span><span>${esc(ZONING[lp.zoning] || lp.zoning)}</span>
+      <span>Alan</span><span>${esc(nf0.format(lp.area_m2))} m²</span><span>Fiyat</span><span>${esc(full(price))}</span>
+      <span>Kalan bakiye</span><span>${esc(full(G.wallet - price))}</span></div>
+      <p class="muted small" style="margin:0">Üzerinde proje olmayan arsayı istediğin zaman piyasa değerinin %${esc(Math.round(G.econ.land_sell_ratio * 100))}'ına satabilirsin.</p>`,
+    onSubmit: async () => { await call('buy_land', { p_parcel: lp.id }); await loadAll(); return true; }
+  }).then((ok) => { if (ok) { toast('Arsa senin! Şimdi üzerine proje başlatabilirsin.', 'ok'); G.landTab = 'mine'; render(); } });
+}
+function landMine() {
+  const body = $('#landBody');
+  if (!G.parcels.length) { body.innerHTML = '<div class="card empty">Henüz arsan yok. Arsa pazarından satın alabilirsin.</div>'; return; }
+  body.innerHTML = `<div class="list">${G.parcels.map((lp) => {
+    const pr = G.projects.find((p) => p.parcel_id === lp.id);
+    const sell = lp.price * G.market.land_index * G.econ.land_sell_ratio;
+    return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(lp.city)} / ${esc(lp.district || '')}</div>
+      <div class="s"><span class="chip ${esc(lp.zoning)}">${esc(ZONING[lp.zoning] || lp.zoning)}</span> ${esc(nf0.format(lp.area_m2))} m²</div>
+      <div class="s">${pr ? '🏗️ ' + esc(assetOf(pr.asset_id).name_tr || '') : 'Boş · satış değeri ' + esc(money(sell))}</div></div>
+      ${pr ? '' : `<button class="btn sm danger" data-sell="${esc(lp.id)}">Sat</button>`}</div>`;
+  }).join('')}</div>`;
+  $$('[data-sell]', body).forEach((b) => b.addEventListener('click', () => {
+    const lp = G.parcels.find((x) => x.id === b.dataset.sell);
+    const sell = lp.price * G.market.land_index * G.econ.land_sell_ratio;
+    sheet({
+      title: 'Arsayı sat', submit: 'Sat', danger: true,
+      body: `<p style="margin:0">${esc(lp.city)} / ${esc(lp.district || '')} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
+      onSubmit: async () => { await call('sell_land', { p_parcel: lp.id }); await loadAll(); return true; }
+    }).then((ok) => { if (ok) { toast('Arsa satıldı', 'ok'); render(); } });
+  }));
+}
+
+/* ---------- Sıralama ---------- */
+async function viewRank(v) {
+  v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="empty">Yükleniyor…</div>`;
+  const [rows, me] = await Promise.all([call('get_leaderboard', { p_limit: 100 }), call('get_my_rank')]);
+  if (G.tab !== 'rank') return;
+  v.innerHTML = `${banners()}<h2>Sıralama</h2>
+    ${me ? `<div class="card me"><div class="row"><div class="grow"><div class="muted small">Senin sıran</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}. / ${esc(me.total)}</div></div>
+      <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
+    <p class="muted small" style="margin:0">Net servet = nakit + projelerin maliyeti + arsaların değeri</p>
+    <div class="list">${rows.map((r, i) => `<div class="item ${r.id === G.uid ? 'me' : 'tap'}" data-pl="${esc(r.id)}" data-name="${esc(r.username)}">
+      <div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(r.username)}${r.id === G.uid ? ' (sen)' : ''}</div>
+      <div class="s">Seviye ${esc(r.level)}</div></div><div style="font-weight:800">${esc(money(r.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>`;
+  $$('[data-pl]', v).forEach((el) => {
+    if (el.dataset.pl === G.uid) return;
+    el.addEventListener('click', () => reportSheet(el.dataset.pl, el.dataset.name));
+  });
+}
+function reportSheet(id, name) {
+  sheet({
+    title: name, submit: 'Şikâyet et', danger: true,
+    body: `<p class="muted" style="margin:0">Bu oyuncu kurallara aykırı davranıyorsa yöneticilere bildirebilirsin.</p>
+      <label>Şikâyet nedeni<textarea name="reason" rows="3" maxlength="1000" placeholder="En az 5 karakter" required></textarea></label>`,
+    onSubmit: async (vals) => {
+      if (vals.reason.trim().length < 5) throw new Error('Şikâyet nedeni en az 5 karakter olmalı');
+      await call('report_player', { p_target: id, p_reason: vals.reason });
+      return true;
+    }
+  }).then((ok) => { if (ok) toast('Şikâyetin yöneticilere iletildi', 'ok'); });
+}
+
+/* ---------- Profil ---------- */
+async function viewProfile(v) {
+  const p = G.profile;
+  v.innerHTML = `${banners()}
+    <div class="card"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
+      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Seviye ${esc(p.level)} · ${esc(nf0.format(p.xp))} XP</div></div>
+      <button class="btn sm" id="rename">Adı değiştir</button></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(G.wallet))}</div></div>
+        <div class="stat"><div class="k">Günlük gelir</div><div class="v green">${esc(money(dailyIncome()))}</div></div>
+        <div class="stat"><div class="k">Şirket</div><div class="v">${esc(G.companies.length)}</div></div>
+        <div class="stat"><div class="k">Proje</div><div class="v">${esc(G.projects.length)}</div></div>
+      </div></div>
+    <div class="card"><h3>XP nasıl kazanılır?</h3><div class="kv">
+      <span>Şirket kurmak</span><span>+100 XP</span><span>Holding kurmak</span><span>+500 XP</span><span>Arsa almak</span><span>+50 XP</span>
+      <span>Proje başlatmak</span><span>her 50 B ₺ için +1</span><span>Gelir toplamak</span><span>her 10 B ₺ için +1</span></div></div>
+    <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
+      <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button></div>`;
+  $('#rename').addEventListener('click', () => sheet({
+    title: 'Kullanıcı adı', submit: 'Kaydet',
+    body: `<label>Yeni kullanıcı adı<input name="name" maxlength="20" value="${esc(p.username)}" required></label><p class="muted small" style="margin:0">3-20 karakter; harf, rakam ve alt çizgi.</p>`,
+    onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await loadAll(); return true; }
+  }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
+  $('#logout').addEventListener('click', () => sb.auth.signOut());
+  const { data: u } = await sb.auth.getUser();
+  if (u && u.user && $('#myEmail')) $('#myEmail').textContent = u.user.email;
+  const led = await q(sb.from('ledger').select('*').eq('player_id', G.uid).order('id', { ascending: false }).limit(40));
+  if (G.tab !== 'profile') return;
+  $('#ledger').innerHTML = led.length ? led.map((l) => `<div class="row" style="border-bottom:1px solid var(--line);padding-bottom:8px">
+    <div class="grow"><div style="font-weight:650">${esc(LEDGER[l.kind] || l.kind)}</div><div class="dim small">${esc(l.ref || '')} · ${esc(dt(l.created_at))}</div></div>
+    <div class="${Number(l.amount) < 0 ? 'red' : 'green'}" style="font-weight:800">${Number(l.amount) > 0 ? '+' : ''}${esc(money(l.amount))}</div></div>`).join('') : '<div class="empty">Hareket yok.</div>';
+}
+
+/* ---------------- Canlı sayaç ---------------- */
+function startTicker() {
+  stopTicker();
+  G.ticker = setInterval(() => {
+    let finishedNow = false;
+    $$('[data-finish]').forEach((el) => {
+      const s = new Date(el.dataset.start).getTime(), f = new Date(el.dataset.finish).getTime();
+      el.style.width = Math.max(2, Math.min(100, ((Date.now() - s) / (f - s)) * 100)) + '%';
+      if (Date.now() >= f) finishedNow = true;
+    });
+    $$('[data-left]').forEach((el) => { el.textContent = 'Kalan: ' + dur(new Date(el.dataset.left) - Date.now()); });
+    const pa = $('#pendAmt');
+    if (pa && G.profile) {
+      const pend = pendingIncome();
+      pa.textContent = full(pend);
+      const cb = $('#collectBtn');
+      if (cb) cb.disabled = pend < 1;
+    }
+    if (finishedNow && (G.tab === 'home' || G.tab === 'company')) render(G.openCompany);
+  }, 1000);
+}
+function stopTicker() { if (G.ticker) clearInterval(G.ticker); G.ticker = null; }
+
+/* ---------------- Başlangıç ---------------- */
+async function startGame(isNew) {
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return showAuth('login');
+    G.uid = data.session.user.id;
+    await loadStatic();
+    await loadAll();
+    $('#splash').classList.add('hidden');
+    $('#auth').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    $('#tabbar').classList.remove('hidden');
+    let gained = 0;
+    if (!blocked() && !G.config.maintenance && G.projects.some(isFinished)) {
+      try { gained = Number(await call('claim_offline_progress')); await loadAll(); } catch (_) { /* sessizce geç */ }
+    }
+    setTab('home');
+    startTicker();
+    if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
+    else if (gained > 0) toast(`Sen yokken ${full(gained)} kazandın`, 'ok');
+  } catch (err) {
+    showAuth('login', errText(err));
+  }
+}
+
+(async function boot() {
+  if (/type=recovery/.test(location.hash)) { G.recovering = true; }
+  const { data } = await sb.auth.getSession();
+  if (G.recovering) { showAuth('reset', 'Yeni şifreni belirle.', 'ok'); return; }
+  if (!data.session) { showAuth('login'); return; }
+  startGame();
+})();
+}
+</script>
+</body>
+</html>
