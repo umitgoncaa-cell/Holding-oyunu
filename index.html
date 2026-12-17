@@ -473,6 +473,10 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 .npc svg{width:100%;height:100%;display:block}
 .npcname{font-size:12px;font-weight:800;color:var(--acc)}.npcname span{color:var(--dim);font-weight:600}
 .evcard.hasnpc p{background:#0f1a1e88;border-radius:4px 14px 14px 14px;padding:10px 12px;font-style:italic}
+
+.siteart{display:block;width:100%;max-width:340px;margin:-6px auto 6px;aspect-ratio:1/1;object-fit:cover;object-position:50% 58%;height:auto;border-radius:14px;background:#eef3f6}
+.siteart.sm{width:180px;height:180px;margin:0 auto 10px}
+.siteart.siteart-login{width:210px!important;height:210px!important;max-width:none;flex:none;margin:4px auto 10px;box-shadow:0 10px 30px #0006}
 </style>
 </head>
 <body>
@@ -531,6 +535,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
   <div class="auth-card">
     <div class="logo">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffb703"/><path d="M12 52V28h11v24zM27 52V10h13v42zM44 52V32h9v20z" fill="#0b1322"/><path d="M31 16h2v3h-2zM35 16h2v3h-2zM31 23h2v3h-2zM35 23h2v3h-2zM31 30h2v3h-2zM35 30h2v3h-2zM31 37h2v3h-2zM35 37h2v3h-2z" fill="#ffb703"/></svg>
+      <img class="siteart siteart-login" src="santiye.svg" alt="İnşaat halindeki bir apartman ve kule vinç">
       <h1>Holding Simülasyonu</h1>
       <p>10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.</p>
     </div>
@@ -719,7 +724,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.4.0'
+  version: '2.4.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1196,7 +1201,7 @@ function viewHome(v) {
     ${eventHtml()}
     ${dailyHtml()}
     ${adHtml()}
-    ${!(hasCompany && hasLand && hasProject && delivered) ? `<div class="card"><h3>İlk adımlar</h3><ol class="steps">
+    ${!(hasCompany && hasLand && hasProject && delivered) ? `<div class="card"><img class="siteart" src="santiye.svg" alt="" loading="lazy"><h3>İlk adımlar</h3><ol class="steps">
         <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>İnşaat şirketini kur (${esc(money(cfg('economy.company_fee', 250000)))})</li>
         <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından konut imarlı bir arsa al</li>
         <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Proje sihirbazıyla apartman ya da villa başlat</li>
@@ -1205,7 +1210,7 @@ function viewHome(v) {
     ${collectCard}
     <div class="card"><h3 style="margin-bottom:0">🎯 Görevler</h3>${questHtml()}</div>
     <div class="secthead"><svg><use href="#i-crane"/></svg><h2>Aktif inşaatlar</h2>${G.projects.length ? '<button class="btn sm" id="homeAll">Tüm projeler ›</button>' : ''}${hasCompany ? '<button class="btn sm primary" id="homeNew">+ Yeni proje</button>' : ''}</div>
-    ${building.length ? `<div class="list">${building.map(projCard).join('')}</div>` : `<div class="card empty">Şu an süren inşaat yok.${hasCompany ? ' Yeni bir proje başlat.' : ''}</div>`}
+    ${building.length ? `<div class="list">${building.map(projCard).join('')}</div>` : `<div class="card empty"><img class="siteart sm" src="santiye.svg" alt="" loading="lazy">Şu an süren inşaat yok.${hasCompany ? ' Yeni bir proje başlat.' : ''}</div>`}
     ${hasCompany ? `<button class="card tap tendercta" id="homeTenders"><svg style="width:34px;height:34px;flex:none"><use href="#i-gavel"/></svg><span class="grow"><b>Kamu ihaleleri</b><br><span class="muted small">Okul, hastane ve yol ihalelerine teklif ver, hakediş kazan</span></span><span class="dim">›</span></button>` : ''}
     <div class="card"><h3>Piyasa</h3><div class="grid2">
       <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf2.format(cfg('market.construction_index', 1)))}</div></div>
@@ -1483,7 +1488,7 @@ function viewProjects(v) {
   const chip = (k, t) => `<button class="${f === k ? 'on' : ''}" data-pf="${k}">${t} <span>· ${cnt[k]}</span></button>`;
   const vipOn = isVip();
   v.innerHTML = `${banners()}<div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>
-    ${!all.length ? `<div class="card empty">Henüz projen yok. ${G.companies.length ? 'Bir arsa alıp ilk projeni başlat.' : 'Önce şirketini kur.'}<br><button class="btn primary" id="pNew" style="margin-top:12px">${G.companies.length ? '+ Yeni proje' : 'Şirket kur'}</button></div>`
+    ${!all.length ? `<div class="card empty"><img class="siteart sm" src="santiye.svg" alt="" loading="lazy">Henüz projen yok. ${G.companies.length ? 'Bir arsa alıp ilk projeni başlat.' : 'Önce şirketini kur.'}<br><button class="btn primary" id="pNew" style="margin-top:12px">${G.companies.length ? '+ Yeni proje' : 'Şirket kur'}</button></div>`
       : `<div class="projgrid"><div id="featBox">${feat ? featHtml(feat) : '<div class="card empty">Bu filtrede proje yok.</div>'}</div>
         <div class="stack" style="gap:10px">
           ${insuranceBar()}
