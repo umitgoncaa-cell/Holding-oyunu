@@ -74,11 +74,10 @@ namespace HoldingSim.Screens
             var content = UIKit.Scroll(host, out _, 64, 28);
             UIKit.Stretch((RectTransform)content.parent.parent);
             var spacer = UIKit.Rect("Spacer", content); UIKit.Height(spacer.gameObject, 120);
-            var logo = UIKit.Panel(content, UIKit.Acc, "Logo");
-            UIKit.Height(logo.gameObject, 160);
-            var lt = UIKit.Label(logo.transform, "HOLDİNG", 64, UIKit.Hex("#1a1205"), FontStyle.Bold, TextAnchor.MiddleCenter);
-            UIKit.Stretch(lt.rectTransform);
-            UIKit.Label(content, "Holding Simülasyonu", 54, UIKit.Text, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var logoRow = UIKit.Row(content, 0);
+            logoRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            UIKit.Img(logoRow, "Art/logo-ikon", 260, 260);
+            UIKit.Label(content, "HOLDİNG SİMÜLASYONU", 50, UIKit.Text, FontStyle.Bold, TextAnchor.MiddleCenter);
             UIKit.Label(content, "10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.", 32, UIKit.Dim, FontStyle.Normal, TextAnchor.MiddleCenter);
             email = UIKit.Input(content, "E-posta", false, InputField.ContentType.EmailAddress);
             email.text = A.Db.Email ?? "";
@@ -126,8 +125,13 @@ namespace HoldingSim.Screens
             string co = A.Companies.Count > 0 ? S(A.Companies[0], "name") : S(p, "company_name") ?? S(p, "username");
 
             var hud = UIKit.CardBox(content);
-            UIKit.Label(hud, (co ?? "").ToUpperInvariant() + " · " + A.Projects.Count + " PROJE", 26, UIKit.Acc, FontStyle.Bold);
-            UIKit.Label(hud, "KASA", 24, UIKit.Dim, FontStyle.Bold);
+            var top = UIKit.Row(hud, 18);
+            UIKit.Img(top, "Art/logo-ikon", 96, 96);
+            var tcol = UIKit.Flex(UIKit.VStack(top, 2));
+            UIKit.Label(tcol, (co ?? "").ToUpperInvariant() + " · " + A.Projects.Count + " PROJE", 26, UIKit.Acc, FontStyle.Bold);
+            var cashRow = UIKit.Row(tcol, 10);
+            UIKit.Icon(cashRow, "bakiye", 40, UIKit.Dim);
+            UIKit.Label(cashRow, "KASA", 24, UIKit.Dim, FontStyle.Bold);
             UIKit.Label(hud, UIKit.Full(N(p, "cash")), 60, UIKit.Text, FontStyle.Bold);
             int prestige = (int)N(p, "prestige");
             UIKit.Label(hud, $"Seviye {N(p, "level")} · {App.Tiers[Mathf.Clamp((int)N(p, "tier", 1) - 1, 0, 5)]} · {UIKit.N0(N(p, "reputation"))} itibar · {N(p, "diamonds")} elmas" + (prestige > 0 ? $" · Prestij {prestige}" : ""), 28, UIKit.Dim);
@@ -145,6 +149,8 @@ namespace HoldingSim.Screens
             Stat(stats, rent.ToString(), "kirada");
             Stat(stats, due.ToString(), "teslime hazır");
             Stat(stats, dmg.ToString(), "hasarlı");
+
+            SiteCard(content);
 
             Button collect = null;
             collect = UIKit.Button(content, due > 0 ? "Teslim et ve geliri topla" : "Geliri topla", () =>
@@ -198,6 +204,32 @@ namespace HoldingSim.Screens
             UIKit.Button(c, active ? "Sigortayı uzat" : "Sigorta yaptır", ProfileScreen.InsuranceSheet, !active, 28);
         }
 
+        /// <summary>En ileri giden şantiyenin izometrik çizimi ve aşaması</summary>
+        static void SiteCard(Transform content)
+        {
+            JObject best = null; float bestPct = -1; bool anyDone = false;
+            foreach (JObject pr in A.Projects)
+            {
+                var st = S(pr, "status");
+                if (st == "insaat") { float v = ProjectsScreen.Pct(pr); if (v > bestPct) { bestPct = v; best = pr; } }
+                else if (st == "kirada" || st == "teslim") anyDone = true;
+            }
+            var card = UIKit.CardBox(content, UIKit.Hex("#142026"), 0, 0);
+            string img = best != null ? UIKit.SitePhase(bestPct, false) : anyDone ? "Art/santiye-4" : "Art/santiye-1";
+            UIKit.Cover(card, img, 560);
+            var info = UIKit.VStack(card, 8, 26);
+            if (best != null)
+            {
+                string phase = bestPct < 0.2f ? "Temel" : bestPct < 0.6f ? "Kaba inşaat" : bestPct < 1f ? "İnce işçilik" : "Teslime hazır";
+                UIKit.Label(info, A.TypeName(S(best, "type")) + " · " + phase, 32, UIKit.Text, FontStyle.Bold);
+                UIKit.ProgressBar(info, bestPct, UIKit.Acc);
+                UIKit.Label(info, "%" + Mathf.RoundToInt(bestPct * 100) + " · kalan " + Left(best["finish_at"]), 24, UIKit.Dim);
+                UIKit.Button(info, "Şantiyeye git", () => A.Show(new ProjectsScreen()), false, 28);
+            }
+            else if (anyDone) UIKit.Label(info, "Süren inşaat yok. Yeni bir proje başlatıp şantiyeyi yeniden kur.", 28, UIKit.Dim);
+            else UIKit.Label(info, "İlk projeni başlattığında şantiyen burada yükselecek.", 28, UIKit.Dim);
+        }
+
         static void Stat(Transform parent, string value, string label)
         {
             var b = UIKit.CardBox(parent, UIKit.Card2, 16, 4);
@@ -209,7 +241,15 @@ namespace HoldingSim.Screens
         {
             var card = UIKit.CardBox(content, UIKit.Hex("#2a2410"));
             var npc = S(ev, "npc");
-            if (!string.IsNullOrEmpty(npc) && Npc.Names.TryGetValue(npc, out var who)) UIKit.Label(card, who, 26, UIKit.Acc, FontStyle.Bold);
+            if (!string.IsNullOrEmpty(npc) && Npc.Names.TryGetValue(npc, out var who))
+            {
+                var row = UIKit.Row(card, 20);
+                UIKit.Img(row, "Art/npc-" + npc, 150, 150);
+                var col = UIKit.Flex(UIKit.VStack(row, 4));
+                UIKit.Label(col, who, 30, UIKit.Acc, FontStyle.Bold);
+                UIKit.Label(col, Npc.Roles.TryGetValue(npc, out var role) ? role : "", 24, UIKit.Dim);
+            }
+            else UIKit.Icon(card, "uyari", 56, UIKit.Acc);
             UIKit.Label(card, S(ev, "title"), 36, UIKit.Text, FontStyle.Bold);
             UIKit.Label(card, S(ev, "body"), 30, UIKit.Text, FontStyle.Italic);
             var choices = ev["choices"] as JArray;
@@ -287,11 +327,13 @@ namespace HoldingSim.Screens
     {
         public static readonly Dictionary<string, string> Names = new Dictionary<string, string>
         {
-            ["mufettis"] = "Necdet Bey · Yapı denetim müfettişi",
-            ["usta"] = "Hüsnü Usta · Taşeron usta başı",
-            ["arsa_sahibi"] = "Hacı Rıza Bey · Arsa sahibi",
-            ["belediye"] = "Serkan Bey · Belediye imar müdürü",
-            ["banka"] = "Elif Hanım · Banka şube müdürü"
+            ["mufettis"] = "Necdet Bey", ["usta"] = "Hüsnü Usta", ["arsa_sahibi"] = "Hacı Rıza Bey",
+            ["belediye"] = "Serkan Bey", ["banka"] = "Elif Hanım", ["muteahhit"] = "Kemal Bey"
+        };
+        public static readonly Dictionary<string, string> Roles = new Dictionary<string, string>
+        {
+            ["mufettis"] = "Yapı denetim müfettişi", ["usta"] = "Taşeron usta başı", ["arsa_sahibi"] = "Arsa sahibi",
+            ["belediye"] = "Belediye imar müdürü", ["banka"] = "Banka şube müdürü", ["muteahhit"] = "Rakip müteahhit"
         };
     }
 
@@ -303,21 +345,24 @@ namespace HoldingSim.Screens
         {
             base.Build(host);
             var c = Page("Diğer");
-            Item(c, "Ekip ve şirketler", "Şirket kur, personel ve iş makinesi", () => A.Show(new TeamScreen()));
-            Item(c, "Ortaklık", A.GuildMember != null ? "Ortaklığın, sohbet ve üyeler" : "Ortaklık kur ya da katıl", () => A.Show(new GuildScreen()));
-            Item(c, "Banka ve borsa", A.Loans.Count > 0 ? A.Loans.Count + " aktif kredi" : "Kredi çek, yatırım yap", () => A.Show(new BankScreen()));
-            Item(c, "Sıralama", "Haftalık, sezon, ortaklıklar, tüm zamanlar", () => A.Show(new RankScreen()));
-            Item(c, "Profil", "Sigorta, prestij, başarımlar, hesap", () => A.Show(new ProfileScreen()));
+            Item(c, "isci", "Ekip ve şirketler", "Şirket kur, personel ve iş makinesi", () => A.Show(new TeamScreen()));
+            Item(c, "ortaklik", "Ortaklık", A.GuildMember != null ? "Ortaklığın, sohbet ve üyeler" : "Ortaklık kur ya da katıl", () => A.Show(new GuildScreen()));
+            Item(c, "kredi", "Banka ve borsa", A.Loans.Count > 0 ? A.Loans.Count + " aktif kredi" : "Kredi çek, yatırım yap", () => A.Show(new BankScreen()));
+            Item(c, "siralama", "Sıralama", "Haftalık, sezon, ortaklıklar, tüm zamanlar", () => A.Show(new RankScreen()));
+            Item(c, "profil", "Profil", "Sigorta, prestij, başarımlar, hesap", () => A.Show(new ProfileScreen()));
             UIKit.Label(c, "Sürüm " + App.Version + " · web sürümüyle aynı hesap ve kayıt", 24, UIKit.Dim, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
-        static void Item(Transform c, string title, string sub, Action onClick)
+        static void Item(Transform c, string icon, string title, string sub, Action onClick)
         {
             var card = UIKit.CardBox(c);
             var b = card.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => onClick());
-            UIKit.Label(card, title, 36, UIKit.Text, FontStyle.Bold);
-            UIKit.Label(card, sub, 26, UIKit.Dim);
+            var row = UIKit.Row(card, 24);
+            UIKit.Icon(row, icon, 64, UIKit.Acc);
+            var col = UIKit.Flex(UIKit.VStack(row, 4));
+            UIKit.Label(col, title, 36, UIKit.Text, FontStyle.Bold);
+            UIKit.Label(col, sub, 26, UIKit.Dim);
         }
     }
 

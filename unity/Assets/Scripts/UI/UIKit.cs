@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -117,6 +118,22 @@ namespace HoldingSim.UI
             return r;
         }
 
+        /// <summary>Sabit genişlikli öğeleri (resim, ikon) germeyen satır; esnemesi gereken öğeye Flex() uygula</summary>
+        public static RectTransform Row(Transform parent, float spacing = 14)
+        {
+            var r = HStack(parent, spacing, "Row");
+            r.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            return r;
+        }
+
+        public static T Flex<T>(T c) where T : Component
+        {
+            var le = c.GetComponent<LayoutElement>();
+            if (le == null) le = c.gameObject.AddComponent<LayoutElement>();
+            le.flexibleWidth = 1; le.minWidth = 0;
+            return c;
+        }
+
         /// <summary>İçeriğine göre büyüyen kart</summary>
         public static RectTransform CardBox(Transform parent, Color? color = null, int padding = 28, float spacing = 14)
         {
@@ -163,6 +180,63 @@ namespace HoldingSim.UI
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = vp; scroll.content = content;
             return content;
+        }
+
+        /* ---------------- Görseller (Resources/Art, Resources/Icons) ---------------- */
+        static readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+
+        public static Texture2D Tex(string path)
+        {
+            if (texCache.TryGetValue(path, out var t) && t != null) return t;
+            t = Resources.Load<Texture2D>(path);
+            texCache[path] = t;
+            return t;
+        }
+
+        /// <summary>Sabit boyutlu resim; boyut 0 ise genişliği esner, yükseklik en-boy oranından gelir</summary>
+        public static RawImage Img(Transform parent, string path, float w, float h, Color? tint = null)
+        {
+            var r = Rect("Img_" + path, parent);
+            var img = r.gameObject.AddComponent<RawImage>();
+            img.texture = Tex(path);
+            img.color = tint ?? Color.white;
+            img.raycastTarget = false;
+            var le = r.gameObject.AddComponent<LayoutElement>();
+            le.preferredHeight = h; le.minHeight = h;
+            if (w > 0) { le.preferredWidth = w; le.minWidth = w; le.flexibleWidth = 0; }
+            else le.flexibleWidth = 1;
+            if (img.texture == null) img.color = new Color(0, 0, 0, 0);
+            return img;
+        }
+
+        /// <summary>Beyaz çizgi ikonu verilen renkte çizer</summary>
+        public static RawImage Icon(Transform parent, string name, float size, Color color) => Img(parent, "Icons/" + name, size, size, color);
+
+        /// <summary>Resim, kutuyu kaplayacak biçimde ortalanır ve kırpılır (object-fit: cover)</summary>
+        public static RawImage Cover(Transform parent, string path, float h, float aspect = 800f / 700f)
+        {
+            var box = Rect("Cover", parent);
+            box.gameObject.AddComponent<RectMask2D>();
+            var le = box.gameObject.AddComponent<LayoutElement>();
+            le.preferredHeight = h; le.minHeight = h; le.flexibleWidth = 1;
+            var r = Rect("Img", box);
+            var img = r.gameObject.AddComponent<RawImage>();
+            img.texture = Tex(path);
+            img.raycastTarget = false;
+            var fit = r.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = aspect;
+            if (img.texture == null) img.color = new Color(0, 0, 0, 0);
+            return img;
+        }
+
+        /// <summary>Projenin ilerlemesine göre şantiye çizimi: 1 temel, 2 kaba, 3 ince işçilik, 4 teslim</summary>
+        public static string SitePhase(double progress, bool done)
+        {
+            if (done) return "Art/santiye-4";
+            if (progress < 0.2) return "Art/santiye-1";
+            if (progress < 0.6) return "Art/santiye-2";
+            return "Art/santiye-3";
         }
 
         public static Image ProgressBar(Transform parent, float value, Color? fill = null, float height = 18)

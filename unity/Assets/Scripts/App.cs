@@ -40,6 +40,7 @@ namespace HoldingSim
         Text toastText; CanvasGroup toastGroup; Coroutine toastCo;
         IScreen current;
         readonly Dictionary<string, Button> navButtons = new Dictionary<string, Button>();
+        readonly Dictionary<string, RawImage> navIcons = new Dictionary<string, RawImage>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoStart()
@@ -94,11 +95,11 @@ namespace HoldingSim
             navBar.sizeDelta = new Vector2(0, 150); navBar.anchoredPosition = Vector2.zero;
             var hl = navBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
-            AddNav("home", "Ana ekran", () => Show(new HomeScreen()));
-            AddNav("land", "Arsalar", () => Show(new LandScreen()));
-            AddNav("projects", "Projeler", () => Show(new ProjectsScreen()));
-            AddNav("tenders", "İhaleler", () => Show(new TendersScreen()));
-            AddNav("more", "Diğer", () => Show(new MoreScreen()));
+            AddNav("home", "Ana ekran", "ev", () => Show(new HomeScreen()));
+            AddNav("land", "Arsalar", "arsa", () => Show(new LandScreen()));
+            AddNav("projects", "Projeler", "bina", () => Show(new ProjectsScreen()));
+            AddNav("tenders", "İhaleler", "ihale", () => Show(new TendersScreen()));
+            AddNav("more", "Diğer", "diger", () => Show(new MoreScreen()));
             navBar.gameObject.SetActive(false);
 
             var overlay = UIKit.Rect("Overlay", safeRoot);
@@ -121,14 +122,24 @@ namespace HoldingSim
             safeRoot.anchorMin = min; safeRoot.anchorMax = max; safeRoot.offsetMin = Vector2.zero; safeRoot.offsetMax = Vector2.zero;
         }
 
-        void AddNav(string id, string label, Action onClick)
+        void AddNav(string id, string label, string icon, Action onClick)
         {
             var img = UIKit.Panel(navBar, new Color(0, 0, 0, 0), "Nav_" + id);
             var b = img.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => onClick());
-            var t = UIKit.Label(img.transform, label, 27, UIKit.Dim, FontStyle.Bold, TextAnchor.MiddleCenter);
-            UIKit.Stretch(t.rectTransform);
+            var ic = UIKit.Rect("Icon", img.transform).gameObject.AddComponent<RawImage>();
+            ic.texture = UIKit.Tex("Icons/" + icon);
+            ic.color = ic.texture != null ? UIKit.Dim : new Color(0, 0, 0, 0);
+            ic.raycastTarget = false;
+            var ir = ic.rectTransform;
+            ir.anchorMin = ir.anchorMax = new Vector2(0.5f, 1); ir.pivot = new Vector2(0.5f, 1);
+            ir.sizeDelta = new Vector2(58, 58); ir.anchoredPosition = new Vector2(0, -20);
+            var t = UIKit.Label(img.transform, label, 25, UIKit.Dim, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var tr = t.rectTransform;
+            tr.anchorMin = new Vector2(0, 0); tr.anchorMax = new Vector2(1, 0); tr.pivot = new Vector2(0.5f, 0);
+            tr.sizeDelta = new Vector2(0, 50); tr.anchoredPosition = new Vector2(0, 18);
             navButtons[id] = b;
+            navIcons[id] = ic;
         }
 
         public void Show(IScreen s)
@@ -141,6 +152,7 @@ namespace HoldingSim
             navBar.gameObject.SetActive(nav);
             screenHost.offsetMin = new Vector2(0, nav ? 150 : 0);
             foreach (var kv in navButtons) kv.Value.GetComponentInChildren<Text>().color = kv.Key == s.NavId ? UIKit.Acc : UIKit.Dim;
+            foreach (var kv in navIcons) if (kv.Value.texture != null) kv.Value.color = kv.Key == s.NavId ? UIKit.Acc : UIKit.Dim;
             s.Build(screenHost);
         }
 

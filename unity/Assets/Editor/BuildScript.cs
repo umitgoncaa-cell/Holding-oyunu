@@ -63,6 +63,19 @@ public static class BuildScript
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7;
         PlayerSettings.SplashScreen.backgroundColor = new Color32(0x18, 0x25, 0x2a, 0xff);
         PlayerSettings.Android.forceInternetPermission = true;
+        SetIcon();
+    }
+
+    /// <summary>Uygulama ikonu: Assets/Art/app-icon.png (512x512) tüm boyutlar için kullanılır</summary>
+    static void SetIcon()
+    {
+        const string path = "Assets/Art/app-icon.png";
+        if (!File.Exists(path)) { Debug.LogWarning("Uygulama ikonu yok: " + path); return; }
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (tex == null) { Debug.LogWarning("Uygulama ikonu yüklenemedi"); return; }
+        PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { tex });
+        Debug.Log("Uygulama ikonu ayarlandı");
     }
 
     static string GetArg(string name)

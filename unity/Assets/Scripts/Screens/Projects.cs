@@ -52,10 +52,14 @@ namespace HoldingSim.Screens
         void Card(Transform content, JObject p, string st)
         {
             var card = UIKit.CardBox(content);
-            UIKit.Label(card, StateText[st], 26, st == "dmg" ? UIKit.Red : st == "rent" ? UIKit.Green : st == "due" ? UIKit.Acc : st == "build" ? UIKit.Blue : UIKit.Dim, FontStyle.Bold);
+            var head = UIKit.Row(card, 20);
+            bool building = st == "build" || st == "due";
+            UIKit.Img(head, UIKit.SitePhase(building ? Pct(p) : 1f, !building), 168, 147);
+            var hcol = UIKit.Flex(UIKit.VStack(head, 6));
+            UIKit.Label(hcol, StateText[st], 26, st == "dmg" ? UIKit.Red : st == "rent" ? UIKit.Green : st == "due" ? UIKit.Acc : st == "build" ? UIKit.Blue : UIKit.Dim, FontStyle.Bold);
             string floors = p["floors"] != null && p["floors"].Type != JTokenType.Null ? " · " + p["floors"] + " kat" : "";
             string q = S(p, "quality_tier");
-            UIKit.Label(card, A.TypeName(S(p, "type")) + floors + (q != null && App.Quality.ContainsKey(q) ? " · " + App.Quality[q] : ""), 38, UIKit.Text, FontStyle.Bold);
+            UIKit.Label(hcol, A.TypeName(S(p, "type")) + floors + (q != null && App.Quality.ContainsKey(q) ? " · " + App.Quality[q] : ""), 36, UIKit.Text, FontStyle.Bold);
             var plot = FindPlot(S(p, "plot_id"));
             if (plot != null) UIKit.Label(card, A.Place(plot), 26, UIKit.Dim);
             string mode = S(p, "mode");
@@ -84,7 +88,7 @@ namespace HoldingSim.Screens
             return null;
         }
 
-        static float Pct(JObject p)
+        public static float Pct(JObject p)
         {
             var a = Time(p["started_at"]); var b = Time(p["finish_at"]);
             double total = (b - a).TotalSeconds;
