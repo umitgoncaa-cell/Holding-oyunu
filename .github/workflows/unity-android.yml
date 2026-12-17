@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     name: Android APK derle
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
       - name: Hesap bilgisi kontrolü
@@ -37,6 +37,15 @@ jobs:
           large-packages: false
 
       - uses: actions/checkout@v4
+
+      - name: Unity Hub kur (resmi apt deposu)
+        run: |
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://hub.unity3d.com/linux/keys/public | sudo gpg --dearmor -o /etc/apt/keyrings/unityhub.gpg
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/unityhub.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
+          sudo apt-get update
+          sudo apt-get install -y unityhub xvfb
+          ls -la /opt/unityhub/unityhub
 
       - name: Unity kur (Android modülüyle)
         uses: buildalon/unity-setup@v2
