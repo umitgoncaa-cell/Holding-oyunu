@@ -55,7 +55,7 @@ public static class BuildScript
         PlayerSettings.productName = "Holding Simülasyonu";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "io.github.umitgoncaacell.holdingsim");
         string build = Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER");
-        PlayerSettings.bundleVersion = "0.1." + (build ?? "0");
+        PlayerSettings.bundleVersion = "0.2." + (build ?? "0");
         PlayerSettings.Android.bundleVersionCode = int.TryParse(build, out var n) ? n : 1;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;

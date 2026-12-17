@@ -71,7 +71,7 @@ jobs:
           TAG="android-${{ github.run_number }}"
           gh release create "$TAG" build/Android/HoldingSim.apk \
             --repo "${{ github.repository }}" \
-            --title "Android 0.1.${{ github.run_number }}" \
+            --title "Android 0.2.${{ github.run_number }}" \
             --notes "Otomatik derleme (${{ github.sha }}). Web oyunundaki 'Android uygulamasını indir' düğmesi her zaman en son sürümü indirir." \
             --latest
 

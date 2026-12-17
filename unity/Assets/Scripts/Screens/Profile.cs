@@ -81,7 +81,8 @@ namespace HoldingSim.Screens
 
             var acc = UIKit.CardBox(c);
             UIKit.KV(acc, "E-posta", A.Db.Email ?? "—");
-            UIKit.KV(acc, "Sürüm", App.Version);
+            UIKit.KV(acc, "Sürüm", Application.version + " (derleme " + Updater.CurrentBuild + ")");
+            UIKit.Button(acc, "Güncellemeleri denetle", () => A.StartCoroutine(Updater.Check(false)), true, 28);
             UIKit.Button(acc, "Web sürümünü aç", () => Application.OpenURL(App.WebUrl), false, 28);
             UIKit.Button(acc, "Çıkış yap", () => A.SignOut(), false, 28);
             if (p?["delete_requested_at"] != null && p["delete_requested_at"].Type != JTokenType.Null)

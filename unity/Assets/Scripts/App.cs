@@ -212,6 +212,7 @@ namespace HoldingSim
             yield return LoadAll(e => err = e);
             if (err != null) { Show(new LoginScreen()); Toast(err, true); yield break; }
             Show(new HomeScreen());
+            StartCoroutine(Updater.Check(true));
         }
 
         IEnumerator LoadStatic()
