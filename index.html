@@ -69,6 +69,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .lvl{background:#0b1322cc;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;color:var(--acc2)}
 .bell{position:relative;background:#0b1322aa;border:1px solid var(--line2);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .dia{background:#0b1322aa;border:1px solid var(--line2);height:42px;border-radius:12px;padding:0 12px;color:var(--text);font-weight:800;cursor:pointer;margin-right:8px;display:flex;align-items:center;gap:6px}
+.wxchip{margin-left:8px;border:1px solid #33474f;background:#1c2b31;color:#cfe8ff;border-radius:999px;font:inherit;font-size:12px;font-weight:750;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .vipchip{background:linear-gradient(135deg,#d4a63a,#f2b705);color:#1a1205;border-radius:999px;font-size:11px;font-weight:850;padding:2px 8px;margin-left:6px}
 .evcard{border-color:#5a4410;background:linear-gradient(135deg,#1d2a44,#24190a)}
 .evcard .choice{display:block;width:100%;text-align:left;margin-top:8px}
@@ -591,7 +592,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
       </div>
     </header>
     <div class="tb-sub">
-      <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span>
+      <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button>
       <span class="subline" id="hudIncome">—</span>
       <span class="gauge" id="hudGauge" title="Kira birikimi"><span class="gi">⏱</span><i><b id="hudGaugeBar"></b></i><span id="hudGaugeText">0/24 sa</span></span>
       <span class="xpwrap"><span class="xpbar"><i id="hudXp" style="width:0"></i></span><span class="subline small" id="hudXpText"></span></span>
@@ -737,7 +738,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.5.0'
+  version: '2.6.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1030,8 +1031,9 @@ async function loadAll() {
     call('ad_status').catch(() => null),
     q(sb.from('auctions').select('plot_id').eq('seller_id', uid).eq('status', 'active')).catch(() => [])
   ]);
-  const [ins, invites, gm, listings] = await Promise.all([
+  const [ins, invites, weather, gm, listings] = await Promise.all([
     call('insurance_quote').catch(() => null), call('my_consortium_invites').catch(() => []),
+    call('get_weather', {}).catch(() => null),
     q(sb.from('guild_members').select('*').eq('player_id', uid).maybeSingle()).catch(() => null),
     q(sb.from('market_listings').select('id,kind,plot_id,material_id,qty,price').eq('seller_id', uid).eq('status', 'aktif')).catch(() => [])
   ]);
@@ -1041,7 +1043,7 @@ async function loadAll() {
   for (const r of config) conf[r.key] = r.value;
   Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
     moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id),
-    ins, invites: invites || [], guildMember: gm, myListings: listings || [] });
+    ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather });
 }
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
 const isDue = (p) => p.status === 'insaat' && new Date(p.finish_at) <= new Date();
@@ -1114,6 +1116,36 @@ function updateGauge() {
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
+/* ---------- Oyun takvimi ve hava (1 gerçek saat = 1 oyun günü) ---------- */
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function gameDay(p) {
+  const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 36e5));
+  const y = Math.floor(d / 360) + 1;
+  return { day: d + 1, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
+}
+const WX = { gunesli: { icon: '☀️', name: 'Güneşli' }, yagmurlu: { icon: '🌧️', name: 'Yağmurlu' }, karli: { icon: '❄️', name: 'Karlı' }, firtina: { icon: '⛈️', name: 'Fırtına' } };
+const cityOfProject = (p) => { const pl = plotOf(p.plot_id); return pl.district_id ? districtOf(pl.district_id).city_id : null; };
+const weatherOf = (cityId) => ((G.weather && G.weather.cities) || []).find((c) => c.city_id === cityId) || null;
+function mainWeather() {
+  const list = (G.weather && G.weather.cities) || [];
+  if (!list.length) return null;
+  const act = G.projects.filter((p) => p.status === 'insaat' && !isDue(p)).sort((a, b) => projPct(b) - projPct(a));
+  for (const p of act) { const w = weatherOf(cityOfProject(p)); if (w) return w; }
+  return list[0];
+}
+function weatherSheet() {
+  const wx = G.weather || {};
+  const list = wx.cities || [];
+  sheet({
+    title: '🌦️ Hava durumu',
+    body: `<p class="muted small" style="margin:0">Her il için hava her oyun günü (1 gerçek saat) değişir. Kötü hava o ildeki inşaatları yavaşlatır: bitiş süresi her saat başı kaybedilen süre kadar uzar.</p>
+      ${list.length ? `<div class="list">${list.map((c) => `<div class="item"><div class="ico" style="font-size:24px">${WX[c.weather].icon}</div><div class="grow"><div class="t">${esc(c.city)}</div>
+        <div class="s">${esc(WX[c.weather].name)}${Number(c.mult) < 1 ? ' · inşaat hızı ×' + esc(nf2.format(c.mult)) : ' · inşaat normal hızda'}</div></div>
+        <div class="small muted" style="text-align:right">Sonraki gün<br>${WX[c.next].icon} ${esc(WX[c.next].name)}</div></div>`).join('')}</div>` : '<div class="empty">Arsan olan illerin havası burada görünür.</div>'}
+      ${wx.next_change_at ? `<div class="dim small">Hava yeni oyun gününde değişir · <span data-left="${esc(wx.next_change_at)}">${esc(dur(new Date(wx.next_change_at) - Date.now()))}</span></div>` : ''}`
+  });
+}
+
 function renderHud() {
   const p = G.profile;
   $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
@@ -1127,8 +1159,12 @@ function renderHud() {
   updateGauge();
   const co = G.companies[0];
   $('#tbCo').textContent = ((co && co.name) || p.company_name || p.username || '') + ' · ' + G.projects.length + ' proje';
-  const day = Math.floor((Date.now() - new Date(p.created_at).getTime()) / 864e5) + 1;
-  $('#tbDay').textContent = '📅 Gün ' + day + ' · ' + DAYS[new Date().getDay()];
+  const gd = gameDay(p), mw = mainWeather();
+  $('#tbDay').textContent = '📅 Gün ' + gd.day + ' · ' + gd.date + (mw ? ' · ' + WX[mw.weather].icon + (Number(mw.mult) < 1 ? ' ×' + nf2.format(mw.mult) : '') : '');
+  $('#tbDay').title = mw ? mw.city + ': ' + WX[mw.weather].name : '';
+  const hw = $('#hudWx');
+  hw.classList.toggle('hidden', !mw);
+  if (mw) { hw.textContent = WX[mw.weather].icon + ' ' + (Number(mw.mult) < 1 ? '×' + nf2.format(mw.mult) : WX[mw.weather].name); hw.title = mw.city + ': ' + WX[mw.weather].name + ' · Gün ' + gd.day; }
   $('#hudIncome').textContent = TIER[(p.tier || 1) - 1] + ' · kira ' + money(dailyIncome()) + '/gün' + (sal >= 1 ? ' · maaş ' + money(sal) : '') + ' · ' + G.companies.length + ' şirket';
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)));
@@ -1142,6 +1178,10 @@ function renderHud() {
   $('#bellDot').textContent = unread;
   $('#bellDot').classList.toggle('hidden', unread === 0);
 }
+$('#tbDay').addEventListener('click', weatherSheet);
+$('#hudWx').addEventListener('click', weatherSheet);
+$('#tbDay').setAttribute('role', 'button');
+$('#tbDay').style.cursor = 'pointer';
 $('#bellBtn').addEventListener('click', () => {
   const top = G.notifications[0];
   if (top) { try { localStorage.setItem('seenNotif_' + G.uid, String(top.id)); } catch (_) { /* depolama kapalı */ } }
@@ -1329,6 +1369,7 @@ function projPct(p) {
   const a = new Date(p.started_at).getTime(), b = new Date(p.finish_at).getTime();
   return Math.max(0, Math.min(100, ((Date.now() - a) / Math.max(1, b - a)) * 100));
 }
+const wxLine = (p) => { const w = weatherOf(cityOfProject(p)); return w && Number(w.mult) < 1 ? `<div class="small" style="color:#7cc4ff;margin-top:4px">${WX[w.weather].icon} ${esc(WX[w.weather].name)} · inşaat ×${esc(nf2.format(w.mult))}</div>` : ''; };
 // Şantiye çizimi: ilerlemeye göre 1 temel, 2 kaba inşaat, 3 ince işçilik, 4 teslim
 const sitePhase = (pct, done) => 'santiye-' + (done ? 4 : pct < 20 ? 1 : pct < 60 ? 2 : 3) + '.svg';
 function projCard(p) {
@@ -1337,7 +1378,7 @@ function projCard(p) {
     <div class="row" style="align-items:flex-start"><div class="grow"><div class="t" style="font-weight:800">${esc(t.name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}</div>
       <div class="s muted small">${pl.district_id ? esc(plotPlace(pl)) : p.tender_id ? 'Kamu ihalesi' : ''}</div></div>
       <div class="pct" data-pct="${esc(p.id)}" data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${esc(Math.floor(pc))}</div></div>
-    <div class="pbar"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pc}%"></i></div>
+    <div class="pbar"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pc}%"></i></div>${wxLine(p)}
     <div class="row"><span class="small muted grow">${cur ? esc(STAGE_ICON[cur.stage - 1] + ' ' + cur.name) + ' · ' : ''}<span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></span>
       <button class="btn sm speedbtn" data-speed="${esc(p.id)}">⚡ Hızlandır</button></div></div></div>`;
 }

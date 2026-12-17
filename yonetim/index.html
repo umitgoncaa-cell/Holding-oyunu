@@ -669,8 +669,11 @@ async function renderWorld(c) {
     guild: configCard('Ortaklıklar', 'Haftalık ödüller (ilk 3 ortaklığın her üyesine elmas): ' + JSON.stringify(cfg['guild.weekly_rewards'] || []), 'guild.', GUILD_FIELDS, cfg),
     pmarket: configCard('Oyuncu pazarı', null, 'market.', PMARKET_FIELDS, cfg),
     quality: configCard('Kalite riskleri', 'Ucuz malzemeyle yapılan binalar kısa vadede kâr getirir ama kirada kaldıkça şikâyet, belediye cezası ve hasar riski taşır. Her gün bir kez kontrol edilir.', 'quality.', QUALITY_FIELDS, cfg),
-    cons: configCard('Konsorsiyum', null, 'consortium.', [{ name: 'bonus_per_partner', label: 'Ortak başına ihale puanı', step: '0.1' }], cfg)
+    cons: configCard('Konsorsiyum', null, 'consortium.', [{ name: 'bonus_per_partner', label: 'Ortak başına ihale puanı', step: '0.1' }], cfg),
+    wx: configCard('Hava durumu açık/kapalı', 'Kapalıyken tüm iller güneşli sayılır ve inşaatlar havadan etkilenmez.', 'weather.', [{ name: 'enabled', label: 'Hava inşaatları etkilesin', type: 'bool' }], cfg)
   };
+  const WXN = { gunesli: '☀️ Güneşli', yagmurlu: '🌧️ Yağmurlu', karli: '❄️ Karlı', firtina: '⛈️ Fırtına' };
+  const wx = world.weather || {}, wm = cfg['weather.mult'] || { yagmurlu: 0.85, karli: 0.6, firtina: 0.7 };
   const active = (world.seasons || []).find((s) => s.status === 'aktif');
   c.innerHTML = `
     <div class="page-head"><h2>Dünya ve Topluluk</h2><button class="btn" id="wRefresh">Yenile</button></div>
@@ -703,6 +706,23 @@ async function renderWorld(c) {
         <div class="form-actions" style="margin-top:10px">${active ? '<button class="btn danger" id="sEnd">Sezonu şimdi bitir</button>' : '<button class="btn primary" id="sStart">Yeni sezon başlat</button>'}</div>
         <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. Sezon bitince ilk 100 oyuncu kalıcı rozet alır, para ödülü yoktur. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
       <section class="card"><h3>✨ Prestij liderleri</h3>${tbl([{ label: 'Oyuncu', key: 'name' }, { label: 'Prestij', key: 'prestige' }], world.prestige, { empty: 'Henüz prestij yapan yok' })}</section>
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>🌦️ Hava durumu</h3>
+        <p class="info">Her ilin havası her oyun gününde (1 gerçek saat) mevsime ve bölgeye göre değişir. Kötü havadaki illerde süren inşaatların bitişi her saat başı kaybedilen süre kadar uzar.</p>
+        <div class="kpis">${['gunesli', 'yagmurlu', 'karli', 'firtina'].map((k) => `<div class="kpi"><div class="kpi-label">${WXN[k]}</div><div class="kpi-value">${esc(num((wx.counts || {})[k] || 0))} il</div></div>`).join('')}</div>
+        <h4>Elle ayarlanan iller</h4>${tbl([{ label: 'İl', key: 'city' }, { label: 'Hava', get: (r) => WXN[r.weather] || r.weather }, { label: 'Bitiş', get: (r) => dt(r.until) },
+          { label: '', html: (r) => `<button class="btn sm" data-wxclr="${esc(r.city_id)}">Kaldır</button>` }], wx.overrides, { empty: 'Yok' })}
+        <form id="wxForm" class="form-grid" style="margin-top:10px"><label>İl<select name="city">${cityOpts}</select></label>
+          <label>Hava<select name="w">${Object.entries(WXN).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+          <label>Süre (saat, 1-72)<input name="h" type="number" min="1" max="72" value="6"></label>
+          <div class="form-actions"><button class="btn primary" type="submit">Havayı sabitle</button></div></form>
+        <h4>Şu an kötü havadaki iller (${esc(num((wx.bad || []).length))})</h4>
+        <p class="info">${(wx.bad || []).map((r) => esc(r.city) + ' ' + (WXN[r.weather] || '').split(' ')[0]).join(' · ') || 'Tüm iller güneşli'}</p></section>
+      <div>${cards.wx.html}
+        <section class="card"><h3>Havaya göre inşaat hızı</h3><p class="info">1 = normal hız; 0,6 = inşaat %40 yavaş ilerler.</p>
+          <form id="wxMult" class="form-grid">${['yagmurlu', 'karli', 'firtina'].map((k) => `<label>${WXN[k]}<input name="${k}" type="number" min="0.1" max="1" step="0.01" value="${esc(wm[k] ?? 1)}"></label>`).join('')}
+            <div class="form-actions"><button class="btn primary" type="submit">Kaydet</button></div></form></section></div>
     </div>
     <div class="grid2">${cards.quality.html}<div></div></div>
     <div class="grid2">${cards.prestige.html}<div>${cards.renewal.html}
@@ -752,6 +772,27 @@ async function renderWorld(c) {
     e.preventDefault();
     const f = e.target;
     if (await worldAction('admin_world_action', { p_action: 'set_region', p_params: { city_id: Number(f.city.value), index: Number(f.idx.value) } }, 'Bölge çarpanı: ' + f.city.selectedOptions[0].textContent + ' → ×' + f.idx.value)) { toast('Uygulandı', 'ok'); again(); }
+  });
+  $('#wxForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (await worldAction('admin_world_action', { p_action: 'set_weather', p_params: { city_id: Number(f.city.value), weather: f.w.value, hours: Number(f.h.value) } },
+      'Hava: ' + f.city.selectedOptions[0].textContent + ' → ' + WXN[f.w.value] + ' (' + f.h.value + ' saat)')) { toast('Hava sabitlendi', 'ok'); again(); }
+  });
+  $$('[data-wxclr]', c).forEach((b) => b.addEventListener('click', async () => {
+    if (await worldAction('admin_world_action', { p_action: 'clear_weather', p_params: { city_id: Number(b.dataset.wxclr) } }, 'Elle ayarlanan havayı kaldır')) { toast('Kaldırıldı', 'ok'); again(); }
+  }));
+  $('#wxMult').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, val = { gunesli: 1 };
+    for (const k of ['yagmurlu', 'karli', 'firtina']) {
+      const n = Number(f[k].value);
+      if (!(n >= 0.1 && n <= 1)) { toast('Çarpanlar 0,1 ile 1 arasında olmalı', 'error'); return; }
+      val[k] = n;
+    }
+    const ok = await openModal({ title: 'Hava çarpanlarını kaydet', submitText: 'Kaydet', body: `<p style="margin:0">Yağmur ×${val.yagmurlu} · kar ×${val.karli} · fırtına ×${val.firtina}</p>${reasonField}`,
+      note: 'Kritik ayar: 2FA kodun istenebilir.', onSubmit: async (v) => { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'weather.mult', p_changes: { value: val }, p_reason: v.reason }); return true; } });
+    if (ok) { toast('Kaydedildi', 'ok'); again(); }
   });
   $('#rReset').addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'reset_regions', p_params: {} }, 'Tüm bölge çarpanlarını 1’e sıfırla', '', 'Sıfırla', true)) { toast('Sıfırlandı', 'ok'); again(); } });
   const se = $('#sEnd');
