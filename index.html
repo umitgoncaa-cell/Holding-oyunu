@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.28.1"></script>
+<script src="i18n.js?v=2.29.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -823,6 +823,10 @@ input,select,textarea{font-size:16px!important}
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){.rotate{display:flex}body{overflow:hidden}}
 body.rot-ok .rotate{display:none!important}
 
+/* Arayüz boyutu (zoom) */
+html.uiz .app{min-height:var(--appH)!important}html.uiz .auth{min-height:var(--appH)!important}
+@media (min-width:720px), (orientation:landscape) and (min-width:560px){html.uiz .sidenav{height:var(--appH)!important}}
+
 /* Seçenekler ve dil */
 .sidenav button span{overflow-wrap:anywhere;text-align:center;line-height:1.1;max-width:100%}
 html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:10px}
@@ -1206,7 +1210,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.28.1'
+  version: '2.29.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4124,6 +4128,18 @@ const IS_STANDALONE = matchMedia('(display-mode: standalone), (display-mode: ful
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 const fsOk = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 /* iPhone ana ekran uygulaması: iOS yön kilitlemeyi desteklemez; telefon dik tutulsa da oyunu yatay çizer */
+/* Arayüz boyutu: telefonlarda daha sıkı (kompakt) görünüm; Seçenekler'den değiştirilebilir */
+const UI_SCALES = { s: 0.78, m: 0.86, l: 1 };
+const IS_PHONE = Math.min(screen.width, screen.height) < 600;
+const uiKey = () => ((window.OPTS || {}).ui || (IS_PHONE ? 'm' : 'l'));
+const uiScale = () => UI_SCALES[uiKey()] || 1;
+function applyUiScale() {
+  const s = uiScale(), r = document.documentElement;
+  r.style.zoom = s === 1 ? '' : String(s);
+  r.classList.toggle('uiz', s !== 1);
+  const forced = r.classList.contains('force-land');
+  r.style.setProperty('--appH', ((forced ? window.innerWidth : window.innerHeight) / s) + 'px');
+}
 const FL = (() => {
   const root = document.documentElement, orig = new WeakMap();
   const swap = (t) => t.replace(/portrait|landscape|(min|max)-(device-)?(width|height)|aspect-ratio/g, (m) =>
@@ -4137,12 +4153,14 @@ const FL = (() => {
   let on = false;
   function apply() {
     const w = want();
-    root.style.setProperty('--fw', window.innerHeight + 'px');
-    root.style.setProperty('--fh', window.innerWidth + 'px');
-    if (w === on) return;
+    const z = uiScale();
+    root.style.setProperty('--fw', (window.innerHeight / z) + 'px');
+    root.style.setProperty('--fh', (window.innerWidth / z) + 'px');
+    if (w === on) { applyUiScale(); return; }
     on = w;
     root.classList.toggle('force-land', on);
     eachMedia((r) => { if (!orig.has(r)) orig.set(r, r.media.mediaText); r.media.mediaText = on ? swap(orig.get(r)) : orig.get(r); });
+    applyUiScale();
   }
   const nativeScroll = window.scrollTo.bind(window);
   window.scrollTo = (...a) => { if (on) document.querySelectorAll('.app,.auth').forEach((e) => e.scrollTo(...a)); else nativeScroll(...a); };
@@ -4613,6 +4631,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.29.0', d: '18 Aralık 2026', items: ['Telefonlarda daha sıkı, kompakt arayüz', 'Seçeneklerde Arayüz boyutu: Küçük, Orta, Büyük', 'iPhone tam ekran yerleşimi iyileştirildi'] },
   { v: '2.28.1', d: '18 Aralık 2026', items: ['Güncelleme denetimi düzeltildi', 'Aynı uyarı üst üste çıkmıyor'] },
   { v: '2.28.0', d: '18 Aralık 2026', items: ['3 dil: Türkçe, İngilizce, Almanca', 'Üst çubukta Seçenekler: dil, ses ve titreşim, ipuçları, tam ekran, para gösterimi'] },
   { v: '2.27.0', d: '18 Aralık 2026', items: ['Giriş ekranında Güncellemeler bölümü: denetle ve tek dokunuşla güncelleştir', 'Oyun içinde yeni sürüm uyarısı'] },
@@ -4714,12 +4733,19 @@ function optionsSheet() {
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
         <span class="muted small">Sürüm ${esc(CONFIG.version)}</span></div>
+      <div class="opt-sec"><h4>Arayüz boyutu</h4><div class="opt-seg">${[['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']].map(([k, t]) => `<button type="button" data-optui="${k}" class="${uiKey() === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <span class="muted small">Telefonlarda varsayılan: Orta</span></div>
       <div class="opt-sec"><h4>Para gösterimi</h4><div class="opt-seg two">
         <button type="button" data-optmoney="short" class="${money === 'short' ? 'on' : ''}">Kısa · ${esc(nf1.format(26.4))} ${esc(UNITS[1])} ₺</button>
         <button type="button" data-optmoney="full" class="${money === 'full' ? 'on' : ''}">Tam · ${esc(nf0.format(26350000))} ₺</button></div></div>
     </div>`,
     onOpen: (form) => {
       $$('[data-optlang]', form).forEach((b) => b.addEventListener('click', () => setLang(b.dataset.optlang)));
+      $$('[data-optui]', form).forEach((b) => b.addEventListener('click', () => {
+        OPT.ui = b.dataset.optui; saveOpts();
+        $$('[data-optui]', form).forEach((x) => x.classList.toggle('on', x === b));
+        FL.apply(); applyUiScale();
+      }));
       $$('[data-optmoney]', form).forEach((b) => b.addEventListener('click', () => {
         OPT.money = b.dataset.optmoney; saveOpts();
         $$('[data-optmoney]', form).forEach((x) => x.classList.toggle('on', x === b));
