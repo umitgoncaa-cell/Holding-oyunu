@@ -157,6 +157,11 @@ namespace HoldingSim.Screens
             UIKit.Icon(dateRow, "takvim", 36, UIKit.Acc);
             dateLabel = UIKit.Flex(UIKit.Label(dateRow, "", 26, UIKit.Text, FontStyle.Bold));
             UpdateDate();
+            var regRow = UIKit.Row(hud, 14);
+            UIKit.Icon(regRow, "harita", 36, UIKit.Acc);
+            UIKit.Flex(RegionMapUI.HeaderLabel(regRow, 26));
+            var regBtn = UIKit.Button(regRow, "Bölgeler", RegionMapUI.OpenMapPanel, false, 24);
+            UIKit.Width(regBtn.gameObject, 220);
             var mw = A.MainWeather();
             if (mw != null)
             {

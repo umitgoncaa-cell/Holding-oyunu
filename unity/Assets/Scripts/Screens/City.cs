@@ -56,7 +56,7 @@ namespace HoldingSim.Screens
             var rm = RegionManager.Instance;
             UIKit.Label(col, "Şantiye haritası", 40, UIKit.Text, FontStyle.Bold);
             UIKit.Label(col, sites == 0 ? "Bu bölgede arsan ya da projen yok" : sites + " parsel · sürükle, yakınlaştır, dokun", 24, UIKit.Dim);
-            var region = UIKit.Button(row, (rm != null ? rm.CityName(rm.CurrentCityId) : "Tüm iller"), RegionSheet, true, 26);
+            var region = UIKit.Button(row, (rm != null ? rm.CityName(rm.CurrentCityId) : "Tüm iller"), RegionMapUI.OpenMapPanel, true, 26);
             UIKit.Width(region.gameObject, 260);
 
             // Alt bilgi paneli (seçince açılır)
