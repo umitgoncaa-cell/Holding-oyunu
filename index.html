@@ -267,6 +267,12 @@ input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px;padding:0;ba
 .trmap .il.locked{opacity:.38;filter:grayscale(.6)}
 .trmap .il.mine{stroke:var(--acc);stroke-width:2.2}
 .trmap .il.sel{stroke:#fff;stroke-width:2.6;filter:brightness(1.35)}
+.trmap .il.dim{opacity:.22}.mapwrap.focus .trmap .il.sel{fill:#1a2740!important;filter:none;stroke-width:.6}
+.trmap .ilceler path{fill:none;stroke:#0b1322;stroke-opacity:.55;stroke-width:.25;pointer-events:none}
+.trmap .ilc{stroke:#0b1322;stroke-width:.25;cursor:pointer;opacity:.9}.trmap .ilc.has{opacity:1}
+.trmap .ilc.mine{stroke:var(--acc);stroke-width:.7}.trmap .ilc.sel{stroke:#fff;stroke-width:.8;filter:brightness(1.4)}
+
+.mapcredit{font-size:10px;color:var(--dim);text-align:right;margin-top:4px}
 .maplegend{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:6px 4px 0}
 .maplegend i{display:inline-block;width:16px;height:8px;border-radius:3px}
 .citycard .plate{width:42px;height:42px;border-radius:10px;background:#fff;color:#0b1322;font-weight:900;display:flex;align-items:center;justify-content:center;border-left:7px solid #1f4fb4;font-size:15px}
@@ -749,7 +755,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.10.1'
+  version: '2.11.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2095,27 +2101,83 @@ function mapLabels(svg) {
 function drawMap(byCity, mine) {
   const m = window.TR_MAP, f = G.landFilter;
   const box = $('#landView');
-  box.innerHTML = `<div class="maptools"><button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>
-      <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İl isimlerini göster' : 'İl isimlerini gizle'}</button></div>
-    <div class="mapwrap${f.zoom ? ' zoomed' : ''}"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
+  const sel = f.plate ? String(f.plate) : '';
+  const match = (pl) => (!f.zoning || pl.zoning === f.zoning) && (!f.maxPrice || plotValue(pl) <= f.maxPrice);
+  /* Seçili ilin ilçeleri: en ucuz ilana göre renk, ilanı olmayan ilçe soluk */
+  const byDist = {};
+  if (sel) for (const pl of G.marketPlots) {
+    if (!match(pl)) continue;
+    const s = byDist[pl.district_id] || (byDist[pl.district_id] = { n: 0, min: Infinity });
+    s.n += 1; s.min = Math.min(s.min, plotValue(pl));
+  }
+  const myDist = new Set(G.plots.map((pl) => pl.district_id));
+  const ilce = sel && m.ilce ? m.ilce.filter((x) => String(x.p) === sel) : [];
+  box.innerHTML = `<div class="maptools">${sel ? '<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button>' : `<button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>`}
+      <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İsimleri göster' : 'İsimleri gizle'}</button></div>
+    <div class="mapwrap${f.zoom && !sel ? ' zoomed' : ''}${sel ? ' focus' : ''}"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
       ${Object.entries(m.paths).map(([pl, d]) => {
         const st = byCity[pl];
         const fill = st ? tierColor(st.min) : '#2a3a58';
         const cc = G.cities.find((x) => x.plate === Number(pl));
-        return `<path d="${d}" data-pl="${pl}" class="il${st ? ' has' : ''}${cc && !regionOpen(cc.id) ? ' locked' : ''}${mine.has(Number(pl)) ? ' mine' : ''}${String(f.plate) === pl ? ' sel' : ''}" style="fill:${fill}"></path>`;
-      }).join('')}</svg>
-      <div class="maplegend">${PRICE_TIERS.map((t, i) => `<i style="background:${t[1]}"></i>${i === 0 || i === PRICE_TIERS.length - 1 ? `<span>${t[2]}</span>` : ''}`).join('')}<span class="dim">· en ucuz ilana göre · <b style="color:var(--acc)">▢</b> arsan var</span></div></div>
+        return `<path d="${d}" data-pl="${pl}" class="il${st ? ' has' : ''}${cc && !regionOpen(cc.id) ? ' locked' : ''}${mine.has(Number(pl)) ? ' mine' : ''}${sel === pl ? ' sel' : ''}${sel && sel !== pl ? ' dim' : ''}" style="fill:${fill}"></path>`;
+      }).join('')}
+      ${m.ilce && !sel ? `<g class="ilceler">${m.ilce.map((x) => `<path d="${x.d}"/>`).join('')}</g>` : ''}
+      ${ilce.length ? `<g class="ilcesec">${ilce.map((x) => {
+        const st = byDist[x.id];
+        return `<path d="${x.d}" data-dist="${esc(x.id || '')}" data-n="${esc(x.n)}" class="ilc${st ? ' has' : ''}${myDist.has(x.id) ? ' mine' : ''}${String(f.district) === String(x.id) ? ' sel' : ''}" style="fill:${st ? tierColor(st.min) : '#34486a'}"></path>`;
+      }).join('')}</g>` : ''}</svg>
+      <div class="maplegend">${PRICE_TIERS.map((t, i) => `<i style="background:${t[1]}"></i>${i === 0 || i === PRICE_TIERS.length - 1 ? `<span>${t[2]}</span>` : ''}`).join('')}<span class="dim">· en ucuz ilana göre · <b style="color:var(--acc)">▢</b> arsan var</span></div>
+      <div class="mapcredit">Harita verisi © OpenStreetMap katkıda bulunanlar (ODbL), geoBoundaries</div></div>
     <div id="cityCard"></div>`;
-  $('#mapZoom', box).addEventListener('click', () => { f.zoom = !f.zoom; drawMap(byCity, mine); });
+  const svg = $('.trmap', box);
+  if (sel) {
+    const el = $(`path.il[data-pl="${sel}"]`, svg);
+    try {
+      const bb = el.getBBox(), pad = Math.max(bb.width, bb.height) * 0.08;
+      svg.setAttribute('viewBox', `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
+    } catch (_) { /* görünmüyorsa tüm harita kalır */ }
+  }
   $('#mapNames', box).addEventListener('click', () => { f.names = f.names === false; drawMap(byCity, mine); });
-  if (f.names !== false) mapLabels($('.trmap', box));
+  const zb = $('#mapZoom', box);
+  if (zb) zb.addEventListener('click', () => { f.zoom = !f.zoom; drawMap(byCity, mine); });
+  const bk = $('#mapBack', box);
+  if (bk) bk.addEventListener('click', () => { f.plate = null; f.district = ''; drawMap(byCity, mine); });
+  if (f.names !== false) { if (sel) distLabels(svg); else mapLabels(svg); }
   $$('.trmap .il', box).forEach((el) => el.addEventListener('click', () => {
-    f.plate = el.dataset.pl;
-    $$('.trmap .il', box).forEach((x) => x.classList.toggle('sel', x === el));
-    cityCard(Number(el.dataset.pl), byCity[el.dataset.pl]);
+    if (sel === el.dataset.pl) return;
+    f.plate = el.dataset.pl; f.district = '';
+    G.landFilter.scroll = false;
+    drawMap(byCity, mine);
+    G.landFilter.scroll = true;
   }));
-  if (f.plate) cityCard(Number(f.plate), byCity[f.plate]);
-  else $('#cityCard').innerHTML = '<div class="card empty">Arsa ilanlarını görmek için haritada bir ile dokun.</div>';
+  $$('.trmap .ilc', box).forEach((el) => el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    f.district = String(f.district) === el.dataset.dist ? '' : el.dataset.dist;
+    $$('.trmap .ilc', box).forEach((x) => x.classList.toggle('sel', x.dataset.dist === String(f.district)));
+    cityCard(Number(sel), byCity[sel]);
+  }));
+  if (sel) cityCard(Number(sel), byCity[sel]);
+  else $('#cityCard').innerHTML = '<div class="card empty">Bir ile dokun: harita o ile yakınlaşır, ilçeleri ve ilanları görünür.</div>';
+}
+/* İlçe isimleri: yakınlaşılmış ilde her ilçenin ortasına, şekle sığan büyüklükte */
+function distLabels(svg) {
+  const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
+  g.setAttribute('class', 'maplabels dl');
+  svg.appendChild(g);
+  const vb = svg.viewBox.baseVal, maxS = vb.width / 30, minS = vb.width / 80;
+  $$('path.ilc', svg).forEach((el) => {
+    let bb;
+    try { bb = el.getBBox(); } catch (_) { return; }
+    const n = el.dataset.n;
+    const size = Math.max(minS, Math.min(maxS, bb.width / (n.length * 0.6), bb.height * 0.42));
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', (bb.x + bb.width / 2).toFixed(2));
+    t.setAttribute('y', (bb.y + bb.height / 2 + size / 3).toFixed(2));
+    t.setAttribute('font-size', size.toFixed(2));
+    t.style.strokeWidth = (size / 5).toFixed(2) + 'px';
+    t.textContent = n;
+    g.appendChild(t);
+  });
 }
 function cityCard(plate, st) {
   const c = G.cities.find((x) => x.plate === plate) || {};
