@@ -267,7 +267,7 @@ const ACTIONS = {
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
   'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
-  'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme',
+  'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
   'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
   'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'v2.player.reset': 'Hesap sıfırlama', 'v2.land.set_price_mult': 'Arsa fiyat çarpanı', 'v2.land.set_per_district': 'İlçe başına arsa',
   'v2.land.set_district_m2': 'İlçe m² fiyatı', 'v2.land.scale_city_m2': 'İl m² ölçekleme', 'v2.land.set_city_unlock': 'İl açma bedeli', 'v2.land.refill': 'Arsa arzı doldurma', 'v2.land.reprice': 'İlan yeniden fiyatlama', 'v2.land.regen_district': 'İlçe ilanlarını yenileme', 'product.grant': 'Ürün verme',
@@ -378,7 +378,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -1484,6 +1484,13 @@ const EVTPL_FIELDS = [
 const ACH_FIELDS = [
   { name: 'target', label: 'Hedef', step: 'any' }, { name: 'reward_cash', label: 'Para ödülü (TL)', step: '1' },
   { name: 'reward_diamonds', label: 'Elmas', step: '1' }, { name: 'reward_reputation', label: 'İtibar', step: '1' }];
+const SUB_FIELDS = [{ name: 'name', label: 'Ad', type: 'text' }, { name: 'per_level', label: 'Seviye başı etki', step: 'any' }, { name: 'max_level', label: 'En üst seviye', step: '1' },
+  { name: 'base_price', label: 'Taban fiyat (TL)', step: '1000000' }, { name: 'min_tier', label: 'Holding Sv.', step: '1' }];
+const STAR_FIELDS = [{ name: 'name', label: 'Ad', type: 'text' }, { name: 'value', label: 'Etki', step: 'any' }, { name: 'descr', label: 'Açıklama', type: 'text' }];
+const SHOW_FIELDS = [{ name: 'name', label: 'Ad', type: 'text' }, { name: 'price', label: 'Fiyat (TL)', step: '1000000' }, { name: 'reputation', label: 'İtibar', step: '1' }];
+const RIVAL_FIELDS = [{ name: 'name', label: 'Ad', type: 'text' }, { name: 'strength', label: 'Güç (0,6-1,3)', step: '0.01' }, { name: 'net_worth', label: 'Net servet (TL)', step: '1000000' }];
+const LIVE_EFF = [['cost', 'İnşaat maliyeti indirimi', '0,08 = %8'], ['speed', 'İnşaat hızlanması', '0,2 = %20'], ['sale', 'Satış geliri artışı', '0,1 = %10'],
+  ['rent', 'Kira artışı', '0,1 = %10'], ['tender', 'İhale puanı', '5 = +5 puan'], ['renewal', 'Malik ikna şansı', '0,15 = +%15']];
 const CITY_FIELDS = [{ name: 'unlock_cost', label: 'İl açma ücreti (TL)', step: '1000' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' }];
 const DIST_FIELDS = [{ name: 'base_price_m2', label: 'm² taban fiyatı (TL)', step: '1' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' },
   { name: 'growth_potential', label: 'Büyüme potansiyeli', step: '0.01' }];
@@ -1530,6 +1537,10 @@ async function saveConfig(ch, prefix, fields, row, critical) {
 }
 
 async function renderEconomy(c) {
+  const [subT, starT, showT, rivalT, liveEv, hstats] = await Promise.all([
+    selectAll(v2().from('subsidiary_types').select('*').order('sort')).catch(() => []), selectAll(v2().from('star_managers').select('*').order('rarity')).catch(() => []),
+    selectAll(v2().from('showcase_types').select('*').order('sort')).catch(() => []), selectAll(v2().from('rivals').select('*').order('id')).catch(() => []),
+    selectAll(v2().from('live_events').select('*').order('id', { ascending: false }).limit(10)).catch(() => []), rpc('admin_holding_stats').then((r) => r.data).catch(() => null)]);
   const [cfg, types, mats, machines, insts, prods, evtpl, achs, cities, dists, ev, plotRes] = await Promise.all([
     loadConfig(),
     selectAll(v2().from('project_types').select('*').order('sort')),
@@ -1572,6 +1583,28 @@ async function renderEconomy(c) {
         { label: 'Olay', key: 'title' }, { label: 'Etki', get: (r) => fmtJson(r.effects) },
         { label: 'Başlangıç', get: (r) => dt(r.started_at) }, { label: 'Bitiş', get: (r) => (r.ended_at ? dt(r.ended_at) : 'Sürüyor') }], econEvents)}` : ''}
     </section>
+    <section class="card"><h3>Süreli etkinlik</h3>
+      ${(() => { const a = liveEv.find((x) => new Date(x.ends_at) > new Date()); return a ? `<p><span class="badge warn">Aktif</span> <strong>${esc(a.icon)} ${esc(a.title)}</strong> · bitiş ${esc(dt(a.ends_at))}</p>
+        <p class="muted small">Etki: ${esc(fmtJson(a.effects))}${a.created_by ? '' : ' · otomatik'}</p><button class="btn danger-outline" id="liveStop">Etkinliği bitir</button>`
+        : '<p class="muted small" style="margin-top:0">Aktif etkinlik yok. Yoksa her 30 dakikada bir otomatik olarak 48 saatlik yeni bir etkinlik başlar.</p>'; })()}
+      <form id="liveForm" class="form-grid" method="post" style="margin-top:10px">
+        <label>Etkinlik adı<input name="title" required placeholder="Örn. Bayram Kampanyası"></label><label>Simge<input name="icon" placeholder="🎉"></label>
+        <label class="span2">Açıklama (oyunculara görünür)<input name="descr"></label><label>Süre (saat)<input name="hours" type="number" min="1" max="336" value="48"></label>
+        ${LIVE_EFF.map(([k, l, h]) => `<label>${esc(l)}<input name="${k}" type="number" step="any" placeholder="${esc(h)}"></label>`).join('')}
+        <div class="form-actions"><button class="btn primary" type="submit">Etkinliği başlat</button></div></form>
+      ${liveEv.length ? tbl([{ label: 'Etkinlik', get: (r) => r.icon + ' ' + r.title }, { label: 'Etki', get: (r) => fmtJson(r.effects) }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) }], liveEv) : ''}
+    </section>
+    <section class="card"><h3>Holding özellikleri</h3>${hstats ? `<div class="kpis small">
+        <div class="kpi"><div class="kpi-label">Genel müdür</div><div class="kpi-value">${esc(num(hstats.managers))}</div></div><div class="kpi"><div class="kpi-label">Yan şirket</div><div class="kpi-value">${esc(num(hstats.subsidiaries))}</div></div>
+        <div class="kpi"><div class="kpi-label">Yıldız yönetici</div><div class="kpi-value">${esc(num(hstats.stars))}</div></div><div class="kpi"><div class="kpi-label">Vitrin eşyası</div><div class="kpi-value">${esc(num(hstats.showcase))}</div></div>
+        <div class="kpi"><div class="kpi-label">Bekleyen şantiye kararı</div><div class="kpi-value">${esc(num(hstats.open_decisions))}</div></div><div class="kpi"><div class="kpi-label">Rakiplerin kazandığı ihale</div><div class="kpi-value">${esc(num(hstats.rival_wins))}</div></div></div>` : ''}
+      <h3 style="margin-top:14px">Yan şirketler</h3><p class="info">Etki: maliyet/süre/satış/kira için oran (0,03 = %3), ihale için puan, otel için günlük TL. Yükseltme fiyatı = taban × hedef seviye.</p>
+      <div id="subTable">${editableTable(subT, 'id', SUB_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(r.effect_key)}</div>` }])}</div>
+      <h3 style="margin-top:14px">Yıldız yöneticiler</h3><div id="starTable">${editableTable(starT, 'id', STAR_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(r.rarity)} · ${esc(r.effect_key)}</div>` }])}</div>
+      <h3 style="margin-top:14px">Vitrin eşyaları</h3><div id="showTable">${editableTable(showT, 'id', SHOW_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span>` }])}</div>
+      <h3 style="margin-top:14px">Rakip holdingler</h3><p class="info">Güç arttıkça rakibin ihale puanı yükselir. Rakipler açık ihalelerin yaklaşık %75'ine teklif verir.</p>
+      <div id="rivalTable">${editableTable(rivalT, 'id', RIVAL_FIELDS, [{ label: 'No', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc(num(r.wins))} galibiyet</div>` }])}</div>
+    </section>
     <section class="card"><h3>Proje tipleri</h3>
       <p class="info">Maliyet = inşaat alanı × m² maliyeti × kalite × inşaat endeksi × malzeme etkisi. İnşaat alanı arsanın %40'ı × kat sayısıdır. Değişiklikler yeni projelere uygulanır.</p>
       <div id="ptTable">${editableTable(types, 'id', PT_FIELDS, [{ label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc((r.zonings || []).join(', '))}</div>` }])}</div></section>
@@ -1597,6 +1630,26 @@ async function renderEconomy(c) {
   mCard.bind();
   eCard.bind();
   bindRowSaves($('#ptTable'), types, 'id', PT_FIELDS, 'project_types');
+  bindRowSaves($('#subTable'), subT, 'id', SUB_FIELDS, 'subsidiary_types');
+  bindRowSaves($('#starTable'), starT, 'id', STAR_FIELDS, 'star_managers');
+  bindRowSaves($('#showTable'), showT, 'id', SHOW_FIELDS, 'showcase_types', false);
+  bindRowSaves($('#rivalTable'), rivalT, 'id', RIVAL_FIELDS, 'rivals', false);
+  const lf = $('#liveForm', c);
+  if (lf) lf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(lf).entries());
+    if (!LIVE_EFF.some(([k]) => fd[k] !== '')) { toast('En az bir etki gir', 'error'); return; }
+    const ok = await openModal({ title: 'Süreli etkinlik başlat', submitText: 'Başlat', body: `<p style="margin:0"><strong>${esc(fd.title)}</strong> · ${esc(fd.hours)} saat</p>${reasonField}`,
+      note: 'Etkinlik tüm oyuncular için hemen başlar; varsa aktif etkinlik biter.',
+      onSubmit: async (v) => { await rpc('admin_live_event', { p_action: 'start', p_params: fd, p_reason: v.reason }); return true; } });
+    if (ok) { toast('Etkinlik başladı', 'ok'); navigate('economy'); }
+  });
+  const ls = $('#liveStop', c);
+  if (ls) ls.addEventListener('click', async () => {
+    const ok = await openModal({ title: 'Süreli etkinliği bitir', submitText: 'Bitir', danger: true, body: reasonField,
+      onSubmit: async (v) => { await rpc('admin_live_event', { p_action: 'stop', p_params: {}, p_reason: v.reason }); return true; } });
+    if (ok) { toast('Etkinlik bitti', 'ok'); navigate('economy'); }
+  });
   bindRowSaves($('#prodTable'), prods, 'id', PRODUCT_FIELDS, 'store_products');
   bindRowSaves($('#machTable'), machines, 'id', MACHINE_FIELDS, 'machine_types');
   bindRowSaves($('#instTable'), insts, 'symbol', INST_FIELDS, 'instruments');
