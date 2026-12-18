@@ -2273,6 +2273,7 @@ async function viewLand(v) {
   ]);
   if (G.tab !== 'land' || G.landTab !== 'market') return;
   G.marketPlots = market;
+  G.plotLoaded = {};
   landMarket();
 }
 /* Harita dosyası yalnızca arsa pazarı açılınca yüklenir */
@@ -2365,10 +2366,28 @@ function mapLabels(svg) {
 /* m² fiyat kademeleri (ilçe taban fiyatı) */
 const PM2_TIERS = [[15000, 'Lüks', '#8a7347', '15 bin +'], [8000, 'Premium', '#4f6f99', '8–15 bin'], [4000, 'Orta segment', '#3f7f6a', '4–8 bin'], [0, 'Ekonomik', '#6b7a82', '< 4 bin']];
 const pm2Tier = (v) => PM2_TIERS.find((t) => Number(v) >= t[0]) || PM2_TIERS[3];
+/* Pazar ilk açılışta en ucuz ilanları getirir; seçilen il ve ilçenin tüm ilanları ayrıca yüklenir */
+function mergeMarket(rows) {
+  const have = new Set(G.marketPlots.map((p) => p.id));
+  for (const r of rows || []) if (!have.has(r.id)) { G.marketPlots.push(r); have.add(r.id); }
+}
+async function loadPlotsWhere(key, build) {
+  G.plotLoaded = G.plotLoaded || {};
+  if (G.plotLoaded[key]) return false;
+  G.plotLoaded[key] = true;
+  try { mergeMarket(await q(build(sb.from('plots').select('*').is('owner_id', null).eq('listed_for_sale', true)).limit(1000))); return true; } catch (_) { G.plotLoaded[key] = false; return false; }
+}
 function drawMap(byCity, mine) {
   const m = window.TR_MAP, f = G.landFilter;
   const box = $('#landView');
   const sel = f.plate ? String(f.plate) : '';
+  if (sel) {
+    const cc0 = G.cities.find((x) => x.plate === Number(sel));
+    const ids = cc0 ? G.districts.filter((d) => d.city_id === cc0.id).map((d) => d.id) : [];
+    if (ids.length && !(G.plotLoaded || {})['c' + sel]) {
+      loadPlotsWhere('c' + sel, (qq) => qq.in('district_id', ids)).then((ok) => { if (ok && G.tab === 'land' && G.landTab === 'market' && String(G.landFilter.plate) === sel) landMarket(); });
+    }
+  }
   if (sel && f.portfolio) return plotPortfolio(Number(f.portfolio));
   const match = (pl) => (!f.zoning || pl.zoning === f.zoning) && (!f.maxPrice || plotValue(pl) <= f.maxPrice);
   const byDist = {};
@@ -2510,6 +2529,10 @@ function plotArt(pl, fx, status) {
 }
 function plotPortfolio(did) {
   const f = G.landFilter, box = $('#landBody') || $('#landView'), d = districtOf(did), c = cityOf(d.city_id), tier = pm2Tier(d.base_price_m2);
+  const distLoading = !(G.plotLoaded || {})['d' + did];
+  if (distLoading) {
+    loadPlotsWhere('d' + did, (qq) => qq.eq('district_id', did)).then((ok) => { if (ok && G.landFilter.portfolio && Number(G.landFilter.portfolio) === did) plotPortfolio(did); });
+  }
   const market = G.marketPlots.filter((pl) => pl.district_id === did).sort((a, b) => a.area_m2 - b.area_m2);
   const mine = G.plots.filter((pl) => pl.district_id === did);
   const projOn = (pl) => G.projects.find((p) => p.plot_id === pl.id && p.status !== 'satildi');
@@ -2541,7 +2564,7 @@ function plotPortfolio(did) {
       <span class="chip acc">${esc(market.length)} satılık · ${esc(mine.length)} senin</span><span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>
       <span class="dim small" style="margin-left:auto">Ada, parsel ve konum bilgileri oyun içi temsili değerlerdir.</span></div>
     ${open ? '' : regionLockHtml(c)}
-    ${cards.length ? `<div class="pfstrip">${cards.map(card).join('')}</div>` : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>'}`;
+    ${cards.length ? `<div class="pfstrip">${cards.map(card).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
   $('#pfBack', box).addEventListener('click', () => { f.portfolio = null; landMarket(); });
   bindBuy(box);
   bindUnlock(box, () => plotPortfolio(did));
