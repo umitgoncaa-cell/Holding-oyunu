@@ -1176,7 +1176,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.26.0'
+  version: '2.26.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4360,6 +4360,13 @@ async function loadHoldingData() {
   call('heartbeat').catch(() => {});
 }
 setInterval(() => { if (G.profile && !document.hidden) call('heartbeat').catch(() => {}); }, 120000);
+/* Genel müdür oyun açıkken de çalıştığı için veriler birkaç dakikada bir sessizce tazelenir */
+setInterval(async () => {
+  if (!G.profile || !G.gm || document.hidden || $('.sheet-back') || G.tab === 'land') return;
+  const before = G.gm.last_run_at;
+  try { await loadAll(); } catch (_) { return; }
+  if (G.gm && G.gm.last_run_at !== before && !$('.sheet-back') && ['home', 'projects', 'holding'].includes(G.tab)) render();
+}, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G.profile) call('heartbeat').catch(() => {}); });
 
 const BONUS_TXT = { cost: ['İnşaat maliyeti', '-'], speed: ['İnşaat süresi', '-'], sale: ['Satış geliri', '+'], rent: ['Kira geliri', '+'], tender: ['İhale puanı', '+'], daily: ['İşletme geliri', '+'], renewal: ['Malik ikna şansı', '+'] };
@@ -4407,7 +4414,7 @@ function homeExtras(v) {
   if (G.gm) {
     const last = (G.gm.report || [])[0];
     parts.push(`<div class="gm-mini tap" data-gotab="holding"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc(G.gm.name)}</div>
-      <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Sen oyunda yokken işleri yürütüyor.'}</div></div><span class="dim">›</span></div>`);
+      <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Holdingi senin yerine yönetiyor.'}</div></div><span class="dim">›</span></div>`);
   }
   const html = parts.filter(Boolean).join('');
   if (html) v.insertAdjacentHTML('afterbegin', `<div class="hx-wrap">${html}</div>`);
@@ -4482,10 +4489,10 @@ function viewHolding(v) {
     const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
     return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
         <div class="gm-skill"><i style="width:${esc(gm.skill)}%"></i></div><div class="muted small">Yetenek ${esc(gm.skill)} · maaş ${esc(money(gm.salary_monthly))}/ay · son çalışma ${gm.last_run_at ? esc(dt(gm.last_run_at)) : 'henüz yok'}</div></div></div>
-      <p class="muted small" style="margin:6px 0">Sen oyundan çıktıktan 10 dakika sonra devreye girer ve yaklaşık 20 dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.</p>
+      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? 'Sen oyunda olsan da olmasan da' : 'Sen oyundan çıktıktan 10 dakika sonra'} yaklaşık 20 dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.</p>
       <form id="gmForm" class="gm-form">
         <label>Kasada her zaman kalsın (₺)<input type="number" name="reserve" min="0" step="500000" value="${esc(s.reserve ?? 2000000)}" inputmode="numeric"></label>
-        <div class="gm-grid">${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
+        <div class="gm-grid">${tg('always', 'Ben oyundayken de çalışsın', true)}${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
           ${tg('buy_land', 'Uygun arsa satın al', false)}${tg('upgrade', 'Para yetince holdingi yükselt', false)}</div>
         <div class="gm-grid2"><label>Proje amacı<select name="mode"><option value="auto" ${s.mode === 'auto' || !s.mode ? 'selected' : ''}>En kârlısını seç</option><option value="satis" ${s.mode === 'satis' ? 'selected' : ''}>Hep sat</option><option value="kira" ${s.mode === 'kira' ? 'selected' : ''}>Hep kiraya ver</option></select></label>
           <label>Kalite<select name="quality">${['ekonomik', 'standart', 'luks'].map((qq) => `<option value="${qq}" ${s.quality === qq ? 'selected' : ''}>${esc(QUALITY[qq] || qq)}</option>`).join('')}</select></label>
@@ -4493,7 +4500,7 @@ function viewHolding(v) {
         <div class="row" style="gap:8px"><button type="submit" class="btn primary sm">Ayarları kaydet</button><span class="grow"></span><button type="button" class="btn sm danger-ghost" id="gmFire">İşten çıkar</button></div>
       </form>
       <div class="gm-rep"><div class="eyebrow">SON RAPOR</div>${(gm.report || []).slice(0, 8).map((r) => `<div class="gm-rl"><span>${esc(dt(r.at))}</span>${esc(r.text)}</div>`).join('') || '<div class="muted small">Henüz rapor yok. Oyundan çıkınca çalışmaya başlar.</div>'}</div>`;
-  })() : `<p class="muted small" style="margin:0 0 8px">Sen oyunda yokken holdingi yönetir: kira toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir ve istersen arsa alıp holdingi büyütür. Maaşı oyun parasıyla ödenir.</p>
+  })() : `<p class="muted small" style="margin:0 0 8px">Oyunda olsan da olmasan da holdingi yönetir: kira toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir ve istersen arsa alıp holdingi büyütür. Maaşı oyun parasıyla ödenir.</p>
     <div class="gm-kinds">${GM_KINDS.map((k) => `<div class="gm-kind"><b>${esc(k.name)}</b><div class="gm-skill"><i style="width:${k.skill}%"></i></div><span class="muted small">${esc(k.note)}</span>
       <div class="small">Maaş <b>${esc(money(k.salary))}</b>/ay · işe girişte 1 aylık</div>
       ${tier >= k.tier ? `<button type="button" class="btn sm primary" data-gmhire="${k.id}">İşe al</button>` : `<span class="chip">Holding Sv.${k.tier} gerekli</span>`}</div>`).join('')}</div>`;
@@ -4542,7 +4549,7 @@ function viewHolding(v) {
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30) };
-      for (const k of ['build', 'repair', 'decisions', 'buy_land', 'upgrade']) st[k] = f[k].checked;
+      for (const k of ['always', 'build', 'repair', 'decisions', 'buy_land', 'upgrade']) st[k] = f[k].checked;
       act('set_manager_settings', { p_settings: st }, 'Ayarlar kaydedildi');
     });
     $('#gmFire', v).addEventListener('click', () => sheet({ title: 'Genel müdürü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(gm.name)} işten çıkarılacak. Ödenen maaş iade edilmez.</p>`,
