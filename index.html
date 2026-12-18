@@ -822,6 +822,52 @@ input,select,textarea{font-size:16px!important}
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){.rotate{display:flex}body{overflow:hidden}}
 body.rot-ok .rotate{display:none!important}
 
+/* Holding ekranı ve yeni özellikler */
+.sidenav{scrollbar-width:none}.sidenav::-webkit-scrollbar{display:none}
+.hold{display:flex;flex-direction:column;gap:12px}.hold>.card{margin:0}.hold h3{margin:0 0 6px}
+.h-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.h-head h3{margin:0}
+.hb-row{display:flex;flex-wrap:wrap;gap:6px}.hb-chip{display:inline-flex;flex-direction:column;background:#0f1f25;border:1px solid var(--line2);border-radius:12px;padding:6px 10px;font-size:11px;color:var(--muted)}
+.hb-chip b{font-size:15px;color:var(--green);font-weight:600}
+.live-card{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#3a2a12,#1d2e35);border:1.5px solid #c49a3c;border-radius:18px;padding:12px 14px}
+.live-card .li-ico{font-size:30px;line-height:1}.li-t{display:block;font-size:18px;margin:2px 0}.live-card .hb-row{margin-top:6px}
+.eyebrow{font-size:10.5px;letter-spacing:.12em;color:var(--acc);font-weight:600;text-transform:uppercase}
+.hx-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.dec-card{background:linear-gradient(160deg,#2c2316,#16252b);border:1.5px solid #d08a3c;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dec-h{display:flex;gap:10px;align-items:center}.dec-h b{font-size:16px}.dec-ico{font-size:22px}
+.dec-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dec-opt{display:flex;flex-direction:column;gap:2px;text-align:left;background:#0f1f25;border:1px solid var(--line2);border-radius:14px;padding:9px 11px;color:var(--text);cursor:pointer}
+.dec-opt b{font-size:14px}.dec-opt span{font-size:12px;color:var(--muted)}.dec-opt em{font-size:10.5px;color:var(--acc);font-style:normal}
+.dec-opt:hover{border-color:var(--acc)}.dec-opt:disabled{opacity:.5}
+.gm-mini{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px 12px;cursor:pointer}
+.gm-av{font-size:24px;width:42px;height:42px;border-radius:12px;background:#203742;display:flex;align-items:center;justify-content:center;flex:none}.gm-av.lg{width:56px;height:56px;font-size:30px}
+.gm-top{display:flex;gap:12px;align-items:center}.gm-name{font-size:18px}
+.gm-skill{height:6px;border-radius:9px;background:#0b161b;overflow:hidden;margin:4px 0;max-width:220px}.gm-skill i{display:block;height:100%;background:linear-gradient(90deg,#f6d58a,#e6a63c)}
+.gm-form{display:flex;flex-direction:column;gap:8px;margin-top:6px}.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.gm-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.gm-tg{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;text-align:left;background:#0f1f25;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.gm-rep{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.gm-rl{font-size:12.5px;padding:3px 0}.gm-rl span{color:var(--muted);margin-right:8px}
+.gm-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.gm-kind{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.sub-grid,.show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.sub-card,.show-card{background:#0f1f25;border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sub-card.own,.show-card.own{border-color:#3f8f6e}.sub-h{display:flex;gap:10px;align-items:center}.sub-ico,.show-ico{font-size:26px}
+.sub-lv{display:flex;gap:3px;margin-top:3px}.sub-lv i{width:16px;height:5px;border-radius:3px;background:#24363d}.sub-lv i.on{background:var(--acc)}
+.star-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.star-card{background:#0f1f25;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.star-card.lock{opacity:.45}.star-card.act{box-shadow:0 0 0 1.5px var(--acc)}.star-ico{font-size:28px}
+.star-rar{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:#24363d}
+.r-epik .star-rar{background:#5b3d8f}.r-efsane .star-rar{background:#9a6a12}.r-efsane{border-color:#9a6a12}
+.pd-btns{display:flex;gap:8px;flex-wrap:wrap}.pd-note{font-size:12.5px;color:var(--acc)}
+.btn.danger-ghost{background:transparent;border:1px solid #b84a4a;color:#ff9b8f}
+.rv-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.rv-logo{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0f1c22;flex:none}
+.rn-box{display:flex;flex-direction:column;gap:4px;background:#0f1f25;border:1px solid var(--line2);border-radius:14px;padding:10px}
+.rn-dots{display:flex;flex-wrap:wrap;gap:4px}.rn-dots i{width:24px;height:24px;border-radius:50%;background:#24363d;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.rn-dots i.ok{background:#2a9468}
+.gm-tg input{width:18px;height:18px;flex:none;margin:0}
+@media (orientation:landscape) and (max-height:500px){.sidenav button{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}.sidenav .ni{width:20px!important;height:20px!important}}
+@media (max-width:560px){.dec-opts{grid-template-columns:1fr}}
+
 /* Proje detayı: şantiye ekranı */
 .tb-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:landscape){.tb-left{flex:1 1 130px;min-width:130px}}
@@ -958,7 +1004,7 @@ html.force-land .topbar{padding-top:6px!important}
 
 <!-- Oyun -->
 <div id="app" class="app hidden">
-  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button></aside>
+  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button></aside>
   <div class="main">
     <header class="topbar">
       <div class="tb-left"><div class="tb-co" id="tbCo">ŞİRKET</div><h1 class="tb-title" id="tbTitle">Ana ekran</h1></div>
@@ -985,7 +1031,7 @@ html.force-land .topbar{padding-top:6px!important}
   <p>Holding Simülasyonu yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
   <button type="button" class="btn primary" id="rotateGo">Tam ekran ve yatay</button>
   <button type="button" class="btn sm ghost" id="rotateSkip">Yine de dikey devam et</button></div>
-<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg>İhaleler</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button></div></nav>
+<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg>İhaleler</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button></div></nav>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="f-home" viewBox="0 0 24 24"><path d="M12 2.6 1.8 11.2a1 1 0 0 0 1.3 1.5l.9-.8V20a1.5 1.5 0 0 0 1.5 1.5h4V15.5h5V21.5h4A1.5 1.5 0 0 0 20 20v-8.1l.9.8a1 1 0 0 0 1.3-1.5L18 7.6V4a.6.6 0 0 0-.6-.6h-1.8a.6.6 0 0 0-.6.6v1.1z" fill="currentColor"/></symbol>
@@ -995,7 +1041,7 @@ html.force-land .topbar{padding-top:6px!important}
 <symbol id="f-team" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M1.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><circle cx="17" cy="8" r="3.2" opacity=".75"/><path d="M17.8 13.2c2.8.4 4.7 2.6 4.7 5.6a1 1 0 0 1-1 1h-3.6a8.6 8.6 0 0 0-2.6-6.1z" opacity=".75"/></g></symbol>
 <symbol id="f-chart" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="14" width="4" height="8" rx="1"/><rect x="9.5" y="10" width="4" height="12" rx="1"/><rect x="16" y="12.5" width="4" height="9.5" rx="1"/><path d="M2.4 11.2 8.6 6.6l4 2.7 5.6-5.1-1.8-.1a1 1 0 0 1 .1-2l4.4.3a1 1 0 0 1 .9 1l.3 4.4a1 1 0 0 1-2 .1l-.1-1.8-6.6 6-4-2.7-5.4 4a1 1 0 1 1-1.6-2.2z"/></g></symbol>
 <symbol id="f-guild" viewBox="0 0 24 24"><g fill="currentColor"><path d="M1 8.2 5.6 4l4.4 3.1h1.6l-4.6 4.5a1.6 1.6 0 0 0 2.2 2.3l3.3-3 5.7 5.4a1.4 1.4 0 0 1-2 2l-.6-.6.2.2a1.4 1.4 0 0 1-2 2l-.6-.6a1.4 1.4 0 0 1-2 1.9l-.8-.8a1.4 1.4 0 0 1-2 1.6L1.3 14.9z"/><path d="M23 8.2 18.4 4l-4.6 1.8-5.1 5a.8.8 0 0 0 1.1 1.2l3-2.8a1 1 0 0 1 1.4 0l6.6 6.3 2.2-2z"/></g></symbol>
-<symbol id="f-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12v2h3.2a.8.8 0 0 1 .8.8v1.8c0 2.6-2 4.6-4.6 4.9a6.1 6.1 0 0 1-4.2 3.6V18h3.3a1 1 0 0 1 1 1v2.5H6.5V19a1 1 0 0 1 1-1h3.3v-2.4a6.1 6.1 0 0 1-4.2-3.6C4 11.7 2 9.7 2 7.1V5.3a.8.8 0 0 1 .8-.8H6zm0 3.8H3.8v.8c0 1.6 1 2.8 2.5 3.1A8.3 8.3 0 0 1 6 8.1zm12 0v1.8c0 .6-.1 1.3-.3 1.9 1.5-.3 2.5-1.5 2.5-3.1v-.6z"/></symbol>
+<symbol id="f-holding" viewBox="0 0 24 24"><path fill="currentColor" d="M4 21V9l5-3v15H4zm6 0V3h8a2 2 0 0 1 2 2v16h-4v-4h-2v4h-4zm3-14v2h2V7h-2zm0 4v2h2v-2h-2zm-7 0v2h2v-2H6zm0 4v2h2v-2H6zm7 0v2h2v-2h-2z"/></symbol><symbol id="f-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12v2h3.2a.8.8 0 0 1 .8.8v1.8c0 2.6-2 4.6-4.6 4.9a6.1 6.1 0 0 1-4.2 3.6V18h3.3a1 1 0 0 1 1 1v2.5H6.5V19a1 1 0 0 1 1-1h3.3v-2.4a6.1 6.1 0 0 1-4.2-3.6C4 11.7 2 9.7 2 7.1V5.3a.8.8 0 0 1 .8-.8H6zm0 3.8H3.8v.8c0 1.6 1 2.8 2.5 3.1A8.3 8.3 0 0 1 6 8.1zm12 0v1.8c0 .6-.1 1.3-.3 1.9 1.5-.3 2.5-1.5 2.5-3.1v-.6z"/></symbol>
 <symbol id="n-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
 <symbol id="n-map" viewBox="0 0 24 24"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z" fill="currentColor" opacity=".35"/><path d="M8.5 4v13.5M15.5 6.5V20M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="n-build" viewBox="0 0 24 24"><path d="M3 21V9l6-3v15M9 21V3h9v18M18 21v-8l3 1.5V21" fill="currentColor" opacity=".9"/><path d="M11.5 6h1.5M14.5 6H16M11.5 9.5h1.5M14.5 9.5H16M11.5 13h1.5M14.5 13H16M11.5 16.5h1.5M14.5 16.5H16" stroke="#1a272c" stroke-width="1.6"/><path d="M2 21h20" stroke="currentColor" stroke-width="2"/></symbol>
@@ -1130,7 +1176,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.25.1'
+  version: '2.26.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1363,7 +1409,7 @@ sb.auth.onAuthStateChange((event) => {
 
 /* ---------------- Sabitler ---------------- */
 const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
-const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', diger: '🏗️' };
+const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', fabrika: '🏭', diger: '🏗️' };
 const QUALITY = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
 const MODE = { satis: 'Satış', kira: 'Kiralama', hakedis: 'Hakediş' };
 const STAGE_ICON = ['⛏️', '🧱', '🏗️', '🎨', '🌳'];
@@ -1436,6 +1482,7 @@ async function loadAll() {
   Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
     moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id),
     ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather, regions: regions || [] });
+  await loadHoldingData();
 }
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
 const isDue = (p) => p.status === 'insaat' && new Date(p.finish_at) <= new Date();
@@ -1639,8 +1686,8 @@ function render(arg) {
   if (po) $('#tbTitle').textContent = projectName(po);
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
-  const fn = { home: viewHome, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, land: viewLand,
-    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild }[G.tab];
+  const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, land: viewLand,
+    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding }[G.tab];
   Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
 }
 async function refresh(arg) { await loadAll(); render(arg); }
@@ -1982,18 +2029,19 @@ function projectSheetOld(p) {
 
 /* ---------- Projeler ekranı ---------- */
 const TITLES = { home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
-  company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık' };
+  company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
   return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
 }
+const NAME_SUFFIX_FAB = ['Sanayi Tesisi', 'Lojistik Merkezi', 'Fabrikası', 'Depoları'];
 const NAME_SUFFIX = { apartman: ['Konutları', 'Apartmanı', 'Evleri', 'Park'], villa: ['Villaları', 'Bahçe Evleri', 'Koru Evleri'], site: ['Sitesi', 'Park Evleri', 'Rezidans', 'Panorama'],
   avm: ['AVM', 'Çarşı', 'Alışveriş Merkezi'], plaza: ['Plaza', 'Kule', 'İş Merkezi'], okul: ['Okulu'], hastane: ['Devlet Hastanesi'], yol: ['Çevre Yolu'], diger: ['Projesi'] };
 function projectName(p) {
   const pl = plotOf(p.plot_id), d = districtOf(pl.district_id);
-  const r = seeded(p.id), list = NAME_SUFFIX[p.type] || NAME_SUFFIX.diger;
+  const r = seeded(p.id), list = p.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[p.type] || NAME_SUFFIX.diger;
   const place = d.name && d.name !== 'Merkez' ? d.name : (cityOf(d.city_id).name || (p.tender_id ? 'Kamu' : ''));
   return (place ? place + ' ' : '') + list[Math.floor(r() * list.length)];
 }
@@ -2010,11 +2058,11 @@ function buildingArt(p, w, h) {
     out.push(`<rect x="${x.toFixed(1)}" y="${(ground - bh).toFixed(1)}" width="${(10 + r() * 14).toFixed(1)}" height="${bh.toFixed(1)}" fill="#8fb0c0" opacity=".55"/>`);
   }
   const fl = Math.max(1, Number(p.floors) || (p.type === 'hastane' ? 6 : p.type === 'okul' ? 3 : 2));
-  const pal = { apartman: ['#e8e2d6', '#cfc6b6'], site: ['#f0ece4', '#d6cdbd'], villa: ['#f3e3c8', '#d9c29c'], avm: ['#cfd8de', '#a9b7c0'], plaza: ['#a9cbe0', '#7fa9c4'],
+  const pal = { fabrika: ['#cfc9bc', '#a9a293'], apartman: ['#e8e2d6', '#cfc6b6'], site: ['#f0ece4', '#d6cdbd'], villa: ['#f3e3c8', '#d9c29c'], avm: ['#cfd8de', '#a9b7c0'], plaza: ['#a9cbe0', '#7fa9c4'],
     okul: ['#f1d2a8', '#d9b27c'], hastane: ['#f4f4f4', '#d5dde2'], yol: ['#7d8a91', '#5f6b72'], diger: ['#ddd', '#bbb'] }[p.type] || ['#ddd', '#bbb'];
   const blocks = p.type === 'site' ? 3 : p.type === 'apartman' ? (fl > 5 ? 2 : 1) : p.type === 'villa' ? 3 : 1;
   const floorH = Math.min(h > 150 ? 22 : 13, (ground - 26) / Math.max(fl, 2));
-  const bw = p.type === 'avm' || p.type === 'hastane' || p.type === 'okul' ? w * 0.62 : p.type === 'villa' ? w * 0.2 : p.type === 'plaza' ? w * 0.26 : Math.min(w * 0.3, w * 0.8 / blocks);
+  const bw = p.type === 'avm' || p.type === 'fabrika' || p.type === 'hastane' || p.type === 'okul' ? w * 0.62 : p.type === 'villa' ? w * 0.2 : p.type === 'plaza' ? w * 0.26 : Math.min(w * 0.3, w * 0.8 / blocks);
   const totalW = blocks * bw + (blocks - 1) * w * 0.05, x0 = (w - totalW) / 2;
   for (let b = 0; b < blocks; b++) {
     const bx = x0 + b * (bw + w * 0.05);
@@ -2110,7 +2158,7 @@ function projUnits(p) {
   const pl = plotOf(p.plot_id), fx = pl.id ? plotFacts(pl) : { emsal: 2 };
   const area = Number(pl.area_m2) || 1000, gross = area * fx.emsal, fl = Math.max(1, Number(p.floors) || (p.type === 'hastane' ? 6 : p.type === 'okul' ? 3 : 2));
   const blocks = p.type === 'site' ? 3 : p.type === 'apartman' ? (fl > 5 ? 2 : 1) : p.type === 'villa' ? 3 : 1;
-  const u = { apartman: ['DAİRE', gross / 110], site: ['DAİRE', gross / 105], villa: ['VİLLA', blocks], avm: ['MAĞAZA', gross / 180], plaza: ['OFİS', gross / 140],
+  const u = { fabrika: ['ÜRETİM ALANI', area], apartman: ['DAİRE', gross / 110], site: ['DAİRE', gross / 105], villa: ['VİLLA', blocks], avm: ['MAĞAZA', gross / 180], plaza: ['OFİS', gross / 140],
     okul: ['DERSLİK', Math.max(8, gross / 90)], hastane: ['YATAK', gross / 60], yol: ['ŞERİT', 4] }[p.type] || ['BİRİM', gross / 120];
   return { label: u[0], count: Math.max(1, Math.round(u[1])), blocks, floors: p.type === 'yol' ? '—' : fl };
 }
@@ -2156,7 +2204,7 @@ function viewProjectDetail(v, p) {
             <b>${st === 'build' ? `<span data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${esc(Math.floor(pc))}</span>` : '%100'}</b></div>
           ${inspectLine(p)}${st === 'build' ? wxLine(p) : ''}
           <div class="pd-units">${tile(un.label, esc(nf0.format(un.count)))}${tile('BLOK', esc(un.blocks))}${tile('KAT', esc(un.floors))}${tile('KALİTE', esc(QUALITY[p.quality_tier] || 'Standart'))}</div>
-          ${action}
+          ${action}${pdExtra(p, st)}
         </div>
       </div>
     </div>
@@ -2518,19 +2566,19 @@ async function viewTenders(v) {
   const myBid = (t) => bids.find((b) => b.tender_id === t.id && mine.has(b.company_id));
   const p = G.profile;
   v.innerHTML = head + invitesHtml() + `
-    <p class="muted small" style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p>
+    <p class="muted small" style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı. Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p>
     <div class="grid2"><div class="stat"><div class="k">Kademen</div><div class="v">${esc(TIER[(p.tier || 1) - 1])}</div></div><div class="stat"><div class="k">İtibarın</div><div class="v">⭐ ${esc(nf0.format(p.reputation || 0))}</div></div></div>
     ${open.length ? `<div class="list">${open.map((t) => {
       const mb = myBid(t), ok = (p.tier || 1) >= t.min_tier && (p.reputation || 0) >= t.min_reputation;
       return `<div class="item ${mb || !ok ? '' : 'tap'}" data-tender="${esc(t.id)}"><div class="ico">${PT_ICON[t.type] || '🏛️'}</div><div class="grow">
         <div class="t">${esc(t.title)}${t.min_partners > 0 ? ' <span class="chip acc">🤝 Konsorsiyum</span>' : ''}</div><div class="s">${esc(cityOf(t.city_id).name || '')} · keşif ${esc(money(t.estimated_cost))} · teminat ${esc(money(t.deposit))}</div>
-        <div class="s ${ok ? '' : 'red'}">${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}</div>
+        ${rivalLine(t)}<div class="s ${ok ? '' : 'red'}">${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}</div>
         <div class="s" data-left="${esc(t.closes_at)}">Kalan: ${esc(dur(new Date(t.closes_at) - Date.now()))}</div></div>
         ${mb ? `<span class="chip green">Teklifin: ${esc(money(mb.amount))}</span>` : ok ? '<span class="dim">›</span>' : '<span class="chip">Şart yok</span>'}</div>`;
     }).join('')}</div>` : '<div class="card empty">Şu an açık ihale yok. Yenileri birkaç dakikada bir açılır.</div>'}
     ${done.length ? `<div class="card"><h3>Sonuçlananlar</h3>${done.map((t) => {
       const mb = myBid(t), won = mb && t.winner_bid_id === mb.id;
-      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}</div></div>
+      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}${!t.winner_bid_id && t.rival_id && Number(t.rival_amount) > 0 ? ' · 🏆 ' + esc(rivalName(t.rival_id)) + ' kazandı' : ''}</div></div>
         ${mb ? `<span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span>` : ''}</div>`;
     }).join('')}</div>` : ''}`;
   $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
@@ -3431,7 +3479,7 @@ async function viewRank(v) {
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
     <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
       <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div></div>
-      <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>`;
+      <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
 /* ---------- Profil ---------- */
@@ -3567,30 +3615,36 @@ function repairSheet(p) {
 
 /* ---------- Kentsel dönüşüm ---------- */
 function renewalSheet(pl) {
-  const rep = Number(G.profile.reputation || 0);
-  const chance = (s) => Math.min(0.95, Math.max(0.05, ((s - 0.25) / 0.3) * 0.85 + Math.min(0.15, rep / 5000)));
+  const rep = Number(G.profile.reputation || 0), rb = bonusSum('renewal');
+  const owners = Number(pl.renewal_owners || 0), agreed = Number(pl.renewal_agreed || 0);
+  const left = owners ? owners - agreed : Math.max(3, Math.round(pl.area_m2 / 120));
+  const chance = (s, gift) => Math.min(0.95, Math.max(0.05, ((s - 0.25) / 0.3) * 0.7 + Math.min(0.15, rep / 5000) + rb + Math.min(0.2, gift / Math.max(1, left * pl.area_m2 * 300))));
   const demo = Math.round(pl.area_m2 * cfg('renewal.demolish_m2', 600) / 1000) * 1000;
+  const dots = owners ? Array.from({ length: owners }, (_, i) => `<i class="${i < agreed ? 'ok' : ''}">${i < agreed ? '✓' : '?'}</i>`).join('') : '';
   sheet({
-    title: '🏚️ Kentsel dönüşüm', submit: 'Teklif ver',
-    body: `<p style="margin:0">Bu arsada eski bir bina var. Kat malikleriyle anlaşırsan bina yıkılır ve kat iznin <b>${esc(Math.ceil(pl.max_floors * cfg('renewal.floor_bonus', 1.5)))} kata</b> çıkar.
+    title: '🏚️ Kentsel dönüşüm görüşmesi', submit: 'Maliklerle görüş',
+    body: `<p style="margin:0">Bu arsada eski bir bina var. Bütün kat malikleri ikna olursa bina yıkılır ve kat iznin <b>${esc(Math.ceil(pl.max_floors * cfg('renewal.floor_bonus', 1.5)))} kata</b> çıkar.
       Karşılığında yeni binanın bir payı maliklere verilir: satış ve kira gelirin bu pay kadar azalır.</p>
-      <label>Maliklere verilecek pay: <b id="rnS"></b><input type="range" name="share" min="25" max="60" step="5" value="40"></label>
-      <div class="kv"><span>Kabul olasılığı</span><span id="rnC"></span><span>Yıkım bedeli (kabulde)</span><span>${esc(full(demo))}</span><span>İtibar desteği</span><span>+%${esc(Math.round(Math.min(0.15, rep / 5000) * 100))}</span></div>
-      <p class="muted small" style="margin:0">Reddedilirsen 30 dakika sonra yeniden deneyebilirsin. İtibarın arttıkça malikler sana daha çok güvenir.</p>`,
+      <div class="rn-box">${owners ? `<div class="rn-dots">${dots}</div><b>${esc(agreed)} / ${esc(owners)} malik ikna oldu</b>` : '<b>Malik sayısı ilk görüşmede belli olur</b>'}<span class="muted small">İkna olan malik fikrini değiştirmez; kalanlarla yeniden görüşebilirsin.</span></div>
+      <label>Maliklere verilecek pay: <b id="rnS"></b><input type="range" name="share" min="25" max="60" step="5" value="${esc(Math.max(40, Math.round(Number(pl.renewal_share || 0) * 100)))}"></label>
+      <label>İkna primi (isteğe bağlı, ₺)<input type="number" name="gift" min="0" step="100000" value="0" inputmode="numeric"></label>
+      <div class="kv"><span>Her malikin kabul olasılığı</span><span id="rnC"></span><span>Yıkım bedeli (hepsi ikna olunca)</span><span>${esc(full(demo))}</span>
+        <span>İtibar ve bonus desteği</span><span>+%${esc(Math.round((Math.min(0.15, rep / 5000) + rb) * 100))}</span></div>
+      <p class="muted small" style="margin:0">Her görüşmeden sonra kalan maliklerle ${esc(cfg('renewal.retry_min', 15))} dakika sonra yeniden görüşebilirsin. Kentsel dönüşüm uzmanı yıldız yönetici ve Kentsel Dönüşüm Haftası şansı artırır.</p>`,
     onOpen: (form) => {
-      const upd = () => { const s = Number(form.share.value) / 100; $('#rnS', form).textContent = '%' + Math.round(s * 100); $('#rnC', form).textContent = '%' + Math.round(chance(s) * 100); };
-      form.share.addEventListener('input', upd);
+      const upd = () => { const s = Number(form.share.value) / 100; $('#rnS', form).textContent = '%' + Math.round(s * 100); $('#rnC', form).textContent = '%' + Math.round(chance(s, Number(form.gift.value || 0)) * 100); };
+      form.share.addEventListener('input', upd); form.gift.addEventListener('input', upd);
       upd();
     },
     onSubmit: async (vals) => {
-      const r = await call('negotiate_renewal', { p_plot: pl.id, p_share: Number(vals.share) / 100 });
+      const r = await call('negotiate_renewal', { p_plot: pl.id, p_share: Number(vals.share) / 100, p_gift: Number(vals.gift || 0) });
       await loadAll();
       return r;
     }
   }).then((r) => {
     if (!r) return;
-    if (r.ok) { toast(`Anlaşma sağlandı! Kat izni ${r.max_floors} kata çıktı.`, 'ok'); render(); }
-    else { toast('Kat malikleri teklifini reddetti. 30 dakika sonra yeniden dene.', 'err'); render(); }
+    if (r.ok) { toast(`Bütün malikler ikna oldu! Kat izni ${r.max_floors} kata çıktı.`, 'ok'); render(); }
+    else { toast(`${r.new} malik daha ikna oldu (${r.agreed}/${r.owners}). Kalanlarla ${cfg('renewal.retry_min', 15)} dakika sonra yeniden görüş.`, r.new ? 'ok' : 'err'); render(); }
   });
 }
 
@@ -4281,6 +4335,235 @@ setInterval(() => {
   GTIP.shownAt = now;
   showTip(GTIP.idx);
 }, 5000);
+
+/* =====================================================================
+   Holding: yan şirketler, yıldız yöneticiler, genel müdür, vitrin,
+   süreli etkinlikler, şantiye kararları, rakip holdingler, yıkım, ön satış
+   ===================================================================== */
+async function loadHoldingData() {
+  const uid = G.uid;
+  const opt = (b, d) => q(b).catch(() => d);
+  const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm] = await Promise.all([
+    G.subTypes || opt(sb.from('subsidiary_types').select('*').order('sort'), []),
+    opt(sb.from('player_subsidiaries').select('*').eq('player_id', uid), []),
+    G.starTypes || opt(sb.from('star_managers').select('*'), []),
+    opt(sb.from('player_stars').select('*').eq('player_id', uid), []),
+    opt(sb.from('live_events').select('*').gt('ends_at', new Date().toISOString()).order('starts_at'), []),
+    opt(sb.from('project_decisions').select('*').eq('player_id', uid).is('resolved_at', null).order('id'), []),
+    G.showTypes || opt(sb.from('showcase_types').select('*').order('sort'), []),
+    opt(sb.from('player_showcase').select('*').eq('player_id', uid), []),
+    opt(sb.from('rivals').select('*').order('net_worth', { ascending: false }), []),
+    opt(sb.from('general_managers').select('*').eq('player_id', uid).maybeSingle(), null)
+  ]);
+  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm,
+    live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
+  call('heartbeat').catch(() => {});
+}
+setInterval(() => { if (G.profile && !document.hidden) call('heartbeat').catch(() => {}); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G.profile) call('heartbeat').catch(() => {}); });
+
+const BONUS_TXT = { cost: ['İnşaat maliyeti', '-'], speed: ['İnşaat süresi', '-'], sale: ['Satış geliri', '+'], rent: ['Kira geliri', '+'], tender: ['İhale puanı', '+'], daily: ['İşletme geliri', '+'], renewal: ['Malik ikna şansı', '+'] };
+function bonusSum(k) {
+  let t = 0;
+  for (const s of G.mySubs || []) { const ty = (G.subTypes || []).find((x) => x.id === s.type_id); if (ty && ty.effect_key === k) t += Number(ty.per_level) * s.level; }
+  for (const s of G.myStars || []) { if (!s.active) continue; const m = (G.starTypes || []).find((x) => x.id === s.star_id); if (m && m.effect_key === k) t += Number(m.value); }
+  for (const e of G.live || []) if (e.effects && e.effects[k] != null) t += Number(e.effects[k]);
+  return t;
+}
+function bonusText(k, v) {
+  const [, sign] = BONUS_TXT[k] || ['', '+'];
+  if (k === 'tender') return sign + nf1.format(v) + ' puan';
+  if (k === 'daily') return sign + money(v) + '/gün';
+  return sign + '%' + nf1.format(v * 100);
+}
+function bonusChips() {
+  const ks = Object.keys(BONUS_TXT).filter((k) => bonusSum(k) > 0);
+  if (!ks.length) return '<span class="muted small">Henüz bonus yok. Yan şirket kur, yıldız yönetici görevlendir.</span>';
+  return ks.map((k) => `<span class="hb-chip"><b>${esc(bonusText(k, bonusSum(k)))}</b>${esc(BONUS_TXT[k][0])}</span>`).join('');
+}
+const rivalName = (id) => ((G.rivals || []).find((r) => r.id === id) || {}).name || 'Rakip firma';
+
+/* ---------- Süreli etkinlik kartı ---------- */
+function liveEventCard() {
+  const e = (G.live || [])[0];
+  if (!e) return '';
+  const eff = Object.entries(e.effects || {}).map(([k, v]) => `<span class="hb-chip"><b>${esc(bonusText(k, Number(v)))}</b>${esc((BONUS_TXT[k] || [k])[0])}</span>`).join('');
+  return `<div class="live-card"><div class="li-ico">${esc(e.icon || '🎉')}</div><div class="grow"><div class="eyebrow">SÜRELİ ETKİNLİK · <span data-kald="${esc(e.ends_at)}">${esc(dur(new Date(e.ends_at) - Date.now()))} kaldı</span></div>
+    <b class="li-t">${esc(e.title)}</b><div class="muted small">${esc(e.descr || '')}</div><div class="hb-row">${eff}</div></div></div>`;
+}
+
+/* ---------- Şantiye kararları ---------- */
+function decisionCard(d) {
+  const pj = G.projects.find((p) => p.id === d.project_id);
+  return `<div class="dec-card"><div class="dec-h"><span class="dec-ico">⚠️</span><div class="grow"><div class="eyebrow">ŞANTİYE KARARI${pj ? ' · ' + esc(projectName(pj)) : ''}</div><b>${esc(d.title)}</b></div>
+      <span class="small muted" data-kald="${esc(d.expires_at)}">${esc(dur(new Date(d.expires_at) - Date.now()))} kaldı</span></div>
+    <div class="muted small">${esc(d.body || '')}</div>
+    <div class="dec-opts">${(d.options || []).map((o, i) => `<button type="button" class="dec-opt ${i === d.default_choice ? 'def' : ''}" data-dec="${esc(d.id)}:${i}"><b>${esc(o.label)}</b><span>${esc(o.desc || '')}</span>${i === d.default_choice ? '<em>Süre dolunca bu seçilir</em>' : ''}</button>`).join('')}</div></div>`;
+}
+
+/* ---------- Ana ekran ekleri ---------- */
+function homeExtras(v) {
+  const parts = [liveEventCard(), ...(G.decisions || []).slice(0, 3).map(decisionCard)];
+  if (G.gm) {
+    const last = (G.gm.report || [])[0];
+    parts.push(`<div class="gm-mini tap" data-gotab="holding"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc(G.gm.name)}</div>
+      <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Sen oyunda yokken işleri yürütüyor.'}</div></div><span class="dim">›</span></div>`);
+  }
+  const html = parts.filter(Boolean).join('');
+  if (html) v.insertAdjacentHTML('afterbegin', `<div class="hx-wrap">${html}</div>`);
+}
+
+/* ---------- Proje detayı ekleri ---------- */
+function pdExtra(p, st) {
+  const out = [];
+  for (const d of (G.decisions || []).filter((x) => x.project_id === p.id)) out.push(decisionCard(d));
+  const btns = [];
+  if (st === 'build' && p.mode === 'satis') {
+    if (Number(p.presale_amount) > 0) out.push(`<div class="pd-note">🏷️ Maketten satış yapıldı · teslim sözü ${esc(dt(p.presale_promise))}. Gecikirse itibar düşer.</div>`);
+    else btns.push(`<button type="button" class="btn sm" data-presale="${esc(p.id)}">🏷️ Maketten sat</button>`);
+  }
+  if (st === 'rent' || st === 'dmg') btns.push(`<button type="button" class="btn sm danger-ghost" data-demolish="${esc(p.id)}">🧨 Binayı yık</button>`);
+  if (st === 'done') btns.push(`<button type="button" class="btn sm ghost" data-demolish="${esc(p.id)}">Listeden kaldır</button>`);
+  if (btns.length) out.push(`<div class="pd-btns">${btns.join('')}</div>`);
+  return out.join('');
+}
+function presaleSheet(p) {
+  const part = Math.round(Number(p.expected_revenue) * cfg('presale.share', 0.5));
+  const cash = Math.round(part * (1 - cfg('presale.discount', 0.12)) / 1000) * 1000;
+  sheet({
+    title: '🏷️ Maketten satış', submit: 'Ön satışa aç',
+    body: `<p style="margin:0">Bina bitmeden dairelerin yarısını maketten, indirimli satarsın. Para hemen kasana girer; teslimde kalan yarının geliri gelir.</p>
+      <div class="kv"><span>Ön satışa çıkan pay</span><span>%${esc(Math.round(cfg('presale.share', 0.5) * 100))} · ${esc(full(part))}</span>
+      <span>İndirim</span><span>%${esc(Math.round(cfg('presale.discount', 0.12) * 100))}</span><span>Şimdi kasana girecek</span><span class="green"><b>+${esc(full(cash))}</b></span>
+      <span>Teslim sözü</span><span>${esc(dt(new Date(new Date(p.finish_at).getTime() + 30 * 60000)))}</span></div>
+      <p class="muted small" style="margin:0">Söz verilen tarihten sonra teslim edersen (belediye mühürü, şantiye gecikmesi) itibarın düşer.</p>`,
+    onSubmit: async () => { const r = await call('presale_project', { p_project: p.id }); await loadAll(); return r; }
+  }).then((r) => { if (r) { toast('Ön satış yapıldı: +' + money(r.cash), 'ok'); render(); } });
+}
+function demolishSheet(p) {
+  const pl = plotOf(p.plot_id), owned = pl && pl.id && G.plots.some((x) => x.id === pl.id);
+  const fee = owned ? Math.round(pl.area_m2 * cfg('demolish.fee_m2', 400) * cfg('market.construction_index', 1) / 1000) * 1000 : 0;
+  sheet({
+    title: owned ? '🧨 Binayı yık' : 'Projeyi listeden kaldır', submit: owned ? 'Yık' : 'Kaldır', danger: true,
+    body: owned ? `<p style="margin:0"><b>${esc(projectName(p))}</b> yıkılacak. ${p.status === 'kirada' ? 'Kira geliri durur. ' : ''}Arsa <b>senin kalır</b> ve boşalır; üzerine yeni proje başlatabilirsin.</p>
+      <div class="kv"><span>Arsa</span><span>${esc(plotPlace(pl))} · ${esc(nf0.format(pl.area_m2))} m²</span><span>Yıkım bedeli</span><span class="red">−${esc(full(fee))}</span></div>
+      <p class="muted small" style="margin:0">Bu işlem geri alınamaz.</p>`
+      : `<p style="margin:0"><b>${esc(projectName(p))}</b> teslim edilmiş bir iş. Listenden kaldırılır; paranı ya da itibarını etkilemez.</p>`,
+    onSubmit: async () => { const r = await call('demolish_project', { p_project: p.id }); G.projOpen = null; await loadAll(); return r; }
+  }).then((r) => { if (r) { toast(r.plot_kept ? 'Bina yıkıldı. Arsa boş ve senin.' : 'Proje listeden kaldırıldı.', 'ok'); render(); } });
+}
+
+/* ---------- Rakipler ---------- */
+function rivalLine(t) {
+  if (!t.rival_id || !(Number(t.rival_amount) > 0)) return '';
+  const r = (G.rivals || []).find((x) => x.id === t.rival_id) || {};
+  return `<div class="s"><span class="rv-dot" style="background:${esc(r.color || '#999')}"></span>Rakip: <b>${esc(r.name || 'Rakip firma')}</b> kapalı zarf teklif verdi</div>`;
+}
+function rivalsCard() {
+  const rs = G.rivals || [];
+  if (!rs.length) return '';
+  return `<div class="card"><h3 style="margin:0 0 4px">Rakip holdingler</h3><p class="muted small" style="margin:0 0 8px">Bu firmalar kamu ihalelerinde seninle yarışır. Teklifin ve itibarın onları geçmeli.</p>
+    <div class="list">${rs.map((r, i) => `<div class="item"><div class="rank">${i + 1}</div><span class="rv-logo" style="background:${esc(r.color)}">${esc(r.name.slice(0, 1))}</span>
+      <div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.motto || '')} · ${esc(r.wins)} ihale kazandı</div></div><div style="font-weight:800">${esc(money(r.net_worth))}</div></div>`).join('')}</div></div>`;
+}
+
+/* ---------- Holding ekranı ---------- */
+const GM_KINDS = [
+  { id: 'yeni', name: 'Yeni mezun müdür', skill: 55, salary: 150000, tier: 1, note: 'Basit işleri yürütür; kararlarda varsayılanı seçer, ekonomik kalite kullanır.' },
+  { id: 'deneyimli', name: 'Deneyimli müdür', skill: 75, salary: 450000, tier: 2, note: 'Kârlı proje türünü seçer, şantiye kararlarını akıllıca verir.' },
+  { id: 'yildiz', name: 'Yıldız CEO', skill: 95, salary: 1200000, tier: 3, note: 'En iyi yatırımı bulur, neredeyse hiç hata yapmaz.' }];
+function viewHolding(v) {
+  const tier = myTier(), gm = G.gm;
+  const lvOf = (id) => ((G.mySubs || []).find((s) => s.type_id === id) || {}).level || 0;
+  const slots = Math.min(6, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
+  const ownedShow = new Set((G.myShow || []).map((x) => x.item_id));
+  const gmHtml = gm ? (() => {
+    const s = gm.settings || {};
+    const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
+    return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
+        <div class="gm-skill"><i style="width:${esc(gm.skill)}%"></i></div><div class="muted small">Yetenek ${esc(gm.skill)} · maaş ${esc(money(gm.salary_monthly))}/ay · son çalışma ${gm.last_run_at ? esc(dt(gm.last_run_at)) : 'henüz yok'}</div></div></div>
+      <p class="muted small" style="margin:6px 0">Sen oyundan çıktıktan 10 dakika sonra devreye girer ve yaklaşık 20 dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.</p>
+      <form id="gmForm" class="gm-form">
+        <label>Kasada her zaman kalsın (₺)<input type="number" name="reserve" min="0" step="500000" value="${esc(s.reserve ?? 2000000)}" inputmode="numeric"></label>
+        <div class="gm-grid">${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
+          ${tg('buy_land', 'Uygun arsa satın al', false)}${tg('upgrade', 'Para yetince holdingi yükselt', false)}</div>
+        <div class="gm-grid2"><label>Proje amacı<select name="mode"><option value="auto" ${s.mode === 'auto' || !s.mode ? 'selected' : ''}>En kârlısını seç</option><option value="satis" ${s.mode === 'satis' ? 'selected' : ''}>Hep sat</option><option value="kira" ${s.mode === 'kira' ? 'selected' : ''}>Hep kiraya ver</option></select></label>
+          <label>Kalite<select name="quality">${['ekonomik', 'standart', 'luks'].map((qq) => `<option value="${qq}" ${s.quality === qq ? 'selected' : ''}>${esc(QUALITY[qq] || qq)}</option>`).join('')}</select></label>
+          <label>Arsaya en fazla (boş paranın %)<input type="number" name="land_pct" min="5" max="80" value="${esc(s.land_pct ?? 30)}"></label></div>
+        <div class="row" style="gap:8px"><button type="submit" class="btn primary sm">Ayarları kaydet</button><span class="grow"></span><button type="button" class="btn sm danger-ghost" id="gmFire">İşten çıkar</button></div>
+      </form>
+      <div class="gm-rep"><div class="eyebrow">SON RAPOR</div>${(gm.report || []).slice(0, 8).map((r) => `<div class="gm-rl"><span>${esc(dt(r.at))}</span>${esc(r.text)}</div>`).join('') || '<div class="muted small">Henüz rapor yok. Oyundan çıkınca çalışmaya başlar.</div>'}</div>`;
+  })() : `<p class="muted small" style="margin:0 0 8px">Sen oyunda yokken holdingi yönetir: kira toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir ve istersen arsa alıp holdingi büyütür. Maaşı oyun parasıyla ödenir.</p>
+    <div class="gm-kinds">${GM_KINDS.map((k) => `<div class="gm-kind"><b>${esc(k.name)}</b><div class="gm-skill"><i style="width:${k.skill}%"></i></div><span class="muted small">${esc(k.note)}</span>
+      <div class="small">Maaş <b>${esc(money(k.salary))}</b>/ay · işe girişte 1 aylık</div>
+      ${tier >= k.tier ? `<button type="button" class="btn sm primary" data-gmhire="${k.id}">İşe al</button>` : `<span class="chip">Holding Sv.${k.tier} gerekli</span>`}</div>`).join('')}</div>`;
+  v.innerHTML = `${banners()}<div class="hold">
+    ${liveEventCard()}
+    <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
+    <div class="card"><h3>Genel müdür</h3>${gmHtml}</div>
+    <div class="card"><h3>Yan şirketler</h3><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir.</p>
+      <div class="sub-grid">${(G.subTypes || []).map((t) => {
+        const lv = lvOf(t.id), max = Number(t.max_level), next = Number(t.base_price) * (lv + 1), lock = tier < Number(t.min_tier);
+        return `<div class="sub-card ${lv ? 'own' : ''}"><div class="sub-h"><span class="sub-ico">${esc(t.icon)}</span><div class="grow"><b>${esc(t.name)}</b><div class="sub-lv">${Array.from({ length: max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div></div>
+          <div class="muted small">${esc(t.descr)}</div>${lv ? `<div class="small green">Şu an: ${esc(bonusText(t.effect_key, Number(t.per_level) * lv))}</div>` : ''}
+          ${lv >= max ? '<span class="chip green">En üst seviye</span>' : lock ? `<span class="chip">Holding Sv.${esc(t.min_tier)} gerekli</span>`
+            : `<button type="button" class="btn sm ${G.profile.cash >= next ? 'primary' : ''}" data-sub="${esc(t.id)}">${lv ? 'Sv.' + (lv + 1) + '’e yükselt' : 'Kur'} · ${esc(money(next))}</button>`}</div>`;
+      }).join('')}</div></div>
+    <div class="card"><div class="h-head"><h3>Yıldız yöneticiler</h3><span class="chip">Görevde ${esc(activeN)} / ${esc(slots)}</span></div>
+      <p class="muted small" style="margin:0 0 8px">Proje teslimlerinde %${esc(Math.round(cfg('stars.drop_chance', 0.12) * 100))} ihtimalle bir yıldız yönetici ekibine katılır. Görev yeri holding seviyesiyle artar.</p>
+      <div class="star-grid">${(G.starTypes || []).map((m) => {
+        const own = (G.myStars || []).find((x) => x.star_id === m.id);
+        return own ? `<div class="star-card r-${esc(m.rarity)} ${own.active ? 'act' : ''}"><span class="star-ico">${esc(m.icon)}</span><b>${esc(m.name)}</b><span class="small">${esc(m.title)}</span>
+            <span class="star-rar">${esc(m.rarity)}</span><span class="small green">${esc(m.descr)}</span>
+            <button type="button" class="btn sm ${own.active ? '' : 'primary'}" data-star="${esc(m.id)}:${own.active ? 0 : 1}">${own.active ? 'Yedeğe al' : 'Görevlendir'}</button></div>`
+          : `<div class="star-card lock r-${esc(m.rarity)}"><span class="star-ico">❔</span><b>Keşfedilmedi</b><span class="star-rar">${esc(m.rarity)}</span></div>`;
+      }).join('')}</div></div>
+    <div class="card"><h3>Holding vitrini</h3><p class="muted small" style="margin:0 0 8px">Prestij eşyaları itibar kazandırır ve diğer oyunculara holdingini gösterir. Oyunun gücünü değiştirmez.</p>
+      <div class="show-grid">${(G.showTypes || []).map((t) => `<div class="show-card ${ownedShow.has(t.id) ? 'own' : ''}"><span class="show-ico">${esc(t.icon)}</span><b>${esc(t.name)}</b><span class="muted small">${esc(t.descr)}</span>
+        ${ownedShow.has(t.id) ? '<span class="chip green">Vitrininde</span>' : `<button type="button" class="btn sm" data-show="${esc(t.id)}">${esc(money(t.price))} · +${esc(t.reputation)} ⭐</button>`}</div>`).join('')}</div></div>
+  </div>`;
+  $('#hTier', v).addEventListener('click', () => tierSheet());
+  const act = async (fn, params, okMsg) => { try { await call(fn, params); toast(okMsg, 'ok'); await refresh(); } catch (e) { toast(errText(e), 'err'); } };
+  $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi'); }));
+  $$('[data-star]', v).forEach((b) => b.addEventListener('click', () => { const [id, on] = b.dataset.star.split(':'); act('set_star_active', { p_star: id, p_on: on === '1' }, on === '1' ? 'Görevlendirildi' : 'Yedeğe alındı'); }));
+  $$('[data-show]', v).forEach((b) => b.addEventListener('click', () => {
+    const t = G.showTypes.find((x) => x.id === b.dataset.show);
+    sheet({ title: t.icon + ' ' + t.name, submit: 'Satın al', body: `<p style="margin:0">${esc(t.descr)}</p><div class="kv"><span>Fiyat</span><span>${esc(full(t.price))}</span><span>Kazanılacak itibar</span><span>+${esc(t.reputation)} ⭐</span></div>`,
+      onSubmit: async () => { await call('buy_showcase', { p_item: t.id }); await loadAll(); } }).then((r) => { if (r) { toast('Vitrinine eklendi', 'ok'); render(); } });
+  }));
+  $$('[data-gmhire]', v).forEach((b) => b.addEventListener('click', () => {
+    const k = GM_KINDS.find((x) => x.id === b.dataset.gmhire);
+    sheet({ title: '👔 ' + k.name, submit: 'İşe al', body: `<p style="margin:0">${esc(k.note)}</p><div class="kv"><span>Yetenek</span><span>${k.skill} / 100</span><span>Aylık maaş</span><span>${esc(full(k.salary))}</span><span>Şimdi ödenecek</span><span>${esc(full(k.salary))} (1 aylık)</span></div>
+      <p class="muted small" style="margin:0">Maaşı kira toplanırken diğer personelle birlikte ödenir. Para yetmezse müdür ayrılır.</p>`,
+      onSubmit: async () => { await call('hire_general_manager', { p_kind: k.id }); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür işe başladı', 'ok'); render(); } });
+  }));
+  const f = $('#gmForm', v);
+  if (f) {
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30) };
+      for (const k of ['build', 'repair', 'decisions', 'buy_land', 'upgrade']) st[k] = f[k].checked;
+      act('set_manager_settings', { p_settings: st }, 'Ayarlar kaydedildi');
+    });
+    $('#gmFire', v).addEventListener('click', () => sheet({ title: 'Genel müdürü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(gm.name)} işten çıkarılacak. Ödenen maaş iade edilmez.</p>`,
+      onSubmit: async () => { await call('fire_general_manager'); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür ayrıldı'); render(); } }));
+  }
+}
+
+/* ---------- Ortak tıklama dinleyicisi ---------- */
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-dec],[data-presale],[data-demolish],[data-gotab]');
+  if (!t || !G.profile) return;
+  if (t.dataset.gotab) { setTab(t.dataset.gotab); return; }
+  if (t.dataset.presale) { const p = G.projects.find((x) => x.id === t.dataset.presale); if (p) presaleSheet(p); return; }
+  if (t.dataset.demolish) { const p = G.projects.find((x) => x.id === t.dataset.demolish); if (p) demolishSheet(p); return; }
+  if (t.dataset.dec) {
+    const [id, i] = t.dataset.dec.split(':');
+    $$(`[data-dec^="${id}:"]`).forEach((b) => { b.disabled = true; });
+    try { const r = await call('resolve_decision', { p_id: Number(id), p_choice: Number(i) }); toast('Karar uygulandı: ' + (r.result || ''), 'ok'); await refresh(); }
+    catch (err) { toast(errText(err), 'err'); $$(`[data-dec^="${id}:"]`).forEach((b) => { b.disabled = false; }); }
+  }
+});
 
 }
 </script>
