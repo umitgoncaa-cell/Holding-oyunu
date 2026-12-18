@@ -1582,7 +1582,7 @@ function viewHome(v) {
       <div class="pstrip">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
     </div><div class="stack" style="gap:14px;min-width:0">
       ${todayHtml()}
-      <button type="button" class="mapcta" id="homeMap"><span><small>TÜRKİYE HARİTASI · ${esc(openCityCount())} ŞEHİR AÇIK</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button>
+      <button type="button" class="mapcta" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button>
     </div></div>
     <div class="dmore">
       ${eventHtml()}${dailyHtml()}${adHtml()}${firstSteps}${collectCard}
@@ -1595,7 +1595,7 @@ function viewHome(v) {
     </div>${cfg('market.crisis_level', 0) > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(cfg('market.crisis_level', 0))}/3</div>` : ''}</div></div>`;
   loadSpark();
   $$('[data-go]', v).forEach((el) => el.addEventListener('click', () => { if (el.dataset.go === 'daily') { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else setTab(el.dataset.go); }));
-  $('#homeMap', v).addEventListener('click', () => { G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map' }); setTab('land'); });
+  $('#homeMap', v).addEventListener('click', () => { const hc = homeCity(); G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: hc ? String(hc.plate) : null }); setTab('land'); });
   loadFlowToday();
   $$('[data-choice]', v).forEach((b) => b.addEventListener('click', () => chooseEvent(b)));
   const adb = $('#adCash');
@@ -2566,9 +2566,18 @@ async function loadPlotsWhere(key, build) {
   G.plotLoaded[key] = true;
   try { mergeMarket(await q(build(sb.from('plots').select('*').is('owner_id', null).eq('listed_for_sale', true)).limit(1000))); return true; } catch (_) { G.plotLoaded[key] = false; return false; }
 }
+/* Oyuncunun ana ili: en çok arsası olan açık il, yoksa ilk açtığı il */
+function homeCity() {
+  const open = (G.regions || []).filter((r) => r.unlocked);
+  if (!open.length) return null;
+  const r = open.slice().sort((a, b) => Number(b.my_plots || 0) - Number(a.my_plots || 0))[0];
+  const c = cityOf(r.city_id) || {};
+  return c.plate ? { plate: c.plate, name: c.name, city_id: r.city_id } : null;
+}
 function drawMap(byCity, mine) {
   const m = window.TR_MAP, f = G.landFilter;
   const box = $('#landView');
+  if (!f.plate && !f.showTR) { const hc = homeCity(); if (hc) f.plate = String(hc.plate); }
   const sel = f.plate ? String(f.plate) : '';
   if (sel) {
     const cc0 = G.cities.find((x) => x.plate === Number(sel));
@@ -2598,7 +2607,7 @@ function drawMap(byCity, mine) {
       <div class="lgrow"><span class="pin">${esc(ilce.reduce((s, x) => s + ((byDist[x.id] || {}).n || 0), 0))}</span><b>Satılık arsa · ${esc(ilce.filter((x) => byDist[x.id]).length)} ilçe</b></div>
       <div class="lgrow"><span class="pin mine">S</span><b>Senin arsaların · ${esc(ilce.reduce((s, x) => s + (myDist[x.id] || 0), 0))}</b></div>
       <div class="dim small" style="margin-top:10px">İlçeye dokun: arsa portföyü açılır.</div></aside>` : '';
-  box.innerHTML = `<div class="maptools">${sel ? `<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${G.cities.slice().sort((a, c) => a.name.localeCompare(c.name, 'tr')).map((c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>📍 ${esc(c.name)}</option>`).join('')}</select>` : `<button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>`}
+  box.innerHTML = `<div class="maptools">${sel ? `<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${(() => { const srt = G.cities.slice().sort((a, c) => a.name.localeCompare(c.name, 'tr')); const op = srt.filter((c) => regionOpen(c.id)), lk = srt.filter((c) => !regionOpen(c.id)); const o = (c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>${regionOpen(c.id) ? '📍' : '🔒'} ${esc(c.name)}</option>`; return `<optgroup label="Açık illerin">${op.map(o).join('')}</optgroup>${lk.length ? `<optgroup label="Kilitli iller">${lk.map(o).join('')}</optgroup>` : ''}`; })()}</select>` : `${homeCity() ? `<button type="button" class="btn sm primary" id="mapHome">📍 ${esc(homeCity().name)}</button>` : ''}<button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>`}
       <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İsimleri göster' : 'İsimleri gizle'}</button></div>
     <div class="${sel ? 'citymap' : ''}"><div class="mapwrap${f.zoom && !sel ? ' zoomed' : ''}${sel ? ' focus z' + (f.czoom || 1) : ''}">${sel ? '<div class="zoombtns"><button type="button" id="zIn">+</button><button type="button" id="zOut">−</button></div><div class="sea">KARADENİZ</div>' : ''}<svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
       ${Object.entries(m.paths).map(([pl, d]) => {
@@ -2625,10 +2634,12 @@ function drawMap(byCity, mine) {
     } catch (_) { /* görünmüyorsa tüm harita kalır */ }
   }
   $('#mapNames', box).addEventListener('click', () => { f.names = f.names === false; drawMap(byCity, mine); });
+  const mh = $('#mapHome', box);
+  if (mh) mh.addEventListener('click', () => { f.showTR = false; f.plate = String(homeCity().plate); f.czoom = 1; drawMap(byCity, mine); });
   const zb = $('#mapZoom', box);
   if (zb) zb.addEventListener('click', () => { f.zoom = !f.zoom; drawMap(byCity, mine); });
   const bk = $('#mapBack', box);
-  if (bk) bk.addEventListener('click', () => { f.plate = null; f.district = ''; f.czoom = 1; drawMap(byCity, mine); });
+  if (bk) bk.addEventListener('click', () => { f.plate = null; f.district = ''; f.czoom = 1; f.showTR = true; drawMap(byCity, mine); });
   const cs = $('#mapCity', box);
   if (cs) cs.addEventListener('change', () => { f.plate = cs.value; f.district = ''; f.czoom = 1; drawMap(byCity, mine); });
   const zi = $('#zIn', box), zo = $('#zOut', box);
