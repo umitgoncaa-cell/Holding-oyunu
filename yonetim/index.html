@@ -269,7 +269,8 @@ const ACTIONS = {
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
   'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme',
   'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
-  'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'product.grant': 'Ürün verme',
+  'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'v2.player.reset': 'Hesap sıfırlama', 'v2.land.set_price_mult': 'Arsa fiyat çarpanı', 'v2.land.set_per_district': 'İlçe başına arsa',
+  'v2.land.set_district_m2': 'İlçe m² fiyatı', 'v2.land.scale_city_m2': 'İl m² ölçekleme', 'v2.land.set_city_unlock': 'İl açma bedeli', 'v2.land.refill': 'Arsa arzı doldurma', 'v2.land.reprice': 'İlan yeniden fiyatlama', 'v2.land.regen_district': 'İlçe ilanlarını yenileme', 'product.grant': 'Ürün verme',
   'auction.cancel': 'Açık artırma iptali', 'loan.close': 'Kredi silme'
 };
 
@@ -380,7 +381,8 @@ async function reauth() {
 const V2_FNS = new Set(['admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
-  'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections']);
+  'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -587,6 +589,7 @@ const PAGES = [
   { id: 'economy', label: 'Ekonomi', icon: '₺', show: () => can('economy.settings'), render: renderEconomy },
   { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
   { id: 'world', label: 'Dünya ve Topluluk', icon: '◍', show: () => can('economy.settings') || can('content.events'), render: renderWorld },
+  { id: 'land', label: 'Arsa ve İller', icon: '▤', show: () => can('economy.settings'), render: renderLand },
   { id: 'finance', label: 'Finans ve İhaleler', icon: '⚖', show: () => can('dashboard.view'), render: renderFinance },
   { id: 'purchases', label: 'Satın Alma ve VIP', icon: '★', show: () => can('purchases.view'), render: renderPurchases },
   { id: 'reports', label: 'Şikâyetler', icon: '⚑', show: () => can('reports.view'), render: renderReports },
@@ -659,8 +662,64 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
     title, submitText: okText || 'Uygula', danger,
     body: (body || '') + reasonField,
     note: 'Her işlem gerekçesiyle birlikte silinemez denetim kaydına yazılır.',
-    onSubmit: async (v) => { await rpc(fn, Object.assign({}, typeof params === 'function' ? params(v) : params, { p_reason: v.reason })); return true; }
+    onSubmit: async (v) => {
+      if ('confirm' in v && fn === 'admin_reset_player' && v.confirm.trim() !== title.replace('Hesabı sıfırla: ', '')) throw new Error('Onay için oyuncunun adını aynen yaz');
+      await rpc(fn, Object.assign({}, typeof params === 'function' ? params(v) : params, { p_reason: v.reason })); return true;
+    }
   });
+}
+
+/* ---------- Arsa ve İller: ilçe arsa arzı, fiyatlar, il kilitleri ---------- */
+async function renderLand(c) {
+  const d = await rpc('admin_land_overview', {});
+  if (S.page !== 'land') return;
+  const cf = d.config || {}, t = d.totals || {};
+  const cities = d.cities || [], dists = d.districts || [];
+  const selCity = Number(S.landCity || (cities[0] || {}).id);
+  const city = cities.find((x) => x.id === selCity) || {};
+  const cd = dists.filter((x) => x.city_id === selCity);
+  const act = async (action, params, title, body, ok, danger) => {
+    if (await worldAction('admin_land_action', { p_action: action, p_params: params }, title, body, ok, danger)) { toast('Uygulandı', 'ok'); renderLand(c); }
+  };
+  c.innerHTML = `
+    <div class="page-head"><h2>Arsa ve İller</h2><button class="btn" id="lRefresh">Yenile</button></div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Satılık arsa</div><div class="kpi-value">${esc(num(t.listings))}</div></div>
+      <div class="kpi"><div class="kpi-label">Oyuncu arsası</div><div class="kpi-value">${esc(num(t.owned))}</div></div>
+      <div class="kpi"><div class="kpi-label">İlansız ilçe</div><div class="kpi-value">${esc(num(t.empty_districts))}</div></div>
+      <div class="kpi"><div class="kpi-label">Fiyat çarpanı</div><div class="kpi-value">×${esc(cf['land.price_mult'])}</div></div>
+      <div class="kpi"><div class="kpi-label">İlçe başına arsa</div><div class="kpi-value">${esc(cf['land.per_district'])}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Arsa arzı ve fiyat</h3>
+        <p class="muted small" style="margin-top:0">Her ilçe saatlik olarak hedef sayıya tamamlanır (küçük konuttan büyük AVM ve sanayiye kadar). Fiyat = alan × ilçe m² × imar çarpanı × fiyat çarpanı; büyük arsada m² biraz ucuzlar.</p>
+        <div class="form-actions" style="flex-wrap:wrap;gap:8px">
+          <button class="btn" id="lMult">Fiyat çarpanı</button><button class="btn" id="lPer">İlçe başına arsa</button>
+          <button class="btn" id="lRefill">Eksikleri şimdi doldur</button><button class="btn" id="lReprice">Tüm ilanları yeniden fiyatla</button></div></div>
+      <div class="card"><h3>İl seç</h3><select id="lCity">${cities.map((x) => `<option value="${esc(x.id)}" ${x.id === selCity ? 'selected' : ''}>${esc(String(x.plate).padStart(2, '0'))} ${esc(x.name)} · ${esc(num(x.listings))} ilan</option>`).join('')}</select>
+        <div class="muted small" style="margin:8px 0">${esc(city.districts)} ilçe · ortalama ${esc(num(city.avg_m2))} TL/m² · açma ${esc(tl(city.unlock_cost))} / ${esc(num(city.unlock_rep))} itibar · ${esc(num(city.unlocked_by))} oyuncu açtı</div>
+        <div class="form-actions" style="flex-wrap:wrap;gap:8px"><button class="btn" id="lUnlock">Açma bedeli ve itibarı</button><button class="btn" id="lScale">İl m² fiyatlarını ölçekle</button><button class="btn" id="lRepCity">Bu ilin ilanlarını yeniden fiyatla</button></div></div>
+    </div>
+    <div class="card"><h3>${esc(city.name || '')} ilçeleri</h3>${tbl([
+      { label: 'İlçe', key: 'name' }, { label: 'm² fiyatı', get: (r) => tl(r.m2), cls: 'num' }, { label: 'Gelişme', get: (r) => '×' + r.dev, cls: 'num' },
+      { label: 'Talep', get: (r) => '×' + r.demand, cls: 'num' }, { label: 'Satılık', key: 'listings', cls: 'num' },
+      { label: '', html: (r) => `<button class="btn sm" data-m2="${esc(r.id)}" data-n="${esc(r.name)}" data-v="${esc(r.m2)}">m² değiştir</button> <button class="btn sm" data-regen="${esc(r.id)}" data-n="${esc(r.name)}">İlanları yenile</button>` }], cd, { empty: 'İlçe yok' })}</div>
+    <div class="card"><h3>İller</h3>${tbl([
+      { label: 'Plaka', key: 'plate', cls: 'num' }, { label: 'İl', key: 'name' }, { label: 'İlçe', key: 'districts', cls: 'num' }, { label: 'Ort. m²', get: (r) => tl(r.avg_m2), cls: 'num' },
+      { label: 'Açma bedeli', get: (r) => tl(r.unlock_cost), cls: 'num' }, { label: 'İtibar', key: 'unlock_rep', cls: 'num' }, { label: 'Açan oyuncu', key: 'unlocked_by', cls: 'num' }, { label: 'Satılık', key: 'listings', cls: 'num' }], cities, { empty: '—' })}</div>`;
+  $('#lRefresh').addEventListener('click', () => renderLand(c));
+  $('#lCity').addEventListener('change', (e) => { S.landCity = Number(e.target.value); renderLand(c); });
+  $('#lMult').addEventListener('click', () => act('set_price_mult', (v) => ({ value: Number(v.val) }), 'Arsa fiyat çarpanı', `<label>Yeni çarpan (0,1–5)<input name="val" type="number" step="0.01" min="0.1" max="5" value="${esc(cf['land.price_mult'])}" required></label><p class="muted small">Yeni ilanlar bu çarpanla fiyatlanır. Mevcut ilanlar için ayrıca "yeniden fiyatla" kullan.</p>`));
+  $('#lPer').addEventListener('click', () => act('set_per_district', (v) => ({ value: Number(v.val) }), 'İlçe başına satılık arsa', `<label>Hedef (1–40)<input name="val" type="number" step="1" min="1" max="40" value="${esc(cf['land.per_district'])}" required></label><p class="muted small">Artırınca eksikler hemen eklenir; azaltınca fazlalar satıldıkça yerine yenisi gelmez.</p>`));
+  $('#lRefill').addEventListener('click', () => act('refill', {}, 'Eksik ilanları doldur'));
+  $('#lReprice').addEventListener('click', () => act('reprice', {}, 'Tüm satılık arsaları yeniden fiyatla', '<p class="muted small">Oyuncuların arsaları etkilenmez.</p>'));
+  $('#lRepCity').addEventListener('click', () => act('reprice', { city_id: selCity }, city.name + ' ilanlarını yeniden fiyatla'));
+  $('#lUnlock').addEventListener('click', () => act('set_city_unlock', (v) => ({ city_id: selCity, cost: Number(v.cost), rep: Number(v.rep) }), city.name + ': açma bedeli',
+    `<label>Bedel (TL, 0 = herkese açık)<input name="cost" type="number" min="0" step="1000" value="${esc(city.unlock_cost)}" required></label><label>Gereken itibar<input name="rep" type="number" min="0" step="1" value="${esc(city.unlock_rep)}" required></label>`));
+  $('#lScale').addEventListener('click', () => act('scale_city_m2', (v) => ({ city_id: selCity, factor: Number(v.f) }), city.name + ': tüm ilçe m² fiyatlarını ölçekle',
+    '<label>Çarpan (0,2–5)<input name="f" type="number" step="0.05" min="0.2" max="5" value="1" required></label><p class="muted small">Ardından ilanları yeniden fiyatlamayı unutma.</p>'));
+  $$('[data-m2]', c).forEach((m) => m.addEventListener('click', () => act('set_district_m2', (v) => ({ district_id: Number(m.dataset.m2), m2: Number(v.m2) }), m.dataset.n + ': m² fiyatı', `<label>m² fiyatı (TL)<input name="m2" type="number" min="300" max="500000" step="50" value="${esc(m.dataset.v)}" required></label>`)));
+  $$('[data-regen]', c).forEach((r) => r.addEventListener('click', () => act('regen_district', { district_id: Number(r.dataset.regen) }, r.dataset.n + ': satılık arsaları baştan üret', '<p class="muted small">Bu ilçedeki oyuncuya ait olmayan ilanlar silinir ve yeni dağılımla (küçük konuttan büyük AVM ve sanayiye) yeniden üretilir.</p>', 'Yenile', true)));
 }
 
 async function renderWorld(c) {
@@ -988,6 +1047,7 @@ async function renderPlayer(c, id) {
   if (can('player.notify')) acts.push('<button class="btn" data-act="notify">Bildirim gönder</button>');
   if (can('premium.set')) acts.push('<button class="btn" data-act="premium">Premium</button>');
   if (can('premium.set')) acts.push('<button class="btn" data-act="grant">Ürün ver</button>');
+  if (S.role === 'owner') acts.push('<button class="btn danger" data-act="reset">Hesabı sıfırla</button>');
   if (can('economy.adjust')) acts.push('<button class="btn" data-act="game">Oyun durumu</button>');
   const premiumActive = p.premium_until && new Date(p.premium_until) > new Date();
   c.innerHTML = `
@@ -1079,6 +1139,15 @@ async function playerAction(act, d) {
   const id = d.profile.id;
   const name = d.profile.username;
   let done = null;
+  if (act === 'reset') {
+    done = await worldAction('admin_reset_player', { p_player: id }, 'Hesabı sıfırla: ' + name,
+      `<p style="margin:0 0 8px">Oyuncunun şirketleri, projeleri, arsaları, personeli, kredileri, ilanları, açık illeri ve görevleri silinir. Kasa 10.000.000 TL, seviye 1, itibar 0 olur ve oyun günü baştan başlar; oyuna girince başlangıç ilini yeniden seçer.</p>
+       <p style="margin:0 0 8px">Korunanlar: kullanıcı adı, yetkiler, VIP, elmaslar, satın alımlar ve işlem geçmişi. İşlemden hemen önce tam yedek alınır.</p>
+       <p style="margin:0"><b>Onaylamak için oyuncunun adını yaz:</b></p><input name="confirm" required autocomplete="off" placeholder="${esc(name)}" style="margin-top:6px">`,
+      'Sıfırla', true);
+    if (done) { toast('Hesap sıfırlandı; öncesi yedeklendi', 'ok'); navigate('player', id); }
+    return;
+  }
   if (act === 'balance') {
     done = await openModal({
       title: 'Bakiye düzenle: ' + name, submitText: 'Uygula',
