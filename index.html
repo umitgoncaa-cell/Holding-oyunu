@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.29.2"></script>
+<script src="i18n.js?v=2.29.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1213,7 +1213,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.29.2'
+  version: '2.29.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1599,13 +1599,13 @@ function updateGauge() {
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
-/* ---------- Oyun takvimi ve hava (12 gerçek dakika = 1 oyun günü) ---------- */
-const DAY_MS = 12 * 60e3;
+/* ---------- Oyun takvimi ve hava (30 gerçek dakika = 1 oyun günü) ---------- */
+const DAY_MS = 30 * 60e3;
 const AYLAR = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] }[window.LANG] || ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function gameDay(p) {
   const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / DAY_MS));
   const y = Math.floor(d / 360) + 1;
-  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası = 0,5 gerçek saniye
+  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası = 1,25 gerçek saniye
   const time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   return { day: d + 1, time, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + (window.LANG === 'en' ? 'Year ' + y : window.LANG === 'de' ? 'Jahr ' + y : y + '. yıl') : '') };
 }
@@ -1616,7 +1616,7 @@ function updateClock() {
   el.classList.remove('hidden');
   const frac = (((Date.now() - new Date(G.profile.created_at).getTime()) % DAY_MS) + DAY_MS) % DAY_MS / DAY_MS;
   el.innerHTML = lic('takvim') + ' ' + T('Gün') + ' ' + esc(gd.day) + ' · ' + esc(gd.time) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
-  el.title = gd.date + ' · ' + gd.time + ' (12 gerçek dakika = 1 oyun günü)';
+  el.title = gd.date + ' · ' + gd.time + ' (30 gerçek dakika = 1 oyun günü)';
   const td = $('#tbDay');
   if (td && td.dataset.base) td.innerHTML = esc(td.dataset.base.replace('{t}', gd.time)) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
 }
@@ -4557,7 +4557,7 @@ function viewHolding(v) {
     const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
     return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
         <div class="gm-skill"><i style="width:${esc(gm.skill)}%"></i></div><span class="chip acc">${esc(gmModeText(s.mode))}</span><div class="muted small">Yetenek ${esc(gm.skill)} · maaş ${esc(money(gm.salary_monthly))}/ay · son çalışma ${gm.last_run_at ? esc(dt(gm.last_run_at)) : 'henüz yok'}</div></div></div>
-      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? 'Sen oyunda olsan da olmasan da' : 'Sen oyundan çıktıktan 10 dakika sonra'} yaklaşık 20 dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.</p>
+      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? `Sen oyunda olsan da olmasan da ${esc(s.interval || 20)} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.` : `Sen oyundan çıktıktan 10 dakika sonra ${esc(s.interval || 20)} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.`}</p>
       <form id="gmForm" class="gm-form">
         <label>Kasada her zaman kalsın (₺)<input type="number" name="reserve" min="0" step="500000" value="${esc(s.reserve ?? 2000000)}" inputmode="numeric"></label>
         <div class="gm-grid">${tg('always', 'Ben oyundayken de çalışsın', true)}${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
@@ -4565,6 +4565,7 @@ function viewHolding(v) {
         <div class="gm-mode"><div class="eyebrow">YENİ PROJELERİ</div><div class="opt-seg">${GM_MODES.map(([k, t, d]) => `<button type="button" data-gmmode="${k}" class="${(s.mode || 'auto') === k ? 'on' : ''}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
           <input type="hidden" name="mode" value="${esc(s.mode || 'auto')}"></div>
         <div class="gm-grid2">
+          <label>Çalışma aralığı<select name="interval">${[5, 10, 15, 20, 30, 60].map((m) => `<option value="${m}" ${Number(s.interval || 20) === m ? 'selected' : ''}>${m} dakikada bir</option>`).join('')}</select></label>
           <label>Kalite<select name="quality">${['ekonomik', 'standart', 'luks'].map((qq) => `<option value="${qq}" ${s.quality === qq ? 'selected' : ''}>${esc(QUALITY[qq] || qq)}</option>`).join('')}</select></label>
           <label>Arsaya en fazla (boş paranın %)<input type="number" name="land_pct" min="5" max="80" value="${esc(s.land_pct ?? 30)}"></label></div>
         <div class="row" style="gap:8px"><button type="submit" class="btn primary sm">Ayarları kaydet</button><span class="grow"></span><button type="button" class="btn sm danger-ghost" id="gmFire">İşten çıkar</button></div>
@@ -4623,7 +4624,7 @@ function viewHolding(v) {
     }));
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30) };
+      const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30), interval: Number(f.interval.value || 20) };
       for (const k of ['always', 'build', 'repair', 'decisions', 'buy_land', 'upgrade']) st[k] = f[k].checked;
       act('set_manager_settings', { p_settings: st }, 'Ayarlar kaydedildi');
     });
@@ -4651,6 +4652,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.29.3', d: '18 Aralık 2026', items: ['Oyun günü 30 gerçek dakika oldu', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika'] },
   { v: '2.29.2', d: '18 Aralık 2026', items: ['Genel müdürde Sat, Kiraya ver ya da En kârlısı seçimi'] },
   { v: '2.29.1', d: '18 Aralık 2026', items: ['Oyun sürümünü ve cihaz türünü yöneticiye bildirir'] },
   { v: '2.29.0', d: '18 Aralık 2026', items: ['Telefonlarda daha sıkı, kompakt arayüz', 'Seçeneklerde Arayüz boyutu: Küçük, Orta, Büyük', 'iPhone tam ekran yerleşimi iyileştirildi'] },
