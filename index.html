@@ -21,7 +21,13 @@
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/inter-500.woff) format("woff")}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}
+@font-face{font-family:Inter;font-style:normal;font-weight:700 749;font-display:swap;src:url(fonts/inter-700.woff) format("woff")}
+@font-face{font-family:Inter;font-style:normal;font-weight:750 950;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}
+.lic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lic.acc{color:var(--acc)}.lic.blue{color:#7cc4ff}.lic.warn{color:#ff9f43}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-feature-settings:"tnum" 0;overflow-x:clip}
 button{font:inherit;color:inherit}
 h1,h2,h3{margin:0;font-weight:750}
 h2{font-size:19px}h3{font-size:15.5px}
@@ -721,7 +727,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 <linearGradient id="gShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
 <symbol id="i-brick" viewBox="0 0 48 48"><g stroke="#7a2c10" stroke-width="1.2"><rect x="4" y="30" width="19" height="10" rx="2" fill="url(#gBrick)"/><rect x="25" y="30" width="19" height="10" rx="2" fill="url(#gBrick)"/><rect x="14" y="19" width="19" height="10" rx="2" fill="url(#gBrick)"/><rect x="9" y="8" width="19" height="10" rx="2" fill="url(#gBrick)"/><rect x="29" y="8" width="13" height="10" rx="2" fill="url(#gBrick)"/></g><g fill="url(#gShine)"><rect x="6" y="31" width="15" height="3" rx="1.5"/><rect x="27" y="31" width="15" height="3" rx="1.5"/><rect x="16" y="20" width="15" height="3" rx="1.5"/><rect x="11" y="9" width="15" height="3" rx="1.5"/></g></symbol>
-<symbol id="i-cement" viewBox="0 0 48 48"><path d="M12 8h24l4 32a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="url(#gBag)" stroke="#5b6270" stroke-width="1.2"/><path d="M12 8c2 3 22 3 24 0" fill="none" stroke="#5b6270" stroke-width="1.2"/><rect x="11" y="21" width="26" height="11" rx="2" fill="url(#gGold)"/><text x="24" y="30" text-anchor="middle" font-size="9" font-weight="900" fill="#3a2200" font-family="Arial">50kg</text><path d="M14 11h20l.6 5H13.4z" fill="url(#gShine)"/></symbol>
+<symbol id="ln-cimento" viewBox="0 0 24 24"><path d="M6 4h12l1 3-1 13H6L5 7z"/><path d="M5 7h14"/><path d="M9 11h6M9 14h6"/></symbol><symbol id="ln-demir" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="9.5" cy="14" r="2"/><circle cx="14.5" cy="14" r="2"/><path d="M3 19h18"/><path d="M4 5l16 0"/></symbol><symbol id="ln-tugla" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/></symbol><symbol id="ln-cam" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/><path d="M7 6.5l2.5-2M14.5 9l3-3"/></symbol><symbol id="ln-beton" viewBox="0 0 24 24"><ellipse cx="8.5" cy="10.5" rx="6" ry="3.8" transform="rotate(-15 8.5 10.5)"/><path d="M5 10l3-2M8 12l4-3"/><path d="M15 16v-5h3l3 3v2"/><path d="M2 16h19"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></symbol><symbol id="ln-boya" viewBox="0 0 24 24"><path d="M5 8h11v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 8l1-3h9l1 3"/><path d="M16 11h2a2 2 0 0 0 2-2V6"/></symbol><symbol id="ln-tesisat" viewBox="0 0 24 24"><path d="M4 8h7v4h6v8"/><path d="M4 5v6M14 20h6"/><circle cx="11" cy="8" r="1.5"/></symbol><symbol id="ln-peyzaj" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15c-4 0-6-2.5-6-5.5S9 4 12 3c3 1 6 3.5 6 6.5S16 15 12 15z"/><path d="M4 21h16"/></symbol><symbol id="ln-kamyonet" viewBox="0 0 24 24"><path d="M2 16V9h11v7"/><path d="M13 11h4l3 3v2h-7"/><circle cx="6" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M8 16h6.5"/></symbol><symbol id="ln-kamyon" viewBox="0 0 24 24"><path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M14 13h7"/></symbol><symbol id="ln-ekskavator" viewBox="0 0 24 24"><rect x="3" y="16" width="11" height="4" rx="2"/><path d="M5 16v-5h6v5"/><path d="M11 12l5-6 4 4"/><path d="M20 10l1 4-3 1"/></symbol><symbol id="ln-vinc" viewBox="0 0 24 24"><path d="M8 21V5"/><path d="M11 21V5"/><path d="M8 9l3 3M11 12l-3 3M8 15l3 3"/><path d="M3 5h19"/><path d="M9.5 2l-6 3M9.5 2l8 3"/><path d="M19 5v6"/><rect x="17.5" y="11" width="3" height="3"/><path d="M5 21h9"/></symbol><symbol id="ln-pompa" viewBox="0 0 24 24"><path d="M2 18v-5h12v5"/><circle cx="5" cy="19" r="1.8"/><circle cx="11" cy="19" r="1.8"/><path d="M8 13l4-8 7 3"/><path d="M19 8v6"/></symbol><symbol id="ln-isci" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3"/><path d="M7 9a5 5 0 0 1 10 0"/><path d="M6 9h12"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol><symbol id="ln-usta" viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.6"/><path d="M5.5 8a3.5 3.5 0 0 1 7 0"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 6l5 5M18 4.5l1.5 1.5-4 4-1.5-1.5z"/></symbol><symbol id="ln-muhendis" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M7 8a5 5 0 0 1 10 0"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M9 20l3-4 3 4"/></symbol><symbol id="ln-mimar" viewBox="0 0 24 24"><path d="M12 3v3"/><path d="M12 6l-6 15M12 6l6 15"/><circle cx="12" cy="6" r="1.5"/><path d="M8 15h8"/></symbol><symbol id="ln-santiye_sefi" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 11l2 2 4-4"/><path d="M8.5 17h7"/></symbol><symbol id="ln-finans" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></symbol><symbol id="ln-satis" viewBox="0 0 24 24"><path d="M3 12l9-9h7v7l-9 9z"/><circle cx="15.5" cy="7.5" r="1.5"/></symbol><symbol id="ln-isg" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8.5v7M8.5 12h7"/></symbol><symbol id="ln-gunes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="ln-yagmur" viewBox="0 0 24 24"><path d="M7 14a4.5 4.5 0 0 1 .5-9 5.5 5.5 0 0 1 10.4 2A3.5 3.5 0 0 1 17 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></symbol><symbol id="ln-kar" viewBox="0 0 24 24"><path d="M7 13a4.5 4.5 0 0 1 .5-9 5.5 5.5 0 0 1 10.4 2A3.5 3.5 0 0 1 17 13z"/><path d="M8 17h.01M12 19h.01M16 17h.01M10 21h.01M14 21h.01" stroke-width="2.6"/></symbol><symbol id="ln-firtina" viewBox="0 0 24 24"><path d="M7 13a4.5 4.5 0 0 1 .5-9 5.5 5.5 0 0 1 10.4 2A3.5 3.5 0 0 1 17 13z"/><path d="M13 13l-3 4h4l-3 5"/></symbol><symbol id="ln-bakiye" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 14.5h2"/><path d="M6 6l9-3 1.5 3"/></symbol><symbol id="ln-itibar" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z"/></symbol><symbol id="ln-takvim" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></symbol><symbol id="ln-harita" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></symbol><symbol id="ln-arsa" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="ln-bina" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10.5 21v-3h3v3"/></symbol><symbol id="ln-ihale" viewBox="0 0 24 24"><path d="M14 4l6 6M11 7l6 6"/><path d="M12.5 5.5l5 5-3 3-5-5z"/><path d="M10.5 11.5L4 18l2 2 6.5-6.5"/><path d="M13 21h8"/></symbol><symbol id="ln-kredi" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.7 9v9M14.3 9v9M19 9v9"/><path d="M3 21h18M3 18h18"/></symbol><symbol id="ln-kalite" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 14.5L7.5 21l4.5-2.5 4.5 2.5-1.5-6.5"/><path d="M9.5 9l1.7 1.7 3.3-3.4"/></symbol><symbol id="ln-uyari" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01" stroke-width="2.6"/></symbol><symbol id="ln-kaza" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><circle cx="12" cy="10.5" r="1.4"/><path d="M12 12v3.5M10 14l2 1.5 2-1.5M10.5 18l1.5-2.5 1.5 2.5"/></symbol><symbol id="ln-denetim" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5l2 2 3.5-3.5"/></symbol><symbol id="ln-muhur" viewBox="0 0 24 24"><path d="M9 3h6v4.5c0 1 .8 1.5 1.5 2H19v4H5v-4h2.5c.7-.5 1.5-1 1.5-2z"/><path d="M5 17h14v3H5z"/></symbol><symbol id="ln-grev" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="9" rx="1"/><path d="M12 12v9"/><path d="M8.5 6.5l7 2M8.5 8.5l7-2" /></symbol><symbol id="ln-stok_bitti" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/><path d="M16 15.5l3-3M19 15.5l-3-3"/></symbol><symbol id="ln-tarihi_eser" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v3c-3 1.5-4.5 4-4.5 7 0 4 2.9 8 6.5 8s6.5-4 6.5-8c0-3-1.5-5.5-4.5-7V3"/><path d="M7 12h10"/></symbol><symbol id="ln-deprem" viewBox="0 0 24 24"><path d="M2 12h4l2-6 3 12 3-9 2 5 2-2h4"/></symbol><symbol id="ln-sigorta" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol><symbol id="ln-hizlandir" viewBox="0 0 24 24"><path d="M4 6l7 6-7 6z"/><path d="M12 6l7 6-7 6z"/></symbol><symbol id="ln-ev" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></symbol><symbol id="ln-diger" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol><symbol id="ln-ortaklik" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M13.5 15.5a4.5 4.5 0 0 1 8 3"/></symbol><symbol id="ln-siralama" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></symbol><symbol id="ln-profil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="ln-duraklat" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-cement" viewBox="0 0 48 48"><path d="M12 8h24l4 32a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="url(#gBag)" stroke="#5b6270" stroke-width="1.2"/><path d="M12 8c2 3 22 3 24 0" fill="none" stroke="#5b6270" stroke-width="1.2"/><rect x="11" y="21" width="26" height="11" rx="2" fill="url(#gGold)"/><text x="24" y="30" text-anchor="middle" font-size="9" font-weight="900" fill="#3a2200" font-family="Arial">50kg</text><path d="M14 11h20l.6 5H13.4z" fill="url(#gShine)"/></symbol>
 <symbol id="i-hat" viewBox="0 0 48 48"><path d="M8 31a16 15 0 0 1 32 0z" fill="url(#gHat)" stroke="#9a5b00" stroke-width="1.2"/><rect x="21" y="13" width="6" height="18" rx="2" fill="#ffe27a" stroke="#9a5b00" stroke-width="1"/><path d="M4 31h40a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1a2 2 0 0 1 2-2z" fill="#f2a800" stroke="#9a5b00" stroke-width="1.2"/><path d="M12 25a12 10 0 0 1 8-9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/></symbol>
 <symbol id="i-blueprint" viewBox="0 0 48 48"><rect x="6" y="9" width="34" height="30" rx="3" fill="url(#gBlue)" stroke="#0f2257" stroke-width="1.2"/><circle cx="40" cy="12" r="5" fill="#2f5fcc" stroke="#0f2257" stroke-width="1.2"/><g stroke="#cfe0ff" stroke-width="1" opacity=".8"><path d="M10 15h22M10 21h22M10 27h22M10 33h22M14 12v24M20 12v24M26 12v24"/></g><path d="M13 32V19h9v6h7v7z" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="7" y="10" width="32" height="5" rx="2" fill="url(#gShine)"/></symbol>
 <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="25" r="17" fill="#b45309"/><circle cx="24" cy="23" r="17" fill="url(#gGold)" stroke="#8a4b00" stroke-width="1.2"/><circle cx="24" cy="23" r="12.5" fill="none" stroke="#fff3c4" stroke-opacity=".7" stroke-width="1.2"/><text x="24" y="29.5" text-anchor="middle" font-size="18" font-weight="900" fill="#5a2e00" font-family="Arial">₺</text><path d="M12 17a13 13 0 0 1 14-9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -742,7 +748,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.8.0'
+  version: '2.9.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1127,6 +1133,8 @@ function gameDay(p) {
   const y = Math.floor(d / 360) + 1;
   return { day: d + 1, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
 }
+const lic = (k, cls = '') => `<svg class="lic ${cls}" aria-hidden="true"><use href="#ln-${k}"/></svg>`;
+const WXI = { gunesli: 'gunes', yagmurlu: 'yagmur', karli: 'kar', firtina: 'firtina' };
 const WX = { gunesli: { icon: '☀️', name: 'Güneşli' }, yagmurlu: { icon: '🌧️', name: 'Yağmurlu' }, karli: { icon: '❄️', name: 'Karlı' }, firtina: { icon: '⛈️', name: 'Fırtına' } };
 const cityOfProject = (p) => { const pl = plotOf(p.plot_id); return pl.district_id ? districtOf(pl.district_id).city_id : null; };
 const weatherOf = (cityId) => ((G.weather && G.weather.cities) || []).find((c) => c.city_id === cityId) || null;
@@ -1143,9 +1151,9 @@ function weatherSheet() {
   sheet({
     title: '🌦️ Hava durumu',
     body: `<p class="muted small" style="margin:0">Her il için hava her oyun günü (1 gerçek saat) değişir. Kötü hava o ildeki inşaatları yavaşlatır: bitiş süresi her saat başı kaybedilen süre kadar uzar.</p>
-      ${list.length ? `<div class="list">${list.map((c) => `<div class="item"><div class="ico" style="font-size:24px">${WX[c.weather].icon}</div><div class="grow"><div class="t">${esc(c.city)}</div>
+      ${list.length ? `<div class="list">${list.map((c) => `<div class="item"><div class="ico" style="font-size:26px">${lic(WXI[c.weather], c.weather === 'gunesli' ? 'acc' : 'blue')}</div><div class="grow"><div class="t">${esc(c.city)}</div>
         <div class="s">${esc(WX[c.weather].name)}${Number(c.mult) < 1 ? ' · inşaat hızı ×' + esc(nf2.format(c.mult)) : ' · inşaat normal hızda'}</div></div>
-        <div class="small muted" style="text-align:right">Sonraki gün<br>${WX[c.next].icon} ${esc(WX[c.next].name)}</div></div>`).join('')}</div>` : '<div class="empty">Arsan olan illerin havası burada görünür.</div>'}
+        <div class="small muted" style="text-align:right">Sonraki gün<br>${lic(WXI[c.next])} ${esc(WX[c.next].name)}</div></div>`).join('')}</div>` : '<div class="empty">Arsan olan illerin havası burada görünür.</div>'}
       ${wx.next_change_at ? `<div class="dim small">Hava yeni oyun gününde değişir · <span data-left="${esc(wx.next_change_at)}">${esc(dur(new Date(wx.next_change_at) - Date.now()))}</span></div>` : ''}`
   });
 }
@@ -1168,7 +1176,7 @@ function renderHud() {
   $('#tbDay').title = mw ? mw.city + ': ' + WX[mw.weather].name : '';
   const hw = $('#hudWx');
   hw.classList.toggle('hidden', !mw);
-  if (mw) { hw.textContent = WX[mw.weather].icon + ' ' + (Number(mw.mult) < 1 ? '×' + nf2.format(mw.mult) : WX[mw.weather].name); hw.title = mw.city + ': ' + WX[mw.weather].name + ' · Gün ' + gd.day; }
+  if (mw) { hw.innerHTML = lic(WXI[mw.weather], mw.weather === 'gunesli' ? 'acc' : 'blue') + ' ' + esc(Number(mw.mult) < 1 ? '×' + nf2.format(mw.mult) : WX[mw.weather].name); hw.title = mw.city + ': ' + WX[mw.weather].name + ' · Gün ' + gd.day; }
   $('#hudIncome').textContent = TIER[(p.tier || 1) - 1] + ' · kira ' + money(dailyIncome()) + '/gün' + (sal >= 1 ? ' · maaş ' + money(sal) : '') + ' · ' + G.companies.length + ' şirket';
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)));
@@ -1265,7 +1273,7 @@ function viewHome(v) {
         <li class="${delivered ? 'done' : ''}"><b>${delivered ? '✓' : '4'}</b>İnşaat bitince teslim et: sat ya da kiraya ver</li></ol>
       <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Proje başlat'}</button></div>` : ''}
     ${collectCard}
-    <div class="card"><h3 style="margin-bottom:0">🎯 Görevler</h3>${questHtml()}</div>
+    <div class="card"><h3 style="margin-bottom:0">${lic('itibar', 'acc')} Görevler</h3>${questHtml()}</div>
     <div class="secthead"><svg><use href="#i-crane"/></svg><h2>Aktif inşaatlar</h2>${G.projects.length ? '<button class="btn sm" id="homeAll">Tüm projeler ›</button>' : ''}${hasCompany ? '<button class="btn sm primary" id="homeNew">+ Yeni proje</button>' : ''}</div>
     ${building.length ? `<div class="list">${building.map(projCard).join('')}</div>` : `<div class="card empty"><img class="siteart sm" src="santiye-4.svg" alt="" loading="lazy">Şu an süren inşaat yok.${hasCompany ? ' Yeni bir proje başlat.' : ''}</div>`}
     ${hasCompany ? `<button class="card tap tendercta" id="homeTenders"><svg style="width:34px;height:34px;flex:none"><use href="#i-gavel"/></svg><span class="grow"><b>Kamu ihaleleri</b><br><span class="muted small">Okul, hastane ve yol ihalelerine teklif ver, hakediş kazan</span></span><span class="dim">›</span></button>` : ''}
@@ -1327,7 +1335,7 @@ function dailyHtml() {
     const today = !d.claimed_today && n === st;
     return `<div class="${done ? 'done' : ''} ${today ? 'today' : ''}">${done ? '✓' : n + '. gün'}<b>${esc(shortMoney(base * n))}</b></div>`;
   }).join('');
-  return `<div class="card daily"><h3 style="margin-bottom:4px">🎁 Günlük ödül</h3>
+  return `<div class="card daily"><h3 style="margin-bottom:4px">${lic('bakiye', 'acc')} Günlük ödül</h3>
     <div class="muted small">${d.claimed_today ? `Bugünkü ödülünü aldın. Yarın gel, ${esc(st % 7 + 1)}. gün ödülü seni bekliyor.` : 'Her gün gel, ödülün büyüsün. Bir gün kaçırırsan seri 1. güne döner.'}</div>
     <div class="days">${days}</div>
     ${d.claimed_today ? '' : `<button class="btn primary block" id="dailyBtn">Ödülü al: ${esc(full(d.amount))} + ${esc(10 * st)} XP</button>`}</div>`;
@@ -1373,7 +1381,7 @@ function projPct(p) {
   const a = new Date(p.started_at).getTime(), b = new Date(p.finish_at).getTime();
   return Math.max(0, Math.min(100, ((Date.now() - a) / Math.max(1, b - a)) * 100));
 }
-const wxLine = (p) => { const w = weatherOf(cityOfProject(p)); return w && Number(w.mult) < 1 ? `<div class="small" style="color:#7cc4ff;margin-top:4px">${WX[w.weather].icon} ${esc(WX[w.weather].name)} · inşaat ×${esc(nf2.format(w.mult))}</div>` : ''; };
+const wxLine = (p) => { const w = weatherOf(cityOfProject(p)); return w && Number(w.mult) < 1 ? `<div class="small" style="color:#7cc4ff;margin-top:4px">${lic(WXI[w.weather])} ${esc(WX[w.weather].name)} · inşaat ×${esc(nf2.format(w.mult))}</div>` : ''; };
 // Şantiye çizimi: ilerlemeye göre 1 temel, 2 kaba inşaat, 3 ince işçilik, 4 teslim
 const sitePhase = (pct, done) => 'santiye-' + (done ? 4 : pct < 20 ? 1 : pct < 60 ? 2 : 3) + '.svg';
 function projCard(p) {
@@ -1449,7 +1457,7 @@ function inspectHint(q) {
   return `<span class="red">%${esc(Math.round(Number(c['inspection.seal_chance'] ?? 0.35) * 100))} mühür riski</span>`;
 }
 const inspectLine = (p) => p.status === 'insaat' && p.inspection === 'muhur'
-  ? `<div class="small" style="color:#ff9f43;margin-top:4px">🔏 Belediye mühürledi · eksikler gideriliyor, teslim ertelendi</div>` : '';
+  ? `<div class="small" style="color:#ff9f43;margin-top:4px">${lic('muhur')} Belediye mühürledi · eksikler gideriliyor, teslim ertelendi</div>` : '';
 function projectSheet(p) {
   if (!p) return;
   const t = ptOf(p.type), pl = plotOf(p.plot_id), st = G.stages.filter((s) => s.project_id === p.id), now = Date.now();
@@ -1694,7 +1702,7 @@ function viewCompany(v, id) {
 const loyaltyCls = (l) => (l < 30 ? 'red' : l < 60 ? '' : 'green');
 function staffCard(c) {
   const st = staffOf(c.id);
-  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">👥 Personel</h3><button class="btn sm primary" id="candBtn">Aday havuzu</button></div>
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${lic('isci', 'acc')} Personel</h3><button class="btn sm primary" id="candBtn">Aday havuzu</button></div>
     <div class="muted small" style="margin-top:4px">Her gün 3 yeni aday gelir. Maaşlar gelir toplanırken düşülür. Sadakati 30'un altına inen çalışan istifa edebilir; zam ve eğitim sadakati artırır.</div>
     ${st.length ? `<div class="list" style="margin-top:10px">${st.map((s) => `<div class="item tap" data-st="${esc(s.id)}"><div class="ico">${ROLES[s.role] ? ROLES[s.role].icon : '👤'}</div>
       <div class="grow"><div class="t">${esc(s.full_name)} <span class="dim small">${esc((ROLES[s.role] || {}).name || s.role)}</span></div>
@@ -1757,7 +1765,7 @@ function machineCard(c) {
         : locked ? `<span class="chip">Seviye ${esc(m.unlock_level)}</span>`
         : `<button class="btn sm ${poor ? '' : 'primary'}" data-mbuy="${esc(m.id)}" ${poor ? 'disabled' : ''}>${esc(money(m.price))}</button>`}</div>`;
   }).join('');
-  return `<div class="card"><h3 style="margin-bottom:2px">🚜 İş makineleri</h3>
+  return `<div class="card"><h3 style="margin-bottom:2px">${lic('ekskavator', 'acc')} İş makineleri</h3>
     <div class="muted small">Her şirkete her makineden bir tane alınır. Personel ve makineler birlikte inşaat süresini en fazla yarı yarıya kısaltır.</div>${rows}</div>`;
 }
 function machineBuySheet(c, m) {
@@ -2540,7 +2548,7 @@ async function viewProfile(v) {
       Kurarken telefonun "bilinmeyen kaynaklardan yükleme" izni isteyebilir.</p>
       <a class="apkbtn" href="${APK_URL}" rel="noopener"><span><b>En son APK'yı indir</b><small>Her yeni derlemede kendiliğinden güncellenir</small></span></a></div>
     <div class="card" id="prestigeBox"><div class="empty">Yükleniyor…</div></div>
-    <div class="card"><h3>🏅 Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
+    <div class="card"><h3>${lic('kalite', 'acc')} Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
       <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button>
@@ -2758,7 +2766,7 @@ async function viewGuild(v) {
   if (!g) {
     const list = await call('list_guilds', {});
     if (G.tab !== 'guild') return;
-    box.innerHTML = `<div class="card guildhero"><h2 style="margin:0">🤝 Ortaklıklar</h2>
+    box.innerHTML = `<div class="card guildhero"><h2 style="margin:0">${lic('ortaklik', 'acc')} Ortaklıklar</h2>
         <p class="muted small">Bir ortaklığa katıl ya da kendininkini kur. Ortaklarınla büyük kamu ihalelerine konsorsiyum olarak girebilir, sohbet edebilir ve haftalık sıralamada elmas kazanabilirsin.</p>
         <button class="btn primary" id="gNew">+ Ortaklık kur · ${esc(money(cfg('guild.create_cost', 5000000)))}</button></div>
       <div class="list">${list.map((x) => `<div class="item"><div class="gtag">${esc(x.tag)}</div><div class="grow"><div class="t">${esc(x.name)}</div>
