@@ -198,20 +198,7 @@ namespace HoldingSim.Screens
 
             SiteCard(content);
 
-            Button collect = null;
-            collect = UIKit.Button(content, due > 0 ? "Teslim et ve geliri topla" : "Geliri topla", () =>
-            {
-                collect.interactable = false;
-                A.Call("collect_income", null, r =>
-                {
-                    double rentV = N(r, "rent"), sal = N(r, "salaries"), sold = N(r, "sold");
-                    int done = (int)N(r, "completed");
-                    var msg = $"Kira +{UIKit.Money(rentV)} · maaş −{UIKit.Money(sal)}";
-                    if (done > 0) msg = $"{done} proje teslim edildi" + (sold > 0 ? $" · +{UIKit.Money(sold)}" : "") + "\n" + msg;
-                    A.Toast(msg);
-                    A.Refresh();
-                }, () => { if (collect) collect.interactable = true; });
-            });
+            FlowCard(content, due);
 
             if (A.Companies.Count == 0)
             {
@@ -251,6 +238,34 @@ namespace HoldingSim.Screens
         }
 
         /// <summary>En ileri giden şantiyenin izometrik çizimi ve aşaması</summary>
+        /// <summary>Günlük gelir ve gider dökümü. Para sunucuda her saat kendiliğinden kasaya işlenir.</summary>
+        static void FlowCard(Transform content, int due)
+        {
+            double rentDay = 0, sal = 0, loan = 0;
+            foreach (var pr in A.Projects) if (S(pr, "status") == "kirada") rentDay += N(pr, "monthly_rent") / 30.0;
+            foreach (var s in A.Staff) if (S(s, "status") == "calisiyor") sal += N(s, "salary_monthly") / 30.0;
+            foreach (var l in A.Loans) { var st = S(l, "status"); if (st == "aktif" || st == "gecikmede") loan += N(l, "installment"); }
+            if (rentDay == 0 && sal == 0 && loan == 0 && due == 0) return;
+            double net = rentDay - sal - loan;
+            var card = UIKit.CardBox(content, UIKit.Hex("#123a2a"));
+            var head = UIKit.Row(card, 12);
+            UIKit.Icon(head, "bakiye", 40, UIKit.Acc);
+            UIKit.Flex(UIKit.Label(head, "Gelir ve gider", 32, UIKit.Text, FontStyle.Bold));
+            UIKit.Label(head, "günlük", 24, UIKit.Dim);
+            UIKit.Label(card, (net < 0 ? "−" : "+") + UIKit.Money(Math.Abs(net)), 50, net < 0 ? UIKit.Red : UIKit.Green, FontStyle.Bold);
+            FlowRow(card, "Kira geliri", "+" + UIKit.Money(rentDay), UIKit.Green);
+            if (sal > 0) FlowRow(card, "Maaşlar", "−" + UIKit.Money(sal), UIKit.Red);
+            if (loan > 0) FlowRow(card, "Kredi taksitleri", "−" + UIKit.Money(loan), UIKit.Red);
+            if (due > 0) UIKit.Label(card, $"{due} proje teslim ediliyor…", 26, UIKit.Green);
+            UIKit.Label(card, "Kira, maaş ve kredi taksitleri her saat kendiliğinden kasana işlenir.", 24, UIKit.Dim);
+        }
+        static void FlowRow(Transform card, string k, string v, Color c)
+        {
+            var r = UIKit.Row(card, 10);
+            UIKit.Flex(UIKit.Label(r, k, 27, UIKit.Dim));
+            UIKit.Label(r, v, 28, c, FontStyle.Bold);
+        }
+
         static void SiteCard(Transform content)
         {
             JObject best = null; float bestPct = -1; bool anyDone = false;

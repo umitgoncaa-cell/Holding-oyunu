@@ -241,11 +241,46 @@ namespace HoldingSim
         {
             current?.Tick(Time.unscaledDeltaTime);
             AnimateScreen();
+            autoTimer += Time.unscaledDeltaTime;
+            if (autoTimer >= 20f) { autoTimer = 0; if (NeedsAutoCollect()) StartCoroutine(AutoCollect()); }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (UIKit.OverlayHost.childCount > 0) UIKit.Clear(UIKit.OverlayHost);
                 else if (current != null && current.NavId != "home" && current.NavId != null) Show(new HomeScreen());
             }
+        }
+
+        /* ---------------- Otomatik gelir ----------------
+           Kira, maaş ve kredi taksitleri sunucuda saatlik işlenir; uygulama açıkken
+           biten projeleri de beklemeden teslim eder. Toplama butonu yok. */
+        float autoTimer;
+        bool autoBusy;
+        bool NeedsAutoCollect()
+        {
+            if (Profile == null || autoBusy || !Db.SignedIn) return false;
+            foreach (var pr in Projects)
+                if ((string)pr["status"] == "insaat" && pr["finish_at"] != null && pr["finish_at"].Type != JTokenType.Null
+                    && DateTime.Parse((string)pr["finish_at"], null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal) <= DateTime.UtcNow) return true;
+            var lc = Profile["last_collect_at"];
+            if (lc == null || lc.Type == JTokenType.Null) return false;
+            var last = DateTime.Parse((string)lc, null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal);
+            return (DateTime.UtcNow - last).TotalMinutes > 65;
+        }
+        public IEnumerator AutoCollect()
+        {
+            if (autoBusy) yield break;
+            autoBusy = true;
+            JToken res = null; string err = null;
+            yield return Db.Rpc("collect_income", null, (r, e) => { res = r; err = e; });
+            if (err == null && res != null)
+            {
+                int done = res["completed"] != null && res["completed"].Type != JTokenType.Null ? (int)res["completed"] : 0;
+                double sold = res["sold"] != null && res["sold"].Type != JTokenType.Null ? (double)res["sold"] : 0;
+                yield return LoadAll(_ => { });
+                Redraw();
+                if (done > 0) Toast($"{done} proje teslim edildi" + (sold > 0 ? $" · +{UIKit.Money(sold)}" : ""));
+            }
+            autoBusy = false;
         }
 
         public void Toast(string msg, bool error = false)
@@ -298,6 +333,7 @@ namespace HoldingSim
             yield return LoadAll(e => err = e);
             if (err != null) { Show(new LoginScreen()); Toast(err, true); yield break; }
             Show(new HomeScreen());
+            StartCoroutine(AutoCollect());
             StartCoroutine(Updater.Check(true));
         }
 
