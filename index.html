@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.29.3"></script>
+<script src="i18n.js?v=2.30.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1213,7 +1213,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.29.3'
+  version: '2.30.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4400,7 +4400,10 @@ function clientPing() {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const and = /Android/i.test(navigator.userAgent);
   const platform = ios ? (sa ? 'ios-app' : 'ios-safari') : and ? (sa ? 'android-app' : 'android-browser') : 'desktop';
-  return call('client_ping', { p_info: { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' } }).catch(() => {});
+  const top = (typeof CHANGELOG !== 'undefined' && CHANGELOG[0] && CHANGELOG[0].v === CONFIG.version) ? CHANGELOG[0].items : null;
+  const info = { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' };
+  if (top) info.changes = top;
+  return call('client_ping', { p_info: info }).catch(() => {});
 }
 /* =====================================================================
    Holding: yan şirketler, yıldız yöneticiler, genel müdür, vitrin,
@@ -4652,6 +4655,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.30.0', d: '18 Aralık 2026', items: ['Yeni sürümler oyunculara bildirim ve duyuruyla kendiliğinden haber verilir', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika', 'Oyun günü 30 gerçek dakika'] },
   { v: '2.29.3', d: '18 Aralık 2026', items: ['Oyun günü 30 gerçek dakika oldu', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika'] },
   { v: '2.29.2', d: '18 Aralık 2026', items: ['Genel müdürde Sat, Kiraya ver ya da En kârlısı seçimi'] },
   { v: '2.29.1', d: '18 Aralık 2026', items: ['Oyun sürümünü ve cihaz türünü yöneticiye bildirir'] },

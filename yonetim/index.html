@@ -267,7 +267,7 @@ const ACTIONS = {
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
   'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
-  'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
+  'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.version.announce': 'Sürüm duyurusu', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
   'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
   'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'v2.player.reset': 'Hesap sıfırlama', 'v2.land.set_price_mult': 'Arsa fiyat çarpanı', 'v2.land.set_per_district': 'İlçe başına arsa',
   'v2.land.set_district_m2': 'İlçe m² fiyatı', 'v2.land.scale_city_m2': 'İl m² ölçekleme', 'v2.land.set_city_unlock': 'İl açma bedeli', 'v2.land.refill': 'Arsa arzı doldurma', 'v2.land.reprice': 'İlan yeniden fiyatlama', 'v2.land.regen_district': 'İlçe ilanlarını yenileme', 'product.grant': 'Ürün verme',
@@ -378,7 +378,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -676,8 +676,15 @@ const PLAT = { 'ios-app': '📱 iPhone · ana ekran', 'ios-safari': '🧭 iPhone
 const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
 const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 async function renderVersions(c) {
-  let live = null;
-  try { const r = await fetch('../?_v=' + Date.now(), { cache: 'no-store' }); const m = (await r.text()).match(/version: '([\d.]+)'/); live = m ? m[1] : null; } catch (_) { /* yok */ }
+  let live = null, liveItems = [];
+  try {
+    const html = await (await fetch('../?_v=' + Date.now(), { cache: 'no-store' })).text();
+    const m = html.match(/version: '([\d.]+)'/); live = m ? m[1] : null;
+    const cm = html.match(/const CHANGELOG = \[\s*\{ v: '([\d.]+)', d: '[^']*', items: \[(.*?)\] \}/);
+    if (cm && cm[1] === live) liveItems = [...cm[2].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]);
+  } catch (_) { /* yok */ }
+  let announced = null;
+  try { const a = await selectAll(v2().from('game_config').select('value').eq('key', 'app.announced_version')); announced = a[0] ? a[0].value : null; } catch (_) { /* yok */ }
   const rows = (await rpc('admin_client_versions', {})).rows || [];
   if (S.page !== 'versions') return;
   const latest = live || rows.map((r) => r.version).filter(Boolean).sort(vcmp).pop() || '—';
@@ -703,6 +710,13 @@ async function renderVersions(c) {
       <div class="kpi"><div class="kpi-label">Sürüm bildirmeyen</div><div class="kpi-value">${esc(num(cnt('unknown') + cnt('never')))}</div><div class="kpi-sub">${esc(num(cnt('never')))} hiç girmedi</div></div>
       <div class="kpi"><div class="kpi-label">Son 7 günde aktif</div><div class="kpi-value">${esc(num(seen7.length))}</div></div>
     </div>
+    <section class="card"><h3>Sürüm duyurusu</h3>
+      <p class="muted small" style="margin-top:0">Yeni bir sürüm yayınlandığında, sen ya da başka bir yönetici oyunu o sürümle ilk açtığında oyunculara kendiliğinden bildirim gider ve ana ekrandaki duyuru yenilenir. Beklemeden göndermek için aşağıdaki düğmeyi kullan.</p>
+      <div class="kpis small"><div class="kpi"><div class="kpi-label">Son duyurulan sürüm</div><div class="kpi-value">${esc(announced || '—')}</div></div>
+        <div class="kpi"><div class="kpi-label">Yayındaki sürüm</div><div class="kpi-value">${esc(live || '—')}</div></div></div>
+      ${liveItems.length ? `<ul class="small" style="margin:8px 0">${liveItems.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+      ${live && can('notify.broadcast') ? (vcmp(live, announced || '0') > 0 ? `<button class="btn primary" id="vAnnounce">${esc(live)} sürümünü oyunculara şimdi duyur</button>` : '<span class="badge ok">Yayındaki sürüm duyuruldu</span>') : ''}
+    </section>
     <div class="grid2">
       <div class="card"><h3>Sürüm dağılımı</h3>${Object.keys(vers).length ? tbl([{ label: 'Sürüm', html: (r) => `<span class="mono">${esc(r.v)}</span>${vcmp(r.v, latest) >= 0 ? ' <span class="badge ok">güncel</span>' : ''}` }, { label: 'Oyuncu', get: (r) => num(r.n), cls: 'num' }],
         Object.entries(vers).sort((a, b) => vcmp(b[0], a[0])).map(([v, n]) => ({ v, n }))) : '<div class="empty">Henüz sürüm bildiren oyuncu yok</div>'}</div>
@@ -724,6 +738,13 @@ async function renderVersions(c) {
   bindPlayerLinks(c);
   $('#vRefresh', c).addEventListener('click', () => renderVersions(c));
   $$('[data-vf]', c).forEach((b) => b.addEventListener('click', () => { S.verFilter = b.dataset.vf; renderVersions(c); }));
+  const ab = $('#vAnnounce', c);
+  if (ab) ab.addEventListener('click', async () => {
+    const ok = await openModal({ title: 'Sürüm duyurusu: ' + live, submitText: 'Duyur',
+      body: `<p style="margin:0">Tüm oyunculara “Yeni sürüm ${esc(live)} yayında!” bildirimi gider ve ana ekrandaki güncelleme duyurusu yenilenir.</p>${liveItems.length ? `<ul class="small">${liveItems.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}`,
+      onSubmit: async () => { await rpc('admin_announce_version', { p_version: live, p_items: liveItems }); return true; } });
+    if (ok) { toast('Sürüm duyuruldu', 'ok'); renderVersions(c); }
+  });
   const rb = $('#vRemind', c);
   if (rb) rb.addEventListener('click', async () => {
     const olds = rows.filter((r) => st(r) === 'old');
