@@ -1176,7 +1176,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.26.1'
+  version: '2.26.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1556,12 +1556,13 @@ function updateGauge() {
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
-/* ---------- Oyun takvimi ve hava (1 gerçek saat = 1 oyun günü) ---------- */
+/* ---------- Oyun takvimi ve hava (40 gerçek dakika = 1 oyun günü) ---------- */
+const DAY_MS = 40 * 60e3;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function gameDay(p) {
-  const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 36e5));
+  const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / DAY_MS));
   const y = Math.floor(d / 360) + 1;
-  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % 36e5 + 36e5) % 36e5 / 2500); // 1 oyun dakikası = 2,5 gerçek saniye
+  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası ≈ 1,7 gerçek saniye
   const time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   return { day: d + 1, time, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
 }
@@ -1570,9 +1571,9 @@ function updateClock() {
   if (!G.profile) return;
   const gd = gameDay(G.profile), el = $('#hudClock');
   el.classList.remove('hidden');
-  const frac = (((Date.now() - new Date(G.profile.created_at).getTime()) % 36e5) + 36e5) % 36e5 / 36e5;
+  const frac = (((Date.now() - new Date(G.profile.created_at).getTime()) % DAY_MS) + DAY_MS) % DAY_MS / DAY_MS;
   el.innerHTML = lic('takvim') + ' Gün ' + esc(gd.day) + ' · ' + esc(gd.time) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
-  el.title = gd.date + ' · ' + gd.time + ' (1 gerçek saat = 1 oyun günü)';
+  el.title = gd.date + ' · ' + gd.time + ' (40 gerçek dakika = 1 oyun günü)';
   const td = $('#tbDay');
   if (td && td.dataset.base) td.innerHTML = esc(td.dataset.base.replace('{t}', gd.time)) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
 }
@@ -1593,11 +1594,11 @@ function weatherSheet() {
   const list = wx.cities || [];
   sheet({
     title: '🌦️ Hava durumu',
-    body: `<p class="muted small" style="margin:0">Her il için hava her oyun günü (1 gerçek saat) değişir. Kötü hava o ildeki inşaatları yavaşlatır: bitiş süresi her saat başı kaybedilen süre kadar uzar.</p>
+    body: `<p class="muted small" style="margin:0">Her il için hava her gerçek saatte değişir. Kötü hava o ildeki inşaatları yavaşlatır: bitiş süresi her saat başı kaybedilen süre kadar uzar.</p>
       ${list.length ? `<div class="list">${list.map((c) => `<div class="item"><div class="ico" style="font-size:26px">${lic(WXI[c.weather], c.weather === 'gunesli' ? 'acc' : 'blue')}</div><div class="grow"><div class="t">${esc(c.city)}</div>
         <div class="s">${esc(WX[c.weather].name)}${Number(c.mult) < 1 ? ' · inşaat hızı ×' + esc(nf2.format(c.mult)) : ' · inşaat normal hızda'}</div></div>
         <div class="small muted" style="text-align:right">Sonraki gün<br>${lic(WXI[c.next])} ${esc(WX[c.next].name)}</div></div>`).join('')}</div>` : '<div class="empty">Arsan olan illerin havası burada görünür.</div>'}
-      ${wx.next_change_at ? `<div class="dim small">Hava yeni oyun gününde değişir · <span data-left="${esc(wx.next_change_at)}">${esc(dur(new Date(wx.next_change_at) - Date.now()))}</span></div>` : ''}`
+      ${wx.next_change_at ? `<div class="dim small">Hava değişimine · <span data-left="${esc(wx.next_change_at)}">${esc(dur(new Date(wx.next_change_at) - Date.now()))}</span></div>` : ''}`
   });
 }
 
