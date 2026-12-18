@@ -1130,7 +1130,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.25.0'
+  version: '2.25.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2383,7 +2383,7 @@ function projectWizard(c, plot) {
     return sheet({
       title: 'Proje başlat', submit: 'Arsa pazarına git',
       body: alertCard({ tone: 'warn', icon: 'arsa', title: 'Boş arsan yok',
-        text: 'Proje başlatmak için üzerinde bina olmayan bir arsan olmalı. Arsa pazarından seviyene uygun bir arsa al, sonra buradan projeni başlat.',
+        text: 'Proje başlatmak için üzerinde bina olmayan bir arsan olmalı. Arsa pazarından holding seviyene uygun bir arsa al, sonra buradan projeni başlat.',
         stats: [['Arsaların', busy], ['Süren inşaat', building], ['Kasa', money(G.profile.cash)], ['En büyük arsa', nf0.format(maxPlot()) + ' m²']].concat(minP ? [['En ucuz uygun arsa', money(minP)]] : []),
         tip: Number(G.profile.cash) < (minP || 0) ? 'Bütçen şu an arsaya yetmiyor: kamu ihalelerine girerek ya da süren projelerini teslim ederek para biriktir.' : null })
     }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
@@ -3295,7 +3295,7 @@ async function viewLoans() {
   const o = await call('loan_offer');
   if (!['finance', 'bank'].includes(G.tab) || G.finTab !== 'loan') return;
   const rate = Number(o.daily_rate);
-  const cannot = o.overdue ? 'Ödenmemiş taksitin varken yeni kredi çekemezsin.' : Number(o.active_count) >= 3 ? 'En fazla 3 aktif kredin olabilir.' : (Number(o.limit) < 100000 && !(o.collateral || []).length) ? 'Kredi limitin şu an yeterli değil. Seviye atlayınca ve servetin büyüdükçe artar; arsanı teminat göstererek de kredi çekebilirsin.' : '';
+  const cannot = o.overdue ? 'Ödenmemiş taksitin varken yeni kredi çekemezsin.' : Number(o.active_count) >= 3 ? 'En fazla 3 aktif kredin olabilir.' : (Number(o.limit) < 100000 && !(o.collateral || []).length) ? 'Kredi limitin şu an yeterli değil. Holdingini yükselttikçe ve servetin büyüdükçe artar; arsanı teminat göstererek de kredi çekebilirsin.' : '';
   $('#finBody').innerHTML = `<div class="card"><h3>Banka kredisi</h3>
       <div class="grid2"><div class="stat"><div class="k">Teminatsız limit</div><div class="v">${esc(money(o.limit))}</div></div>
         <div class="stat"><div class="k">Günlük faiz</div><div class="v">%${esc(nf2.format(rate * 100))}</div></div></div>
@@ -3694,7 +3694,7 @@ async function viewGuild(v) {
     $('#gNew', box).addEventListener('click', () => sheet({
       title: 'Ortaklık kur', submit: 'Kur',
       body: `<label>Ortaklık adı<input name="name" maxlength="30" required></label><label>Kısaltma (2-5 harf)<input name="tag" maxlength="5" required style="text-transform:uppercase"></label>
-        <label>Açıklama<input name="desc" maxlength="200"></label><p class="muted small" style="margin:0">En az seviye 3 gerekir. Kuruluş ücreti ${esc(full(cfg('guild.create_cost', 5000000)))}.</p>`,
+        <label>Açıklama<input name="desc" maxlength="200"></label><p class="muted small" style="margin:0">Holdingin en az Limited şirket (Sv.2) olmalı. Kuruluş ücreti ${esc(full(cfg('guild.create_cost', 5000000)))}.</p>`,
       onSubmit: async (vals) => { await call('create_guild', { p_name: vals.name, p_tag: vals.tag.toLocaleUpperCase('tr'), p_desc: vals.desc }); await loadAll(); return true; }
     }).then((ok) => { if (ok) { toast('Ortaklığın kuruldu!', 'ok'); render(); } }));
     $$('[data-join]', box).forEach((b) => b.addEventListener('click', async () => {
@@ -4240,7 +4240,7 @@ function progressTips() {
   const add = (t) => out.push(t);
   if (!G.companies.length) add({ icon: 'isci', tone: 'warn', title: 'İlk adım: şirketini kur', text: 'Arsa alıp proje başlatmak için önce bir inşaat şirketi gerekiyor. Kuruluş ücreti ' + money(cfg('economy.company_fee', 250000)) + '.', btn: 'Şirket kur', run: () => createCompanySheet() });
   if (G.companies.length && free.length) add({ icon: 'vinc', tone: 'green', title: 'Boş arsan seni bekliyor', text: `${free.length} arsanda henüz proje yok. Apartman ya da villa başlatıp satarak veya kiraya vererek para kazan.`, btn: 'Proje başlat', run: () => projectWizard(null, free[0]) });
-  if (G.companies.length && !free.length && minP !== null && cash >= minP) add({ icon: 'arsa', tone: 'info', title: 'Arsa alacak bütçen var', text: `Seviyene uygun en ucuz arsa ${money(minP)}; kasanda ${money(cash)} var. Yeni bir arsa alıp üretimi büyüt.`, btn: 'Arsa pazarı', run: () => { G.landTab = 'market'; setTab('land'); } });
+  if (G.companies.length && !free.length && minP !== null && cash >= minP) add({ icon: 'arsa', tone: 'info', title: 'Arsa alacak bütçen var', text: `Holding seviyene uygun en ucuz arsa ${money(minP)}; kasanda ${money(cash)} var. Yeni bir arsa alıp üretimi büyüt.`, btn: 'Arsa pazarı', run: () => { G.landTab = 'market'; setTab('land'); } });
   if (minP !== null && cash < minP) add({ icon: 'ihale', tone: 'warn', title: 'Bütçe kısa: ihalelerle büyü', text: 'Kasan arsaya yetmiyor. Kamu ihaleleri arsa gerektirmez; kazanırsan hakediş alırsın. Süren projelerini teslim etmek de kasanı doldurur.', btn: 'Kamu ihaleleri', run: () => setTab('tenders') });
   if (building.length) add({ icon: 'hizlandir', tone: 'info', title: `${building.length} inşaat sürüyor`, text: 'Bitenler kendiliğinden teslim edilir ve para kasana geçer. Usta başı ve mühendis işe alırsan inşaatlar hızlanır, kalite artar.', btn: 'Personel', run: () => setTab('team') });
   if (hasNext && cash >= Number(nx.cost)) add({ icon: 'kalite', tone: 'green', title: `Holding’i Sv.${nx.tier}’e yükseltebilirsin`, text: `${money(nx.cost)} ile ${nx.name} olursun: ${nf0.format(nx.max_plot)} m²’ye kadar arsa, yeni proje türleri ve daha büyük ihaleler açılır.`, btn: 'Holding seviyesi', run: () => tierSheet() });

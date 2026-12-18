@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>ÜMİT OWNER PANEL</title>
+<title>Yönetici girişi · Holding Simülasyonu</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <style>
 :root{
@@ -166,7 +166,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
   <div class="auth-card">
     <div class="auth-brand">
       <img class="brand-logo lg" src="../app-icon.png" alt="">
-      <h1>ÜMİT OWNER PANEL</h1>
+      <h1>Yönetici girişi</h1>
       <p class="muted">Yalnızca yetkili yöneticiler içindir. Tüm giriş denemeleri kaydedilir.</p>
     </div>
     <form id="loginForm" class="stack" method="post" autocomplete="on">
@@ -182,7 +182,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
 <div id="app" class="hidden">
   <header class="topbar">
     <button id="menuBtn" class="icon-btn" aria-label="Menüyü aç">☰</button>
-    <div class="brand"><img class="brand-logo" src="../app-icon.png" alt=""><span>ÜMİT OWNER PANEL</span></div>
+    <div class="brand"><img class="brand-logo" src="../app-icon.png" alt=""><span>Yönetici girişi</span></div>
     <div class="top-right">
       <span id="idleTimer" class="muted small hide-sm"></span>
       <span id="roleBadge" class="badge"></span>
@@ -263,7 +263,7 @@ const ACTIONS = {
   'backup.create': 'Yedek alma', 'backup.download': 'Yedek indirme',
   'v2.balance.adjust': 'Bakiye düzenleme', 'v2.balance.revert': 'Bakiye geri alma', 'v2.record.update': 'Ayar/fiyat değişikliği',
   'v2.record.revert': 'Ayar geri alma', 'v2.vip.set': 'VIP', 'v2.grant.all': 'Toplu ödül', 'v2.migrate.adjust': 'Eski panel işlemi aktarımı',
-  'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Kademe ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
+  'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Holding seviyesi ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
   'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
@@ -485,8 +485,8 @@ async function startEnroll(all) {
   }
   const { data, error } = await sb.auth.mfa.enroll({
     factorType: 'totp',
-    friendlyName: 'Owner Panel ' + new Date().toISOString().slice(0, 16),
-    issuer: 'UMIT OWNER PANEL'
+    friendlyName: 'Yönetici girişi ' + new Date().toISOString().slice(0, 16),
+    issuer: 'Yonetici girisi'
   });
   if (error) throw error;
   $('#loginForm').classList.add('hidden');
@@ -1020,7 +1020,7 @@ async function renderPlayers(c) {
     $('#pList').innerHTML = tbl([
       { label: 'Oyuncu', html: (r) => `<strong>${esc(r.username)}</strong>${r.staff_role ? ` <span class="badge gold">${esc(roleName(r.staff_role))}</span>` : ''}<div class="muted small mono">${esc(short(r.id))}</div>` },
       { label: 'E-posta', key: 'email' },
-      { label: 'Seviye', key: 'level', cls: 'num' },
+      { label: 'Holding', get: (r) => TIER[(r.tier || 1) - 1] || '—', key: 'tier' },
       { label: 'Bakiye', get: (r) => tl(r.balance), cls: 'num' },
       { label: 'Durum', html: (r) => statusBadge(r.status, r.banned_until) },
       { label: 'Şirket', key: 'companies', cls: 'num' },
@@ -1059,7 +1059,7 @@ async function renderPlayer(c, id) {
     </section>
     <div class="kpis small">
       <div class="kpi"><div class="kpi-label">Nakit</div><div class="kpi-value">${esc(tl(w.balance))}</div><div class="kpi-sub">${esc(num(w.diamonds))} elmas · ${esc(num(w.reputation))} itibar</div></div>
-      <div class="kpi"><div class="kpi-label">Seviye / XP / kademe</div><div class="kpi-value">${esc(num(p.level))} / ${esc(num(p.xp))} / ${esc(TIER[(p.tier || 1) - 1])}</div>${p.delete_requested_at ? `<div class="kpi-sub">Silme talebi: ${esc(dt(p.delete_requested_at))}</div>` : ''}</div>
+      <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">Sv.${esc(p.tier || 1)} · ${esc(TIER[(p.tier || 1) - 1])}</div>${p.delete_requested_at ? `<div class="kpi-sub">Silme talebi: ${esc(dt(p.delete_requested_at))}</div>` : ''}</div>
       <div class="kpi"><div class="kpi-label">Hesap durumu</div><div class="kpi-value">${statusBadge(m ? m.status : 'active', m ? m.banned_until : null)}</div>${m && m.reason ? `<div class="kpi-sub">${esc(m.reason)}</div>` : ''}</div>
       <div class="kpi"><div class="kpi-label">Premium</div><div class="kpi-value">${premiumActive ? 'Bitiş: ' + esc(dt(p.premium_until)) : 'Yok'}</div></div>
       ${x23 ? `<div class="kpi"><div class="kpi-label">Ortaklık</div><div class="kpi-value">${x23.guild ? `[${esc(x23.guild.tag)}] ${esc(x23.guild.name)}` : 'Yok'}</div>${x23.guild ? `<div class="kpi-sub">${esc(ROLE_TR[x23.guild.role] || x23.guild.role)} · ${esc(dt(x23.guild.joined_at))}</div>` : ''}</div>
@@ -1141,7 +1141,7 @@ async function playerAction(act, d) {
   let done = null;
   if (act === 'reset') {
     done = await worldAction('admin_reset_player', { p_player: id }, 'Hesabı sıfırla: ' + name,
-      `<p style="margin:0 0 8px">Oyuncunun şirketleri, projeleri, arsaları, personeli, kredileri, ilanları, açık illeri ve görevleri silinir. Kasa 10.000.000 TL, seviye 1, itibar 0 olur ve oyun günü baştan başlar; oyuna girince başlangıç ilini yeniden seçer.</p>
+      `<p style="margin:0 0 8px">Oyuncunun şirketleri, projeleri, arsaları, personeli, kredileri, ilanları, açık illeri ve görevleri silinir. Kasa 10.000.000 TL, Holding Sv.1 (Şahıs firması), itibar 0 olur ve oyun günü baştan başlar; oyuna girince başlangıç ilini yeniden seçer.</p>
        <p style="margin:0 0 8px">Korunanlar: kullanıcı adı, yetkiler, VIP, elmaslar, satın alımlar ve işlem geçmişi. İşlemden hemen önce tam yedek alınır.</p>
        <p style="margin:0"><b>Onaylamak için oyuncunun adını yaz:</b></p><input name="confirm" required autocomplete="off" placeholder="${esc(name)}" style="margin-top:6px">`,
       'Sıfırla', true);
@@ -1208,7 +1208,7 @@ async function playerAction(act, d) {
       onSubmit: async (v) => { await rpc('admin_grant_product', { p_player: id, p_product: v.product, p_reason: v.reason }); return 'Ürün verildi'; }
     });
   } else if (act === 'game') {
-    const ACTS = [['set_level', 'Seviyeyi ayarla'], ['add_xp', 'XP ver'], ['set_tier', 'Kademeyi ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
+    const ACTS = [['set_tier', 'Holding seviyesini ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
       ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
       ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et'], ['set_prestige', 'Prestij seviyesini ayarla'],
       ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar']];
@@ -1219,11 +1219,11 @@ async function playerAction(act, d) {
     const place = (pl) => { const d = dists.find((x) => x.id === pl.district_id) || {}; return ((cities.find((c) => c.id === d.city_id) || {}).name || '') + ' / ' + (d.name || ''); };
     done = await openModal({
       title: 'Oyun durumu: ' + name, submitText: 'Uygula',
-      body: `<p class="muted" style="margin:0">Seviye ${esc(num(d.profile.level))} · ${esc(TIERS[(d.profile.tier || 1) - 1])} · ${esc(num(d.profile.xp))} XP</p>
+      body: `<p class="muted" style="margin:0">Holding Sv.${esc(d.profile.tier || 1)} · ${esc(TIERS[(d.profile.tier || 1) - 1])}</p>
         <label>İşlem<select name="action" id="gAct">${ACTS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
-        <label id="gLevel">Yeni seviye (1-50)<input name="level" type="number" min="1" max="50" value="${esc(d.profile.level)}"></label>
+        <label id="gLevel" class="hidden">Yeni seviye (1-50)<input name="level" type="number" min="1" max="50" value="${esc(d.profile.level)}"></label>
         <label id="gXp" class="hidden">Verilecek XP<input name="xp" type="number" min="1" max="1000000" value="1000"></label>
-        <label id="gTier" class="hidden">Yeni kademe<select name="tier">${TIERS.map((t, i) => `<option value="${i + 1}" ${d.profile.tier === i + 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label id="gTier" class="hidden">Yeni holding seviyesi<select name="tier">${TIERS.map((t, i) => `<option value="${i + 1}" ${d.profile.tier === i + 1 ? 'selected' : ''}>Sv.${i + 1} · ${t}</option>`).join('')}</select></label>
         <label id="gPres" class="hidden">Prestij (0-50)<input name="prestige" type="number" min="0" max="50" value="${esc(d.profile.prestige || 0)}"></label>
         <label id="gIns" class="hidden">Sigorta süresi (gün, 1-90)<input name="days" type="number" min="1" max="90" value="7"></label>
         <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(pl.zoning)} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
@@ -1438,7 +1438,7 @@ const ECON_FIELDS = [
   { name: 'company_fee', label: 'Şirket kurma ücreti (TL)', step: '1' },
   { name: 'land_sell_ratio', label: 'Arsa satış oranı', step: '0.001', hint: '0,90 = piyasa değerinin %90’ı' },
   { name: 'daily_bonus', label: 'Günlük ödül tabanı (TL)', step: '1', hint: 'Seri günüyle çarpılır; VIP iki katı alır' },
-  { name: 'ad_reward', label: 'Reklam ödülü (TL)', step: '1', hint: 'Oyuncu seviyesiyle çarpılır' },
+  { name: 'ad_reward', label: 'Reklam ödülü (TL)', step: '1', hint: 'Holding seviyesi × 4 ile çarpılır' },
   { name: 'trade_fee', label: 'Borsa işlem ücreti', step: '0.0001', hint: '0,0025 = %0,25' },
   { name: 'loan_late_fee', label: 'Kredi gecikme cezası', step: '0.001', hint: 'Kaçan taksitin oranı' },
   { name: 'ad_daily_limit', label: 'Günlük reklam hakkı', step: '1' },
@@ -1455,12 +1455,12 @@ const ECON_FIELDS = [
   { name: 'event_interval_hours', label: 'Olay kartı aralığı (saat)', step: '0.5' }
 ];
 const JSON_KEYS = [
-  { key: 'tier.thresholds', label: 'Kademe şartları', hint: 'Her kademe için seviye, net servet, itibar ve teslim edilen proje sayısı' },
+  { key: 'holding.levels', label: 'Holding seviyeleri', hint: 'Her seviye için ad, yükseltme ücreti (cost) ve alınabilecek en büyük arsa (max_plot, m²)' },
   { key: 'staff.base_salary', label: 'Personel taban maaşları (TL/ay)', hint: 'Adayın maaşı bu tabana ve yeteneğine göre belirlenir' },
-  { key: 'staff.unlock_level', label: 'Personel rollerinin açıldığı seviye' }
+  { key: 'staff.unlock_level', label: 'Personel rollerinin açılma eşiği', hint: 'Holding seviyesi × 4 ile karşılaştırılır (Sv.2 = 8)' }
 ];
 const PT_FIELDS = [
-  { name: 'name', label: 'Ad', type: 'text' }, { name: 'min_level', label: 'Seviye', step: '1' }, { name: 'max_floors', label: 'En fazla kat', step: '1' },
+  { name: 'name', label: 'Ad', type: 'text' }, { name: 'min_tier', label: 'Holding seviyesi (1-6)', step: '1' }, { name: 'max_floors', label: 'En fazla kat', step: '1' },
   { name: 'cost_m2', label: 'm² maliyeti (TL)', step: '1' }, { name: 'minutes_base', label: 'Taban süre (dk)', step: '1' },
   { name: 'minutes_per_floor', label: 'Kat başı süre (dk)', step: '0.1' }, { name: 'sale_margin', label: 'Satış kârı', step: '0.001' },
   { name: 'rent_daily_rate', label: 'Günlük kira oranı', step: '0.0001' }];
@@ -1468,23 +1468,23 @@ const MAT_FIELDS = [
   { name: 'base_price', label: 'Taban fiyat (TL)', step: '1' }, { name: 'weekly_volatility', label: 'Haftalık oynaklık', step: '0.001' },
   { name: 'price_multiplier', label: 'Fiyat çarpanı', step: '0.01' }];
 const MACHINE_FIELDS = [
-  { name: 'price', label: 'Fiyat (TL)', step: '1' }, { name: 'build_bonus', label: 'İnşaat kısaltma', step: '0.001' }, { name: 'unlock_level', label: 'Seviye', step: '1' }];
+  { name: 'price', label: 'Fiyat (TL)', step: '1' }, { name: 'build_bonus', label: 'İnşaat kısaltma', step: '0.001' }, { name: 'unlock_level', label: 'Açılma eşiği (Holding sv. × 4)', step: '1' }];
 const INST_FIELDS = [
   { name: 'volatility', label: 'Oynaklık (saatlik)', step: '0.0001' }, { name: 'drift', label: 'Eğilim (saatlik)', step: '0.000001' },
-  { name: 'unlock_level', label: 'Seviye', step: '1' }];
+  { name: 'unlock_level', label: 'Açılma eşiği (Holding sv. × 4)', step: '1' }];
 const PRODUCT_FIELDS = [
   { name: 'title_tr', label: 'Ad', type: 'text' }, { name: 'price_try', label: 'Fiyat (TL)', step: '0.01' },
   { name: 'vip_days', label: 'VIP gün', step: '1' }, { name: 'diamonds', label: 'Elmas', step: '1' },
   { name: 'highlight', label: 'Etiket', type: 'text' }, { name: 'active', label: 'Satışta', type: 'bool' }];
 const EVTPL_FIELDS = [
-  { name: 'weight', label: 'Ağırlık', step: '1' }, { name: 'min_level', label: 'En düşük seviye', step: '1' },
+  { name: 'weight', label: 'Ağırlık', step: '1' },
   { name: 'active', label: 'Açık', type: 'bool' },
   { name: 'npc', label: 'Konuşan karakter', type: 'select', options: [['', 'Yok'], ['mufettis', 'Necdet Bey · müfettiş'], ['usta', 'Hüsnü Usta · taşeron'],
     ['arsa_sahibi', 'Hacı Rıza Bey · arsa sahibi'], ['belediye', 'Serkan Bey · belediye'], ['banka', 'Elif Hanım · banka']] }];
 const ACH_FIELDS = [
   { name: 'target', label: 'Hedef', step: 'any' }, { name: 'reward_cash', label: 'Para ödülü (TL)', step: '1' },
   { name: 'reward_diamonds', label: 'Elmas', step: '1' }, { name: 'reward_reputation', label: 'İtibar', step: '1' }];
-const CITY_FIELDS = [{ name: 'unlock_level', label: 'Açılış seviyesi', step: '1' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' }];
+const CITY_FIELDS = [{ name: 'unlock_cost', label: 'İl açma ücreti (TL)', step: '1000' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' }];
 const DIST_FIELDS = [{ name: 'base_price_m2', label: 'm² taban fiyatı (TL)', step: '1' }, { name: 'demand_index', label: 'Talep çarpanı', step: '0.01' },
   { name: 'growth_potential', label: 'Büyüme potansiyeli', step: '0.01' }];
 const PLOT_FIELDS = [{ name: 'base_price', label: 'Taban fiyat (TL)', step: '1000' }, { name: 'max_floors', label: 'Kat sınırı', step: '1' }];
