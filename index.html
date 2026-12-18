@@ -604,7 +604,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
     <div class="tb-sub">
       <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button>
       <span class="subline" id="hudIncome">—</span>
-      <span class="gauge" id="hudGauge" title="Kira birikimi"><span class="gi">⏱</span><i><b id="hudGaugeBar"></b></i><span id="hudGaugeText">0/24 sa</span></span>
+      <span class="gauge" id="hudGauge" title="Kira birikimi"><span class="gi">₺</span><i><b id="hudGaugeBar"></b></i><span id="hudGaugeText">0/24 sa</span></span>
       <span class="xpwrap"><span class="xpbar"><i id="hudXp" style="width:0"></i></span><span class="subline small" id="hudXpText"></span></span>
     </div>
     <main class="view" id="view"></main>
@@ -748,7 +748,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.9.0'
+  version: '2.10.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1118,11 +1118,12 @@ function parseNum(s) {
 /* ---------------- Üst panel ---------------- */
 function updateGauge() {
   if (!G.profile) return;
-  const cap = capHours(), h = tickHours();
-  $('#hudGaugeBar').style.width = Math.min(100, (h / cap) * 100) + '%';
-  $('#hudGaugeText').textContent = nf0.format(Math.floor(h)) + '/' + cap + ' sa';
-  $('#hudGauge').classList.toggle('full', h >= cap - 0.01);
-  $('#hudGauge').title = h >= cap - 0.01 ? 'Kira birikimi doldu, geliri topla' : 'Kira birikimi';
+  const net = dailyIncome() * bonusMult() - monthlySalaries() / 30 - loanDaily();
+  $('#hudGaugeBar').parentElement.style.display = 'none';
+  $('#hudGaugeText').textContent = (net < 0 ? '−' : '+') + shortMoney(Math.abs(net)) + '/gün';
+  $('#hudGauge').classList.toggle('full', false);
+  $('#hudGauge').style.color = net < 0 ? 'var(--red)' : 'var(--green)';
+  $('#hudGauge').title = 'Günlük net gelir (otomatik kasaya işlenir)';
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
@@ -1218,7 +1219,7 @@ function banners() {
   const lq = recentQuake();
   if (lq) out.push(`<div class="banner warn">🌋 ${esc(lq.city)}'de ${esc(nf1.format(lq.magnitude))} büyüklüğünde deprem oldu${Number(lq.damaged) ? ' · ' + esc(lq.damaged) + ' bina hasar aldı' : ''}. ${(G.ins || {}).active ? 'Sigortan seni koruyor.' : 'Binaların sigortasız!'}</div>`);
   if (G.projects.some((p) => p.status === 'hasarli')) out.push(`<div class="banner red">🔧 Depremde hasar alan binan var, kira geliri durdu. Projeler ekranından onarabilirsin.</div>`);
-  if (G.loans.some((l) => l.status !== 'aktif')) out.push(`<div class="banner red">⚠️ Ödenmemiş kredi taksitin var. Üç taksit kaçarsa teminattaki arsa bankaya geçer. Kasanda para varken geliri topla, taksit otomatik ödensin.</div>`);
+  if (G.loans.some((l) => l.status !== 'aktif')) out.push(`<div class="banner red">⚠️ Ödenmemiş kredi taksitin var. Üç taksit kaçarsa teminattaki arsa bankaya geçer. Kasanda para olsun: taksitler her saat otomatik ödenir.</div>`);
   return out.join('');
 }
 $('#profileBtn').addEventListener('click', () => setTab('profile'));
@@ -1252,14 +1253,8 @@ function viewHome(v) {
   const building = G.projects.filter((p) => p.status === 'insaat' && !isDue(p));
   const due = dueProjects();
   const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue) + (p.mode === 'satis' && plotOf(p.plot_id).base_price ? plotValue(plotOf(p.plot_id)) : 0), 0);
-  const rent = pendingRent(), sal = pendingSalaries();
-  const show = G.projects.some((p) => p.status === 'kirada') || due.length || G.staff.length;
-  const collectCard = show ? `<div class="card collect">
-      <div class="muted small">Toplanmayı bekleyen kira</div><div class="amt" id="pendAmt">${esc(full(rent))}</div>
-      <div class="red small ${G.staff.length ? '' : 'hidden'}" id="pendCost">Maaşlar: −${esc(full(sal))}</div>
-      ${due.length ? `<div class="green small">🏁 ${esc(due.length)} proje teslime hazır${dueCash ? ' · satış ve hakediş ' + esc(money(dueCash)) : ''}</div>` : ''}
-      <div class="muted small">Kira en fazla ${esc(capHours())} saat birikir. Toplarken kredi taksitleri de ödenir.</div>
-      <button class="btn green block" id="collectBtn" style="margin-top:12px">${due.length ? 'Teslim et ve topla' : 'Geliri topla'}</button></div>` : '';
+  const show = G.projects.some((p) => p.status === 'kirada') || due.length || G.staff.length || G.loans.some((l) => l.status === 'aktif' || l.status === 'gecikmede');
+  const collectCard = show ? flowCardHtml(due, dueCash) : '';
   v.innerHTML = `
     ${banners()}
     ${heroHtml()}
@@ -1283,8 +1278,7 @@ function viewHome(v) {
       <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(cfg('market.inflation', 0) * 100))}</div></div>
       <div class="stat"><div class="k">Faiz (yıllık)</div><div class="v">%${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}</div></div>
     </div>${cfg('market.crisis_level', 0) > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(cfg('market.crisis_level', 0))}/3</div>` : ''}</div>`;
-  const cb = $('#collectBtn');
-  if (cb) cb.addEventListener('click', collect);
+  loadFlowToday();
   $$('[data-choice]', v).forEach((b) => b.addEventListener('click', () => chooseEvent(b)));
   const adb = $('#adCash');
   if (adb) adb.addEventListener('click', () => adFlow('cash'));
@@ -1416,7 +1410,7 @@ function projItem(p) {
   let line;
   if (p.status === 'kirada') line = `<div class="s green">Kirada · ${esc(money(rentDaily(p)))}/gün</div>`;
   else if (p.status === 'teslim') line = `<div class="s">Teslim edildi · ${esc(MODE[p.mode] || '')} ${esc(money(p.expected_revenue))}</div>`;
-  else if (due) line = '<div class="s green">🏁 Teslime hazır · ana sayfadan topla</div>';
+  else if (due) line = '<div class="s green">🏁 Teslim ediliyor…</div>';
   else line = `${stageBar(p)}<div class="s">${cur ? esc(STAGE_ICON[cur.stage - 1] + ' ' + cur.stage + '/5 ' + cur.name) + ' · ' : ''}<span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></div>`;
   const art = sitePhase(p.status === 'insaat' && !due ? projPct(p) : 100, p.status !== 'insaat');
   return `<div class="item tap" data-proj="${esc(p.id)}"><div class="ico siteico"><img src="${art}" alt="" loading="lazy"></div><div class="grow">
@@ -1424,22 +1418,44 @@ function projItem(p) {
     <div class="s">${esc(c.name || '')}${pl.district_id ? ' · ' + esc(plotPlace(pl)) : ''}${p.tender_id ? ' · kamu ihalesi' : ''}</div>${line}
   </div>${p.status === 'insaat' && !due ? `<button class="btn sm" data-speed="${esc(p.id)}">⚡</button>` : ''}</div>`;
 }
-async function collect() {
-  const btn = $('#collectBtn');
-  if (btn) btn.disabled = true;
+/* Gelir ve gider: kira, maaş ve kredi taksitleri sunucuda her saat kendiliğinden kasaya işlenir */
+const loanDaily = () => G.loans.filter((l) => l.status === 'aktif' || l.status === 'gecikmede').reduce((s, l) => s + Number(l.installment || 0), 0);
+function flowCardHtml(due, dueCash) {
+  const inc = dailyIncome() * bonusMult(), sal = monthlySalaries() / 30, loan = loanDaily(), net = inc - sal - loan;
+  const row = (k, v, cls) => `<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff12"><span class="muted small">${k}</span><b class="${cls}">${v}</b></div>`;
+  return `<div class="card collect"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">${lic('bakiye', 'acc')} Gelir ve gider</h3><span class="dim small">günlük</span></div>
+    <div class="amt" style="margin:6px 0 4px${net < 0 ? ';color:var(--red)' : ''}">${net < 0 ? '−' : '+'}${esc(full(Math.abs(net)))}</div>
+    ${row('Kira geliri', '+' + esc(full(inc)), 'green')}
+    ${G.staff.length ? row('Maaşlar', '−' + esc(full(sal)), 'red') : ''}
+    ${loan ? row('Kredi taksitleri', '−' + esc(full(loan)), 'red') : ''}
+    <div id="flowToday" class="small" style="margin-top:8px"></div>
+    ${due.length ? `<div class="green small" style="margin-top:6px">🏁 ${esc(due.length)} proje teslim ediliyor${dueCash ? ' · satış ve hakediş ' + esc(money(dueCash)) : ''}</div>` : ''}
+    <div class="dim small" style="margin-top:6px">Kira, maaş ve kredi taksitleri her saat kendiliğinden kasana işlenir. Son işlem: ${esc(dt(G.profile.last_collect_at))}</div></div>`;
+}
+async function loadFlowToday() {
+  if (!$('#flowToday')) return;
+  const since = new Date(); since.setHours(0, 0, 0, 0);
+  try {
+    const rows = await q(sb.from('transactions').select('kind,amount').eq('player_id', G.uid).eq('currency', 'cash').in('kind', ['kira', 'maas', 'kredi', 'teslim', 'satis']).gte('created_at', since.toISOString()).limit(1000));
+    let inc = 0, out = 0;
+    rows.forEach((r) => { const a = Number(r.amount); if (a > 0) inc += a; else out -= a; });
+    const el = $('#flowToday');
+    if (el) el.innerHTML = `Bugün kasaya giren <b class="green">+${esc(full(inc))}</b> · çıkan <b class="red">−${esc(full(out))}</b>`;
+  } catch (_) { /* sessizce geç */ }
+}
+/* Biten projeleri ve biriken geliri sessizce işler (buton yok) */
+async function autoCollect() {
+  if (G.autoBusy || blocked() || cfg('app.maintenance', false)) return;
+  G.autoBusy = true;
   try {
     const r = await call('collect_income');
     await refresh();
     const parts = [];
     if (Number(r.completed)) parts.push(`${r.completed} proje teslim edildi`);
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
-    if (Number(r.rent)) parts.push(`kira +${full(r.rent)}`);
-    if (Number(r.salaries)) parts.push(`maaş −${full(r.salaries)}`);
-    toast(parts.length ? parts.join(' · ') : 'Toplanacak gelir yok', parts.length ? 'ok' : '');
-  } catch (err) {
-    toast(errText(err), 'err');
-    if (btn) btn.disabled = false;
-  }
+    if (parts.length) toast(parts.join(' · '), 'ok');
+  } catch (_) { /* bir sonraki turda tekrar dener */ }
+  G.autoBusy = false;
 }
 document.addEventListener('click', (e) => {
   const sp = e.target.closest && e.target.closest('[data-speed]');
@@ -1604,15 +1620,13 @@ function featHtml(p) {
       ${st === 'build' ? `<div class="muted small" style="margin-top:8px"><span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></div>` : ''}
       <div class="row" style="gap:8px">${st === 'build' ? `<button class="btn speedbtn go" data-speed="${esc(p.id)}" style="flex:1">⚡ Hızlandır</button>` : ''}
         ${st === 'dmg' ? `<button class="btn danger go" data-repair="${esc(p.id)}" style="flex:1">🔧 Onar · ${esc(money(p.repair_cost))}</button>` : ''}
-        ${st === 'due' ? '<button class="btn green go" id="featCollect" style="flex:1">Teslim et ›</button>' : `<button class="btn primary go" data-feat="${esc(p.id)}" style="flex:1">Projeye git ›</button>`}</div></div></div>`;
+        ${st === 'due' ? '<button class="btn green go" disabled style="flex:1">Teslim ediliyor…</button>' : `<button class="btn primary go" data-feat="${esc(p.id)}" style="flex:1">Projeye git ›</button>`}</div></div></div>`;
 }
 function bindFeat(v) {
   const g = $('[data-feat]', v);
   if (g) g.addEventListener('click', (e) => { e.stopPropagation(); projectSheet(G.projects.find((p) => p.id === g.dataset.feat)); });
   const rp = $('[data-repair]', v);
   if (rp) rp.addEventListener('click', (e) => { e.stopPropagation(); repairSheet(G.projects.find((p) => p.id === rp.dataset.repair)); });
-  const c = $('#featCollect', v);
-  if (c) c.addEventListener('click', async () => { c.disabled = true; await collect(); });
 }
 
 /* ---------- Kademe ve itibar ---------- */
@@ -1631,7 +1645,7 @@ function tierSheet() {
         ${row('Net servet', G.netWorth || 0, next.net_worth, money)}
         ${row('İtibar', p.reputation || 0, next.reputation, nf0.format)}
         ${row('Teslim edilen proje', done, next.projects, nf0.format)}</div>
-        <p class="dim small" style="margin:0">Şartlar tamamlanınca gelir toplarken kademen kendiliğinden yükselir.</p>` : '<div class="banner info">En üst kademedesin.</div>'}`
+        <p class="dim small" style="margin:0">Şartlar tamamlanınca kademen kendiliğinden yükselir.</p>` : '<div class="banner info">En üst kademedesin.</div>'}`
   });
 }
 
@@ -2389,7 +2403,7 @@ async function viewLoans() {
         <div class="stat"><div class="k">Günlük faiz</div><div class="v">%${esc(nf2.format(rate * 100))}</div></div></div>
       ${cannot ? `<div class="banner warn" style="margin-top:10px">${esc(cannot)}</div>` : ''}
       <button class="btn primary block" id="newLoan" style="margin-top:12px" ${cannot ? 'disabled' : ''}>Kredi çek</button>
-      <p class="muted small" style="margin:10px 0 0">Arsanı teminat gösterirsen limitin arsa değerinin %70'i kadar artar ve faiz %20 düşer. Taksitler her gün, geliri topladığında kasandan otomatik ödenir.
+      <p class="muted small" style="margin:10px 0 0">Arsanı teminat gösterirsen limitin arsa değerinin %70'i kadar artar ve faiz %20 düşer. Taksitler her gün kasandan otomatik ödenir.
         <b>Üç taksit kaçarsa teminattaki arsa bankaya geçer.</b> Krediyi istediğin zaman erken kapatıp kalan faizin yarısından kurtulabilirsin.</p></div>
     <div class="card"><h3>Kredilerim</h3>${G.loans.length ? `<div class="list">${G.loans.map((l) => {
       const bad = l.status !== 'aktif', paid = Math.max(0, Math.min(100, (1 - Number(l.remaining) / Number(l.total_due || 1)) * 100));
@@ -3045,13 +3059,8 @@ function startTicker() {
       G.projects.forEach((p) => { if (isDue(p)) p._due = true; });
       finishedNow = true;
     }
-    const pa = $('#pendAmt');
-    if (pa && G.profile) {
-      pa.textContent = full(pendingRent());
-      const pce = $('#pendCost');
-      if (pce) pce.textContent = 'Maaşlar: −' + full(pendingSalaries());
-    }
-    if (finishedNow && (G.tab === 'home' || G.tab === 'company') && !$('.sheet-back')) render(G.openCompany);
+    if (finishedNow) autoCollect();
+    else if (G.profile && Date.now() - new Date(G.profile.last_collect_at).getTime() > 36e5 && Date.now() % 60000 < 1000) autoCollect();
   }, 1000);
 }
 function stopTicker() { if (G.ticker) clearInterval(G.ticker); G.ticker = null; }
