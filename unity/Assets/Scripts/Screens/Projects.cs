@@ -70,6 +70,19 @@ namespace HoldingSim.Screens
             else
                 UIKit.Label(card, $"Maliyet {UIKit.Money(N(p, "total_cost"))} · {(mode == "hakedis" ? "hakediş" : "satış")} {UIKit.Money(N(p, "expected_revenue"))}", 28, UIKit.Dim);
 
+            string insp = S(p, "inspection");
+            if (st == "build" && insp == "muhur")
+                UIKit.Label(card, "Belediye mühürledi · eksikler gideriliyor, teslim ertelendi", 24, UIKit.Hex("#ff9f43"), FontStyle.Bold);
+            else if (insp != null && st != "build")
+                UIKit.Label(card, insp == "ceza" ? "Denetim: cezalı geçti · " + UIKit.Money(N(p, "inspection_fee")) : "Denetim: geçti", 22, insp == "ceza" ? UIKit.Acc : UIKit.Green);
+            else if (st == "build" && p["quality_score"] != null && p["quality_score"].Type != JTokenType.Null)
+            {
+                double qs = N(p, "quality_score");
+                string hint = qs >= A.Cfg("quality.bonus_threshold", 80) ? "denetimden otomatik geçer"
+                    : qs >= A.Cfg("quality.risk_threshold", 55) ? "denetimde %" + Mathf.RoundToInt((float)A.Cfg("inspection.fine_chance", 0.1) * 100) + " ceza riski"
+                    : "denetimde %" + Mathf.RoundToInt((float)A.Cfg("inspection.seal_chance", 0.35) * 100) + " mühür riski";
+                UIKit.Label(card, "Kalite " + qs + " · " + hint, 22, qs < A.Cfg("quality.risk_threshold", 55) ? UIKit.Red : UIKit.Dim);
+            }
             if (st == "build")
             {
                 var rmw = HoldingSim.Game.RegionManager.Instance;

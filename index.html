@@ -742,7 +742,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.7.1'
+  version: '2.8.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1382,7 +1382,7 @@ function projCard(p) {
     <div class="row" style="align-items:flex-start"><div class="grow"><div class="t" style="font-weight:800">${esc(t.name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}</div>
       <div class="s muted small">${pl.district_id ? esc(plotPlace(pl)) : p.tender_id ? 'Kamu ihalesi' : ''}</div></div>
       <div class="pct" data-pct="${esc(p.id)}" data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${esc(Math.floor(pc))}</div></div>
-    <div class="pbar"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pc}%"></i></div>${wxLine(p)}
+    <div class="pbar"><i data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}" style="width:${pc}%"></i></div>${wxLine(p)}${inspectLine(p)}
     <div class="row"><span class="small muted grow">${cur ? esc(STAGE_ICON[cur.stage - 1] + ' ' + cur.name) + ' · ' : ''}<span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></span>
       <button class="btn sm speedbtn" data-speed="${esc(p.id)}">⚡ Hızlandır</button></div></div></div>`;
 }
@@ -1439,6 +1439,17 @@ document.addEventListener('click', (e) => {
   const pj = e.target.closest && e.target.closest('[data-proj]');
   if (pj) projectSheet(G.projects.find((p) => p.id === pj.dataset.proj));
 }, true);
+/* Belediye denetimi (iskan): teslimden önce kaliteye göre geçer, ceza ya da mühür */
+const INSPECT = { gecti: '✅ Denetimden geçti', ceza: '⚠️ Cezalı geçti', muhur: '🔏 Mühürlendi', gecti_tekrar: '✅ İkinci denetimde geçti' };
+function inspectHint(q) {
+  const c = G.config || {}, risk = Number(c['quality.risk_threshold'] ?? 55), bonus = Number(c['quality.bonus_threshold'] ?? 80);
+  q = Number(q);
+  if (q >= bonus) return '<span class="green">Otomatik geçer</span>';
+  if (q >= risk) return `<span>%${esc(Math.round(Number(c['inspection.fine_chance'] ?? 0.1) * 100))} ceza riski</span>`;
+  return `<span class="red">%${esc(Math.round(Number(c['inspection.seal_chance'] ?? 0.35) * 100))} mühür riski</span>`;
+}
+const inspectLine = (p) => p.status === 'insaat' && p.inspection === 'muhur'
+  ? `<div class="small" style="color:#ff9f43;margin-top:4px">🔏 Belediye mühürledi · eksikler gideriliyor, teslim ertelendi</div>` : '';
 function projectSheet(p) {
   if (!p) return;
   const t = ptOf(p.type), pl = plotOf(p.plot_id), st = G.stages.filter((s) => s.project_id === p.id), now = Date.now();
@@ -1447,6 +1458,8 @@ function projectSheet(p) {
     body: `<div class="kv"><span>Şirket</span><span>${esc(companyOf(p.company_id).name || '')}</span>
       <span>Arsa</span><span>${pl.district_id ? esc(plotPlace(pl)) : '—'}</span>
       ${p.quality_tier ? `<span>Kalite</span><span>${esc(QUALITY[p.quality_tier])} · ${esc(p.quality_score)} puan</span>` : ''}
+      ${p.inspection ? `<span>Belediye denetimi</span><span class="${p.inspection === 'muhur' ? 'red' : p.inspection === 'ceza' ? '' : 'green'}">${esc(INSPECT[p.inspection] || p.inspection)}${Number(p.inspection_fee) > 0 ? ' · ' + esc(full(p.inspection_fee)) : ''}</span>`
+        : p.quality_score != null && p.status === 'insaat' ? `<span>Belediye denetimi</span>${inspectHint(p.quality_score)}` : ''}
       <span>Değerlendirme</span><span>${esc(MODE[p.mode] || p.mode)}</span>
       <span>Maliyet</span><span>${esc(full(p.total_cost))}</span>
       ${p.mode === 'kira' ? `<span>Kira geliri</span><span class="green">${esc(full(rentDaily(p)))}/gün</span>` : `<span>${p.mode === 'hakedis' ? 'Hakediş' : 'Bina satışı'}</span><span class="green">${esc(full(p.expected_revenue))}${p.mode === 'satis' && pl.district_id ? ' + arsa ' + esc(money(plotValue(pl))) : ''}</span>`}
@@ -1831,6 +1844,7 @@ function projectWizard(c, plot) {
               ${Number(qd.region_index) !== 1 ? `<span>Bölge değeri</span><span class="${Number(qd.region_index) > 1 ? 'green' : 'red'}">×${esc(nf2.format(qd.region_index))}</span>` : ''}
               ${Number(qd.renewal_share) > 0 ? `<span>Kat maliklerinin payı</span><span>%${esc(Math.round(Number(qd.renewal_share) * 100))}</span>` : ''}
               <span>Deprem dayanımı</span><span class="${qd.quake_risk === 'düşük' ? 'green' : qd.quake_risk === 'yüksek' ? 'red' : ''}">Hasar riski ${esc(qd.quake_risk)}</span>
+              <span>Belediye denetimi</span>${inspectHint(qd.quality_score)}
               <span>Kalan bakiye</span><span class="${G.profile.cash - pay < 0 ? 'red' : ''}">${esc(full(G.profile.cash - pay))}</span></div>
               ${qd.risk ? `<div class="banner warn" style="margin-top:8px">${esc(qd.risk)}</div>` : ''}`;
             submit.disabled = G.profile.cash < pay;
@@ -2505,7 +2519,7 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
-  pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma' };
+  pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
 async function viewProfile(v) {
   const p = G.profile;
