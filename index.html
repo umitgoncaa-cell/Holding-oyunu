@@ -578,7 +578,7 @@ html,body{background:var(--bg)}
 .banner{border-radius:16px}
 @media (orientation:landscape) and (max-height:560px){.banner{padding:8px 12px;font-size:13px;margin-bottom:0}.tb-title{font-size:24px!important}}
 .tabs,.seg{display:flex;gap:4px;background:#132329;border:1px solid #223c45;border-radius:999px;padding:5px}
-.tabs button,.seg button{flex:1;background:transparent;border:0;border-radius:999px;color:#c6d5d8;font-weight:600;padding:10px 14px;box-shadow:none;cursor:pointer}
+.tabs button,.seg button{white-space:nowrap;flex:1;background:transparent;border:0;border-radius:999px;color:#c6d5d8;font-weight:600;padding:10px 14px;box-shadow:none;cursor:pointer}
 .tabs button.on,.seg button.on{background:var(--gold);color:#2b1c00;box-shadow:inset 0 1px 0 #fff6,0 2px 0 #a9761f}
 .seg.three{display:flex}
 @media (min-width:720px), (orientation:landscape) and (min-width:560px){body:not([data-tab=home]) .view > .banner{display:none}}
@@ -665,6 +665,20 @@ html,body{background:var(--bg)}
 .pfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:13px;color:var(--muted);margin-top:auto}
 .pfoot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:landscape) and (max-height:500px){.plotcard{flex-basis:250px}.pm2{font-size:24px}.pprice{font-size:18px}.pmeta{font-size:12px;line-height:1.45}.pfhead h2{font-size:20px}.mapside{padding:10px}.lgrow{margin-top:5px;font-size:12.5px}.citymap{grid-template-columns:minmax(0,1fr) 220px}}
+
+/* başlangıç ili seçimi */
+.startpick{position:fixed;inset:0;z-index:900;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#1c3440,#0b161b);padding:calc(16px + var(--safe-t)) 16px 24px}
+.startpick .spin{max-width:980px;margin:0 auto}
+.sphead h2{font-size:28px;font-weight:600;margin:4px 0}.sphead p{margin:6px 0 12px;max-width:720px}
+.sptools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sptools input{flex:1;min-width:200px;border-radius:999px}.sptools .seg{flex:0 0 auto}
+.splist{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:720px), (orientation:landscape) and (min-width:560px){.splist{grid-template-columns:1fr 1fr}}
+.spcity{display:flex;align-items:center;gap:12px;background:#1a323b;border:1px solid #2a4a55;border-radius:16px;padding:10px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.spcity:hover{border-color:var(--acc)}.spcity:disabled{opacity:.5}
+.spcity .plate{width:42px;height:34px;border-radius:8px;background:#fff;color:#14202a;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:inset 6px 0 0 #2a4fb5;padding-left:6px;flex:none}
+.spcity b{display:block;font-size:16px;font-weight:600}.spcity .grow > span{display:block;font-size:12.5px;color:var(--muted)}
+.sprt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.chip.org{background:#3a2810;color:#ffb36a}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -934,7 +948,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.14.0'
+  version: '2.15.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3529,6 +3543,7 @@ async function startGame(isNew) {
     await new Promise((r) => setTimeout(r, 250));
     hideSplash();
     $('#auth').classList.add('hidden');
+    if (G.regions.length && !G.regions.some((r) => r.unlocked)) await startCityPicker();
     $('#app').classList.remove('hidden');
     $('#tabbar').classList.remove('hidden');
     setTab('home');
@@ -3555,11 +3570,6 @@ async function startGame(isNew) {
   if (!data.session) { showAuth('login'); return; }
   startGame();
 })();
-}
-</script>
-</body>
-</html>
-
 /* ---------- Yatay ekran ---------- */
 async function goLandscape() {
   try {
@@ -3575,3 +3585,59 @@ async function goLandscape() {
   try { if (sessionStorage.getItem('rotOk')) document.body.classList.add('rot-ok'); } catch (_) { /* yok */ }
   if (!(screen.orientation && screen.orientation.lock) && go) go.textContent = 'Telefonu yan çevir';
 })();
+
+/* ---------- Başlangıç ili seçimi (yalnızca bir kez, ücretsiz) ---------- */
+function startCityPicker() {
+  return new Promise((done) => {
+    const pm = Number(cfg('land.price_mult', 0.65)), li = landIdx();
+    const info = G.regions.map((r) => {
+      const ds = G.districts.filter((d) => d.city_id === r.city_id);
+      const m2 = ds.map((d) => Number(d.base_price_m2) * Number(d.dev_index || 1)).sort((a, b) => a - b);
+      const med = m2.length ? m2[Math.floor(m2.length / 2)] : 5000;
+      const small = Math.round((m2[0] || 5000) * 200 * pm * li / 10000) * 10000;
+      const lvl = med < 4000 ? ['Kolay', 'green'] : med < 8000 ? ['Dengeli', 'acc'] : med < 15000 ? ['Zor', 'org'] : ['Çok zor', 'red'];
+      return { r, n: ds.length, med, small, lvl };
+    });
+    const el = document.createElement('div');
+    el.className = 'startpick';
+    let filter = '', sort = 'pop';
+    const draw = () => {
+      const list = info.filter((x) => !filter || x.r.name.toLocaleLowerCase('tr').includes(filter) || (x.r.region || '').toLocaleLowerCase('tr').includes(filter))
+        .sort((a, b) => (sort === 'pop' ? b.r.population - a.r.population : sort === 'cheap' ? a.med - b.med : a.r.plate - b.r.plate));
+      $('#spList', el).innerHTML = list.map((x) => `<button type="button" class="spcity" data-city="${esc(x.r.city_id)}"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span>
+        <span class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')} · ${esc(x.n)} ilçe · ${esc(nf0.format(x.r.population || 0))} kişi</span></span>
+        <span class="sprt"><span class="chip ${x.lvl[1]}">${esc(x.lvl[0])}</span><span>arsa ${esc(money(x.small))}'den</span></span></button>`).join('');
+    };
+    el.innerHTML = `<div class="spin"><div class="sphead"><div><div class="eyebrow">Hoş geldin · başlangıç</div><h2>Başlangıç ilini seç</h2>
+        <p class="muted">Oyuna tek bir ilde başlarsın; o ilin bütün ilçelerinde arsa alıp geliştirebilirsin. Diğer illerin kilidini para ve itibarla sonra açarsın. Bu seçim bir kez yapılır.</p></div></div>
+      <div class="sptools"><input id="spQ" placeholder="İl ya da bölge ara…" autocomplete="off"><div class="seg" id="spSort"><button type="button" data-s="pop" class="on">Nüfus</button><button type="button" data-s="cheap">Ucuz arsa</button><button type="button" data-s="plate">Plaka</button></div></div>
+      <div class="dim small" style="margin:6px 2px 8px">Kolay iller: arsa ucuz, sermayen uzun süre yeter. Büyükşehirler pahalıdır ama kira ve satış geliri yüksektir.</div>
+      <div class="splist" id="spList"></div></div>`;
+    document.body.appendChild(el);
+    draw();
+    $('#spQ', el).addEventListener('input', (e) => { filter = e.target.value.trim().toLocaleLowerCase('tr'); draw(); });
+    $$('#spSort button', el).forEach((b) => b.addEventListener('click', () => { sort = b.dataset.s; $$('#spSort button', el).forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
+    $('#spList', el).addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-city]');
+      if (!b) return;
+      const x = info.find((i) => String(i.r.city_id) === b.dataset.city);
+      if (!confirm(x.r.name + ' ilinde başlamak istiyor musun? Bu seçim sonradan değiştirilemez.')) return;
+      $$('.spcity', el).forEach((y) => { y.disabled = true; });
+      try {
+        await call('choose_start_city', { p_city: x.r.city_id });
+        await loadAll();
+        G.landFilter = Object.assign(G.landFilter || {}, { plate: String(x.r.plate), view: 'map' });
+        el.remove();
+        toast(x.r.name + ' ilinde başladın! Her ilçede satılık arsalar seni bekliyor.', 'ok');
+        done();
+      } catch (err) {
+        toast(errText(err), 'err');
+        $$('.spcity', el).forEach((y) => { y.disabled = false; });
+      }
+    });
+  });
+}
+}
+</script>
+</body>
+</html>
