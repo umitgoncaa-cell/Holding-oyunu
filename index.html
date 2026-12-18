@@ -1176,7 +1176,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.26.2'
+  version: '2.26.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1556,13 +1556,13 @@ function updateGauge() {
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
-/* ---------- Oyun takvimi ve hava (40 gerçek dakika = 1 oyun günü) ---------- */
-const DAY_MS = 40 * 60e3;
+/* ---------- Oyun takvimi ve hava (12 gerçek dakika = 1 oyun günü) ---------- */
+const DAY_MS = 12 * 60e3;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function gameDay(p) {
   const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / DAY_MS));
   const y = Math.floor(d / 360) + 1;
-  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası ≈ 1,7 gerçek saniye
+  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası = 0,5 gerçek saniye
   const time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   return { day: d + 1, time, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
 }
@@ -1573,7 +1573,7 @@ function updateClock() {
   el.classList.remove('hidden');
   const frac = (((Date.now() - new Date(G.profile.created_at).getTime()) % DAY_MS) + DAY_MS) % DAY_MS / DAY_MS;
   el.innerHTML = lic('takvim') + ' Gün ' + esc(gd.day) + ' · ' + esc(gd.time) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
-  el.title = gd.date + ' · ' + gd.time + ' (40 gerçek dakika = 1 oyun günü)';
+  el.title = gd.date + ' · ' + gd.time + ' (12 gerçek dakika = 1 oyun günü)';
   const td = $('#tbDay');
   if (td && td.dataset.base) td.innerHTML = esc(td.dataset.base.replace('{t}', gd.time)) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
 }
