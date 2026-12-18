@@ -697,6 +697,10 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .pinfo b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfits{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}.pfits .eyebrow{width:100%;font-size:10.5px}
 .fit{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#173a33;color:#7fe0bd}.fit.lock{background:#24343a;color:var(--dim)}
+
+.hlvlist{display:flex;flex-direction:column;gap:8px}.hlv{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#16292f}
+.hlv.cur{border-color:var(--acc);background:#2a2410}.hlv.done{opacity:.7}
+.budgetcard{border-color:#c49a3c;background:linear-gradient(180deg,#2a2410,#1a2a2e)}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -966,7 +970,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.17.0'
+  version: '2.18.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1394,7 +1398,7 @@ function renderHud() {
   const p = G.profile;
   $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
   $('#hudName').textContent = p.username;
-  $('#hudLevel').innerHTML = 'Seviye ' + esc(p.level) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '');
+  $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '');
   $('#hudDia').textContent = nf0.format(p.diamonds || 0);
   $('#hudRep').textContent = nf0.format(p.reputation || 0);
   $('#hudBalance').textContent = money(p.cash);
@@ -1414,10 +1418,9 @@ function renderHud() {
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)));
   $('#homeDot').classList.toggle('hidden', !claimable);
-  const lo = xpFor(p.level), hi = xpFor(p.level + 1);
-  const w = p.level >= 50 ? 100 : Math.max(0, Math.min(100, ((p.xp - lo) / (hi - lo)) * 100));
-  $('#hudXp').style.width = w + '%';
-  $('#hudXpText').textContent = p.level >= 50 ? 'En yüksek seviye' : `${nf0.format(p.xp)} / ${nf0.format(hi)} XP · sonraki seviye`;
+  const tp = tierProgress();
+  $('#hudXp').style.width = (tp ? Math.round(tp.pct * 100) : 100) + '%';
+  $('#hudXpText').textContent = tp ? `${tierName(myTier())} · Sv.${tp.next.tier} için ${money(tp.next.cost)}${tp.pct >= 1 ? ' · yükseltebilirsin!' : ''}` : `${tierName(myTier())} · en üst seviye`;
   const seen = Number(localStorage.getItem('seenNotif_' + G.uid) || 0);
   const unread = G.notifications.filter((n) => n.id > seen).length;
   $('#bellDot').textContent = unread;
@@ -1537,12 +1540,17 @@ function viewHome(v) {
     projectWizard();
   });
 }
+/* ---------- Holding seviyesi (parayla yükselir) ---------- */
+const HLV = () => cfg('holding.levels', [{ tier: 1, name: 'Şahıs firması', cost: 0, max_plot: 1000 }]);
+const hlvOf = (t) => HLV().find((x) => Number(x.tier) === Number(t)) || HLV()[0];
+const myTier = () => Number((G.profile && G.profile.tier) || 1);
+const maxPlot = () => Number(hlvOf(myTier()).max_plot || 1000);
+const tierFor = (area) => (HLV().find((x) => Number(x.max_plot) >= Number(area)) || {}).tier || 6;
+const tierName = (t) => (hlvOf(t) || {}).name || TIER[t - 1];
 function tierProgress() {
-  const p = G.profile, next = cfg('tier.thresholds', []).find((x) => x.tier === (p.tier || 1) + 1);
-  if (!next) return null;
-  const done = G.projects.filter((x) => x.status !== 'insaat').length;
-  const parts = [[p.level, next.level], [G.netWorth || p.cash, next.net_worth], [p.reputation || 0, next.reputation], [done, next.projects]];
-  return { next, pct: parts.reduce((a, [h, n]) => a + Math.min(1, h / n), 0) / parts.length };
+  const p = G.profile, next = hlvOf(myTier() + 1);
+  if (!next || Number(next.tier) !== myTier() + 1) return null;
+  return { next, pct: Math.min(1, Number(p.cash) / Number(next.cost)) };
 }
 /* ---------- Ana panel (2.12) ---------- */
 const openCityCount = () => G.cities.filter((c) => regionOpen(c.id)).length;
@@ -1553,8 +1561,8 @@ function kasaCardHtml() {
   const debt = G.loans.filter((l) => l.status !== 'odendi').reduce((s, l) => s + Number(l.remaining || 0), 0);
   const rent = dailyIncome() * bonusMult(), sal = monthlySalaries() / 30, net = rent - sal - loanDaily();
   return `<div class="card kasacard"><div class="ktop"><span class="eyebrow" style="color:var(--muted)">Kasa</span><span class="econchip ${econ[0]}"><i></i>${esc(econ[1])}</span>
-      <button class="tierbadge" id="heroTier" type="button" style="margin-left:auto">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍'][(p.tier || 1) - 1])} ${esc(TIER[(p.tier || 1) - 1])}</button></div>
-    <div class="kgrid"><div><div class="knum">${esc(full(p.cash))}</div><div class="muted">net değer ${esc(money(G.netWorth || p.cash))}${tp ? ' · sonraki kademe %' + esc(Math.round(tp.pct * 100)) : ''}</div></div>
+      <button class="tierbadge" id="heroTier" type="button" style="margin-left:auto">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍'][(p.tier || 1) - 1])} Sv.${esc(myTier())} ${esc(tierName(myTier()))}</button></div>
+    <div class="kgrid"><div><div class="knum">${esc(full(p.cash))}</div><div class="muted">net değer ${esc(money(G.netWorth || p.cash))}${tp ? (tp.pct >= 1 ? ' · <b class="green">Holding yükseltilebilir</b>' : ' · yükseltmeye %' + esc(Math.round(tp.pct * 100))) : ''}</div></div>
       <svg class="kspark" id="kasaSpark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg></div>
     <div class="kstats"><div><span>Borç</span><b class="${debt ? 'red' : ''}">${debt ? '−' + esc(money(debt)) : '—'}</b></div>
       <div><span>Günlük kira</span><b class="green">${rent ? '+' + esc(money(rent)) : '—'}</b></div>
@@ -1921,21 +1929,29 @@ function bindFeat(v) {
 
 /* ---------- Kademe ve itibar ---------- */
 function tierSheet() {
-  const p = G.profile, th = cfg('tier.thresholds', []);
-  const next = th.find((x) => x.tier === (p.tier || 1) + 1);
-  const done = G.projects.filter((x) => x.status !== 'insaat').length;
-  const row = (label, have, need, fmt) => `<span>${label}</span><span class="${have >= need ? 'green' : ''}">${esc(fmt(have))} / ${esc(fmt(need))}${have >= need ? ' ✓' : ''}</span>`;
+  const p = G.profile, cur = myTier(), levels = HLV();
+  const nx = levels.find((x) => Number(x.tier) === cur + 1);
+  const opens = (t) => {
+    const types = G.types.filter((x) => Number(x.min_tier || 1) === Number(t.tier) && !x.zonings.includes('kamu')).map((x) => x.name);
+    const prev = levels.find((x) => Number(x.tier) === Number(t.tier) - 1);
+    return [`${nf0.format(prev ? Number(prev.max_plot) + 1 : 0)}–${Number(t.max_plot) >= 1e6 ? 'sınırsız' : nf0.format(t.max_plot) + ' m²'} arsa`, ...types.map((x) => x + ' projesi'),
+      `Sv.${t.tier} kamu ihaleleri`, 'Yeni personel, makine ve yatırım araçları'];
+  };
   sheet({
-    title: 'Kademe ve itibar',
-    body: `<div class="card daily"><div class="muted small">Şu anki kademen</div><div style="font-size:20px;font-weight:850">${esc(TIER[(p.tier || 1) - 1])}</div>
-        <div class="muted small" style="margin-top:4px">⭐ İtibar: ${esc(nf0.format(p.reputation || 0))}</div></div>
-      <p class="muted small" style="margin:0">İtibar, teslim ettiğin her projeyle artar. Kalitesiz projeler şikâyet alıp itibar kaybettirebilir. Kamu ihaleleri belli bir kademe ve itibar ister; teklif puanında itibarın da payı vardır.</p>
-      ${next ? `<h3 style="margin:4px 0 0">Sonraki kademe: ${esc(TIER[next.tier - 1])}</h3><div class="kv">
-        ${row('Seviye', p.level, next.level, nf0.format)}
-        ${row('Net servet', G.netWorth || 0, next.net_worth, money)}
-        ${row('İtibar', p.reputation || 0, next.reputation, nf0.format)}
-        ${row('Teslim edilen proje', done, next.projects, nf0.format)}</div>
-        <p class="dim small" style="margin:0">Şartlar tamamlanınca kademen kendiliğinden yükselir.</p>` : '<div class="banner info">En üst kademedesin.</div>'}`
+    title: 'Holding seviyesi',
+    submit: nx && Number(p.cash) >= Number(nx.cost) ? `Sv.${nx.tier} ${nx.name} · ${money(nx.cost)} öde` : null,
+    body: `<div class="card daily"><div class="muted small">Şu anki seviyen</div><div style="font-size:22px;font-weight:700">Sv.${esc(cur)} · ${esc(tierName(cur))}</div>
+        <div class="muted small" style="margin-top:4px">En fazla ${esc(maxPlot() >= 1e6 ? 'sınırsız' : nf0.format(maxPlot()) + ' m²')} arsa · ⭐ itibar ${esc(nf0.format(p.reputation || 0))}</div></div>
+      <p class="muted small" style="margin:0">Seviye ve XP yok: Holding’ini kasandan ödeyerek yükseltirsin. Her seviye daha büyük arsaları, yeni proje türlerini ve daha büyük kamu ihalelerini açar. Bütçen yetmiyorsa projelerini teslim edip ihalelere girerek para biriktir.</p>
+      <div class="hlvlist">${levels.map((t) => `<div class="hlv ${Number(t.tier) < cur ? 'done' : Number(t.tier) === cur ? 'cur' : ''}"><div class="row"><b>Sv.${esc(t.tier)} · ${esc(t.name)}</b>
+          <span class="grow"></span>${Number(t.tier) <= cur ? '<span class="chip green">Açık</span>' : `<span class="chip ${Number(p.cash) >= Number(t.cost) && Number(t.tier) === cur + 1 ? 'acc' : ''}">${esc(money(t.cost))}</span>`}</div>
+          <div class="dim small">${opens(t).map(esc).join(' · ')}</div></div>`).join('')}</div>
+      ${nx && Number(p.cash) < Number(nx.cost) ? `<div class="banner info">Sv.${esc(nx.tier)} için ${esc(money(Number(nx.cost) - Number(p.cash)))} daha gerekli.</div>` : ''}`,
+    onSubmit: async () => {
+      const r = await call('holding_upgrade');
+      await refresh();
+      toast(`Holding yükseldi: Sv.${r.tier} ${r.name}!`, 'ok');
+    }
   });
 }
 
@@ -1965,7 +1981,7 @@ function viewCompanies(v) {
     }).join('')}</div>` : '<div class="card empty">Henüz şirketin yok. İlk şirketini kurarak başla.</div>'}
     <div class="card"><h3>Proje tipleri</h3><div class="list">${G.types.map((t) =>
       `<div class="row"><span style="font-size:20px">${PT_ICON[t.id] || '🏗️'}</span><span class="grow">${esc(t.name)}<div class="dim small">${esc(t.zonings.map((z) => ZONING[z] || z).join(', '))} · en fazla ${esc(t.max_floors)} kat${t.zonings.includes('kamu') ? ' · yalnızca kamu ihalesiyle' : ''}</div></span>
-        ${G.profile.level >= t.min_level ? '<span class="chip green">Açık</span>' : `<span class="chip">Seviye ${esc(t.min_level)}</span>`}</div>`).join('')}</div></div>`;
+        ${myTier() >= Number(t.min_tier || 1) ? '<span class="chip green">Açık</span>' : `<span class="chip">Holding Sv.${esc(t.min_tier)}</span>`}</div>`).join('')}</div></div>`;
   $('#newCo').addEventListener('click', () => createCompanySheet());
   $$('[data-co]', v).forEach((el) => el.addEventListener('click', () => { G.tab = 'company'; render(el.dataset.co); window.scrollTo(0, 0); }));
 }
@@ -2062,11 +2078,11 @@ function machineCard(c) {
   const lvl = G.profile.level;
   const rows = G.machines.map((m) => {
     const own = G.vehicles.find((x) => x.company_id === c.id && x.type === m.id);
-    const locked = lvl < m.unlock_level, poor = G.profile.cash < Number(m.price);
+    const locked = myTier() * 4 < m.unlock_level, poor = G.profile.cash < Number(m.price);
     return `<div class="role"><div class="ico">${({ truck: '🚚', excavator: '🚜', crane: '🏗️' })[m.id] || '🚛'}</div><div class="grow"><div style="font-weight:750">${esc(m.name_tr)}${own ? ' <span class="chip green">Sende</span>' : ''}</div>
       <div class="muted small">İnşaatı ${esc(pct(-Number(m.build_bonus), 0))} kısaltır</div></div>
       ${own ? `<button class="btn sm danger" data-msell="${esc(own.id)}">Sat</button>`
-        : locked ? `<span class="chip">Seviye ${esc(m.unlock_level)}</span>`
+        : locked ? `<span class="chip">Holding Sv.${esc(Math.ceil(m.unlock_level / 4))}</span>`
         : `<button class="btn sm ${poor ? '' : 'primary'}" data-mbuy="${esc(m.id)}" ${poor ? 'disabled' : ''}>${esc(money(m.price))}</button>`}</div>`;
   }).join('');
   return `<div class="card"><h3 style="margin-bottom:2px">${lic('ekskavator', 'acc')} İş makineleri</h3>
@@ -2118,10 +2134,10 @@ function projectWizard(c, plot) {
       const pl = () => G.plots.find((x) => x.id === W.plot);
       const drawTypes = () => {
         const list = typesFor(pl());
-        if (!list.some((t) => t.id === W.type)) W.type = (list.find((t) => G.profile.level >= t.min_level) || {}).id || null;
+        if (!list.some((t) => t.id === W.type)) W.type = (list.find((t) => myTier() >= Number(t.min_tier || 1)) || {}).id || null;
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
-          const lk = G.profile.level < t.min_level;
-          return `<button type="button" class="ptype ${t.id === W.type ? 'on' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><span>${PT_ICON[t.id] || '🏗️'}</span>${esc(t.name)}${lk ? `<small>Seviye ${esc(t.min_level)}</small>` : ''}</button>`;
+          const lk = myTier() < Number(t.min_tier || 1);
+          return `<button type="button" class="ptype ${t.id === W.type ? 'on' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><span>${PT_ICON[t.id] || '🏗️'}</span>${esc(t.name)}${lk ? `<small>Holding Sv.${esc(t.min_tier)}</small>` : ''}</button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
         $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); requote(); }));
         const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number(pl().max_floors || 1)));
@@ -2337,7 +2353,7 @@ function landMarket() {
   }
   const mine = new Set(G.plots.map((pl) => cityOfPlot(pl).plate));
   const affordable = market.filter((pl) => match(pl) && plotValue(pl) <= G.profile.cash).length;
-  body.innerHTML = `<div class="seg inline" id="viewSeg" style="margin-bottom:10px"><button type="button" data-view="map" class="${f.view === 'map' ? 'on' : ''}">🗺️ Harita</button><button type="button" data-view="list" class="${f.view === 'list' ? 'on' : ''}">☰ Liste</button></div>
+  body.innerHTML = `${budgetHtml()}<div class="seg inline" id="viewSeg" style="margin-bottom:10px"><button type="button" data-view="map" class="${f.view === 'map' ? 'on' : ''}">🗺️ Harita</button><button type="button" data-view="list" class="${f.view === 'list' ? 'on' : ''}">☰ Liste</button></div>
     <div class="filters" style="margin-bottom:10px">
       <select id="fZone"><option value="">Tüm imarlar</option>${Object.entries(ZONING).filter(([k]) => k !== 'kamu').map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <select id="fMax"><option value="">Tüm fiyatlar</option>${[[2e6, '2 Mn ₺ altı'], [5e6, '5 Mn ₺ altı'], [10e6, '10 Mn ₺ altı'], [25e6, '25 Mn ₺ altı'], [-1, 'Param yeter']].map(([k, t]) => `<option value="${k}" ${String(f.maxSel || '') === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -2369,6 +2385,23 @@ function mapLabels(svg) {
     g.appendChild(t);
   });
 }
+/* Bütçe arsaya yetmiyorsa: projeler ve ihalelerle para kazanmaya yönlendir */
+function budgetHtml() {
+  const buyable = G.marketPlots.filter((pl) => Number(pl.area_m2) <= maxPlot() && regionOpen(districtOf(pl.district_id).city_id)).map(plotValue);
+  if (!buyable.length) return '';
+  const cheapest = Math.min(...buyable);
+  if (Number(G.profile.cash) >= cheapest) return '';
+  return `<div class="card budgetcard"><div class="eyebrow" style="color:var(--acc)">Bütçe yetersiz</div>
+    <b>En ucuz uygun arsa ${esc(money(cheapest))}; kasanda ${esc(money(G.profile.cash))} var.</b>
+    <p class="muted small" style="margin:4px 0 10px">Arsa alımı bütçen yetince açılır. O zamana kadar süren projelerini teslim et, kiradaki binalarından gelir topla ve arsa gerektirmeyen kamu ihalelerine gir.</p>
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn sm primary" data-go2="tenders">Kamu ihaleleri</button><button type="button" class="btn sm" data-go2="projects">Projelerim</button><button type="button" class="btn sm" data-go2="bank">Kredi ve borsa</button></div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest && e.target.closest('[data-go2]');
+  if (g) setTab(g.dataset.go2);
+  const t = e.target.closest && e.target.closest('[data-tier]');
+  if (t) tierSheet();
+});
 /* m² fiyat kademeleri (ilçe taban fiyatı) */
 const PM2_TIERS = [[15000, 'Lüks', '#8a7347', '15 bin +'], [8000, 'Premium', '#4f6f99', '8–15 bin'], [4000, 'Orta segment', '#3f7f6a', '4–8 bin'], [0, 'Ekonomik', '#6b7a82', '< 4 bin']];
 const pm2Tier = (v) => PM2_TIERS.find((t) => Number(v) >= t[0]) || PM2_TIERS[3];
@@ -2565,9 +2598,9 @@ function plotPortfolio(did) {
     const status = kind === 'mine' ? (pr ? (pr.status === 'insaat' ? 'insaat' : 'kirada') : 'senin') : 'musait';
     const ST = { musait: ['MÜSAİT', 'ok'], senin: ['SENİN', 'mine'], insaat: ['İNŞAATTA', 'warn'], kirada: ['İŞLETMEDE', 'ok'] }[status];
     const renew = pl.renewal_state === 'bekliyor';
-    const pk = plotKind(pl), lvl = Number(G.profile.level || 1);
+    const pk = plotKind(pl), lvl = myTier(), tooBig = Number(pl.area_m2) > maxPlot();
     const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
-    const fitHtml = fits.length ? fits.map((t) => `<span class="fit ${lvl >= t.min_level ? '' : 'lock'}">${esc(t.name)}${lvl >= t.min_level ? '' : ' · Sv.' + esc(t.min_level)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
+    const fitHtml = fits.length ? fits.map((t) => `<span class="fit ${lvl >= Number(t.min_tier || 1) ? '' : 'lock'}">${esc(t.name)}${lvl >= Number(t.min_tier || 1) ? '' : ' · Holding Sv.' + esc(t.min_tier)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
     const floorArea = Math.round(Number(pl.area_m2) * fx.emsal);
     const ok = open && G.profile.cash >= price;
     return `<div class="card plotcard${renew ? ' renew' : ''}${kind === 'mine' ? ' own' : ''}"><div class="pa">${plotArt(pl, fx, status)}
@@ -2583,14 +2616,15 @@ function plotPortfolio(did) {
         <div class="pfits"><span class="eyebrow">Yapılabilir</span>${fitHtml}</div>
         <div class="pmeta">Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</div>
         <div class="pfoot"><span>${pr ? esc((ptOf(pr.type) || {}).name || 'Proje') + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</span>
-          ${kind === 'market' ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`
+          ${kind === 'market' ? (tooBig ? `<button class="btn sm" data-tier="1">🔒 Holding Sv.${esc(tierFor(pl.area_m2))}</button>` : `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`)
             : pr ? `<button class="btn sm" data-proj="${esc(pr.id)}">Projeye git ›</button>` : renew ? `<button class="btn sm primary" data-renew="${esc(pl.id)}">Görüşmeye devam et</button>` : `<button class="btn sm primary" data-build="${esc(pl.id)}">Proje başlat</button>`}</div></div></div>`;
   };
   box.innerHTML = `<div class="pfhead"><button type="button" class="btn sm" id="pfBack">‹ Harita</button><div><div class="eyebrow">${esc(c.name || '')} · Arsa portföyü</div><h2>${esc(d.name)}</h2></div></div>
     <div class="pfchips"><span class="chip acc">Ort. ${esc(nf0.format(avg))} ₺/m²</span><span class="chip" style="background:${tier[2]}33;color:#dfe8ea">${esc(tier[1])}</span>
       <span class="chip acc">${esc(market.length)} satılık · ${esc(mine.length)} senin</span><span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>
       <span class="dim small" style="margin-left:auto">Ada, parsel ve konum bilgileri oyun içi temsili değerlerdir.</span></div>
-    ${open ? '' : regionLockHtml(c)}
+    ${open ? '' : regionLockHtml(c)}${budgetHtml()}
+    <div class="muted small" style="margin-bottom:8px">Holding Sv.${esc(myTier())}: en fazla ${esc(maxPlot() >= 1e6 ? 'sınırsız' : nf0.format(maxPlot()) + ' m²')} arsa alabilirsin. <a href="#" data-tier="1" style="color:var(--acc)">Holding’i yükselt ›</a></div>
     <div class="chips" style="margin-bottom:10px">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
     ${cards.length ? `<div class="pfstrip">${cards.map(card).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
   $('#pfBack', box).addEventListener('click', () => { f.portfolio = null; landMarket(); });
@@ -2838,17 +2872,17 @@ async function viewMarket() {
       ${held.length ? '' : '<div class="muted small" style="margin-top:6px">Henüz yatırımın yok. Aşağıdan bir araç seçip alım yapabilirsin.</div>'}</div>
     <p class="muted small" style="margin:0">Fiyatlar her saat güncellenir. Şirket hisseleri ve fonlar oyun içi hayalidir, gerçek piyasayla ilgisi yoktur. Her alım ve satışta %${esc(nf2.format(Number(m.fee) * 100))} işlem ücreti alınır.</p>
     <div class="list">${items.map((i) => {
-      const ch = change24(i), locked = lvl < i.unlock_level;
+      const ch = change24(i), locked = myTier() * 4 < i.unlock_level;
       return `<div class="item tap" data-sym="${esc(i.symbol)}"><div class="ico">${({ gold: '🥇', fx: '💱', fund: '📊', stock: '📈' })[i.kind] || '📈'}</div>
         <div class="grow"><div class="t">${esc(i.name)}</div><div class="s">${esc(priceText(i.price))} / ${esc(i.unit)}</div>
           ${Number(i.qty) > 0 ? `<div class="s" style="color:var(--acc2)">Sende ${esc(nfq.format(i.qty))} ${esc(i.unit)}</div>` : ''}</div>
-        ${locked ? `<span class="chip">Seviye ${esc(i.unlock_level)}</span>` : `<div style="text-align:right">${spark(seriesOf(i), ch === null || ch >= 0)}
+        ${locked ? `<span class="chip">Holding Sv.${esc(Math.ceil(i.unlock_level / 4))}</span>` : `<div style="text-align:right">${spark(seriesOf(i), ch === null || ch >= 0)}
           <div class="chg ${ch === null || ch >= 0 ? 'green' : 'red'}">${ch === null ? '—' : esc(pct(ch, 2))}</div></div>`}</div>`;
     }).join('')}</div>`;
   $$('[data-sym]').forEach((el) => el.addEventListener('click', () => tradeSheet(items.find((x) => x.symbol === el.dataset.sym))));
 }
 function tradeSheet(i) {
-  if (G.profile.level < i.unlock_level) return toast(`${i.name} ${i.unlock_level}. seviyede açılır`, 'err');
+  if (myTier() * 4 < i.unlock_level) return toast(`${i.name} Holding Sv.${Math.ceil(i.unlock_level / 4)} ile açılır`, 'err');
   const fee = Number(G.mk.fee), price = Number(i.price), held = Number(i.qty || 0), dec = unitDecimals(i.unit);
   const ch = change24(i), avg = Number(i.avg_cost || 0), cash = Number(G.profile.cash);
   const floorTo = (x) => Math.floor(x * 10 ** dec) / 10 ** dec;
@@ -3065,7 +3099,7 @@ async function viewProfile(v) {
   const p = G.profile;
   v.innerHTML = `${banners()}
     <div class="card"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
-      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Seviye ${esc(p.level)} · ${esc(nf0.format(p.xp))} XP · ${esc(TIER[(p.tier || 1) - 1])}</div></div>
+      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Holding Sv.${esc(myTier())} · ${esc(tierName(myTier()))}</div></div>
       <button class="btn sm" id="rename">Adı değiştir</button></div>
       <div class="grid2" style="margin-top:12px">
         <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(p.cash))}</div></div>
@@ -3325,7 +3359,7 @@ async function viewGuild(v) {
       <div class="card"><h3>💬 Sohbet</h3><div class="chat" id="gChat">${g.messages.map((m) => `<div class="msg ${m.me ? 'me' : ''} ${m.who ? '' : 'sys'}">${m.who && !m.me ? `<b>${esc(m.who)}</b>` : ''}<span>${esc(m.body)}</span><time>${esc(new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }))}</time></div>`).join('') || '<div class="empty">İlk mesajı sen yaz.</div>'}</div>
         <form class="chatform" id="gForm"><input name="body" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn primary">Gönder</button></form></div>
       <div class="card"><h3>👥 Üyeler</h3><div class="list">${g.members.map((m) => `<div class="item"><div class="avatar sm">${esc((m.name || '?').slice(0, 1))}</div><div class="grow">
-        <div class="t">${esc(m.name)}${m.me ? ' (sen)' : ''}</div><div class="s">${esc(ROLE_TR[m.role])} · Seviye ${esc(m.level)} · ${esc(TIER[(m.tier || 1) - 1])} · bu hafta ⭐ ${esc(nf0.format(m.week_rep))}</div></div>
+        <div class="t">${esc(m.name)}${m.me ? ' (sen)' : ''}</div><div class="s">${esc(ROLE_TR[m.role])} · Holding Sv.${esc(m.tier || 1)} · ${esc(tierName(m.tier || 1))} · bu hafta ⭐ ${esc(nf0.format(m.week_rep))}</div></div>
         ${mgr && !m.me && (lead || m.role === 'uye') ? `<button class="btn sm" data-mm="${esc(m.id)}">⋯</button>` : ''}</div>`).join('')}</div></div></div>`;
   const chat = $('#gChat', box);
   chat.scrollTop = chat.scrollHeight;
