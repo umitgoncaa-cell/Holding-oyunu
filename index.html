@@ -730,6 +730,24 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .tcf{display:flex;align-items:center;gap:8px}.tcf a{color:var(--dim);font-size:12px}
 @media (orientation:portrait) and (max-width:719px){.tipcard{left:12px;right:12px;width:auto;bottom:calc(72px + var(--safe-b))}}
 @media (orientation:landscape) and (max-height:500px){.tipcard{width:340px;padding:10px 12px}.tcb{margin:4px 0 8px}.tcb p{font-size:12.5px}}
+
+/* Kart başlıkları ve düzenli ana ekran */
+.chd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.chd .cic{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+.chd .cic .lic{width:23px;height:23px}
+.chd .grow > b{display:block;font-size:16.5px;font-weight:700}.chd em{font-style:normal;font-weight:700}.chd .grow > span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.dmore{display:block!important;columns:1;column-gap:14px}
+.dmore > *{break-inside:avoid;margin:0 0 14px;display:block}
+@media (min-width:720px), (orientation:landscape) and (min-width:560px){.dmore{columns:2}}
+.qsec{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.qsec:first-of-type{border-top:0;padding-top:0;margin-top:4px}.qsec span:last-child{letter-spacing:0;text-transform:none;font-weight:600;color:var(--dim)}
+.quest{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff0d;margin-bottom:6px}
+.quest.ready{border-color:#2f8f73;background:#173a3366}
+.quest .qt{font-weight:600;font-size:14.5px}.qmeta{display:flex;align-items:center;gap:8px;margin-top:2px}
+.qrw{font-size:12px;font-weight:700;color:#7fe0bd;background:#173a33;padding:2px 8px;border-radius:999px}
+.quest .prog{height:5px;margin-top:8px}
+.qdone{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);padding:2px 4px 4px}.qdone .lic{color:#4fd1a1}
+.daily .days{margin-top:0}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -999,7 +1017,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.20.0'
+  version: '2.21.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1539,8 +1557,8 @@ function viewHome(v) {
     </div></div>
     <div class="dmore">
       ${eventHtml()}${dailyHtml()}${adHtml()}${firstSteps}${collectCard}
-      <div class="card"><h3 style="margin-bottom:0">${lic('itibar', 'acc')} Görevler</h3>${questHtml()}</div>
-      <div class="card"><div class="eyebrow" style="margin-bottom:8px">Piyasa</div><div class="grid2">
+      <div class="card qcard">${cardHead('itibar', '#4fd1a1', 'Görevler', (() => { const l = (G.quests && G.quests.quests) || []; const r = l.filter((x) => !x.claimed && Number(x.progress) >= Number(x.target)).length; const o = l.filter((x) => !x.claimed).length; return (r ? `<em class="green">${r} ödül hazır</em> · ` : '') + o + ' aktif görev'; })())}${questHtml()}</div>
+      <div class="card">${cardHead('finans', '#7cb6ff', 'Piyasa', 'Maliyet, arsa değeri ve faiz')}<div class="grid2">
       <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf2.format(cfg('market.construction_index', 1)))}</div></div>
       <div class="stat"><div class="k">Arsa ve gelir çarpanı</div><div class="v">×${esc(nf2.format(landIdx()))}</div></div>
       <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(cfg('market.inflation', 0) * 100))}</div></div>
@@ -1650,6 +1668,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#heroTier')) tierSheet();
   if (e.target.closest('#heroRank')) setTab('rank');
 });
+/* Ortak kart başlığı: renkli ikon kutusu + başlık + alt bilgi + sağda isteğe bağlı öğe */
+const cardHead = (icon, col, title, sub, right = '') => `<div class="chd"><span class="cic" style="--c:${col}">${lic(icon)}</span><div class="grow"><b>${esc(title)}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right}</div>`;
 function dailyHtml() {
   const d = G.quests && G.quests.daily;
   if (!d) return '';
@@ -1659,30 +1679,31 @@ function dailyHtml() {
     const today = !d.claimed_today && n === st;
     return `<div class="${done ? 'done' : ''} ${today ? 'today' : ''}">${done ? '✓' : n + '. gün'}<b>${esc(shortMoney(base * n))}</b></div>`;
   }).join('');
-  return `<div class="card daily"><h3 style="margin-bottom:4px">${lic('bakiye', 'acc')} Günlük ödül</h3>
-    <div class="muted small">${d.claimed_today ? `Bugünkü ödülünü aldın. Yarın gel, ${esc(st % 7 + 1)}. gün ödülü seni bekliyor.` : 'Her gün gel, ödülün büyüsün. Bir gün kaçırırsan seri 1. güne döner.'}</div>
+  return `<div class="card daily">${cardHead('takvim', '#f2c46b', 'Günlük ödül', d.claimed_today ? `Bugün alındı · yarın ${esc(st % 7 + 1)}. gün` : `Seri: ${esc(st)}. gün · kaçırırsan 1. güne döner`, d.claimed_today ? '<span class="chip green">✓ Alındı</span>' : '<span class="chip acc">Hazır</span>')}
     <div class="days">${days}</div>
-    ${d.claimed_today ? '' : `<button class="btn primary block" id="dailyBtn">Ödülü al: ${esc(full(d.amount))} + ${esc(10 * st)} XP</button>`}</div>`;
+    ${d.claimed_today ? '' : `<button class="btn primary block" id="dailyBtn">Ödülü al: ${esc(full(d.amount))}</button>`}</div>`;
 }
 function questHtml() {
   const list = (G.quests && G.quests.quests) || [];
   if (!list.length) return '<div class="empty">Görevler yüklenemedi. Sayfayı yenile.</div>';
-  return [['daily', 'GÜNLÜK'], ['weekly', 'HAFTALIK'], ['special', 'ÖZEL']].map(([k, t]) => {
+  return [['daily', 'Günlük'], ['weekly', 'Haftalık'], ['special', 'Özel']].map(([k, t]) => {
     const qs = list.filter((x) => x.period === k);
     if (!qs.length) return '';
-    const ends = qs[0].ends_at ? 'yenilenme: ' + dur(new Date(qs[0].ends_at) - Date.now()) : '';
-    return `<div class="qsec"><span>${t}</span><span>${esc(ends)}</span></div>` + qs.map(questItem).join('');
+    const open = qs.filter((x) => !x.claimed).sort((a, b) => (Number(b.progress) >= Number(b.target)) - (Number(a.progress) >= Number(a.target)));
+    const done = qs.length - open.length;
+    const ends = qs[0].ends_at && k !== 'special' ? 'yenilenme ' + dur(new Date(qs[0].ends_at) - Date.now()) : '';
+    return `<div class="qsec"><span>${t}</span><span>${esc(ends)}</span></div>` + open.map(questItem).join('')
+      + (done ? `<div class="qdone">${lic('kalite')} ${esc(done)} görev tamamlandı, ödülü alındı</div>` : '');
   }).join('');
 }
 function questItem(x) {
   const tgt = Number(x.target), pr = Math.min(Number(x.progress), tgt);
   const ready = pr >= tgt && !x.claimed;
   const fmt = (val) => (tgt >= 10000 ? money(val) : nf0.format(val));
-  const reward = (Number(x.reward_cash) > 0 ? '+' + money(x.reward_cash) + ' · ' : '') + '+' + x.reward_xp + ' XP';
-  return `<div class="quest ${x.claimed ? 'done' : ''}"><div class="grow"><div class="qt">${esc(x.title_tr)}</div>
-    <div class="muted small">${x.claimed ? 'Ödül alındı' : esc(fmt(pr) + ' / ' + fmt(tgt))} · <span class="${x.claimed ? '' : 'green'}">${esc(reward)}</span></div>
-    ${x.claimed ? '' : `<div class="prog"><i style="width:${Math.max(3, (pr / tgt) * 100)}%"></i></div>`}</div>
-    ${ready ? `<button class="btn sm primary" data-quest="${esc(x.id)}">Ödülü al</button>` : x.claimed ? '<span class="chip green">✓</span>' : ''}</div>`;
+  return `<div class="quest ${ready ? 'ready' : ''}"><div class="grow"><div class="qt">${esc(x.title_tr)}</div>
+    <div class="qmeta"><span class="muted small">${esc(fmt(pr) + ' / ' + fmt(tgt))}</span>${Number(x.reward_cash) > 0 ? `<span class="qrw">+${esc(money(x.reward_cash))}</span>` : ''}</div>
+    <div class="prog"><i style="width:${Math.max(3, (pr / tgt) * 100)}%"></i></div></div>
+    ${ready ? `<button class="btn sm primary" data-quest="${esc(x.id)}">Ödülü al</button>` : ''}</div>`;
 }
 async function claimDaily() {
   const b = $('#dailyBtn');
@@ -1690,7 +1711,7 @@ async function claimDaily() {
   try {
     const r = await call('claim_daily_bonus');
     await refresh();
-    toast(`${r.streak}. gün ödülü: +${full(r.amount)} ve +${r.xp} XP${Number(r.diamonds) ? ' ve ' + r.diamonds + ' elmas' : ''}`, 'ok');
+    toast(`${r.streak}. gün ödülü: +${full(r.amount)}${Number(r.diamonds) ? ' ve ' + r.diamonds + ' elmas' : ''}`, 'ok');
   } catch (err) { toast(errText(err), 'err'); if (b) b.disabled = false; }
 }
 async function claimQuest(b) {
@@ -1753,7 +1774,7 @@ const loanDaily = () => G.loans.filter((l) => l.status === 'aktif' || l.status =
 function flowCardHtml(due, dueCash) {
   const inc = dailyIncome() * bonusMult(), sal = monthlySalaries() / 30, loan = loanDaily(), net = inc - sal - loan;
   const row = (k, v, cls) => `<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff12"><span class="muted small">${k}</span><b class="${cls}">${v}</b></div>`;
-  return `<div class="card collect"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">${lic('bakiye', 'acc')} Gelir ve gider</h3><span class="dim small">günlük</span></div>
+  return `<div class="card collect">${cardHead('bakiye', '#5fd38d', 'Gelir ve gider', 'Günlük · her saat kasana otomatik işlenir')}
     <div class="amt" style="margin:6px 0 4px${net < 0 ? ';color:var(--red)' : ''}">${net < 0 ? '−' : '+'}${esc(full(Math.abs(net)))}</div>
     ${row('Kira geliri', '+' + esc(full(inc)), 'green')}
     ${G.staff.length ? row('Maaşlar', '−' + esc(full(sal)), 'red') : ''}
@@ -3582,10 +3603,9 @@ function adHtml() {
   const a = G.ad;
   if (!a || !G.companies.length) return '';
   const wait = a.next_at && new Date(a.next_at) > new Date();
-  return `<div class="card"><div class="row"><div class="ico" style="font-size:24px">🎬</div><div class="grow">
-    <div style="font-weight:750">${a.is_vip ? 'VIP ödülü' : 'Reklam izle, ödül kazan'}</div>
-    <div class="muted small">+${esc(full(a.cash_reward))} · bugün ${esc(a.remaining)} / ${esc(a.limit)} hak${wait ? ' · ' + esc(dur(new Date(a.next_at) - Date.now())) + ' sonra' : ''}</div></div>
-    <button class="btn sm primary" id="adCash" ${a.remaining > 0 && !wait ? '' : 'disabled'}>${a.is_vip ? 'Al' : 'İzle'}</button></div></div>`;
+  return `<div class="card">${cardHead(a.is_vip ? 'kalite' : 'bakiye', '#c7a6ff', a.is_vip ? 'VIP ödülü' : 'Reklam izle, ödül kazan',
+      `+${esc(full(a.cash_reward))} · bugün ${esc(a.remaining)} / ${esc(a.limit)} hak${wait ? ' · ' + esc(dur(new Date(a.next_at) - Date.now())) + ' sonra' : ''}`,
+      `<button class="btn sm primary" id="adCash" ${a.remaining > 0 && !wait ? '' : 'disabled'}>${a.is_vip ? 'Ödülü al' : 'İzle'}</button>`)}</div>`;
 }
 async function adFlow(kind, projectId) {
   let st;
