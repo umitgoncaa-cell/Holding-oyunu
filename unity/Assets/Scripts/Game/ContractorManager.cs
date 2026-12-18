@@ -82,6 +82,17 @@ namespace HoldingSim.Game
             if (!silent) OnDayChanged?.Invoke(day);
         }
 
+        /// <summary>Oyun saati (SS:DD): 1 oyun dakikası = 2,5 gerçek saniye</summary>
+        public string GameTime
+        {
+            get
+            {
+                int m = (int)((RealSecondsPerGameDay - UntilNextDay.TotalSeconds) / (RealSecondsPerGameDay / 1440f));
+                m = Math.Max(0, Math.Min(1439, m));
+                return $"{m / 60:00}:{m % 60:00}";
+            }
+        }
+
         /// <summary>Oyun takvimi: 1. gün 1 Ocak'tır, her ay 30 gün sayılır</summary>
         public string GameDate
         {

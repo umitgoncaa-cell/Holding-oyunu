@@ -75,6 +75,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .lvl{background:#0b1322cc;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;color:var(--acc2)}
 .bell{position:relative;background:#0b1322aa;border:1px solid var(--line2);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .dia{background:#0b1322aa;border:1px solid var(--line2);height:42px;border-radius:12px;padding:0 12px;color:var(--text);font-weight:800;cursor:pointer;margin-right:8px;display:flex;align-items:center;gap:6px}
+.clockchip{margin-left:6px;border:1px solid #4a3d16;background:#2a2410;color:var(--acc2);border-radius:999px;font-size:12px;font-weight:750;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px}.clockchip.hidden{display:none}
 .wxchip{margin-left:8px;border:1px solid #33474f;background:#1c2b31;color:#cfe8ff;border-radius:999px;font:inherit;font-size:12px;font-weight:750;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .vipchip{background:linear-gradient(135deg,#d4a63a,#f2b705);color:#1a1205;border-radius:999px;font-size:11px;font-weight:850;padding:2px 8px;margin-left:6px}
 .evcard{border-color:#5a4410;background:linear-gradient(135deg,#1d2a44,#24190a)}
@@ -602,7 +603,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
       </div>
     </header>
     <div class="tb-sub">
-      <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button>
+      <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button><span class="clockchip hidden" id="hudClock" title="Oyun saati: 1 gerçek saat = 1 oyun günü"></span>
       <span class="subline" id="hudIncome">—</span>
       <span class="gauge" id="hudGauge" title="Kira birikimi"><span class="gi">₺</span><i><b id="hudGaugeBar"></b></i><span id="hudGaugeText">0/24 sa</span></span>
       <span class="xpwrap"><span class="xpbar"><i id="hudXp" style="width:0"></i></span><span class="subline small" id="hudXpText"></span></span>
@@ -748,7 +749,7 @@ label.check{flex-direction:row;align-items:center;gap:10px;font-weight:700;font-
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.10.0'
+  version: '2.10.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1132,7 +1133,19 @@ const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz',
 function gameDay(p) {
   const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 36e5));
   const y = Math.floor(d / 360) + 1;
-  return { day: d + 1, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
+  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % 36e5 + 36e5) % 36e5 / 2500); // 1 oyun dakikası = 2,5 gerçek saniye
+  const time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  return { day: d + 1, time, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + y + '. yıl' : '') };
+}
+/* Üst çubuktaki oyun günü ve saati (her saniye güncellenir) */
+function updateClock() {
+  if (!G.profile) return;
+  const gd = gameDay(G.profile), el = $('#hudClock');
+  el.classList.remove('hidden');
+  el.innerHTML = lic('takvim') + ' Gün ' + esc(gd.day) + ' · ' + esc(gd.time);
+  el.title = gd.date + ' · ' + gd.time + ' (1 gerçek saat = 1 oyun günü)';
+  const td = $('#tbDay');
+  if (td && td.dataset.base) td.textContent = td.dataset.base.replace('{t}', gd.time);
 }
 const lic = (k, cls = '') => `<svg class="lic ${cls}" aria-hidden="true"><use href="#ln-${k}"/></svg>`;
 const WXI = { gunesli: 'gunes', yagmurlu: 'yagmur', karli: 'kar', firtina: 'firtina' };
@@ -1173,7 +1186,8 @@ function renderHud() {
   const co = G.companies[0];
   $('#tbCo').textContent = ((co && co.name) || p.company_name || p.username || '') + ' · ' + G.projects.length + ' proje';
   const gd = gameDay(p), mw = mainWeather();
-  $('#tbDay').textContent = '📅 Gün ' + gd.day + ' · ' + gd.date + (mw ? ' · ' + WX[mw.weather].icon + (Number(mw.mult) < 1 ? ' ×' + nf2.format(mw.mult) : '') : '');
+  $('#tbDay').dataset.base = '📅 Gün ' + gd.day + ' · ' + gd.date + ' · {t}' + (mw ? ' · ' + WX[mw.weather].icon + (Number(mw.mult) < 1 ? ' ×' + nf2.format(mw.mult) : '') : '');
+  updateClock();
   $('#tbDay').title = mw ? mw.city + ': ' + WX[mw.weather].name : '';
   const hw = $('#hudWx');
   hw.classList.toggle('hidden', !mw);
@@ -3054,6 +3068,7 @@ function startTicker() {
     });
     $$('[data-left]').forEach((el) => { el.textContent = 'Kalan: ' + dur(new Date(el.dataset.left) - Date.now()); });
     $$('[data-pct]').forEach((el) => { el.textContent = '%' + Math.floor(projPct({ started_at: el.dataset.ps, finish_at: el.dataset.pf })); });
+    updateClock();
     if (G.profile && Date.now() % 30000 < 1000) updateGauge();
     if (G.profile && G.projects.some((p) => p.status === 'insaat' && !p._due && isDue(p))) {
       G.projects.forEach((p) => { if (isDue(p)) p._due = true; });

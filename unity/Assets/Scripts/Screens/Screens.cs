@@ -128,8 +128,7 @@ namespace HoldingSim.Screens
         {
             var cm = HoldingSim.Game.ContractorManager.Instance;
             if (dateLabel == null || cm == null) return;
-            var left = cm.UntilNextDay;
-            dateLabel.text = $"Gün {cm.CurrentDay} · {cm.GameDate} · yeni güne {(int)left.TotalMinutes:00}:{left.Seconds:00}"
+            dateLabel.text = $"Gün {cm.CurrentDay} · saat {cm.GameTime} · {cm.GameDate}"
                 + (cm.DailyExpense > 0 ? $" · gider {UIKit.Money(cm.DailyExpense)}/gün" : "");
         }
 
