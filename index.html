@@ -701,6 +701,22 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .hlvlist{display:flex;flex-direction:column;gap:8px}.hlv{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#16292f}
 .hlv.cur{border-color:var(--acc);background:#2a2410}.hlv.done{opacity:.7}
 .budgetcard{border-color:#c49a3c;background:linear-gradient(180deg,#2a2410,#1a2a2e)}
+
+/* Kartlı uyarılar */
+.banner.rich{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;border-width:1px;border-style:solid;box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff0d;font-size:14px;line-height:1.45}
+.banner.rich .bi{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1a}
+.banner.rich .bi .lic{width:24px;height:24px}.banner.rich .be{font-size:22px;line-height:1}
+.banner.rich .bt{min-width:0;flex:1}.banner.rich .bt > b{display:block;font-size:15.5px;font-weight:700;color:#fff;margin-bottom:2px}
+.banner.rich .bt > div{opacity:.92}
+.banner.rich.warn{background:linear-gradient(135deg,#3a2c0c,#24210f);border-color:#6b5218}.banner.rich.warn .bi{background:#f2c46b26;color:#ffd98a}
+.banner.rich.red{background:linear-gradient(135deg,#3a1418,#261418);border-color:#6a2a32}.banner.rich.red .bi{background:#ff7a6e26;color:#ff9a8a}
+.banner.rich.info{background:linear-gradient(135deg,#12304a,#14242e);border-color:#245070}.banner.rich.info .bi{background:#7cb6ff26;color:#9fcbff}
+.banner.rich.event{background:linear-gradient(135deg,#2c1c4a,#1d1a30);border-color:#4a3584}.banner.rich.event .bi{background:#c7a6ff26;color:#d7bfff}
+.banner.rich.green{background:linear-gradient(135deg,#12382c,#14262a);border-color:#246a52}.banner.rich.green .bi{background:#4fd1a126;color:#7fe0bd}
+.bstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
+.bstats span{background:#0000002e;border-radius:10px;padding:6px 10px;font-weight:700;color:#fff;font-size:14px}.bstats i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffffffa0;font-weight:600}
+.btip{margin-top:10px;font-size:13px;color:#ffe2a1;display:flex;gap:6px;align-items:flex-start}
+@media (orientation:landscape) and (max-height:500px){.view > .banner.rich{padding:8px 12px;align-items:center}.view > .banner.rich .bi{width:32px;height:32px;border-radius:10px}.view > .banner.rich .bt > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.view > .banner.rich .bt > b{font-size:14px}}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -970,7 +986,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.18.0'
+  version: '2.19.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2113,9 +2129,15 @@ function projectWizard(c, plot) {
   const co = c && c.id ? c : G.companies[0];
   const plots = freePlots();
   if (!plots.length) {
+    const busy = G.plots.length, building = G.projects.filter((p) => p.status === 'insaat').length;
+    const cheap = (G.marketPlots || []).filter((pl) => Number(pl.area_m2) <= maxPlot() && regionOpen(districtOf(pl.district_id).city_id)).map(plotValue);
+    const minP = cheap.length ? Math.min(...cheap) : null;
     return sheet({
       title: 'Proje başlat', submit: 'Arsa pazarına git',
-      body: '<div class="banner warn">Üzerinde proje olmayan arsan yok. Önce bir arsa satın al.</div>'
+      body: alertCard({ tone: 'warn', icon: 'arsa', title: 'Boş arsan yok',
+        text: 'Proje başlatmak için üzerinde bina olmayan bir arsan olmalı. Arsa pazarından seviyene uygun bir arsa al, sonra buradan projeni başlat.',
+        stats: [['Arsaların', busy], ['Süren inşaat', building], ['Kasa', money(G.profile.cash)], ['En büyük arsa', nf0.format(maxPlot()) + ' m²']].concat(minP ? [['En ucuz uygun arsa', money(minP)]] : []),
+        tip: Number(G.profile.cash) < (minP || 0) ? 'Bütçen şu an arsaya yetmiyor: kamu ihalelerine girerek ya da süren projelerini teslim ederek para biriktir.' : null })
     }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
   }
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
@@ -2385,6 +2407,40 @@ function mapLabels(svg) {
     g.appendChild(t);
   });
 }
+/* ---------- Kartlı uyarılar ---------- */
+const AL_ICON = { warn: 'uyari', red: 'uyari', info: 'denetim', event: 'deprem', green: 'kalite', acc: 'bakiye' };
+const AL_TITLE = { warn: 'Dikkat', red: 'Önemli uyarı', info: 'Bilgi', event: 'Olay', green: 'Tamam', acc: 'Not' };
+function alertCard({ tone = 'warn', icon, emoji, title, text, stats, tip, html }) {
+  return `<div class="banner ${tone} rich"><div class="bi">${emoji ? `<span class="be">${esc(emoji)}</span>` : lic(icon || AL_ICON[tone] || 'uyari')}</div>
+    <div class="bt"><b>${esc(title || AL_TITLE[tone] || 'Uyarı')}</b>${text ? `<div>${esc(text)}</div>` : ''}${html || ''}
+    ${stats && stats.length ? `<div class="bstats">${stats.map(([k, v]) => `<span><i>${esc(k)}</i>${esc(v)}</span>`).join('')}</div>` : ''}
+    ${tip ? `<div class="btip">${lic('itibar')} ${esc(tip)}</div>` : ''}</div></div>`;
+}
+/* Eski düz uyarı şeritlerini kendiliğinden karta çevirir: ikon kutusu + başlık + açıklama */
+const EMOJI_RE = /^\s*(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u;
+function enrichBanner(el) {
+  if (el.classList.contains('rich') || el.dataset.plain) return;
+  const tone = ['red', 'warn', 'info', 'event', 'green', 'acc'].find((t) => el.classList.contains(t)) || 'info';
+  const hasCtl = el.querySelector('button,a,select,input,form');
+  let html = el.innerHTML.trim(), emoji = null;
+  const m = el.textContent.match(EMOJI_RE);
+  if (m && html.startsWith(m[1])) { emoji = m[1]; html = html.slice(m[1].length).trim(); }
+  let title = AL_TITLE[tone], body = html;
+  if (!hasCtl && !/<(div|p|ul|table)/i.test(html)) {
+    const cut = html.search(/[.!:](\s|$)/);
+    if (cut > 3 && cut < 90 && html.length - cut > 8) { title = html.slice(0, cut + 1).replace(/[.:]$/, ''); body = html.slice(cut + 1).trim(); }
+    else if (html.length <= 90) { title = html.replace(/[.]$/, ''); body = ''; }
+  }
+  el.classList.add('rich');
+  el.innerHTML = `<div class="bi">${emoji ? `<span class="be">${emoji}</span>` : lic(AL_ICON[tone] || 'uyari')}</div><div class="bt"><b>${title}</b>${body ? `<div>${body}</div>` : ''}</div>`;
+}
+const enrichAll = (root) => { if (root && root.querySelectorAll) { if (root.classList && root.classList.contains('banner')) enrichBanner(root); root.querySelectorAll('.banner:not(.rich)').forEach(enrichBanner); } };
+let enrichQ = false;
+new MutationObserver((ms) => {
+  if (enrichQ) return;
+  enrichQ = true;
+  requestAnimationFrame(() => { enrichQ = false; enrichAll(document.body); });
+}).observe(document.body, { childList: true, subtree: true });
 /* Bütçe arsaya yetmiyorsa: projeler ve ihalelerle para kazanmaya yönlendir */
 function budgetHtml() {
   const buyable = G.marketPlots.filter((pl) => Number(pl.area_m2) <= maxPlot() && regionOpen(districtOf(pl.district_id).city_id)).map(plotValue);
