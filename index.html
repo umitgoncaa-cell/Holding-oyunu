@@ -822,6 +822,16 @@ input,select,textarea{font-size:16px!important}
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){.rotate{display:flex}body{overflow:hidden}}
 body.rot-ok .rotate{display:none!important}
 
+/* Güncellemeler */
+.upd-box{margin-top:14px;background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px 14px;text-align:left}
+.upd-head{display:flex;align-items:center;gap:10px;justify-content:space-between}.upd-head b{display:block;font-size:16px}
+.upd-ey{font-size:10.5px;letter-spacing:.14em;color:var(--acc);font-weight:600}
+.upd-st{display:block;font-size:12.5px;color:var(--muted)}.upd-st.ok{color:var(--green)}.upd-st.new{color:var(--acc)}
+.upd-notes{margin-top:8px}.upd-notes summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.upd-v{margin-top:8px;font-size:13px}.upd-v span{color:var(--muted);font-size:12px}.upd-v ul{margin:4px 0 0;padding-left:18px}.upd-v li{margin:2px 0}
+.upd-bar{position:fixed;z-index:660;top:calc(8px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#1f3a44,#14262d);border:1.5px solid #c49a3c;border-radius:99px;padding:6px 8px 6px 16px;box-shadow:0 10px 26px #000a;white-space:nowrap;font-size:14px}
+.upd-bar .ibx{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px}
+
 /* Holding ekranı ve yeni özellikler */
 .sidenav{scrollbar-width:none}.sidenav::-webkit-scrollbar{display:none}
 .hold{display:flex;flex-direction:column;gap:12px}.hold>.card{margin:0}.hold h3{margin:0 0 6px}
@@ -998,6 +1008,7 @@ html.force-land .topbar{padding-top:6px!important}
       <button class="btn primary block" type="submit">Şifreyi kaydet</button>
     </form>
     <p id="authMsg" class="auth-msg"></p>
+    <div class="upd-box" id="updBox"></div>
 
   </div>
 </section>
@@ -1176,7 +1187,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.26.3'
+  version: '2.27.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3508,7 +3519,7 @@ async function viewProfile(v) {
     <div class="card" id="prestigeBox"><div class="empty">Yükleniyor…</div></div>
     <div class="card"><h3>${lic('kalite', 'acc')} Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
-    <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
+    <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)} <button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></span></div>
       ${IS_IOS && !IS_STANDALONE ? '<button class="btn primary block" id="iosAdd" style="margin-top:14px">iPhone’a uygulama olarak ekle</button>' : ''}
       <button class="btn block" id="tipsTgl" style="margin-top:14px">${tipsOff() ? 'Gelişim ipuçlarını aç' : 'Gelişim ipuçlarını kapat'}</button>
       <button class="btn ghost block" id="logout" style="margin-top:8px">Çıkış yap</button>
@@ -4571,6 +4582,69 @@ document.addEventListener('click', async (e) => {
     try { const r = await call('resolve_decision', { p_id: Number(id), p_choice: Number(i) }); toast('Karar uygulandı: ' + (r.result || ''), 'ok'); await refresh(); }
     catch (err) { toast(errText(err), 'err'); $$(`[data-dec^="${id}:"]`).forEach((b) => { b.disabled = false; }); }
   }
+});
+
+/* =====================================================================
+   Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
+   ===================================================================== */
+const CHANGELOG = [
+  { v: '2.27.0', d: '18 Aralık 2026', items: ['Giriş ekranında Güncellemeler bölümü: denetle ve tek dokunuşla güncelleştir', 'Oyun içinde yeni sürüm uyarısı'] },
+  { v: '2.26.3', d: '18 Aralık 2026', items: ['Oyun günü 12 gerçek dakika oldu', 'İnşaat süreleri yarıya indi', 'Genel müdür oyun açıkken de çalışır'] },
+  { v: '2.26.0', d: '18 Aralık 2026', items: ['Genel müdür: sen yokken de holdingi yönetir', 'Yan şirketler ve yıldız yöneticiler', 'Rakip holdingler ihalelerde', 'Şantiye kararları ve süreli etkinlikler', 'Maketten satış, bina yıkma, holding vitrini', 'Kentsel dönüşümde malik pazarlığı · Fabrika ve depo'] },
+  { v: '2.25.0', d: '18 Aralık 2026', items: ['Yeni şantiye ekranı: daire, blok, kat, aşamalar', 'iPhone ana ekran uygulamasında tam ekran ve yatay oyun'] }];
+const verNum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
+const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+const UPD = { latest: null, checking: false, at: 0 };
+async function checkUpdate() {
+  if (UPD.checking) return UPD.latest;
+  UPD.checking = true; renderUpdBox();
+  try {
+    const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/version: '([\d.]+)'/);
+    UPD.latest = m ? m[1] : CONFIG.version;
+  } catch (_) { UPD.latest = UPD.latest || null; }
+  UPD.checking = false; UPD.at = Date.now();
+  renderUpdBox(); updBar();
+  return UPD.latest;
+}
+async function doUpdate() {
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (_) { /* yok */ }
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (_) { /* yok */ }
+  location.replace(location.pathname + '?v=' + encodeURIComponent(UPD.latest || Date.now()) + location.hash);
+}
+function renderUpdBox() {
+  const box = $('#updBox');
+  if (!box) return;
+  const has = UPD.latest && newer(UPD.latest, CONFIG.version);
+  box.innerHTML = `<div class="upd-head"><div><div class="upd-ey">GÜNCELLEMELER</div><b>Sürüm ${esc(CONFIG.version)}</b>
+      <span class="upd-st ${has ? 'new' : UPD.latest ? 'ok' : ''}">${UPD.checking ? 'Denetleniyor…' : has ? 'Yeni sürüm hazır: ' + esc(UPD.latest) : UPD.latest ? '✓ Oyun güncel' : 'Denetlenmedi'}</span></div>
+      <button type="button" class="btn sm ${has ? 'primary' : ''}" id="updBtn" ${UPD.checking ? 'disabled' : ''}>${has ? 'Şimdi güncelleştir' : 'Güncellemeleri denetle'}</button></div>
+    <details class="upd-notes" ${has ? 'open' : ''}><summary>Yenilikler</summary>${CHANGELOG.map((c) => `<div class="upd-v"><b>${esc(c.v)}</b> <span>${esc(c.d)}</span><ul>${c.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</details>`;
+  $('#updBtn', box).addEventListener('click', () => (has ? doUpdate() : checkUpdate()));
+}
+function updBar() {
+  const has = UPD.latest && newer(UPD.latest, CONFIG.version);
+  let bar = $('#updBar');
+  if (!has || !G.profile) { if (bar) bar.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('div');
+  bar.id = 'updBar'; bar.className = 'upd-bar';
+  bar.innerHTML = `<span>🔄 Yeni sürüm hazır: <b>${esc(UPD.latest)}</b></span><button type="button" class="btn sm primary">Güncelleştir</button><button type="button" class="ibx" aria-label="Kapat">✕</button>`;
+  document.body.appendChild(bar);
+  $('.btn', bar).addEventListener('click', doUpdate);
+  $('.ibx', bar).addEventListener('click', () => bar.remove());
+}
+renderUpdBox();
+checkUpdate();
+setInterval(() => { if (!document.hidden) checkUpdate(); }, 10 * 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - UPD.at > 2 * 60e3) checkUpdate(); });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-upd]');
+  if (!b) return;
+  b.disabled = true;
+  const v = await checkUpdate();
+  b.disabled = false;
+  if (v && newer(v, CONFIG.version)) doUpdate(); else toast(v ? 'Oyun güncel: ' + CONFIG.version : 'Denetlenemedi, bağlantını kontrol et', v ? 'ok' : 'err');
 });
 
 }
