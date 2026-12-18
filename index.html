@@ -691,6 +691,12 @@ body.no-fs #fsBtn{display:none}
 body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .fshint{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:800;background:#0f1c22f2;border:1.5px solid var(--acc);color:var(--text);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px #0008;pointer-events:none;animation:fsh 4s ease forwards}
 @keyframes fsh{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+.pinfo{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.pinfo div{display:flex;flex-direction:column;min-width:0}.pinfo span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.pinfo b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfits{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}.pfits .eyebrow{width:100%;font-size:10.5px}
+.fit{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#173a33;color:#7fe0bd}.fit.lock{background:#24343a;color:var(--dim)}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -960,7 +966,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.16.0'
+  version: '2.17.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2487,6 +2493,16 @@ function distPins(svg) {
 /* ---------- İlçe arsa portföyü ---------- */
 const hashOf = (id) => { let h = 2166136261; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const ZCOL = { konut: ['#7a8a4a', '#a8b46a'], ticari: ['#6a7d99', '#93a7c4'], sanayi: ['#6e6a62', '#9a958a'], turizm: ['#b09a62', '#d8c58e'], kamu: ['#5c7f74', '#86ab9f'] };
+/* Arsa türü: imar + büyüklükten (küçükten büyüğe) */
+const PKINDS = { kk: ['Küçük konut', 'konut'], ko: ['Orta konut', 'konut'], kb: ['Büyük konut', 'konut'], site: ['Site arsası', 'site'], tic: ['Ticari', 'ticari'],
+  avm: ['AVM arsası', 'ticari'], bavm: ['Büyük AVM arsası', 'ticari'], san: ['Sanayi', 'sanayi'], bsan: ['Büyük sanayi', 'sanayi'], tur: ['Turizm', 'turizm'], kamu: ['Kamu', 'kamu'] };
+function plotKind(pl) {
+  const a = Number(pl.area_m2);
+  if (pl.zoning === 'konut') return a < 350 ? 'kk' : a < 800 ? 'ko' : a < 2000 ? 'kb' : 'site';
+  if (pl.zoning === 'ticari') return a < 1500 ? 'tic' : a < 8000 ? 'avm' : 'bavm';
+  if (pl.zoning === 'sanayi') return a < 5000 ? 'san' : 'bsan';
+  return pl.zoning === 'turizm' ? 'tur' : 'kamu';
+}
 function plotFacts(pl) {
   const h = hashOf(pl.id), area = Number(pl.area_m2);
   const front = Math.max(12, Math.round(Math.sqrt(area) * (0.75 + (h % 50) / 100)));
@@ -2539,22 +2555,33 @@ function plotPortfolio(did) {
   const open = regionOpen(d.city_id);
   const dev = Number(d.dev_index || 1), trend = (dev - 1) * 100;
   const avg = Number(d.base_price_m2) * landIdx() * dev;
-  const cards = [...mine.map((pl) => ['mine', pl]), ...market.map((pl) => ['market', pl])];
+  const KF = [['all', 'Tümü'], ['konut', 'Konut'], ['site', 'Site'], ['ticari', 'Ticari · AVM'], ['sanayi', 'Sanayi'], ['turizm', 'Turizm']];
+  const kf = f.kindFilter || 'all';
+  const allCards = [...mine.map((pl) => ['mine', pl]), ...market.map((pl) => ['market', pl])].sort((a, b) => (a[0] === b[0] ? Number(a[1].area_m2) - Number(b[1].area_m2) : a[0] === 'mine' ? -1 : 1));
+  const cnt = (k) => allCards.filter(([, pl]) => k === 'all' || PKINDS[plotKind(pl)][1] === k).length;
+  const cards = allCards.filter(([, pl]) => kf === 'all' || PKINDS[plotKind(pl)][1] === kf);
   const card = ([kind, pl], i) => {
     const fx = plotFacts(pl), price = plotValue(pl), pr = projOn(pl);
     const status = kind === 'mine' ? (pr ? (pr.status === 'insaat' ? 'insaat' : 'kirada') : 'senin') : 'musait';
     const ST = { musait: ['MÜSAİT', 'ok'], senin: ['SENİN', 'mine'], insaat: ['İNŞAATTA', 'warn'], kirada: ['İŞLETMEDE', 'ok'] }[status];
     const renew = pl.renewal_state === 'bekliyor';
-    const tags = { konut: 'KONUT', ticari: 'TİCARİ · AVM UYGUN', sanayi: 'SANAYİ', turizm: 'TURİZM · OTEL UYGUN', kamu: 'KAMU' };
+    const pk = plotKind(pl), lvl = Number(G.profile.level || 1);
+    const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
+    const fitHtml = fits.length ? fits.map((t) => `<span class="fit ${lvl >= t.min_level ? '' : 'lock'}">${esc(t.name)}${lvl >= t.min_level ? '' : ' · Sv.' + esc(t.min_level)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
+    const floorArea = Math.round(Number(pl.area_m2) * fx.emsal);
     const ok = open && G.profile.cash >= price;
     return `<div class="card plotcard${renew ? ' renew' : ''}${kind === 'mine' ? ' own' : ''}"><div class="pa">${plotArt(pl, fx, status)}
         ${renew ? '<span class="ptag org">DÖNÜŞÜM</span><span class="ptag red br">RİSKLİ YAPI</span>' : fx.corner ? '<span class="ptag">KÖŞE</span>' : ''}
-        ${renew ? '' : `<span class="ptag gold bl">${esc(tags[pl.zoning] || pl.zoning.toUpperCase())}</span>`}</div>
+        ${renew ? '' : `<span class="ptag gold bl">${esc(PKINDS[pk][0].toLocaleUpperCase('tr'))}</span>`}</div>
       <div class="pc"><div class="row"><span class="eyebrow">${renew ? 'DÖNÜŞÜM ALANI' : 'ARSA ' + (i + 1)}</span><span class="pst ${ST[1]}"><i></i>${ST[0]}</span></div>
         <div class="pm2">${esc(nf0.format(pl.area_m2))} m²</div>
         <div class="pprice">${esc(full(price))}</div>
         <div class="dim">${esc(nf0.format(price / Number(pl.area_m2)))} ₺/m² · en fazla ${esc(pl.max_floors)} kat</div>
-        <div class="pmeta">Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}<br>Emsal ${esc(nf2.format(fx.emsal))} · ${esc(fx.front)} m cephe</div>
+        <div class="pinfo"><div><span>Tür</span><b>${esc(PKINDS[pk][0])}</b></div><div><span>İmar</span><b>${esc(ZONING[pl.zoning] || pl.zoning)}</b></div>
+          <div><span>Emsal</span><b>${esc(nf2.format(fx.emsal))}</b></div><div><span>İnşaat alanı</span><b>≈ ${esc(nf0.format(floorArea))} m²</b></div>
+          <div><span>Kat sınırı</span><b>${esc(pl.max_floors)} kat</b></div><div><span>Cephe</span><b>${esc(fx.front)} m${fx.corner ? ' · köşe' : ''}</b></div></div>
+        <div class="pfits"><span class="eyebrow">Yapılabilir</span>${fitHtml}</div>
+        <div class="pmeta">Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</div>
         <div class="pfoot"><span>${pr ? esc((ptOf(pr.type) || {}).name || 'Proje') + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</span>
           ${kind === 'market' ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`
             : pr ? `<button class="btn sm" data-proj="${esc(pr.id)}">Projeye git ›</button>` : renew ? `<button class="btn sm primary" data-renew="${esc(pl.id)}">Görüşmeye devam et</button>` : `<button class="btn sm primary" data-build="${esc(pl.id)}">Proje başlat</button>`}</div></div></div>`;
@@ -2564,8 +2591,10 @@ function plotPortfolio(did) {
       <span class="chip acc">${esc(market.length)} satılık · ${esc(mine.length)} senin</span><span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>
       <span class="dim small" style="margin-left:auto">Ada, parsel ve konum bilgileri oyun içi temsili değerlerdir.</span></div>
     ${open ? '' : regionLockHtml(c)}
+    <div class="chips" style="margin-bottom:10px">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
     ${cards.length ? `<div class="pfstrip">${cards.map(card).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
   $('#pfBack', box).addEventListener('click', () => { f.portfolio = null; landMarket(); });
+  $$('[data-kf]', box).forEach((b) => b.addEventListener('click', () => { f.kindFilter = b.dataset.kf; plotPortfolio(did); }));
   bindBuy(box);
   bindUnlock(box, () => plotPortfolio(did));
   $$('[data-build]', box).forEach((b) => b.addEventListener('click', () => projectWizard(null, G.plots.find((x) => x.id === b.dataset.build))));
