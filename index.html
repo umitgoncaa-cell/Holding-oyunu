@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15171c">
+<meta name="theme-color" content="#0f1c22">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="screen-orientation" content="landscape">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Holding">
+<meta name="apple-mobile-web-app-title" content="Holding Sim">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Müteahhit ve holding yönetim simülasyonu: 10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -20,7 +22,7 @@
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
   --text:#eaf0f8;--muted:#8ea0b8;--dim:#61728c;--acc:#ffb703;--acc2:#ffd166;
   --green:#2bd47d;--red:#ff6b6b;--blue:#4aa3ff;--purple:#b38cff;
-  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:Inter;font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/inter-500.woff) format("woff")}
@@ -777,6 +779,31 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .wstages div:nth-child(2) i{opacity:.85}.wstages div:nth-child(3) i{opacity:.7}.wstages div:nth-child(4) i{opacity:.55}.wstages div:nth-child(5) i{opacity:.4}
 .wstages b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wstages span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.wq{grid-template-columns:1fr}.wsum{grid-template-columns:1fr 1fr}.wstages span{display:none}}
+
+/* iOS (Safari ve ana ekrana eklenen uygulama) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased}
+input,select,textarea{font-size:16px!important}
+.chd .cic{background:#ffffff12}
+@supports (background:color-mix(in srgb,red 10%,transparent)){.chd .cic{background:color-mix(in srgb,var(--c) 16%,transparent)}}
+@media (min-width:720px), (orientation:landscape) and (min-width:560px){
+  .app{grid-template-columns:calc(96px + var(--safe-l)) 1fr!important}
+  .sidenav{padding-left:calc(6px + var(--safe-l))!important}
+  .view{padding-right:calc(18px + var(--safe-r))!important}
+  .topbar{padding-right:calc(14px + var(--safe-r))!important}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .app{grid-template-columns:calc(78px + var(--safe-l)) 1fr!important}
+  .sidenav{padding-left:calc(4px + var(--safe-l))!important}
+  .view{padding-right:calc(12px + var(--safe-r))!important}
+}
+.tipcard{right:calc(16px + var(--safe-r))}
+.tabbar{padding-left:calc(6px + var(--safe-l));padding-right:calc(6px + var(--safe-r))}
+.startpick,.rotate{padding-left:calc(16px + var(--safe-l));padding-right:calc(16px + var(--safe-r))}
+.iosguide{display:flex;flex-direction:column;gap:10px}
+.iosguide .st{display:flex;gap:12px;align-items:center;background:#16292f;border:1px solid #2a454e;border-radius:14px;padding:10px 12px}
+.iosguide .st b.n{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2b1c00;display:flex;align-items:center;justify-content:center;flex:none}
+.iosguide svg{width:26px;height:26px;flex:none;color:#4aa3ff}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -1046,7 +1073,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.22.0'
+  version: '2.23.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3275,6 +3302,7 @@ async function viewProfile(v) {
     <div class="card"><h3>${lic('kalite', 'acc')} Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
+      ${IS_IOS && !IS_STANDALONE ? '<button class="btn primary block" id="iosAdd" style="margin-top:14px">iPhone’a uygulama olarak ekle</button>' : ''}
       <button class="btn block" id="tipsTgl" style="margin-top:14px">${tipsOff() ? 'Gelişim ipuçlarını aç' : 'Gelişim ipuçlarını kapat'}</button>
       <button class="btn ghost block" id="logout" style="margin-top:8px">Çıkış yap</button>
       ${p.delete_requested_at ? '<button class="btn block" id="undoDel" style="margin-top:8px">Hesap silmeyi iptal et</button>' : '<button class="link" id="delAcc" style="margin-top:8px;color:var(--red)">Hesabımı sil</button>'}</div>`;
@@ -3284,6 +3312,8 @@ async function viewProfile(v) {
     onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await loadAll(); return true; }
   }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
   $('#logout').addEventListener('click', () => sb.auth.signOut());
+  const ia = $('#iosAdd');
+  if (ia) ia.addEventListener('click', () => iosInstallSheet());
   $('#tipsTgl').addEventListener('click', (e) => {
     const off = !tipsOff();
     try { localStorage.setItem('tipsOff', off ? '1' : '0'); } catch (_) { /* yok */ }
@@ -3861,13 +3891,28 @@ function fsHint(text) {
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 4200);
 }
+/* iPhone ve iPad: Safari sayfaları tam ekrana alamaz; ana ekrana eklenen oyun tam ekran açılır */
+function iosInstallSheet() {
+  const share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  const add = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  return sheet({
+    title: 'iPhone’da uygulama gibi oyna',
+    body: `${alertCard({ tone: 'info', icon: 'ev', title: 'Ana ekrana ekle, tam ekran oyna', text: 'Safari web sayfalarını tam ekrana alamıyor. Oyunu ana ekrana eklersen kendi simgesiyle, adres çubuğu olmadan, uygulama gibi açılır. İlerlemen aynı hesapta kalır.' })}
+      <div class="iosguide">
+        <div class="st"><b class="n">1</b>${share}<div><b>Paylaş düğmesine dokun</b><div class="muted small">Safari’nin alt ya da üst çubuğundaki kare ve yukarı ok simgesi.</div></div></div>
+        <div class="st"><b class="n">2</b>${add}<div><b>“Ana Ekrana Ekle”yi seç</b><div class="muted small">Listede göremiyorsan aşağı kaydır. iPad’de sağ üstteki menüde.</div></div></div>
+        <div class="st"><b class="n">3</b><img src="apple-touch-icon.png" alt="" style="width:26px;height:26px;border-radius:7px"><div><b>“Ekle”ye dokun, oyunu simgesinden aç</b><div class="muted small">Telefonu yan çevir; oyun yatay ekranda tam ekran oynanır.</div></div></div>
+      </div>
+      <div class="dim small">Chrome ya da başka bir tarayıcı kullanıyorsan aynı adımlar Paylaş menüsünde “Ana Ekrana Ekle” olarak bulunur.</div>`
+  });
+}
 /* Oyun açıldıktan sonraki ilk dokunuşta tam ekran + yatay (tarayıcı izin vermeden kendiliğinden açılamaz) */
 function armAutoFullscreen() {
   if (IS_STANDALONE || !fsOk()) {
     if (IS_IOS && !IS_STANDALONE && IS_TOUCH) {
       let shown = false;
       try { shown = !!localStorage.getItem('iosHint'); } catch (_) { /* yok */ }
-      if (!shown) { setTimeout(() => toast('Tam ekran için: Safari’de Paylaş → “Ana Ekrana Ekle”, sonra oyunu oradan aç.', ''), 1500); try { localStorage.setItem('iosHint', '1'); } catch (_) { /* yok */ } }
+      if (!shown) { setTimeout(() => iosInstallSheet(), 2500); try { localStorage.setItem('iosHint', '1'); } catch (_) { /* yok */ } }
     }
     return;
   }
@@ -3891,10 +3936,11 @@ function armAutoFullscreen() {
 })();
 (() => {
   const go = document.getElementById('rotateGo'), skip = document.getElementById('rotateSkip');
-  if (go) go.addEventListener('click', () => goLandscape());
+  if (go) go.addEventListener('click', () => { if (!IS_IOS) goLandscape(); });
   if (skip) skip.addEventListener('click', () => { document.body.classList.add('rot-ok'); try { sessionStorage.setItem('rotOk', '1'); } catch (_) { /* yok */ } });
   try { if (sessionStorage.getItem('rotOk')) document.body.classList.add('rot-ok'); } catch (_) { /* yok */ }
-  if (!(screen.orientation && screen.orientation.lock) && go) go.textContent = 'Telefonu yan çevir';
+  if (IS_IOS && go) { go.textContent = 'iPhone’a uygulama olarak ekle'; go.onclick = () => { document.body.classList.add('rot-ok'); iosInstallSheet(); }; }
+  else if (!(screen.orientation && screen.orientation.lock) && go) go.textContent = 'Telefonu yan çevir';
 })();
 
 /* ---------- Başlangıç ili seçimi (yalnızca bir kez, ücretsiz) ---------- */
