@@ -717,6 +717,19 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .bstats span{background:#0000002e;border-radius:10px;padding:6px 10px;font-weight:700;color:#fff;font-size:14px}.bstats i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffffffa0;font-weight:600}
 .btip{margin-top:10px;font-size:13px;color:#ffe2a1;display:flex;gap:6px;align-items:flex-start}
 @media (orientation:landscape) and (max-height:500px){.view > .banner.rich{padding:8px 12px;align-items:center}.view > .banner.rich .bi{width:32px;height:32px;border-radius:10px}.view > .banner.rich .bt > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.view > .banner.rich .bt > b{font-size:14px}}
+
+/* Gelişim yolu kartı */
+.tipcard{position:fixed;z-index:700;right:16px;bottom:calc(16px + var(--safe-b));width:min(380px,calc(100vw - 24px));background:linear-gradient(160deg,#1f3a44,#14262d);border:1.5px solid #2f5a66;border-radius:20px;padding:12px 14px;box-shadow:0 18px 40px #000a;animation:tipin .35s ease}
+.tipcard.out{animation:tipout .25s ease forwards}
+@keyframes tipin{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}@keyframes tipout{to{opacity:0;transform:translateY(16px)}}
+.tipcard.t-warn{border-color:#8a6a22}.tipcard.t-green{border-color:#2f8f73}
+.tch{display:flex;align-items:center;justify-content:space-between}.tch .tx{background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+.tcb{display:flex;gap:12px;margin:6px 0 10px}.tcb .bi{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:#ffffff12;color:var(--acc)}
+.tcb .bi .lic{width:26px;height:26px}.tipcard.t-green .bi{color:#4fd1a1}.tipcard.t-info .bi{color:#9fcbff}
+.tcb b{font-size:16px;font-weight:700;display:block}.tcb p{margin:3px 0 0;color:#c9d8dc;font-size:13.5px;line-height:1.45}
+.tcf{display:flex;align-items:center;gap:8px}.tcf a{color:var(--dim);font-size:12px}
+@media (orientation:portrait) and (max-width:719px){.tipcard{left:12px;right:12px;width:auto;bottom:calc(72px + var(--safe-b))}}
+@media (orientation:landscape) and (max-height:500px){.tipcard{width:340px;padding:10px 12px}.tcb{margin:4px 0 8px}.tcb p{font-size:12.5px}}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -986,7 +999,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.19.0'
+  version: '2.20.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3170,7 +3183,8 @@ async function viewProfile(v) {
     <div class="card"><h3>${lic('kalite', 'acc')} Başarımlar</h3><div id="badgeBox"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><h3>Hesap hareketleri</h3><div id="ledger" class="list"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card"><div class="kv"><span>E-posta</span><span id="myEmail">—</span><span>Kayıt</span><span>${esc(dt(p.created_at))}</span><span>Sürüm</span><span>${esc(CONFIG.version)}</span></div>
-      <button class="btn ghost block" id="logout" style="margin-top:14px">Çıkış yap</button>
+      <button class="btn block" id="tipsTgl" style="margin-top:14px">${tipsOff() ? 'Gelişim ipuçlarını aç' : 'Gelişim ipuçlarını kapat'}</button>
+      <button class="btn ghost block" id="logout" style="margin-top:8px">Çıkış yap</button>
       ${p.delete_requested_at ? '<button class="btn block" id="undoDel" style="margin-top:8px">Hesap silmeyi iptal et</button>' : '<button class="link" id="delAcc" style="margin-top:8px;color:var(--red)">Hesabımı sil</button>'}</div>`;
   $('#rename').addEventListener('click', () => sheet({
     title: 'Kullanıcı adı', submit: 'Kaydet',
@@ -3178,6 +3192,12 @@ async function viewProfile(v) {
     onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await loadAll(); return true; }
   }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
   $('#logout').addEventListener('click', () => sb.auth.signOut());
+  $('#tipsTgl').addEventListener('click', (e) => {
+    const off = !tipsOff();
+    try { localStorage.setItem('tipsOff', off ? '1' : '0'); } catch (_) { /* yok */ }
+    e.target.textContent = off ? 'Gelişim ipuçlarını aç' : 'Gelişim ipuçlarını kapat';
+    toast(off ? 'Gelişim ipuçları kapatıldı' : 'Gelişim ipuçları açıldı', 'ok');
+  });
   $('#openStore').addEventListener('click', storeSheet);
   $('#tierStat').addEventListener('click', tierSheet);
   const del = $('#delAcc');
@@ -3837,6 +3857,64 @@ function startCityPicker() {
     });
   });
 }
+/* ---------- Hareketsizlikte gelişim yolu kartları ---------- */
+const IDLE_MS = 40000, TIP_GAP_MS = 150000;
+const GTIP = { last: Date.now(), shownAt: 0, idx: 0, list: [], el: null };
+['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { GTIP.last = Date.now(); }, { passive: true, capture: true }));
+function tipsOff() { try { return localStorage.getItem('tipsOff') === '1'; } catch (_) { return false; } }
+function progressTips() {
+  const p = G.profile, cash = Number(p.cash), out = [];
+  const free = freePlots(), building = G.projects.filter((x) => x.status === 'insaat'), rented = G.projects.filter((x) => x.status === 'kirada');
+  const cheap = (G.marketPlots || []).filter((pl) => Number(pl.area_m2) <= maxPlot() && regionOpen(districtOf(pl.district_id).city_id)).map(plotValue);
+  const minP = cheap.length ? Math.min(...cheap) : null;
+  const nx = hlvOf(myTier() + 1), hasNext = nx && Number(nx.tier) === myTier() + 1;
+  const regs = (G.regions || []).filter((r) => !r.unlocked).sort((a, b) => Number(a.unlock_cost) - Number(b.unlock_cost));
+  const qs = G.quests || {};
+  const add = (t) => out.push(t);
+  if (!G.companies.length) add({ icon: 'isci', tone: 'warn', title: 'İlk adım: şirketini kur', text: 'Arsa alıp proje başlatmak için önce bir inşaat şirketi gerekiyor. Kuruluş ücreti ' + money(cfg('economy.company_fee', 250000)) + '.', btn: 'Şirket kur', run: () => createCompanySheet() });
+  if (G.companies.length && free.length) add({ icon: 'vinc', tone: 'green', title: 'Boş arsan seni bekliyor', text: `${free.length} arsanda henüz proje yok. Apartman ya da villa başlatıp satarak veya kiraya vererek para kazan.`, btn: 'Proje başlat', run: () => projectWizard(null, free[0]) });
+  if (G.companies.length && !free.length && minP !== null && cash >= minP) add({ icon: 'arsa', tone: 'info', title: 'Arsa alacak bütçen var', text: `Seviyene uygun en ucuz arsa ${money(minP)}; kasanda ${money(cash)} var. Yeni bir arsa alıp üretimi büyüt.`, btn: 'Arsa pazarı', run: () => { G.landTab = 'market'; setTab('land'); } });
+  if (minP !== null && cash < minP) add({ icon: 'ihale', tone: 'warn', title: 'Bütçe kısa: ihalelerle büyü', text: 'Kasan arsaya yetmiyor. Kamu ihaleleri arsa gerektirmez; kazanırsan hakediş alırsın. Süren projelerini teslim etmek de kasanı doldurur.', btn: 'Kamu ihaleleri', run: () => setTab('tenders') });
+  if (building.length) add({ icon: 'hizlandir', tone: 'info', title: `${building.length} inşaat sürüyor`, text: 'Bitenler kendiliğinden teslim edilir ve para kasana geçer. Usta başı ve mühendis işe alırsan inşaatlar hızlanır, kalite artar.', btn: 'Personel', run: () => setTab('team') });
+  if (hasNext && cash >= Number(nx.cost)) add({ icon: 'kalite', tone: 'green', title: `Holding’i Sv.${nx.tier}’e yükseltebilirsin`, text: `${money(nx.cost)} ile ${nx.name} olursun: ${nf0.format(nx.max_plot)} m²’ye kadar arsa, yeni proje türleri ve daha büyük ihaleler açılır.`, btn: 'Holding seviyesi', run: () => tierSheet() });
+  else if (hasNext) add({ icon: 'kalite', tone: 'info', title: `Sonraki hedef: Sv.${nx.tier} ${nx.name}`, text: `${money(Math.max(0, Number(nx.cost) - cash))} daha biriktirince Holding’ini yükseltip ${nf0.format(nx.max_plot)} m²’ye kadar arsa alabilirsin.`, btn: 'Seviyeleri gör', run: () => tierSheet() });
+  if (regs.length && cash >= Number(regs[0].unlock_cost) * 1.5 && Number(p.reputation || 0) >= Number(regs[0].unlock_rep)) add({ icon: 'harita', tone: 'info', title: `Yeni il açabilirsin: ${regs[0].name}`, text: `${money(regs[0].unlock_cost)} ile ${regs[0].name} ilinin bütün ilçelerinde arsa alabilirsin. Farklı illerde talep ve fiyatlar değişir.`, btn: 'Haritayı aç', run: () => { G.landTab = 'market'; setTab('land'); } });
+  if (rented.length) add({ icon: 'bakiye', tone: 'green', title: 'Kira geliri otomatik', text: `${rented.length} binan kirada; kira her saat kasana işlenir. Kaliteli binalar daha az sorun çıkarır, sigorta depreme karşı korur.`, btn: 'Projelerim', run: () => setTab('projects') });
+  if (qs.daily && !qs.daily.claimed_today) add({ icon: 'takvim', tone: 'warn', title: 'Günlük ödülün hazır', text: 'Her gün gel, ödülün büyüsün. Bir günü kaçırırsan seri baştan başlar.', btn: 'Ödülü al', run: () => { setTab('home'); setTimeout(() => { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); } });
+  if ((qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target))) add({ icon: 'itibar', tone: 'green', title: 'Tamamlanan görev var', text: 'Ödülünü almadığın görevler seni bekliyor.', btn: 'Görevler', run: () => setTab('home') });
+  add({ icon: 'finans', tone: 'info', title: 'Kredi ile hızlan', text: 'Bankadan kredi çekip arsa alabilirsin; taksitler her gün otomatik ödenir. Arsanı teminat gösterirsen limit artar, faiz düşer.', btn: 'Banka', run: () => setTab('bank') });
+  return out;
+}
+function hideTip() { if (GTIP.el) { GTIP.el.classList.add('out'); const e = GTIP.el; setTimeout(() => e.remove(), 250); GTIP.el = null; } }
+function showTip(i) {
+  if (!GTIP.list.length) return;
+  GTIP.idx = (i + GTIP.list.length) % GTIP.list.length;
+  const t = GTIP.list[GTIP.idx];
+  if (GTIP.el) GTIP.el.remove();
+  const el = document.createElement('div');
+  el.className = 'tipcard t-' + t.tone;
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="tch"><span class="eyebrow">Gelişim yolu · ${GTIP.idx + 1}/${GTIP.list.length}</span><button type="button" class="tx" aria-label="Kapat">✕</button></div>
+    <div class="tcb"><div class="bi">${lic(t.icon)}</div><div><b>${esc(t.title)}</b><p>${esc(t.text)}</p></div></div>
+    <div class="tcf"><button type="button" class="btn sm primary" data-ta>${esc(t.btn)} ›</button>${GTIP.list.length > 1 ? '<button type="button" class="btn sm" data-tn>Başka yol</button>' : ''}<span class="grow"></span><a href="#" data-toff>Gösterme</a></div>`;
+  document.body.appendChild(el);
+  GTIP.el = el;
+  $('.tx', el).addEventListener('click', hideTip);
+  $('[data-ta]', el).addEventListener('click', () => { hideTip(); try { t.run(); } catch (_) { /* yok */ } });
+  const n = $('[data-tn]', el);
+  if (n) n.addEventListener('click', () => showTip(GTIP.idx + 1));
+  $('[data-toff]', el).addEventListener('click', (e) => { e.preventDefault(); try { localStorage.setItem('tipsOff', '1'); } catch (_) { /* yok */ } hideTip(); toast('Gelişim ipuçları kapatıldı. Ayarlardan yeniden açabilirsin.'); });
+}
+setInterval(() => {
+  if (!G.profile || tipsOff() || GTIP.el || document.hidden) return;
+  if ($('#app').classList.contains('hidden') || $('.sheet-back') || $('.startpick')) return;
+  const now = Date.now();
+  if (now - GTIP.last < IDLE_MS || now - GTIP.shownAt < TIP_GAP_MS) return;
+  GTIP.list = progressTips();
+  GTIP.shownAt = now;
+  showTip(GTIP.idx);
+}, 5000);
+
 }
 </script>
 </body>
