@@ -24,14 +24,81 @@ namespace HoldingSim.UI
         public static readonly Color Text = Hex("#eef3f6");
         public static readonly Color Dim = Hex("#9bb0ba");
 
-        static Font font;
+        static Font font, boldFont;
+        /// <summary>Inter (SIL OFL); bulunamazsa Unity'nin yerleşik yazı tipi</summary>
         public static Font Font
         {
             get
             {
+                if (font == null) font = Resources.Load<Font>("Fonts/Inter-Medium");
                 if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return font;
             }
+        }
+        public static Font BoldFont
+        {
+            get
+            {
+                if (boldFont == null) boldFont = Resources.Load<Font>("Fonts/Inter-Bold");
+                return boldFont != null ? boldFont : Font;
+            }
+        }
+
+        /* ---------------- Görsel dil: yuvarlak köşe, geçişli dolgu, gölge ---------------- */
+        static Sprite roundFlat, roundGrad, gradBg;
+
+        /// <summary>Kenarları yumuşatılmış (anti-alias) yuvarlak köşeli, 9 dilimli beyaz sprite; gradient=true ise yukarıdan aşağı hafif kararır</summary>
+        static Sprite MakeRound(bool gradient)
+        {
+            const int S = 96, R = 40;
+            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = gradient ? "RoundGrad" : "Round" };
+            var px = new Color32[S * S];
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, R, S - R), cy = Mathf.Clamp(y + 0.5f, R, S - R);
+                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy));
+                    float a = Mathf.Clamp01(R - d + 0.5f);
+                    float shade = gradient ? Mathf.Lerp(0.86f, 1.06f, y / (float)(S - 1)) : 1f;
+                    byte v = (byte)Mathf.Clamp(Mathf.RoundToInt(255 * Mathf.Min(1f, shade)), 0, 255);
+                    px[y * S + x] = new Color32(v, v, v, (byte)Mathf.RoundToInt(a * 255));
+                }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, new Vector4(R, R, R, R));
+        }
+
+        /// <summary>Görüntüyü yuvarlak köşeli yapar (radius: tuval birimi)</summary>
+        public static Image Round(Image img, float radius = 28, bool gradient = false)
+        {
+            if (img == null) return null;
+            if (roundFlat == null) roundFlat = MakeRound(false);
+            if (roundGrad == null) roundGrad = MakeRound(true);
+            img.sprite = gradient ? roundGrad : roundFlat;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 40f / Mathf.Max(4f, radius);
+            return img;
+        }
+
+        /// <summary>Yumuşak alt gölge</summary>
+        public static void Elevate(Image img, float depth = 8, float alpha = 0.35f)
+        {
+            if (img == null || img.GetComponent<Shadow>() != null) return;
+            var sh = img.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0, 0, 0, alpha);
+            sh.effectDistance = new Vector2(0, -depth);
+        }
+
+        /// <summary>Tam ekran arka plan için dikey geçişli doku</summary>
+        public static Sprite BackgroundGradient()
+        {
+            if (gradBg != null) return gradBg;
+            var top = Hex("#1f3038"); var bottom = Hex("#101b20");
+            var tex = new Texture2D(4, 256, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[4 * 256];
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 4; x++) px[y * 4 + x] = Color.Lerp(bottom, top, y / 255f);
+            tex.SetPixels(px); tex.Apply(false, true);
+            gradBg = Sprite.Create(tex, new Rect(0, 0, 4, 256), new Vector2(0.5f, 0.5f), 100);
+            return gradBg;
         }
 
         public static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
@@ -63,8 +130,10 @@ namespace HoldingSim.UI
         {
             var r = Rect("Text", parent);
             var t = r.gameObject.AddComponent<Text>();
-            t.font = Font; t.text = text; t.fontSize = size; t.color = color ?? Text;
-            t.fontStyle = style; t.alignment = anchor;
+            bool bold = style == FontStyle.Bold || style == FontStyle.BoldAndItalic;
+            t.font = bold ? BoldFont : Font; t.text = text; t.fontSize = size; t.color = color ?? Text;
+            t.fontStyle = bold ? (style == FontStyle.BoldAndItalic ? FontStyle.Italic : FontStyle.Normal) : style; t.alignment = anchor;
+            t.lineSpacing = 1.08f;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
             return t;
@@ -73,8 +142,11 @@ namespace HoldingSim.UI
         public static Button Button(Transform parent, string text, UnityAction onClick, bool primary = true, int size = 30)
         {
             var img = Panel(parent, primary ? Acc : Card2, "Button");
+            Round(img, 26, true);
+            Elevate(img, primary ? 6 : 4, primary ? 0.38f : 0.25f);
             var b = img.gameObject.AddComponent<Button>();
-            var cb = b.colors; cb.pressedColor = new Color(0.8f, 0.8f, 0.8f); cb.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.6f); b.colors = cb;
+            var cb = b.colors; cb.pressedColor = new Color(0.82f, 0.82f, 0.82f); cb.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.55f); cb.fadeDuration = 0.08f; b.colors = cb;
+            img.gameObject.AddComponent<PressScale>();
             b.onClick.AddListener(onClick);
             var t = Label(img.transform, text, size, primary ? Hex("#1a1205") : Text, FontStyle.Bold, TextAnchor.MiddleCenter);
             Stretch(t.rectTransform, 16, 0, 16, 0);
@@ -87,6 +159,8 @@ namespace HoldingSim.UI
         public static InputField Input(Transform parent, string placeholder, bool password = false, InputField.ContentType type = InputField.ContentType.Standard)
         {
             var img = Panel(parent, Hex("#0f1a1e"), "Input");
+            Round(img, 22);
+            var ol = img.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(1, 1, 1, 0.07f); ol.effectDistance = new Vector2(2, -2);
             Height(img.gameObject, 96);
             var f = img.gameObject.AddComponent<InputField>();
             var txt = Label(img.transform, "", 32);
@@ -138,6 +212,8 @@ namespace HoldingSim.UI
         public static RectTransform CardBox(Transform parent, Color? color = null, int padding = 28, float spacing = 14)
         {
             var img = Panel(parent, color ?? Card, "Card");
+            Round(img, 32);
+            Elevate(img, 8, 0.32f);
             var v = img.gameObject.AddComponent<VerticalLayoutGroup>();
             v.spacing = spacing; v.padding = new RectOffset(padding, padding, padding, padding);
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
@@ -242,8 +318,10 @@ namespace HoldingSim.UI
         public static Image ProgressBar(Transform parent, float value, Color? fill = null, float height = 18)
         {
             var bg = Panel(parent, Hex("#0f1a1e"), "Bar");
+            Round(bg, height / 2);
             Height(bg.gameObject, height);
             var f = Panel(bg.transform, fill ?? Acc, "Fill");
+            Round(f, height / 2, true);
             f.rectTransform.anchorMin = Vector2.zero; f.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(value), 1);
             f.rectTransform.offsetMin = Vector2.zero; f.rectTransform.offsetMax = Vector2.zero;
             return f;
@@ -272,9 +350,13 @@ namespace HoldingSim.UI
             Action doClose = () => { if (go != null) UnityEngine.Object.Destroy(go); };
             var bb = back.gameObject.AddComponent<Button>(); bb.transition = Selectable.Transition.None; bb.onClick.AddListener(() => doClose());
             var panel = Panel(root, Card, "SheetPanel");
+            Round(panel, 44);
+            Elevate(panel, 12, 0.45f);
+            root.gameObject.AddComponent<SheetIntro>().Play(panel.rectTransform, back);
             panel.rectTransform.anchorMin = new Vector2(0, 0); panel.rectTransform.anchorMax = new Vector2(1, 0.9f);
             panel.rectTransform.offsetMin = Vector2.zero; panel.rectTransform.offsetMax = Vector2.zero;
             var head = Panel(panel.transform, Card2, "SheetHead");
+            Round(head, 44);
             head.rectTransform.anchorMin = new Vector2(0, 1); head.rectTransform.anchorMax = new Vector2(1, 1); head.rectTransform.pivot = new Vector2(0.5f, 1);
             head.rectTransform.sizeDelta = new Vector2(0, 130); head.rectTransform.anchoredPosition = Vector2.zero;
             var t = Label(head.transform, title, 38, Text, FontStyle.Bold);
@@ -379,6 +461,44 @@ namespace HoldingSim.UI
             if (t.TotalMinutes >= 60) return $"{(int)t.TotalHours} sa {t.Minutes} dk";
             if (t.TotalSeconds >= 60) return $"{t.Minutes} dk {t.Seconds} sn";
             return $"{t.Seconds} sn";
+        }
+    }
+
+    /// <summary>Basınca hafifçe küçülen düğme (dokunma geri bildirimi)</summary>
+    public class PressScale : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        float target = 1f;
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var sel = GetComponent<Selectable>();
+            if (sel == null || sel.interactable) target = 0.96f;
+        }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) => target = 1f;
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => target = 1f;
+        void Update()
+        {
+            float s = Mathf.Lerp(transform.localScale.x, target, Time.unscaledDeltaTime * 22f);
+            if (Mathf.Abs(s - transform.localScale.x) > 0.0005f) transform.localScale = new Vector3(s, s, 1);
+        }
+    }
+
+    /// <summary>Alttan kayarak açılan pencere ve kararan arka plan</summary>
+    public class SheetIntro : MonoBehaviour
+    {
+        RectTransform panel; Image backdrop; float t; float backAlpha;
+        public void Play(RectTransform p, Image back) { panel = p; backdrop = back; backAlpha = back.color.a; t = 0; Apply(0); }
+        void Apply(float k)
+        {
+            if (panel == null) return;
+            float e = 1f - Mathf.Pow(1f - k, 3f);
+            panel.anchoredPosition = new Vector2(0, -260f * (1f - e));
+            if (backdrop != null) { var c = backdrop.color; c.a = backAlpha * e; backdrop.color = c; }
+        }
+        void Update()
+        {
+            if (t >= 1f) return;
+            t = Mathf.Min(1f, t + Time.unscaledDeltaTime / 0.22f);
+            Apply(t);
         }
     }
 }

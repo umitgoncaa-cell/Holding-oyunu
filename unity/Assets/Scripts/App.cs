@@ -38,6 +38,9 @@ namespace HoldingSim
         public JArray Regions;
 
         RectTransform safeRoot, screenHost, navBar;
+        CanvasGroup screenFade;
+        float fadeT = 1f, fadeBaseY;
+        readonly Dictionary<string, Image> navPills = new Dictionary<string, Image>();
         Text toastText; CanvasGroup toastGroup; Coroutine toastCo;
         IScreen current;
         public IScreen Current => current;
@@ -126,16 +129,22 @@ namespace HoldingSim
             var bg = UIKit.Panel(canvasGo.transform, UIKit.Bg, "Background");
             UIKit.Stretch(bg.rectTransform);
             backgroundImage = bg;
+            bg.sprite = UIKit.BackgroundGradient(); bg.color = Color.white;
 
             safeRoot = UIKit.Rect("SafeArea", canvasGo.transform);
             ApplySafeArea();
 
             screenHost = UIKit.Rect("Screens", safeRoot);
             UIKit.Stretch(screenHost);
+            screenFade = screenHost.gameObject.AddComponent<CanvasGroup>();
 
             navBar = UIKit.Panel(safeRoot, UIKit.Hex("#121c20"), "Nav").rectTransform;
             navBar.anchorMin = Vector2.zero; navBar.anchorMax = new Vector2(1, 0); navBar.pivot = new Vector2(0.5f, 0);
             navBar.sizeDelta = new Vector2(0, 150); navBar.anchoredPosition = Vector2.zero;
+            var navLine = UIKit.Panel(navBar, new Color(1, 1, 1, 0.06f), "TopLine");
+            navLine.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var nlr = navLine.rectTransform; nlr.anchorMin = new Vector2(0, 1); nlr.anchorMax = new Vector2(1, 1); nlr.pivot = new Vector2(0.5f, 1);
+            nlr.sizeDelta = new Vector2(0, 2); nlr.anchoredPosition = Vector2.zero; navLine.raycastTarget = false;
             var hl = navBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
             AddNav("home", "Ana ekran", "ev", () => Show(new HomeScreen()));
@@ -170,6 +179,13 @@ namespace HoldingSim
             var img = UIKit.Panel(navBar, new Color(0, 0, 0, 0), "Nav_" + id);
             var b = img.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => onClick());
+            var pill = UIKit.Panel(img.transform, new Color(UIKit.Acc.r, UIKit.Acc.g, UIKit.Acc.b, 0.16f), "Pill");
+            UIKit.Round(pill, 40);
+            var prt = pill.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1); prt.pivot = new Vector2(0.5f, 1);
+            prt.sizeDelta = new Vector2(132, 76); prt.anchoredPosition = new Vector2(0, -11);
+            pill.raycastTarget = false; pill.enabled = false;
+            navPills[id] = pill;
             var ic = UIKit.Rect("Icon", img.transform).gameObject.AddComponent<RawImage>();
             ic.texture = UIKit.Tex("Icons/" + icon);
             ic.color = ic.texture != null ? UIKit.Dim : new Color(0, 0, 0, 0);
@@ -193,10 +209,24 @@ namespace HoldingSim
             current = s;
             bool nav = s.NavId != null;
             navBar.gameObject.SetActive(nav);
-            screenHost.offsetMin = new Vector2(0, nav ? 150 : 0);
+            screenHost.offsetMin = new Vector2(0, nav ? 150 : 0); screenHost.offsetMax = Vector2.zero;
             foreach (var kv in navButtons) kv.Value.GetComponentInChildren<Text>().color = kv.Key == s.NavId ? UIKit.Acc : UIKit.Dim;
             foreach (var kv in navIcons) if (kv.Value.texture != null) kv.Value.color = kv.Key == s.NavId ? UIKit.Acc : UIKit.Dim;
+            foreach (var kv in navPills) kv.Value.enabled = kv.Key == s.NavId;
             s.Build(screenHost);
+            // Ekran geçişi: hafif kayarak belirme
+            fadeT = 0f;
+            fadeBaseY = screenHost.anchoredPosition.y;
+            if (screenFade != null) screenFade.alpha = 0f;
+        }
+
+        void AnimateScreen()
+        {
+            if (fadeT >= 1f || screenFade == null) return;
+            fadeT = Mathf.Min(1f, fadeT + Time.unscaledDeltaTime / 0.18f);
+            float e = 1f - Mathf.Pow(1f - fadeT, 3f);
+            screenFade.alpha = e;
+            screenHost.anchoredPosition = new Vector2(screenHost.anchoredPosition.x, fadeBaseY - 36f * (1f - e));
         }
 
         /// <summary>Geçerli ekranı verileri koruyarak yeniden çizer</summary>
@@ -210,6 +240,7 @@ namespace HoldingSim
         void Update()
         {
             current?.Tick(Time.unscaledDeltaTime);
+            AnimateScreen();
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (UIKit.OverlayHost.childCount > 0) UIKit.Clear(UIKit.OverlayHost);

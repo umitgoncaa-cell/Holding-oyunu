@@ -30,7 +30,13 @@ namespace HoldingSim.Screens
         {
             var c = UIKit.Scroll(Host, out _, 32, 22);
             UIKit.Stretch((RectTransform)c.parent.parent);
-            if (title != null) UIKit.Label(c, title, 50, UIKit.Text, FontStyle.Bold);
+            if (title != null)
+            {
+                UIKit.Label(c, title, 50, UIKit.Text, FontStyle.Bold);
+                var bar = UIKit.Row(c, 0);
+                var accent = UIKit.Round(UIKit.Panel(bar, UIKit.Acc, "TitleBar"), 4, true);
+                UIKit.Width(accent.gameObject, 88); UIKit.Height(accent.gameObject, 8);
+            }
             return c;
         }
 
