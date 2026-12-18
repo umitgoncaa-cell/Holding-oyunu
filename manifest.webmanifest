@@ -1,14 +1,19 @@
 {
+  "id": "./",
   "name": "Holding Simülasyonu",
-  "short_name": "Holding",
+  "short_name": "Holding Sim",
+  "description": "Müteahhitlikten holdinge inşaat ve yönetim oyunu: 81 il, 973 ilçe.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
   "background_color": "#0f1c22",
   "theme_color": "#0f1c22",
   "lang": "tr",
+  "categories": ["games"],
   "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
     { "src": "app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]

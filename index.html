@@ -804,6 +804,14 @@ input,select,textarea{font-size:16px!important}
 .iosguide .st{display:flex;gap:12px;align-items:center;background:#16292f;border:1px solid #2a454e;border-radius:14px;padding:10px 12px}
 .iosguide .st b.n{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2b1c00;display:flex;align-items:center;justify-content:center;flex:none}
 .iosguide svg{width:26px;height:26px;flex:none;color:#4aa3ff}
+
+/* iPhone Safari tam ekran yönlendirmesi ve ana ekran uygulaması */
+.iosbar{position:fixed;z-index:35;left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));bottom:calc(10px + var(--safe-b));display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#1f3a44,#14262d);border:1.5px solid #c49a3c;border-radius:18px;padding:8px 10px;box-shadow:0 12px 30px #000a;animation:tipin .35s ease}
+.iosbar img{width:38px;height:38px;border-radius:10px;flex:none}.iosbar b{display:block;font-size:14.5px}.iosbar span{display:block;font-size:12px;color:var(--muted)}
+.playbar .pbi{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:#f2c46b26;color:var(--acc)}.playbar .pbi .lic{width:22px;height:22px}
+.iosbar .ibx{background:none;border:0;color:var(--muted);font-size:16px;padding:6px;cursor:pointer}
+@media (orientation:portrait) and (max-width:719px){.iosbar{bottom:calc(70px + var(--safe-b))}}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{background:#0f1c22;overscroll-behavior:none}.topbar{padding-top:calc(6px + var(--safe-t))!important}}
 /* Yatay kullanım: dik tutulan telefonda çevirme ekranı */
 .rotate{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(120% 80% at 50% 30%,#1c3440,#0b161b)}
 .rotate .ph{width:74px;height:120px;border:4px solid var(--acc);border-radius:16px;position:relative;animation:rot 2.4s ease-in-out infinite}
@@ -1073,7 +1081,7 @@ body.rot-ok .rotate{display:none!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.23.0'
+  version: '2.24.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3907,7 +3915,26 @@ function iosInstallSheet() {
   });
 }
 /* Oyun açıldıktan sonraki ilk dokunuşta tam ekran + yatay (tarayıcı izin vermeden kendiliğinden açılamaz) */
+/* iPhone Safari: tam ekran yalnızca ana ekrana eklenince mümkün; üstte kapatılabilir bir yönlendirme kartı */
+function iosFullscreenBar() {
+  if (!IS_IOS || IS_STANDALONE || fsOk()) return;
+  let until = 0;
+  try { until = Number(localStorage.getItem('iosBarOff') || 0); } catch (_) { /* yok */ }
+  if (Date.now() < until || $('.iosbar')) return;
+  const el = document.createElement('div');
+  el.className = 'iosbar';
+  el.innerHTML = `<img src="apple-touch-icon.png" alt=""><div class="grow"><b>Tam ekran oyna</b><span>Paylaş → “Ana Ekrana Ekle”, sonra simgeden aç</span></div>
+    <button type="button" class="btn sm primary" data-ib="go">Nasıl?</button><button type="button" class="ibx" data-ib="x" aria-label="Kapat">✕</button>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ib]');
+    if (!b) return;
+    if (b.dataset.ib === 'go') iosInstallSheet();
+    else { el.remove(); try { localStorage.setItem('iosBarOff', String(Date.now() + 3 * 864e5)); } catch (_) { /* yok */ } }
+  });
+}
 function armAutoFullscreen() {
+  iosFullscreenBar();
   if (IS_STANDALONE || !fsOk()) {
     if (IS_IOS && !IS_STANDALONE && IS_TOUCH) {
       let shown = false;
@@ -3919,12 +3946,35 @@ function armAutoFullscreen() {
   let off = false;
   try { off = sessionStorage.getItem('fsOff') === '1'; } catch (_) { /* yok */ }
   if (off || !IS_TOUCH) return;
-  fsHint('Ekrana dokun: oyun tam ekrana geçer');
-  const once = () => { document.removeEventListener('pointerup', once, true); if (!fsEl()) goLandscape(true); };
+  playBar();
+  const once = (e) => { if (e.target.closest && e.target.closest('.iosbar')) return; document.removeEventListener('pointerup', once, true); if (!fsEl()) goLandscape(true); };
   document.addEventListener('pointerup', once, true);
 }
+/* Android ve iPad: oyun tam ekranda değilken altta kartlı uyarı; tam ekrana geçince kaybolur */
+function playBar() {
+  if (!IS_TOUCH || IS_STANDALONE || !fsOk() || fsEl() || $('.iosbar')) return;
+  let off = false;
+  try { off = sessionStorage.getItem('playBarOff') === '1'; } catch (_) { /* yok */ }
+  if (off) return;
+  const land = matchMedia('(orientation: landscape)').matches;
+  const el = document.createElement('div');
+  el.className = 'iosbar playbar';
+  el.innerHTML = `<span class="pbi">${lic('hizlandir')}</span><div class="grow"><b>Tam ekran ve yatay oyna</b><span>${land ? 'Adres çubuğu gizlenir, oyun ekranı tam kaplar' : 'Telefonu yan çevir; oyun yatay ekran için tasarlandı'}</span></div>
+    <button type="button" class="btn sm primary" data-pb="go">Tam ekrana geç</button><button type="button" class="ibx" data-pb="x" aria-label="Kapat">✕</button>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pb]');
+    if (!b) return;
+    if (b.dataset.pb === 'go') goLandscape();
+    else { try { sessionStorage.setItem('playBarOff', '1'); } catch (_) { /* yok */ } }
+    el.remove();
+  });
+}
 (() => {
-  const sync = () => document.body.classList.toggle('is-fs', !!fsEl());
+  const sync = () => {
+    document.body.classList.toggle('is-fs', !!fsEl());
+    if (fsEl()) { const pb = $('.playbar'); if (pb) pb.remove(); } else if (G.profile) { let off = false; try { off = sessionStorage.getItem('fsOff') === '1'; } catch (_) { /* yok */ } if (!off) setTimeout(playBar, 600); }
+  };
   document.addEventListener('fullscreenchange', sync);
   document.addEventListener('webkitfullscreenchange', sync);
   if (!fsOk()) document.body.classList.add('no-fs');
