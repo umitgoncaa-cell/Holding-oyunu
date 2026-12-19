@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.31.1"></script>
+<script src="i18n.js?v=2.31.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1213,7 +1213,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.31.1'
+  version: '2.31.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2719,10 +2719,11 @@ function regionLockHtml(c) {
 function bindUnlock(root, after) {
   $$('[data-unlock]', root).forEach((b) => b.addEventListener('click', () => {
     const c = cityOf(Number(b.dataset.unlock)), r = regionOf(c.id);
+    if (!r) { toast('Bölge bilgisi yüklenemedi. Sayfayı yenileyip tekrar dene.', 'err'); return; }
     sheet({
       title: '🔓 ' + c.name + ' bölgesini aç', submit: 'Bölgeyi aç',
       body: `<div class="kv"><span>Ücret</span><span>${esc(full(r.unlock_cost))}</span><span>Gereken itibar</span><span>${esc(nf0.format(r.unlock_rep))}</span>
-        <span>Kasan</span><span>${esc(full(G.profile.cash))}</span><span>İtibarın</span><span>${esc(nf0.format(G.profile.reputation))}</span></div>
+        <span>Kasan</span><span class="${G.profile.cash >= Number(r.unlock_cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span><span>İtibarın</span><span class="${Number(G.profile.reputation) >= Number(r.unlock_rep) ? 'green' : 'red'}">${esc(nf0.format(G.profile.reputation))}</span></div>
         <p class="muted small" style="margin:0">Bölge açılınca bu ildeki tüm arsaları alabilir, ihalelere girebilirsin. Ücret bir kez ödenir.</p>`,
       onSubmit: async () => { await call('unlock_region', { p_city: c.id }); await loadAll(); return true; }
     }).then((ok) => { if (ok) { toast(c.name + ' bölgesi açıldı!', 'ok'); renderHud(); after(); } });
@@ -2793,6 +2794,23 @@ function enrichBanner(el) {
   if (el.classList.contains('rich') || el.dataset.plain) return;
   const tone = ['red', 'warn', 'info', 'event', 'green', 'acc'].find((t) => el.classList.contains(t)) || 'info';
   const hasCtl = el.querySelector('button,a,select,input,form');
+  if (hasCtl) {
+    // Düğmeli şeritte HTML yeniden yazılmaz, düğümler taşınır: bağlı tıklama olayları korunur
+    let emoji = null;
+    const first = el.firstChild;
+    if (first && first.nodeType === 3) {
+      const m = first.textContent.match(EMOJI_RE);
+      if (m) { emoji = m[1]; first.textContent = first.textContent.slice(m[0].length); }
+    }
+    const bi = document.createElement('div'), bt = document.createElement('div'), tb = document.createElement('b'), bd = document.createElement('div');
+    bi.className = 'bi'; bi.innerHTML = emoji ? `<span class="be">${emoji}</span>` : lic(AL_ICON[tone] || 'uyari');
+    bt.className = 'bt'; tb.textContent = AL_TITLE[tone];
+    while (el.firstChild) bd.appendChild(el.firstChild);
+    bt.append(tb, bd);
+    el.classList.add('rich');
+    el.append(bi, bt);
+    return;
+  }
   let html = el.innerHTML.trim(), emoji = null;
   const m = el.textContent.match(EMOJI_RE);
   if (m && html.startsWith(m[1])) { emoji = m[1]; html = html.slice(m[1].length).trim(); }
@@ -3119,7 +3137,7 @@ function plotRow(pl) {
     <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · ${esc(pl.max_floors)} kat</div>
     <div class="s dim">Talep ×${esc(nf2.format(d.demand_index || 1))}${Number(d.dev_index || 1) > 1.005 ? ' · <span class="green">bölge ×' + esc(nf2.format(d.dev_index)) + '</span>' : ''}${fits.length ? ' · ' + esc(fits.join(', ')) : ''}</div>
     ${pl.renewal_state === 'bekliyor' ? '<div class="s"><span class="chip acc">🏚️ Kentsel dönüşüm · ucuz ama anlaşma gerekir</span></div>' : ''}</div>
-    <div class="buycol"><b>${esc(money(price))}</b><button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? 'Satın al' : '🔒 Kilitli'}</button></div></div>`;
+    <div class="buycol"><b>${esc(money(price))}</b>${open ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>Satın al</button>` : `<button class="btn sm" data-unlock="${esc(d.city_id)}">🔒 Bölgeyi aç</button>`}</div></div>`;
 }
 function bindBuy(root) {
   $$('[data-buy]', root).forEach((b) => b.addEventListener('click', () => buyLand(G.marketPlots.find((x) => x.id === b.dataset.buy))));
@@ -3139,6 +3157,7 @@ function drawList() {
     .slice(0, 80);
   $('#mList').innerHTML = rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu filtreye uyan arsa yok.</div>';
   bindBuy(box);
+  bindUnlock(box, () => drawList());
   $('#fCity', box).addEventListener('change', (e) => { f.plate = e.target.value; f.district = ''; drawList(); });
   $('#fSort', box).addEventListener('change', (e) => { f.sort = e.target.value; drawList(); });
   const fd = $('#fDist2', box);
@@ -4730,6 +4749,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.31.2', d: '19 Aralık 2026', items: ['Başka bir ilin kilidi açılmıyordu: Bölgeyi aç düğmesi düzeltildi', 'Arsa listesinde kilitli ilin arsasından da bölge açılabilir', 'Düğmeli uyarı kartlarındaki düğmeler artık her zaman çalışır'] },
   { v: '2.31.1', d: '19 Aralık 2026', items: ['Yeni proje tipi: Dükkan ve ofis. Ticari arsalarda Holding Sv.1’den itibaren inşaat yapılabilir', 'Yerel ihaleler: Sv.1 ve Sv.2 için şehrinde küçük kamu işleri (anaokulu, mahalle yolu, sağlık merkezi, afet konutu)', 'Küçük kamu işleri daha kısa sürede teslim edilir', 'Genel müdür, para en yüksek kata yetmezse daha az katlı proje başlatır', 'Satılan arsaların yerine eksik kalan türde arsa gelir; küçük arsalar tükenmez', 'Gelir toplamada nadiren görülen kilitlenme hatası giderildi'] },
   { v: '2.31.0', d: '19 Aralık 2026', items: ['Google Play uygulamasına hazırlık: mağaza satın almaları Google Play ile yapılacak ve sunucuda doğrulanacak', 'Yarım kalan satın almalar oyun açılınca otomatik tamamlanır'] },
   { v: '2.30.0', d: '18 Aralık 2026', items: ['Yeni sürümler oyunculara bildirim ve duyuruyla kendiliğinden haber verilir', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika', 'Oyun günü 30 gerçek dakika'] },
