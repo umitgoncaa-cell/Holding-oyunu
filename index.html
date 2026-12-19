@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.32.7"></script>
+<script src="i18n.js?v=2.33.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -869,6 +869,13 @@ html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:
 .live-card .li-ico{font-size:30px;line-height:1}.li-t{display:block;font-size:18px;margin:2px 0}.live-card .hb-row{margin-top:6px}
 .eyebrow{font-size:10.5px;letter-spacing:.12em;color:var(--acc);font-weight:600;text-transform:uppercase}
 .hx-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start}
+.cm-card{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cm-card.own{border-color:#c49a3c66;background:linear-gradient(160deg,#1c2a22,#0f1f25)}
+.cm-h{display:flex;gap:10px;align-items:center}.cm-h .plate{width:38px;height:38px;border-radius:10px;background:#fff;color:#0b1322;font-weight:900;display:flex;align-items:center;justify-content:center;border-left:6px solid #1f4fb4;font-size:15px;flex:none}
+.cm-xp{height:5px;border-radius:9px;background:#ffffff14;overflow:hidden}.cm-xp i{display:block;height:100%;background:var(--green)}
+/* 10 sekmeli yan menü kısa ekranlara sığsın */
+@media (max-height:460px){.sidenav{gap:1px!important;padding-top:calc(4px + var(--safe-t))!important;padding-bottom:4px!important}.sidenav button{padding:3px 2px!important;gap:1px!important;font-size:10px!important}.sidenav button .ni{width:24px!important;height:24px!important}}
 /* Ana ekran: Kasa ve Bugün her zaman en üstte yan yana; süreli etkinlik tek satırlık ince kart */
 .dash.toprow{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:stretch;margin-bottom:12px}
 .dash.toprow > .stack > *{height:100%}
@@ -1056,7 +1063,7 @@ html.force-land .topbar{padding-top:6px!important}
 
 <!-- Oyun -->
 <div id="app" class="app hidden">
-  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button></aside>
+  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button></aside>
   <div class="main">
     <header class="topbar">
       <div class="tb-left"><div class="tb-co" id="tbCo">ŞİRKET</div><h1 class="tb-title" id="tbTitle">Ana ekran</h1></div>
@@ -1090,7 +1097,7 @@ html.force-land .topbar{padding-top:6px!important}
 <symbol id="f-map" viewBox="0 0 24 24"><path d="M2 5.2 8.2 3v16L2 21.2zM9.4 3l5.2 2.1v16l-5.2-2.1zM15.8 5.1 22 2.9v16L15.8 21.1z" fill="currentColor"/><path d="M8.2 3v16M14.6 5.1v16" stroke="#0e1a20" stroke-opacity=".35" stroke-width=".6"/></symbol>
 <symbol id="f-build" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V22H3zM14.2 9h5.3a1.5 1.5 0 0 1 1.5 1.5V22h-6.8z"/><g fill="#0e1a20" fill-opacity=".45"><rect x="5" y="4.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="4.5" width="2.2" height="2.2" rx=".3"/><rect x="5" y="8.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="8.5" width="2.2" height="2.2" rx=".3"/><rect x="5" y="12.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="12.5" width="2.2" height="2.2" rx=".3"/><rect x="6.6" y="17.5" width="2.8" height="4.5" rx=".3"/><rect x="16" y="11.5" width="3.2" height="1.8" rx=".3"/><rect x="16" y="15" width="3.2" height="1.8" rx=".3"/></g></symbol>
 <symbol id="f-gavel" viewBox="0 0 24 24"><g fill="currentColor"><rect x="7.6" y="1.6" width="7" height="4.4" rx="1.1" transform="rotate(45 11.1 3.8)"/><rect x="2.8" y="6.4" width="7" height="4.4" rx="1.1" transform="rotate(45 6.3 8.6)"/><path d="m8.5 8.2 2.8-2.8 2.9 2.9-2.8 2.8z"/><path d="m11.9 11.5 1.6-1.6 8 8a1.6 1.6 0 0 1-1.6 1.6l-.1-.1z"/><rect x="2" y="19.6" width="10.5" height="2.6" rx="1"/></g></symbol>
-<symbol id="f-team" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M1.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><circle cx="17" cy="8" r="3.2" opacity=".75"/><path d="M17.8 13.2c2.8.4 4.7 2.6 4.7 5.6a1 1 0 0 1-1 1h-3.6a8.6 8.6 0 0 0-2.6-6.1z" opacity=".75"/></g></symbol>
+<symbol id="f-manager" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="6.5" r="4"/><path d="M4 21c0-4.6 3.2-8 8-8s8 3.4 8 8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm8-6.5-1.3 1.6L12 20.6l1.3-4.5z" fill-rule="evenodd"/></g></symbol><symbol id="f-team" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M1.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><circle cx="17" cy="8" r="3.2" opacity=".75"/><path d="M17.8 13.2c2.8.4 4.7 2.6 4.7 5.6a1 1 0 0 1-1 1h-3.6a8.6 8.6 0 0 0-2.6-6.1z" opacity=".75"/></g></symbol>
 <symbol id="f-chart" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="14" width="4" height="8" rx="1"/><rect x="9.5" y="10" width="4" height="12" rx="1"/><rect x="16" y="12.5" width="4" height="9.5" rx="1"/><path d="M2.4 11.2 8.6 6.6l4 2.7 5.6-5.1-1.8-.1a1 1 0 0 1 .1-2l4.4.3a1 1 0 0 1 .9 1l.3 4.4a1 1 0 0 1-2 .1l-.1-1.8-6.6 6-4-2.7-5.4 4a1 1 0 1 1-1.6-2.2z"/></g></symbol>
 <symbol id="f-guild" viewBox="0 0 24 24"><g fill="currentColor"><path d="M1 8.2 5.6 4l4.4 3.1h1.6l-4.6 4.5a1.6 1.6 0 0 0 2.2 2.3l3.3-3 5.7 5.4a1.4 1.4 0 0 1-2 2l-.6-.6.2.2a1.4 1.4 0 0 1-2 2l-.6-.6a1.4 1.4 0 0 1-2 1.9l-.8-.8a1.4 1.4 0 0 1-2 1.6L1.3 14.9z"/><path d="M23 8.2 18.4 4l-4.6 1.8-5.1 5a.8.8 0 0 0 1.1 1.2l3-2.8a1 1 0 0 1 1.4 0l6.6 6.3 2.2-2z"/></g></symbol>
 <symbol id="f-holding" viewBox="0 0 24 24"><path fill="currentColor" d="M4 21V9l5-3v15H4zm6 0V3h8a2 2 0 0 1 2 2v16h-4v-4h-2v4h-4zm3-14v2h2V7h-2zm0 4v2h2v-2h-2zm-7 0v2h2v-2H6zm0 4v2h2v-2H6zm7 0v2h2v-2h-2z"/></symbol><symbol id="f-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12v2h3.2a.8.8 0 0 1 .8.8v1.8c0 2.6-2 4.6-4.6 4.9a6.1 6.1 0 0 1-4.2 3.6V18h3.3a1 1 0 0 1 1 1v2.5H6.5V19a1 1 0 0 1 1-1h3.3v-2.4a6.1 6.1 0 0 1-4.2-3.6C4 11.7 2 9.7 2 7.1V5.3a.8.8 0 0 1 .8-.8H6zm0 3.8H3.8v.8c0 1.6 1 2.8 2.5 3.1A8.3 8.3 0 0 1 6 8.1zm12 0v1.8c0 .6-.1 1.3-.3 1.9 1.5-.3 2.5-1.5 2.5-3.1v-.6z"/></symbol>
@@ -1228,7 +1235,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.32.7'
+  version: '2.33.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1801,7 +1808,7 @@ function render(arg) {
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, land: viewLand,
-    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding }[G.tab];
+    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, managers: viewManagers }[G.tab];
   Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
   voiceScan();
 }
@@ -2143,7 +2150,7 @@ function projectSheetOld(p) {
 
 
 /* ---------- Projeler ekranı ---------- */
-const TITLES = { home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
+const TITLES = { managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
   company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
@@ -4577,7 +4584,7 @@ function clientPing() {
 async function loadHoldingData() {
   const uid = G.uid;
   const opt = (b, d) => q(b).catch(() => d);
-  const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm] = await Promise.all([
+  const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm, cityMgrs] = await Promise.all([
     G.subTypes || opt(sb.from('subsidiary_types').select('*').order('sort'), []),
     opt(sb.from('player_subsidiaries').select('*').eq('player_id', uid), []),
     G.starTypes || opt(sb.from('star_managers').select('*'), []),
@@ -4587,9 +4594,10 @@ async function loadHoldingData() {
     G.showTypes || opt(sb.from('showcase_types').select('*').order('sort'), []),
     opt(sb.from('player_showcase').select('*').eq('player_id', uid), []),
     opt(sb.from('rivals').select('*').order('net_worth', { ascending: false }), []),
-    opt(sb.from('general_managers').select('*').eq('player_id', uid).maybeSingle(), null)
+    opt(sb.from('general_managers').select('*').eq('player_id', uid).maybeSingle(), null),
+    opt(sb.from('city_managers').select('*').eq('player_id', uid), [])
   ]);
-  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm,
+  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs,
     live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
   clientPing();
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
@@ -4648,7 +4656,7 @@ function homeExtras(v) {
   const parts = [liveEventCard(), ...(G.decisions || []).slice(0, 3).map(decisionCard)];
   if (G.gm) {
     const last = (G.gm.report || [])[0];
-    parts.push(`<div class="gm-mini tap" data-gotab="holding"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc(G.gm.name)} · ${esc(gmModeText((G.gm.settings || {}).mode))}</div>
+    parts.push(`<div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc(G.gm.name)} · ${esc(gmModeText((G.gm.settings || {}).mode))}</div>
       <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Holdingi senin yerine yönetiyor.'}</div></div><span class="dim">›</span></div>`);
   }
   const html = parts.filter(Boolean).join('');
@@ -4718,12 +4726,10 @@ const GM_KINDS = [
   { id: 'yeni', name: 'Yeni mezun müdür', skill: 55, salary: 150000, tier: 1, note: 'Basit işleri yürütür; kararlarda varsayılanı seçer, ekonomik kalite kullanır.' },
   { id: 'deneyimli', name: 'Deneyimli müdür', skill: 75, salary: 450000, tier: 2, note: 'Kârlı proje türünü seçer, şantiye kararlarını akıllıca verir.' },
   { id: 'yildiz', name: 'Yıldız CEO', skill: 95, salary: 1200000, tier: 3, note: 'En iyi yatırımı bulur, neredeyse hiç hata yapmaz.' }];
-function viewHolding(v) {
+const hAct = async (fn, params, okMsg) => { try { await call(fn, params); toast(okMsg, 'ok'); await refresh(); } catch (e) { toast(errText(e), 'err'); } };
+function gmCardHtml() {
   const tier = myTier(), gm = G.gm;
-  const lvOf = (id) => ((G.mySubs || []).find((s) => s.type_id === id) || {}).level || 0;
-  const slots = Math.min(6, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
-  const ownedShow = new Set((G.myShow || []).map((x) => x.item_id));
-  const gmHtml = gm ? (() => {
+  return gm ? (() => {
     const s = gm.settings || {};
     const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
     return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
@@ -4746,40 +4752,9 @@ function viewHolding(v) {
     <div class="gm-kinds">${GM_KINDS.map((k) => `<div class="gm-kind"><b>${esc(k.name)}</b><div class="gm-skill"><i style="width:${k.skill}%"></i></div><span class="muted small">${esc(k.note)}</span>
       <div class="small">Maaş <b>${esc(money(k.salary))}</b>/ay · işe girişte 1 aylık</div>
       ${tier >= k.tier ? `<button type="button" class="btn sm primary" data-gmhire="${k.id}">İşe al</button>` : `<span class="chip">Holding Sv.${k.tier} gerekli</span>`}</div>`).join('')}</div>`;
-  v.innerHTML = `${banners()}<div class="hold">
-    ${liveEventCard()}
-    <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
-    <div class="card"><h3>Genel müdür</h3>${gmHtml}</div>
-    <div class="card"><h3>Yan şirketler</h3><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir.</p>
-      <div class="sub-grid">${(G.subTypes || []).map((t) => {
-        const lv = lvOf(t.id), max = Number(t.max_level), next = Number(t.base_price) * (lv + 1), lock = tier < Number(t.min_tier);
-        return `<div class="sub-card ${lv ? 'own' : ''}"><div class="sub-h"><span class="sub-ico">${esc(t.icon)}</span><div class="grow"><b>${esc(t.name)}</b><div class="sub-lv">${Array.from({ length: max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div></div>
-          <div class="muted small">${esc(t.descr)}</div>${lv ? `<div class="small green">Şu an: ${esc(bonusText(t.effect_key, Number(t.per_level) * lv))}</div>` : ''}
-          ${lv >= max ? '<span class="chip green">En üst seviye</span>' : lock ? `<span class="chip">Holding Sv.${esc(t.min_tier)} gerekli</span>`
-            : `<button type="button" class="btn sm ${G.profile.cash >= next ? 'primary' : ''}" data-sub="${esc(t.id)}">${lv ? 'Sv.' + (lv + 1) + '’e yükselt' : 'Kur'} · ${esc(money(next))}</button>`}</div>`;
-      }).join('')}</div></div>
-    <div class="card"><div class="h-head"><h3>Yıldız yöneticiler</h3><span class="chip">Görevde ${esc(activeN)} / ${esc(slots)}</span></div>
-      <p class="muted small" style="margin:0 0 8px">Proje teslimlerinde %${esc(Math.round(cfg('stars.drop_chance', 0.12) * 100))} ihtimalle bir yıldız yönetici ekibine katılır. Görev yeri holding seviyesiyle artar.</p>
-      <div class="star-grid">${(G.starTypes || []).map((m) => {
-        const own = (G.myStars || []).find((x) => x.star_id === m.id);
-        return own ? `<div class="star-card r-${esc(m.rarity)} ${own.active ? 'act' : ''}"><span class="star-ico">${esc(m.icon)}</span><b>${esc(m.name)}</b><span class="small">${esc(m.title)}</span>
-            <span class="star-rar">${esc(m.rarity)}</span><span class="small green">${esc(m.descr)}</span>
-            <button type="button" class="btn sm ${own.active ? '' : 'primary'}" data-star="${esc(m.id)}:${own.active ? 0 : 1}">${own.active ? 'Yedeğe al' : 'Görevlendir'}</button></div>`
-          : `<div class="star-card lock r-${esc(m.rarity)}"><span class="star-ico">❔</span><b>Keşfedilmedi</b><span class="star-rar">${esc(m.rarity)}</span></div>`;
-      }).join('')}</div></div>
-    <div class="card"><h3>Holding vitrini</h3><p class="muted small" style="margin:0 0 8px">Prestij eşyaları itibar kazandırır ve diğer oyunculara holdingini gösterir. Oyunun gücünü değiştirmez.</p>
-      <div class="show-grid">${(G.showTypes || []).map((t) => `<div class="show-card ${ownedShow.has(t.id) ? 'own' : ''}"><span class="show-ico">${esc(t.icon)}</span><b>${esc(t.name)}</b><span class="muted small">${esc(t.descr)}</span>
-        ${ownedShow.has(t.id) ? '<span class="chip green">Vitrininde</span>' : `<button type="button" class="btn sm" data-show="${esc(t.id)}">${esc(money(t.price))} · +${esc(t.reputation)} ⭐</button>`}</div>`).join('')}</div></div>
-  </div>`;
-  $('#hTier', v).addEventListener('click', () => tierSheet());
-  const act = async (fn, params, okMsg) => { try { await call(fn, params); toast(okMsg, 'ok'); await refresh(); } catch (e) { toast(errText(e), 'err'); } };
-  $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi'); }));
-  $$('[data-star]', v).forEach((b) => b.addEventListener('click', () => { const [id, on] = b.dataset.star.split(':'); act('set_star_active', { p_star: id, p_on: on === '1' }, on === '1' ? 'Görevlendirildi' : 'Yedeğe alındı'); }));
-  $$('[data-show]', v).forEach((b) => b.addEventListener('click', () => {
-    const t = G.showTypes.find((x) => x.id === b.dataset.show);
-    sheet({ title: t.icon + ' ' + t.name, submit: 'Satın al', body: `<p style="margin:0">${esc(t.descr)}</p><div class="kv"><span>Fiyat</span><span>${esc(full(t.price))}</span><span>Kazanılacak itibar</span><span>+${esc(t.reputation)} ⭐</span></div>`,
-      onSubmit: async () => { await call('buy_showcase', { p_item: t.id }); await loadAll(); } }).then((r) => { if (r) { toast('Vitrinine eklendi', 'ok'); render(); } });
-  }));
+}
+function bindGm(v) {
+  const act = hAct, gm = G.gm;
   $$('[data-gmhire]', v).forEach((b) => b.addEventListener('click', () => {
     const k = GM_KINDS.find((x) => x.id === b.dataset.gmhire);
     sheet({ title: '👔 ' + k.name, submit: 'İşe al', body: `<p style="margin:0">${esc(k.note)}</p><div class="kv"><span>Yetenek</span><span>${k.skill} / 100</span><span>Aylık maaş</span><span>${esc(full(k.salary))}</span><span>Şimdi ödenecek</span><span>${esc(full(k.salary))} (1 aylık)</span></div>
@@ -4803,6 +4778,93 @@ function viewHolding(v) {
       onSubmit: async () => { await call('fire_general_manager'); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür ayrıldı'); render(); } }));
   }
 }
+/* ---------- Müdürler sekmesi: genel müdür ve il müdürleri ---------- */
+const cmBonus = (m) => Math.min(0.20, 0.03 + Number(m.skill) * 0.0005 + (Number(m.level) - 1) * 0.01);
+function viewManagers(v) {
+  const tier = myTier(), list = G.cityMgrs || [], slots = Math.max(1, tier);
+  const open = (G.regions || []).filter((r) => r.unlocked).sort((a, b) => (list.some((x) => Number(x.city_id) === Number(b.city_id)) ? 1 : 0) - (list.some((x) => Number(x.city_id) === Number(a.city_id)) ? 1 : 0) || Number(b.my_plots || 0) - Number(a.my_plots || 0) || String(a.name).localeCompare(String(b.name), 'tr'));
+  const full_ = list.length >= slots;
+  const row = (r) => {
+    const m = list.find((x) => Number(x.city_id) === Number(r.city_id));
+    const base = 120000 + Number(r.unlock_cost || 0) * 0.015;
+    if (!m) return `<div class="cm-card"><div class="cm-h"><div class="plate sm">${esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'))}</div><div class="grow"><b>${esc(r.name)}</b><div class="muted small">${esc(r.my_plots || 0)} arsan var · müdür yok</div></div>
+        ${full_ ? `<span class="chip">Yer yok</span>` : `<button type="button" class="btn sm primary" data-cmhire="${esc(r.city_id)}">Müdür ata</button>`}</div>
+        <div class="muted small">Maaş yeteneğe göre ${esc(money(Math.round(base * 1.05 / 1000) * 1000))} – ${esc(money(Math.round(base * 1.55 / 1000) * 1000))}/ay</div></div>`;
+    const b = cmBonus(m), last = (m.report || [])[0], need = Number(m.level) * 100;
+    return `<div class="cm-card own"><div class="cm-h"><div class="plate sm">${esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'))}</div><div class="grow"><div class="eyebrow">${esc(r.name)} İL MÜDÜRÜ</div><b>${esc(m.name)}</b></div><span class="chip acc">Sv.${esc(m.level)}</span></div>
+      <div class="gm-skill"><i style="width:${esc(m.skill)}%"></i></div>
+      <div class="hb-row"><span class="hb-chip"><b>+%${esc(nf1.format(b * 100))}</b>hız, kira, satış</span><span class="hb-chip"><b>+${esc(nf1.format(2 + Number(m.level) * 0.5))}</b>ihale puanı</span><span class="hb-chip"><b>${esc(m.skill)}</b>yetenek</span></div>
+      <div class="muted small">Maaş ${esc(money(m.salary_monthly))}/ay · ${Number(m.level) >= 10 ? 'en üst seviye' : 'deneyim ' + esc(m.xp) + ' / ' + esc(need)}</div>
+      <div class="cm-xp"><i style="width:${Number(m.level) >= 10 ? 100 : Math.min(100, Math.round(Number(m.xp) / need * 100))}%"></i></div>
+      <div class="gm-grid"><label class="gm-tg"><input type="checkbox" data-cmauto="${esc(m.id)}" ${m.auto ? 'checked' : ''}><span>Bu ili kendi yönetsin</span></label>
+        <label class="gm-tg"><input type="checkbox" data-cmland="${esc(m.id)}" ${m.buy_land ? 'checked' : ''} ${m.auto ? '' : 'disabled'}><span>Bu ilde arsa da alsın</span></label></div>
+      ${last ? `<div class="gm-rl"><span>${esc(dt(last.at))}</span>${esc(last.text)}</div>` : ''}
+      <div class="row"><span class="grow"></span><button type="button" class="btn sm danger-ghost" data-cmfire="${esc(m.id)}">İşten çıkar</button></div></div>`;
+  };
+  v.innerHTML = `${banners()}<div class="hold">
+    <div class="card"><h3>Genel müdür</h3>${gmCardHtml()}</div>
+    <div class="card"><div class="h-head"><h3>İl müdürleri</h3><span class="chip">Görevde ${esc(list.length)} / ${esc(slots)}</span></div>
+      <p class="muted small" style="margin:0 0 8px">Açtığın illere müdür ata. Müdür o ilde inşaatı hızlandırır, kira ve satış gelirini artırır, ildeki kamu ihalelerinde teklifine puan ekler. Teslim ettiğin her projeyle deneyim kazanıp seviye atlar. İstersen ili kendi yönetir: boş arsalara proje başlatır, arsa alır (15 dakikada bir). Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
+      <div class="cm-grid">${open.length ? open.map(row).join('') : '<div class="empty">Henüz açık ilin yok.</div>'}</div></div>
+  </div>`;
+  bindGm(v);
+  $$('[data-cmhire]', v).forEach((b) => b.addEventListener('click', () => {
+    const r = regionOf(Number(b.dataset.cmhire)), base = 120000 + Number(r.unlock_cost || 0) * 0.015;
+    sheet({ title: '👔 ' + r.name + ' il müdürü', submit: 'İşe al',
+      body: `<p style="margin:0">${esc(r.name)} iline bir müdür atanacak. Yeteneği işe alınca belli olur (35–85).</p>
+        <div class="kv"><span>İldeki bonus</span><span>+%4,8 ile +%7,3 arası</span><span>Aylık maaş</span><span>${esc(money(Math.round(base * 1.05 / 1000) * 1000))} – ${esc(money(Math.round(base * 1.55 / 1000) * 1000))}</span><span>Şimdi ödenecek</span><span>1 aylık maaş</span></div>
+        <p class="muted small" style="margin:0">Maaşı kira toplanırken diğer personelle birlikte ödenir. Para yetmezse müdürler ayrılır.</p>`,
+      onSubmit: async () => { const x = await call('hire_city_manager', { p_city: r.city_id }); await loadAll(); return x; } })
+      .then((x) => { if (x) { toast(x.name + ' işe başladı · yetenek ' + x.skill, 'ok'); render(); } });
+  }));
+  $$('[data-cmauto]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmauto, p_auto: c.checked, p_buy_land: null }, c.checked ? 'Müdür ili yönetecek' : 'Müdür yalnızca bonus verecek')));
+  $$('[data-cmland]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmland, p_auto: null, p_buy_land: c.checked }, 'Ayar kaydedildi')));
+  $$('[data-cmfire]', v).forEach((b) => b.addEventListener('click', () => {
+    const m = list.find((x) => x.id === b.dataset.cmfire);
+    sheet({ title: 'İl müdürünü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(m.name)} işten çıkarılacak. Seviyesi ve deneyimi silinir; ildeki bonus biter.</p>`,
+      onSubmit: async () => { await call('fire_city_manager', { p_id: m.id }); await loadAll(); } }).then((x) => { if (x) { toast('İl müdürü ayrıldı'); render(); } });
+  }));
+}
+function viewHolding(v) {
+  const tier = myTier(), gm = G.gm;
+  const lvOf = (id) => ((G.mySubs || []).find((s) => s.type_id === id) || {}).level || 0;
+  const slots = Math.min(6, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
+  const ownedShow = new Set((G.myShow || []).map((x) => x.item_id));
+  v.innerHTML = `${banners()}<div class="hold">
+    ${liveEventCard()}
+    <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
+    <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${gm ? esc(gm.name) + ' genel müdür' : 'Genel müdür yok'} · ${esc((G.cityMgrs || []).length)} il müdürü</div></div><span class="dim">›</span></div>
+    <div class="card"><h3>Yan şirketler</h3><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir.</p>
+      <div class="sub-grid">${(G.subTypes || []).map((t) => {
+        const lv = lvOf(t.id), max = Number(t.max_level), next = Number(t.base_price) * (lv + 1), lock = tier < Number(t.min_tier);
+        return `<div class="sub-card ${lv ? 'own' : ''}"><div class="sub-h"><span class="sub-ico">${esc(t.icon)}</span><div class="grow"><b>${esc(t.name)}</b><div class="sub-lv">${Array.from({ length: max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div></div>
+          <div class="muted small">${esc(t.descr)}</div>${lv ? `<div class="small green">Şu an: ${esc(bonusText(t.effect_key, Number(t.per_level) * lv))}</div>` : ''}
+          ${lv >= max ? '<span class="chip green">En üst seviye</span>' : lock ? `<span class="chip">Holding Sv.${esc(t.min_tier)} gerekli</span>`
+            : `<button type="button" class="btn sm ${G.profile.cash >= next ? 'primary' : ''}" data-sub="${esc(t.id)}">${lv ? 'Sv.' + (lv + 1) + '’e yükselt' : 'Kur'} · ${esc(money(next))}</button>`}</div>`;
+      }).join('')}</div></div>
+    <div class="card"><div class="h-head"><h3>Yıldız yöneticiler</h3><span class="chip">Görevde ${esc(activeN)} / ${esc(slots)}</span></div>
+      <p class="muted small" style="margin:0 0 8px">Proje teslimlerinde %${esc(Math.round(cfg('stars.drop_chance', 0.12) * 100))} ihtimalle bir yıldız yönetici ekibine katılır. Görev yeri holding seviyesiyle artar.</p>
+      <div class="star-grid">${(G.starTypes || []).map((m) => {
+        const own = (G.myStars || []).find((x) => x.star_id === m.id);
+        return own ? `<div class="star-card r-${esc(m.rarity)} ${own.active ? 'act' : ''}"><span class="star-ico">${esc(m.icon)}</span><b>${esc(m.name)}</b><span class="small">${esc(m.title)}</span>
+            <span class="star-rar">${esc(m.rarity)}</span><span class="small green">${esc(m.descr)}</span>
+            <button type="button" class="btn sm ${own.active ? '' : 'primary'}" data-star="${esc(m.id)}:${own.active ? 0 : 1}">${own.active ? 'Yedeğe al' : 'Görevlendir'}</button></div>`
+          : `<div class="star-card lock r-${esc(m.rarity)}"><span class="star-ico">❔</span><b>Keşfedilmedi</b><span class="star-rar">${esc(m.rarity)}</span></div>`;
+      }).join('')}</div></div>
+    <div class="card"><h3>Holding vitrini</h3><p class="muted small" style="margin:0 0 8px">Prestij eşyaları itibar kazandırır ve diğer oyunculara holdingini gösterir. Oyunun gücünü değiştirmez.</p>
+      <div class="show-grid">${(G.showTypes || []).map((t) => `<div class="show-card ${ownedShow.has(t.id) ? 'own' : ''}"><span class="show-ico">${esc(t.icon)}</span><b>${esc(t.name)}</b><span class="muted small">${esc(t.descr)}</span>
+        ${ownedShow.has(t.id) ? '<span class="chip green">Vitrininde</span>' : `<button type="button" class="btn sm" data-show="${esc(t.id)}">${esc(money(t.price))} · +${esc(t.reputation)} ⭐</button>`}</div>`).join('')}</div></div>
+  </div>`;
+  $('#hTier', v).addEventListener('click', () => tierSheet());
+  const act = hAct;
+  $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi'); }));
+  $$('[data-star]', v).forEach((b) => b.addEventListener('click', () => { const [id, on] = b.dataset.star.split(':'); act('set_star_active', { p_star: id, p_on: on === '1' }, on === '1' ? 'Görevlendirildi' : 'Yedeğe alındı'); }));
+  $$('[data-show]', v).forEach((b) => b.addEventListener('click', () => {
+    const t = G.showTypes.find((x) => x.id === b.dataset.show);
+    sheet({ title: t.icon + ' ' + t.name, submit: 'Satın al', body: `<p style="margin:0">${esc(t.descr)}</p><div class="kv"><span>Fiyat</span><span>${esc(full(t.price))}</span><span>Kazanılacak itibar</span><span>+${esc(t.reputation)} ⭐</span></div>`,
+      onSubmit: async () => { await call('buy_showcase', { p_item: t.id }); await loadAll(); } }).then((r) => { if (r) { toast('Vitrinine eklendi', 'ok'); render(); } });
+  }));
+}
 
 /* ---------- Ortak tıklama dinleyicisi ---------- */
 document.addEventListener('click', async (e) => {
@@ -4823,6 +4885,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.33.0', d: '19 Aralık 2026', items: ['Yeni sekme: Müdürler. Genel müdür artık burada', 'İl müdürleri: açtığın illere müdür ata; o ilde inşaat hızlanır, kira ve satış geliri artar', 'İl müdürü ildeki kamu ihalelerinde teklifine puan ekler', 'İl müdürleri deneyim kazanıp seviye atlar (en fazla Sv.10)', 'İstersen il müdürü ilini kendi yönetir: proje başlatır, arsa alır'] },
   { v: '2.32.7', d: '19 Aralık 2026', items: ['Ana ekran düzeni: Kasa ve Bugün kartları en üstte, her zaman yan yana', 'Süreli etkinlik kartı küçüldü ve kasanın altına alındı'] },
   { v: '2.32.6', d: '19 Aralık 2026', items: ['Genel müdür herkes için 15 dakikada bir çalışır; aralık seçimi kaldırıldı'] },
   { v: '2.32.3', d: '19 Aralık 2026', items: ['Sesli anlatım geliştirme için şimdilik kapatıldı; daha doğal bir sesle geri gelecek'] },
