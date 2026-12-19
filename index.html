@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.35.0"></script>
+<script src="i18n.js?v=2.36.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -874,6 +874,12 @@ html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:
 .hq-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hq-ico{font-size:40px;line-height:1}
 .bg-list{display:flex;flex-direction:column;gap:8px}.bg-item{display:flex;gap:10px;align-items:center;background:#0f1f25;border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 .bg-item.done{border-color:#c49a3c}.bg-item.got{opacity:.6}.bg-bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:6px 0 4px}.bg-bar i{display:block;height:100%;background:var(--acc)}
+/* Gelişmiş kart görünümü: bütün alt kartlar aynı derinlik ve parlaklıkta */
+.sub-card,.show-card,.star-card,.gm-kind,.cm-card,.wp-card,.bg-item,.hlv,.hv-share{background:linear-gradient(180deg,#182d34,#0f1f25)!important;box-shadow:0 6px 14px #0005,inset 0 1px 0 #ffffff12;border-color:#2a4852!important}
+.sub-card.own,.show-card.own,.cm-card.own,.star-card.act,.wp-card.run,.bg-item.done{background:linear-gradient(160deg,#2b2713,#10212a)!important;border-color:#c49a3c88!important}
+.card > .chd{margin-bottom:10px}.card > .chd > .chip,.card > .chd > .btn{flex:none}
+.card > .chd .cic .be{font-size:21px;line-height:1}
+.card{transition:border-color .2s}
 .wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
 .wp-card{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .wp-card.run{border-color:#c49a3c;background:linear-gradient(160deg,#2a2412,#0f1f25)}.wp-card.lock{opacity:.62}
@@ -1245,7 +1251,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.35.0'
+  version: '2.36.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2911,7 +2917,43 @@ function enrichBanner(el) {
   el.classList.add('rich');
   el.innerHTML = `<div class="bi">${emoji ? `<span class="be">${emoji}</span>` : lic(AL_ICON[tone] || 'uyari')}</div><div class="bt"><b>${title}</b>${body ? `<div>${body}</div>` : ''}</div>`;
 }
-const enrichAll = (root) => { if (root && root.querySelectorAll) { if (root.classList && root.classList.contains('banner')) enrichBanner(root); root.querySelectorAll('.banner:not(.rich)').forEach(enrichBanner); } };
+/* Kart başlıkları: düz başlıklı kartlar da simgeli, gelişmiş başlığa çevrilir (düğümler taşınır, olaylar korunur) */
+const CARD_ICONS = [['Holding bonusların', 'kalite', '#4fd1a1'], ['Şirket değeri', 'finans', '#7cb6ff'], ['Holding binası', 'bina', '#f0c46c'], ['Yönetim kurulu hedefleri', 'takvim', '#f0c46c'],
+  ['Dünya projeleri', 'harita', '#7cb6ff'], ['Yan şirketler', 'cimento', '#e39a5a'], ['Yıldız yöneticiler', 'itibar', '#f0c46c'], ['Holding vitrini', 'kalite', '#c9a0ff'], ['Genel müdür', 'profil', '#f0c46c'],
+  ['İl müdürleri', 'harita', '#4fd1a1'], ['Rakip holdingler', 'siralama', '#ff8f7a'], ['Banka kredisi', 'kredi', '#7cb6ff'], ['Kredilerim', 'bakiye', '#ff8f7a'], ['Hesap hareketleri', 'bakiye', '#4fd1a1'],
+  ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
+  ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c']];
+let CARD_ICON_MAP = null;
+function cardIconOf(title) {
+  if (!CARD_ICON_MAP) { CARD_ICON_MAP = new Map(); for (const [k, i, c] of CARD_ICONS) { CARD_ICON_MAP.set(k, [i, c]); CARD_ICON_MAP.set(T(k), [i, c]); } }
+  const t = title.trim();
+  if (CARD_ICON_MAP.has(t)) return CARD_ICON_MAP.get(t);
+  for (const [k, v] of CARD_ICON_MAP) if (t.startsWith(k)) return v;
+  return null;
+}
+function enrichCard(card) {
+  if (card.dataset.chd) return;
+  card.dataset.chd = '1';
+  const first = card.firstElementChild;
+  if (!first || card.querySelector(':scope > .chd')) return;
+  const isHead = first.classList.contains('h-head');
+  const h3 = isHead ? first.querySelector(':scope > h3') : (first.tagName === 'H3' ? first : null);
+  if (!h3) return;
+  let emoji = null;
+  const tn = h3.firstChild;
+  if (tn && tn.nodeType === 3) { const m = tn.textContent.match(EMOJI_RE); if (m) { emoji = m[1]; tn.textContent = tn.textContent.slice(m[0].length); } }
+  const found = cardIconOf(h3.textContent || '');
+  const chd = document.createElement('div'), cic = document.createElement('span'), grow = document.createElement('div'), b = document.createElement('b');
+  chd.className = 'chd'; cic.className = 'cic'; grow.className = 'grow';
+  cic.style.setProperty('--c', found ? found[1] : '#9fb2b8');
+  cic.innerHTML = found ? lic(found[0]) : emoji ? `<span class="be">${emoji}</span>` : lic('diger');
+  while (h3.firstChild) b.appendChild(h3.firstChild);
+  grow.appendChild(b);
+  chd.append(cic, grow);
+  if (isHead) { h3.remove(); while (first.firstChild) chd.appendChild(first.firstChild); }
+  card.replaceChild(chd, first);
+}
+const enrichAll = (root) => { if (root && root.querySelectorAll) { if (root.classList && root.classList.contains('banner')) enrichBanner(root); root.querySelectorAll('.banner:not(.rich)').forEach(enrichBanner); root.querySelectorAll('.card:not([data-chd])').forEach(enrichCard); } };
 let enrichQ = false;
 new MutationObserver((ms) => {
   if (enrichQ) return;
@@ -4847,20 +4889,23 @@ function worldCardHtml() {
   const item = (x) => {
     const running = act.find((a) => a.project_id === x.id), lock = tier < Number(x.min_tier);
     const kindFull = act.filter((a) => a.kind === x.kind).length >= Number(w.slots || 0);
-    const profit = Number(x.reward_try) - Number(x.cost);
+    const profit = Number(x.reward_try) - Number(x.cost), risk = Number(x.risk || 0);
     return `<div class="wp-card ${running ? 'run' : ''} ${lock ? 'lock' : ''}"><div class="wp-h"><span class="wp-ico">${esc(x.icon)}</span><div class="grow"><div class="eyebrow">${esc(x.place)}${Number(x.times) ? ' · ' + esc(x.times) + ' kez yapıldı' : ''}</div><b>${esc(x.name)}</b></div></div>
       <div class="wp-kv"><span>Maliyet</span><b>${esc(money(x.cost))}</b><span>Süre</span><b>${esc(hrs(x.hours))}</b><span>Hakediş</span><b class="green">${esc(curTxt(x))}</b>
-        <span>${x.currency === 'TRY' ? 'Kâr' : 'Bugünkü kurla kâr'}</span><b class="${profit >= 0 ? 'green' : 'red'}">${profit >= 0 ? '+' : '−'}${esc(money(Math.abs(profit)))}</b><span>İtibar</span><b>+${esc(nf0.format(x.reputation))} ⭐${Number(x.times) ? '' : ' (ilk teslimde 2 kat)'}</b></div>
+        <span>${x.currency !== 'TRY' ? 'Bugünkü kurla kâr' : risk ? 'Beklenen kâr' : 'Kâr'}</span><b class="${profit >= 0 ? 'green' : 'red'}">${profit >= 0 ? '+' : '−'}${esc(money(Math.abs(profit)))}</b>${risk ? `<span>Getiri oynaklığı</span><b class="acc">±%${esc(nf0.format(risk * 100))}</b>` : ''}<span>İtibar</span><b>+${esc(nf0.format(x.reputation))} ⭐${Number(x.times) ? '' : ' (ilk teslimde 2 kat)'}</b></div>
+      ${x.note ? `<div class="muted small">${esc(x.note)}</div>` : ''}
       ${running ? (running.ready ? `<button type="button" class="btn sm primary" data-wclaim="${esc(running.id)}">Teslim al</button>` : `<span class="chip acc" data-kald="${esc(running.finish_at)}">${esc(dur(new Date(running.finish_at) - Date.now()))} kaldı</span>`)
         : lock ? `<span class="chip">Holding Sv.${esc(x.min_tier)} gerekli</span>`
-        : kindFull ? `<span class="chip">Önce süren ${x.kind === 'abroad' ? 'yurt dışı' : 'mega'} projeyi bitir</span>`
+        : kindFull ? `<span class="chip">Bu türde süren projen var</span>`
         : `<button type="button" class="btn sm ${G.profile.cash >= Number(x.cost) ? 'primary' : ''}" data-wstart="${esc(x.id)}">Başlat</button>`}</div>`;
   };
-  const group = (k, title, note) => `<div class="eyebrow" style="margin-top:10px">${title}</div><p class="muted small" style="margin:2px 0 8px">${note}</p><div class="wp-grid">${cat.filter((x) => x.kind === k).map(item).join('')}</div>`;
+  const group = (k, title, note) => !cat.some((x) => x.kind === k) ? '' : `<div class="eyebrow" style="margin-top:10px">${title}</div><p class="muted small" style="margin:2px 0 8px">${note}</p><div class="wp-grid">${cat.filter((x) => x.kind === k).map(item).join('')}</div>`;
   return `<div class="card wp"><div class="h-head"><h3>Dünya projeleri</h3>${w.title ? `<span class="chip acc">${esc(w.title)}</span>` : '<span class="chip">Holding Sv.6 ile açılır</span>'}</div>
-    <p class="muted small" style="margin:0 0 4px">${open ? `Dev projelerle holdingini dünyaya aç. Aynı anda ${esc(w.slots)} yurt dışı ve ${esc(w.slots)} mega proje yürütebilirsin. Tamamlanan: <b>${esc(w.done)}</b> · farklı proje ${esc(w.distinct)} / ${esc(w.total)}.` : 'Holding’in Uluslararası (Sv.6) olunca yurt dışı ve mega projeler açılır: milyarlık yatırım, saatler süren inşaat, döviz ya da dev hakediş.'}</p>
+    <p class="muted small" style="margin:0 0 4px">${open ? `Dev projelerle holdingini dünyaya aç. Dört türün her birinde aynı anda ${esc(w.slots)} proje yürütebilirsin. Tamamlanan: <b>${esc(w.done)}</b> · farklı proje ${esc(w.distinct)} / ${esc(w.total)}.` : 'Holding’in Uluslararası (Sv.6) olunca yurt dışı ve mega projeler açılır: milyarlık yatırım, saatler süren inşaat, döviz ya da dev hakediş.'}</p>
     ${group('abroad', 'YURT DIŞI', 'Hakediş dövizle ödenir; teslim anındaki kurla Türk lirasına çevrilir. Kur yükselirse kârın artar, düşerse azalır. Dolar ' + esc(nf2.format((w.fx || {}).USD || 0)) + ' ₺ · Euro ' + esc(nf2.format((w.fx || {}).EUR || 0)) + ' ₺')}
-    ${group('mega', 'MEGA PROJELER', 'Türkiye’nin en büyük işleri. Hakediş Türk lirasıyla, sabit.')}</div>`;
+    ${group('mega', 'MEGA PROJELER', 'Türkiye’nin en büyük işleri. Hakediş Türk lirasıyla, sabit.')}
+    ${group('energy', 'ENERJİ', 'Santraller yüksek kazandırır ama getirisi değişkendir: teslimde hakediş, kartta yazan oran kadar artabilir ya da azalabilir.')}
+    ${group('infra', 'ALTYAPI', 'Metro, liman, hızlı tren. Getirisi sabit, itibarı yüksek.')}</div>`;
 }
 function bindWorld(v) {
   $$('[data-wstart]', v).forEach((b) => b.addEventListener('click', () => {
@@ -4878,6 +4923,7 @@ function bindWorld(v) {
       const r = await call('world_claim', { p_id: b.dataset.wclaim });
       await refresh();
       sheet({ title: '🌍 Proje teslim edildi', body: `<div class="kv"><span>Kasana giren</span><span class="green"><b>+${esc(full(r.payout))}</b></span>${r.currency !== 'TRY' ? `<span>Hakediş</span><span>${esc(nf0.format(r.reward))} ${esc(r.currency)} · kur ${esc(nf2.format(r.rate))}</span>` : ''}
+        ${Number(r.luck || 1) !== 1 ? `<span>Üretim sonucu</span><span class="${Number(r.luck) >= 1 ? 'green' : 'red'}">${Number(r.luck) >= 1 ? '+' : '−'}%${esc(nf1.format(Math.abs(Number(r.luck) - 1) * 100))} ${Number(r.luck) >= 1 ? 'beklenenden iyi' : 'beklenenden düşük'}</span>` : ''}
         <span>Kâr</span><span class="${Number(r.profit) >= 0 ? 'green' : 'red'}">${Number(r.profit) >= 0 ? '+' : '−'}${esc(full(Math.abs(Number(r.profit))))}</span><span>İtibar</span><span>+${esc(nf0.format(r.reputation))} ⭐${r.first ? ' (ilk teslim, 2 kat)' : ''}</span></div>` });
     } catch (e) { toast(errText(e), 'err'); b.disabled = false; }
   }));
@@ -4986,6 +5032,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.0', d: '19 Aralık 2026', items: ['Bütün kartlar yeni görünümde: simgeli başlıklar, daha derin ve parlak kart tasarımı', 'Dünya projeleri 11’den 24’e çıktı: Bakü, Paris, Riyad, Singapur ve Sidney eklendi', 'Yeni tür: Enerji projeleri (güneş, rüzgâr, baraj, nükleer) değişken getirili', 'Yeni tür: Altyapı projeleri (metro, liman, hızlı tren, akıllı şehir)'] },
   { v: '2.35.0', d: '19 Aralık 2026', items: ['Dünya projeleri (Holding Sv.6): Dubai, Berlin, Londra gibi şehirlerde dövizle ödenen yurt dışı projeler', 'Mega projeler: stadyum, gökdelen, havalimanı ve daha fazlası', 'İki yeni kademe: Sv.7 Küresel holding ve Sv.8 Sanayi devi', 'Sıralamada prestij unvanı: Uluslararası, Küresel holding, Sanayi devi', 'Yönetim kurulu hedeflerinin ödülü artık itibar ve para'] },
   { v: '2.34.0', d: '19 Aralık 2026', items: ['Yan şirketler artık her gün kâr getirir; Holding ekranında kâr raporu', 'Holding binası: 5 seviye, her seviye kira ve satış gelirini %2 artırır', 'Şirket değeri ve hisse fiyatı: Holding ekranında ve sıralamada', 'Yönetim kurulu hedefleri: her hafta 3 hedef, itibar ve para ödülü'] },
   { v: '2.33.0', d: '19 Aralık 2026', items: ['Yeni sekme: Müdürler. Genel müdür artık burada', 'İl müdürleri: açtığın illere müdür ata; o ilde inşaat hızlanır, kira ve satış geliri artar', 'İl müdürü ildeki kamu ihalelerinde teklifine puan ekler', 'İl müdürleri deneyim kazanıp seviye atlar (en fazla Sv.10)', 'İstersen il müdürü ilini kendi yönetir: proje başlatır, arsa alır'] },
