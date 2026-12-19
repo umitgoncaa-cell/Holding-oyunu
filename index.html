@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.30.0"></script>
+<script src="i18n.js?v=2.31.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1213,7 +1213,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.30.0'
+  version: '2.31.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4022,14 +4022,72 @@ function speedSheet(p) {
 }
 
 /* ---------------- Mağaza ---------------- */
+/* Google Play Faturalandırma: yalnızca Play'den kurulan uygulamada çalışır; satın alma sunucuda Google'a sorularak doğrulanır */
+const PLAY = { svc: null, ready: null, prices: {} };
+function inPlayApp() { return typeof window.getDigitalGoodsService === 'function'; }
+function playInit() {
+  if (!PLAY.ready) PLAY.ready = (async () => {
+    if (!inPlayApp()) return null;
+    try { PLAY.svc = await window.getDigitalGoodsService('https://play.google.com/billing'); } catch (_) { PLAY.svc = null; }
+    return PLAY.svc;
+  })();
+  return PLAY.ready;
+}
+async function playPrices(ids) {
+  const svc = await playInit();
+  if (!svc || !ids.length) return {};
+  try {
+    for (const d of await svc.getDetails(ids)) {
+      PLAY.prices[d.itemId] = new Intl.NumberFormat(LOC || 'tr-TR', { style: 'currency', currency: d.price.currency }).format(Number(d.price.value));
+    }
+  } catch (_) { /* fiyatlar alınamadı, sunucu fiyatı gösterilir */ }
+  return PLAY.prices;
+}
+async function playVerify(productId, purchaseToken) {
+  const { data, error } = await sb.functions.invoke('play-verify', { body: { productId, purchaseToken } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (_) { /* yok */ }
+    throw new Error(msg || 'Satın alma doğrulanamadı');
+  }
+  return data;
+}
+async function playBuy(productId) {
+  const req = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku: productId } }],
+    { total: { label: 'Toplam', amount: { currency: 'TRY', value: '0' } } });
+  const res = await req.show();
+  const token = res.details && res.details.purchaseToken;
+  if (!token) { await res.complete('fail'); throw new Error('Satın alma tamamlanmadı'); }
+  try { const r = await playVerify(productId, token); await res.complete('success'); return r; }
+  catch (err) { await res.complete('fail'); throw err; }
+}
+/* Yarım kalan (ödendi ama oyuna işlenmedi) satın almaları açılışta tamamla */
+async function playRestore() {
+  const svc = await playInit();
+  if (!svc) return;
+  try {
+    let n = 0;
+    for (const p of await svc.listPurchases()) {
+      try { const r = await playVerify(p.itemId, p.purchaseToken); if (r && r.status === 'fulfilled') n++; } catch (_) { /* sonra yeniden denenir */ }
+    }
+    if (n) { toast(n + ' satın alma hesabına işlendi', 'ok'); await loadAll(); render(); }
+  } catch (_) { /* yok */ }
+}
+
 $('#diaBtn').addEventListener('click', () => storeSheet());
 async function storeSheet() {
   let st;
   try { st = await call('get_store'); } catch (err) { return toast(errText(err), 'err'); }
   const b = st.benefits || {};
   const prods = st.products || [];
+  const canBuy = st.payments_enabled && !!(await playInit());
+  if (canBuy) await playPrices(prods.map((x) => x.id));
+  const price = (x) => PLAY.prices[x.id] || (nf2.format(Number(x.price_try)) + ' ₺');
   const row = (x) => `<div class="item prodcard"><div class="ico">${x.kind === 'vip' ? '👑' : '💎'}</div><div class="grow"><div class="t">${esc(x.title_tr)}${x.highlight ? ` <span class="chip green">${esc(x.highlight)}</span>` : ''}</div>
-    <div class="s">${esc(x.description_tr)}</div></div><button type="button" class="btn sm ${st.payments_enabled ? 'primary' : ''}" disabled>${esc(nf2.format(Number(x.price_try)))} ₺</button></div>`;
+    <div class="s">${esc(x.description_tr)}</div></div><button type="button" class="btn sm ${canBuy ? 'primary' : ''}" data-buy="${esc(x.id)}" ${canBuy ? '' : 'disabled'}>${esc(price(x))}</button></div>`;
+  const note = canBuy ? '' : st.payments_enabled
+    ? '<div class="banner info">Satın almalar yalnızca Google Play\'den indirilen uygulamada yapılabilir.</div>'
+    : '<div class="banner info">Satın almalar Google Play sürümüyle açılacak. Şimdilik VIP ve elmas yalnızca etkinlik ödülü olarak verilir.</div>';
   sheet({
     title: 'Mağaza',
     body: `<div class="card daily"><h3 style="margin:0 0 6px">👑 VIP ${st.is_vip ? '· aktif' : ''}</h3>
@@ -4038,8 +4096,22 @@ async function storeSheet() {
           <span>Kira bonusu</span><span>${esc(pct(Number(b.income_bonus || 0), 0))}</span><span>Günlük ödül</span><span>×${esc(b.daily_mult)}</span>
           <span>Çevrimdışı gelir</span><span>${esc(b.offline_hours)} saat</span></div></div>
       <div class="list">${prods.map(row).join('')}</div>
-      ${st.payments_enabled ? '' : '<div class="banner info">Satın almalar Google Play sürümüyle açılacak. Şimdilik VIP ve elmas yalnızca etkinlik ödülü olarak verilir.</div>'}
-      <p class="dim small" style="margin:0">Mağazada oyun parası satılmaz. Elmas yalnızca hızlandırma için kullanılır ve gerçek paraya çevrilemez.</p>`
+      ${note}
+      <p class="dim small" style="margin:0">Mağazada oyun parası satılmaz. Elmas yalnızca hızlandırma için kullanılır ve gerçek paraya çevrilemez.</p>`,
+    onOpen: (box, close) => {
+      box.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+          const r = await playBuy(btn.dataset.buy);
+          toast(r && r.status === 'already_fulfilled' ? 'Bu satın alma zaten hesabına işlenmiş' : 'Satın alma tamamlandı, teşekkürler!', 'ok');
+          await loadAll(); render();
+          if (close) close(); storeSheet();
+        } catch (err) {
+          if (!(err && (err.name === 'AbortError'))) toast(errText(err), 'err');
+        } finally { btn.disabled = false; }
+      }));
+    }
   });
 }
 
@@ -4399,7 +4471,9 @@ function clientPing() {
   const sa = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const and = /Android/i.test(navigator.userAgent);
-  const platform = ios ? (sa ? 'ios-app' : 'ios-safari') : and ? (sa ? 'android-app' : 'android-browser') : 'desktop';
+  const play = document.referrer.startsWith('android-app://') || inPlayApp() || sessionStorage.getItem('twa') === '1';
+  if (play) sessionStorage.setItem('twa', '1');
+  const platform = play ? 'android-play' : ios ? (sa ? 'ios-app' : 'ios-safari') : and ? (sa ? 'android-app' : 'android-browser') : 'desktop';
   const top = (typeof CHANGELOG !== 'undefined' && CHANGELOG[0] && CHANGELOG[0].v === CONFIG.version) ? CHANGELOG[0].items : null;
   const info = { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' };
   if (top) info.changes = top;
@@ -4427,6 +4501,7 @@ async function loadHoldingData() {
   Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm,
     live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
   clientPing();
+  if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
 }
 setInterval(() => { if (G.profile && !document.hidden) clientPing(); }, 120000);
 /* Genel müdür oyun açıkken de çalıştığı için veriler birkaç dakikada bir sessizce tazelenir */
@@ -4655,6 +4730,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.31.0', d: '19 Aralık 2026', items: ['Google Play uygulamasına hazırlık: mağaza satın almaları Google Play ile yapılacak ve sunucuda doğrulanacak', 'Yarım kalan satın almalar oyun açılınca otomatik tamamlanır'] },
   { v: '2.30.0', d: '18 Aralık 2026', items: ['Yeni sürümler oyunculara bildirim ve duyuruyla kendiliğinden haber verilir', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika', 'Oyun günü 30 gerçek dakika'] },
   { v: '2.29.3', d: '18 Aralık 2026', items: ['Oyun günü 30 gerçek dakika oldu', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika'] },
   { v: '2.29.2', d: '18 Aralık 2026', items: ['Genel müdürde Sat, Kiraya ver ya da En kârlısı seçimi'] },
