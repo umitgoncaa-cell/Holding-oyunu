@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.36.0"></script>
+<script src="i18n.js?v=2.36.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -880,6 +880,9 @@ html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:
 .card > .chd{margin-bottom:10px}.card > .chd > .chip,.card > .chd > .btn{flex:none}
 .card > .chd .cic .be{font-size:21px;line-height:1}
 .card{transition:border-color .2s}
+.item.founder,.card.founder{border:2px solid #f0c46c!important;background:linear-gradient(135deg,#3a2e10,#1a2e36 70%)!important;box-shadow:0 0 0 1px #f0c46c55,0 8px 22px #f0c46c22!important}
+.fbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;font-size:11.5px;font-weight:800;letter-spacing:.02em;vertical-align:middle;margin-left:4px}
+.ftest{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid #f0c46c;color:#f0c46c;font-size:11px;font-weight:700;vertical-align:middle;margin-left:4px}
 .wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
 .wp-card{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .wp-card.run{border-color:#c49a3c;background:linear-gradient(160deg,#2a2412,#0f1f25)}.wp-card.lock{opacity:.62}
@@ -1251,7 +1254,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.36.0'
+  version: '2.36.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3657,6 +3660,8 @@ function matSheet(m) {
 }
 
 /* ---------- Sıralama ---------- */
+/* Kurucu rozeti: oyunun sahibi sıralamalarda ve profilde sarı çerçeve ve rozetle görünür */
+const founderBadge = () => `<span class="fbadge">⭐ Kurucu</span><span class="ftest">Oyun test</span>`;
 async function viewRank(v) {
   const per = G.rankPeriod || 'weekly';
   v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="tabs"><button data-rp="weekly" class="${per === 'weekly' ? 'on' : ''}">Haftalık</button>
@@ -3667,11 +3672,11 @@ async function viewRank(v) {
   const r = await call('get_leaderboard', { p_period: per });
   if (G.tab !== 'rank' || (G.rankPeriod || 'weekly') !== per) return;
   const rows = r.top || [], me = r.me;
-  $('#rankBody').innerHTML = `${me ? `<div class="card me"><div class="row"><div class="grow"><div class="muted small">Senin sıran</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
+  $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.founder ? ' ' + founderBadge() : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
-    <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
+    <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''}">
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
       <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
@@ -3685,8 +3690,8 @@ const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', re
 async function viewProfile(v) {
   const p = G.profile;
   v.innerHTML = `${banners()}
-    <div class="card"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
-      <div class="grow"><h2>${esc(p.username)}</h2><div class="muted small">Holding Sv.${esc(myTier())} · ${esc(tierName(myTier()))}</div></div>
+    <div class="card ${G.hold && G.hold.founder ? 'founder' : ''}"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
+      <div class="grow"><h2>${esc(p.username)}</h2>${G.hold && G.hold.founder ? `<div style="margin:2px 0 4px">${founderBadge()}</div>` : ''}<div class="muted small">Holding Sv.${esc(myTier())} · ${esc(tierName(myTier()))}</div></div>
       <button class="btn sm" id="rename">Adı değiştir</button></div>
       <div class="grid2" style="margin-top:12px">
         <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(p.cash))}</div></div>
@@ -4028,7 +4033,7 @@ async function viewSeason() {
   box.innerHTML = `<div class="card me"><div class="row"><div class="grow"><div class="muted small">${esc(s.season.name)}</div><div style="font-size:22px;font-weight:850">⭐ ${esc(nf0.format(s.my_points || 0))} puan</div></div>
       <div style="text-align:right"><div class="muted small">Bitişe</div><div style="font-weight:800" data-left="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))}</div></div></div></div>
     <p class="muted small" style="margin:0">Sezon puanı, sezon boyunca kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Sezon sonunda ilk 100 kalıcı rozet kazanır; para ödülü yoktur.</p>
-    <div class="list">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}</div></div>
+    <div class="list">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''} ${x.founder ? 'founder' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}</div></div>
       <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`).join('') || '<div class="empty">Bu sezon henüz puan alan yok. İlk sen ol!</div>'}</div>
     ${s.badges.length ? `<div class="card"><h3>🎖️ Sezon rozetlerin</h3><div class="badges">${s.badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div></div>` : ''}`;
 }
@@ -5032,6 +5037,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.1', d: '19 Aralık 2026', items: ['Oyunun kurucusu sıralamalarda Kurucu rozeti ve sarı çerçeveyle görünür'] },
   { v: '2.36.0', d: '19 Aralık 2026', items: ['Bütün kartlar yeni görünümde: simgeli başlıklar, daha derin ve parlak kart tasarımı', 'Dünya projeleri 11’den 24’e çıktı: Bakü, Paris, Riyad, Singapur ve Sidney eklendi', 'Yeni tür: Enerji projeleri (güneş, rüzgâr, baraj, nükleer) değişken getirili', 'Yeni tür: Altyapı projeleri (metro, liman, hızlı tren, akıllı şehir)'] },
   { v: '2.35.0', d: '19 Aralık 2026', items: ['Dünya projeleri (Holding Sv.6): Dubai, Berlin, Londra gibi şehirlerde dövizle ödenen yurt dışı projeler', 'Mega projeler: stadyum, gökdelen, havalimanı ve daha fazlası', 'İki yeni kademe: Sv.7 Küresel holding ve Sv.8 Sanayi devi', 'Sıralamada prestij unvanı: Uluslararası, Küresel holding, Sanayi devi', 'Yönetim kurulu hedeflerinin ödülü artık itibar ve para'] },
   { v: '2.34.0', d: '19 Aralık 2026', items: ['Yan şirketler artık her gün kâr getirir; Holding ekranında kâr raporu', 'Holding binası: 5 seviye, her seviye kira ve satış gelirini %2 artırır', 'Şirket değeri ve hisse fiyatı: Holding ekranında ve sıralamada', 'Yönetim kurulu hedefleri: her hafta 3 hedef, itibar ve para ödülü'] },
