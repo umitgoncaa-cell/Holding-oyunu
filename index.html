@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.32.4"></script>
+<script src="i18n.js?v=2.32.5"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1215,7 +1215,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.32.4'
+  version: '2.32.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4713,7 +4713,7 @@ function viewHolding(v) {
     const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
     return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
         <div class="gm-skill"><i style="width:${esc(gm.skill)}%"></i></div><span class="chip acc">${esc(gmModeText(s.mode))}</span><div class="muted small">Yetenek ${esc(gm.skill)} · maaş ${esc(money(gm.salary_monthly))}/ay · son çalışma ${gm.last_run_at ? esc(dt(gm.last_run_at)) : 'henüz yok'}</div></div></div>
-      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? `Sen oyundayken ${esc(s.interval || 20)} dakikada bir, oyunda değilken ${esc(cfg('manager.offline_interval', 15))} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.` : `Sen oyundan çıktıktan 10 dakika sonra ${esc(cfg('manager.offline_interval', 15))} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.`}</p>
+      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? `Sen oyunda olsan da olmasan da ${esc(s.interval || 15)} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.` : `Sen oyundan çıktıktan 10 dakika sonra ${esc(s.interval || 15)} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.`}</p>
       <form id="gmForm" class="gm-form">
         <label>Kasada her zaman kalsın (₺)<input type="number" name="reserve" min="0" step="500000" value="${esc(s.reserve ?? 2000000)}" inputmode="numeric"></label>
         <div class="gm-grid">${tg('always', 'Ben oyundayken de çalışsın', true)}${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
@@ -4721,7 +4721,7 @@ function viewHolding(v) {
         <div class="gm-mode"><div class="eyebrow">YENİ PROJELERİ</div><div class="opt-seg">${GM_MODES.map(([k, t, d]) => `<button type="button" data-gmmode="${k}" class="${(s.mode || 'auto') === k ? 'on' : ''}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
           <input type="hidden" name="mode" value="${esc(s.mode || 'auto')}"></div>
         <div class="gm-grid2">
-          <label>Çalışma aralığı (sen oyundayken)<select name="interval">${[5, 10, 15, 20, 30, 60].map((m) => `<option value="${m}" ${Number(s.interval || 20) === m ? 'selected' : ''}>${m} dakikada bir</option>`).join('')}</select></label>
+          <label>Çalışma aralığı<select name="interval">${[5, 10, 15, 20, 30, 60].map((m) => `<option value="${m}" ${Number(s.interval || 15) === m ? 'selected' : ''}>${m} dakikada bir</option>`).join('')}</select></label>
           <label>Kalite<select name="quality">${['ekonomik', 'standart', 'luks'].map((qq) => `<option value="${qq}" ${s.quality === qq ? 'selected' : ''}>${esc(QUALITY[qq] || qq)}</option>`).join('')}</select></label>
           <label>Arsaya en fazla (boş paranın %)<input type="number" name="land_pct" min="5" max="80" value="${esc(s.land_pct ?? 30)}"></label></div>
         <div class="row" style="gap:8px"><button type="submit" class="btn primary sm">Ayarları kaydet</button><span class="grow"></span><button type="button" class="btn sm danger-ghost" id="gmFire">İşten çıkar</button></div>
@@ -4780,7 +4780,7 @@ function viewHolding(v) {
     }));
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30), interval: Number(f.interval.value || 20) };
+      const st = { reserve: Number(f.reserve.value || 0), mode: f.mode.value, quality: f.quality.value, land_pct: Number(f.land_pct.value || 30), interval: Number(f.interval.value || 15) };
       for (const k of ['always', 'build', 'repair', 'decisions', 'buy_land', 'upgrade']) st[k] = f[k].checked;
       act('set_manager_settings', { p_settings: st }, 'Ayarlar kaydedildi');
     });
@@ -4808,7 +4808,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.32.4', d: '19 Aralık 2026', items: ['Genel müdür sen oyunda değilken 15 dakikada bir çalışır', 'Seçtiğin çalışma aralığı sen oyundayken geçerlidir'] },
+  { v: '2.32.5', d: '19 Aralık 2026', items: ['Genel müdürün varsayılan çalışma aralığı 15 dakika oldu; istediğin aralığı Holding ekranından seçebilirsin'] },
   { v: '2.32.3', d: '19 Aralık 2026', items: ['Sesli anlatım geliştirme için şimdilik kapatıldı; daha doğal bir sesle geri gelecek'] },
   { v: '2.32.2', d: '19 Aralık 2026', items: ['Oyunda beklenmeyen bir hata olursa kendiliğinden geliştiriciye bildirilir', 'Test botları artık oyunun bütün bölümlerini deniyor: personel, makine, malzeme, pazar, açık artırma, sigorta, ortaklık'] },
   { v: '2.32.1', d: '19 Aralık 2026', items: ['Sesli anlatım doğal kayıtlı sese hazırlandı: ses kaydı olan metinler her telefonda aynı doğal sesle çalınır', 'Kaydı olmayan metinler telefonun kendi sesiyle okunmaya devam eder'] },
