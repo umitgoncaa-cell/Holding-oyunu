@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.31.0"></script>
+<script src="i18n.js?v=2.31.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1213,7 +1213,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.31.0'
+  version: '2.31.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1452,7 +1452,7 @@ sb.auth.onAuthStateChange((event) => {
 
 /* ---------------- Sabitler ---------------- */
 const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
-const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', fabrika: '🏭', diger: '🏗️' };
+const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', dukkan: '🏪', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', fabrika: '🏭', diger: '🏗️' };
 const QUALITY = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
 const MODE = { satis: 'Satış', kira: 'Kiralama', hakedis: 'Hakediş' };
 const STAGE_ICON = ['⛏️', '🧱', '🏗️', '🎨', '🌳'];
@@ -2082,7 +2082,7 @@ function seeded(str) {
 }
 const NAME_SUFFIX_FAB = ['Sanayi Tesisi', 'Lojistik Merkezi', 'Fabrikası', 'Depoları'];
 const NAME_SUFFIX = { apartman: ['Konutları', 'Apartmanı', 'Evleri', 'Park'], villa: ['Villaları', 'Bahçe Evleri', 'Koru Evleri'], site: ['Sitesi', 'Park Evleri', 'Rezidans', 'Panorama'],
-  avm: ['AVM', 'Çarşı', 'Alışveriş Merkezi'], plaza: ['Plaza', 'Kule', 'İş Merkezi'], okul: ['Okulu'], hastane: ['Devlet Hastanesi'], yol: ['Çevre Yolu'], diger: ['Projesi'] };
+  avm: ['AVM', 'Çarşı', 'Alışveriş Merkezi'], dukkan: ['İş Hanı', 'Çarşısı', 'Ticaret Merkezi', 'Dükkanları'], plaza: ['Plaza', 'Kule', 'İş Merkezi'], okul: ['Okulu'], hastane: ['Devlet Hastanesi'], yol: ['Çevre Yolu'], diger: ['Projesi'] };
 function projectName(p) {
   const pl = plotOf(p.plot_id), d = districtOf(pl.district_id);
   const r = seeded(p.id), list = p.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[p.type] || NAME_SUFFIX.diger;
@@ -2102,11 +2102,11 @@ function buildingArt(p, w, h) {
     out.push(`<rect x="${x.toFixed(1)}" y="${(ground - bh).toFixed(1)}" width="${(10 + r() * 14).toFixed(1)}" height="${bh.toFixed(1)}" fill="#8fb0c0" opacity=".55"/>`);
   }
   const fl = Math.max(1, Number(p.floors) || (p.type === 'hastane' ? 6 : p.type === 'okul' ? 3 : 2));
-  const pal = { fabrika: ['#cfc9bc', '#a9a293'], apartman: ['#e8e2d6', '#cfc6b6'], site: ['#f0ece4', '#d6cdbd'], villa: ['#f3e3c8', '#d9c29c'], avm: ['#cfd8de', '#a9b7c0'], plaza: ['#a9cbe0', '#7fa9c4'],
+  const pal = { fabrika: ['#cfc9bc', '#a9a293'], apartman: ['#e8e2d6', '#cfc6b6'], site: ['#f0ece4', '#d6cdbd'], villa: ['#f3e3c8', '#d9c29c'], avm: ['#cfd8de', '#a9b7c0'], dukkan: ['#e6d9c3', '#c9b48f'], plaza: ['#a9cbe0', '#7fa9c4'],
     okul: ['#f1d2a8', '#d9b27c'], hastane: ['#f4f4f4', '#d5dde2'], yol: ['#7d8a91', '#5f6b72'], diger: ['#ddd', '#bbb'] }[p.type] || ['#ddd', '#bbb'];
   const blocks = p.type === 'site' ? 3 : p.type === 'apartman' ? (fl > 5 ? 2 : 1) : p.type === 'villa' ? 3 : 1;
   const floorH = Math.min(h > 150 ? 22 : 13, (ground - 26) / Math.max(fl, 2));
-  const bw = p.type === 'avm' || p.type === 'fabrika' || p.type === 'hastane' || p.type === 'okul' ? w * 0.62 : p.type === 'villa' ? w * 0.2 : p.type === 'plaza' ? w * 0.26 : Math.min(w * 0.3, w * 0.8 / blocks);
+  const bw = p.type === 'dukkan' ? w * 0.45 : p.type === 'avm' || p.type === 'fabrika' || p.type === 'hastane' || p.type === 'okul' ? w * 0.62 : p.type === 'villa' ? w * 0.2 : p.type === 'plaza' ? w * 0.26 : Math.min(w * 0.3, w * 0.8 / blocks);
   const totalW = blocks * bw + (blocks - 1) * w * 0.05, x0 = (w - totalW) / 2;
   for (let b = 0; b < blocks; b++) {
     const bx = x0 + b * (bw + w * 0.05);
@@ -2202,7 +2202,7 @@ function projUnits(p) {
   const pl = plotOf(p.plot_id), fx = pl.id ? plotFacts(pl) : { emsal: 2 };
   const area = Number(pl.area_m2) || 1000, gross = area * fx.emsal, fl = Math.max(1, Number(p.floors) || (p.type === 'hastane' ? 6 : p.type === 'okul' ? 3 : 2));
   const blocks = p.type === 'site' ? 3 : p.type === 'apartman' ? (fl > 5 ? 2 : 1) : p.type === 'villa' ? 3 : 1;
-  const u = { fabrika: ['ÜRETİM ALANI', area], apartman: ['DAİRE', gross / 110], site: ['DAİRE', gross / 105], villa: ['VİLLA', blocks], avm: ['MAĞAZA', gross / 180], plaza: ['OFİS', gross / 140],
+  const u = { fabrika: ['ÜRETİM ALANI', area], apartman: ['DAİRE', gross / 110], site: ['DAİRE', gross / 105], villa: ['VİLLA', blocks], avm: ['MAĞAZA', gross / 180], dukkan: ['DÜKKAN', gross / 70], plaza: ['OFİS', gross / 140],
     okul: ['DERSLİK', Math.max(8, gross / 90)], hastane: ['YATAK', gross / 60], yol: ['ŞERİT', 4] }[p.type] || ['BİRİM', gross / 120];
   return { label: u[0], count: Math.max(1, Math.round(u[1])), blocks, floors: p.type === 'yol' ? '—' : fl };
 }
@@ -4730,6 +4730,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.31.1', d: '19 Aralık 2026', items: ['Yeni proje tipi: Dükkan ve ofis. Ticari arsalarda Holding Sv.1’den itibaren inşaat yapılabilir', 'Yerel ihaleler: Sv.1 ve Sv.2 için şehrinde küçük kamu işleri (anaokulu, mahalle yolu, sağlık merkezi, afet konutu)', 'Küçük kamu işleri daha kısa sürede teslim edilir', 'Genel müdür, para en yüksek kata yetmezse daha az katlı proje başlatır', 'Satılan arsaların yerine eksik kalan türde arsa gelir; küçük arsalar tükenmez', 'Gelir toplamada nadiren görülen kilitlenme hatası giderildi'] },
   { v: '2.31.0', d: '19 Aralık 2026', items: ['Google Play uygulamasına hazırlık: mağaza satın almaları Google Play ile yapılacak ve sunucuda doğrulanacak', 'Yarım kalan satın almalar oyun açılınca otomatik tamamlanır'] },
   { v: '2.30.0', d: '18 Aralık 2026', items: ['Yeni sürümler oyunculara bildirim ve duyuruyla kendiliğinden haber verilir', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika', 'Oyun günü 30 gerçek dakika'] },
   { v: '2.29.3', d: '18 Aralık 2026', items: ['Oyun günü 30 gerçek dakika oldu', 'Genel müdürün çalışma aralığı oyundan seçilebilir: 5–60 dakika'] },
