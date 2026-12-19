@@ -45,7 +45,7 @@ jobs:
       - name: Android projesini oluştur
         working-directory: android
         run: |
-          set +o pipefail
+          set +e +o pipefail
           yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json > ../update.log 2>&1; rc=${PIPESTATUS[1]}
           cat ../update.log
           if [ "$rc" != 0 ]; then echo "::error title=bubblewrap update::$(tail -c 3000 ../update.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
@@ -55,7 +55,7 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
-          set +o pipefail
+          set +e +o pipefail
           yes | bubblewrap build --skipPwaValidation > ../build.log 2>&1; rc=${PIPESTATUS[1]}
           cat ../build.log
           if [ "$rc" != 0 ]; then echo "::error title=bubblewrap build::$(tail -c 3000 ../build.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
