@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.36.4"></script>
+<script src="i18n.js?v=2.36.5"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1005,6 +1005,10 @@ html.force-land .sheet{max-height:calc(var(--fh) * .92)}
 html.force-land .tipcard{width:min(380px,calc(var(--fw) - 24px))}
 html.force-land .rotate{display:none!important}
 html.force-land .topbar{padding-top:6px!important}
+/* alt menü: tek satır, sığmayan sekmeler yana kayar */
+.tabbar .in{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.tabbar .in::-webkit-scrollbar{display:none}
+.tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1122,7 +1126,7 @@ html.force-land .topbar{padding-top:6px!important}
   <p>Holding Simülasyonu yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
   <button type="button" class="btn primary" id="rotateGo">Tam ekran ve yatay</button>
   <button type="button" class="btn sm ghost" id="rotateSkip">Yine de dikey devam et</button></div>
-<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg>İhaleler</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button></div></nav>
+<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg>İhaleler</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button></div></nav>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="f-home" viewBox="0 0 24 24"><path d="M12 2.6 1.8 11.2a1 1 0 0 0 1.3 1.5l.9-.8V20a1.5 1.5 0 0 0 1.5 1.5h4V15.5h5V21.5h4A1.5 1.5 0 0 0 20 20v-8.1l.9.8a1 1 0 0 0 1.3-1.5L18 7.6V4a.6.6 0 0 0-.6-.6h-1.8a.6.6 0 0 0-.6.6v1.1z" fill="currentColor"/></symbol>
@@ -1267,7 +1271,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.36.4'
+  version: '2.36.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1834,6 +1838,8 @@ function render(arg) {
   renderHud();
   const navTab = { company: 'team', companies: 'team', finance: 'bank' }[G.tab] || G.tab;
   $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
+  const tbOn = $('#tabbar .in button.on');
+  if (tbOn) { const bar = tbOn.parentNode; if (bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: tbOn.offsetLeft - (bar.clientWidth - tbOn.offsetWidth) / 2, behavior: 'smooth' }); }
   $('#tbTitle').textContent = TITLES[G.tab] || '';
   const po = G.tab === 'projects' && G.projOpen && G.projects.find((x) => x.id === G.projOpen);
   if (po) $('#tbTitle').textContent = projectName(po);
@@ -5100,6 +5106,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.5', d: '20 Aralık 2026', items: ['Dikey telefonda alt menü tek satır oldu; Müdürler ve Sıralama da alt menüde, sığmayanlar yana kaydırılır'] },
   { v: '2.36.4', d: '19 Aralık 2026', items: ['Haritadaki il kartı sadeleşti: arsalar için haritada ilçeye dokunman yeterli'] },
   { v: '2.36.3', d: '19 Aralık 2026', items: ['Arsalar artık ilçe ilçe listelenir: önce ilçeyi seçersin, sonra o ilçedeki arsalar görünür'] },
   { v: '2.36.2', d: '19 Aralık 2026', items: ['Onay soruları artık oyunun içinde açılır; başlangıç ili seçerken oyun tam ekrandan çıkmaz'] },
