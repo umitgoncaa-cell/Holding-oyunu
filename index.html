@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.32.0"></script>
+<script src="i18n.js?v=2.32.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1215,7 +1215,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.32.0'
+  version: '2.32.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4791,6 +4791,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.32.1', d: '19 Aralık 2026', items: ['Sesli anlatım doğal kayıtlı sese hazırlandı: ses kaydı olan metinler her telefonda aynı doğal sesle çalınır', 'Kaydı olmayan metinler telefonun kendi sesiyle okunmaya devam eder'] },
   { v: '2.32.0', d: '19 Aralık 2026', items: ['Türkçe sesli anlatım: olaylar, şantiye kararları, süreli etkinlikler ve ipuçları sesli okunur', 'Açmak için: Seçenekler → Ses ve titreşim → Sesli anlatım', 'Kartlardaki 🔊 düğmesiyle metni yeniden dinleyebilirsin', 'Oyun İngilizce ya da Almanca ise anlatım da o dilde yapılır'] },
   { v: '2.31.3', d: '19 Aralık 2026', items: ['Duyurular ✕ ile kapatılabilir; kapatılan duyuru bir daha görünmez', 'Duyurular yalnızca ana ekranda görünür, diğer ekranlarda oyunu kapatmaz', 'Bildirimler penceresinde Tümünü temizle'] },
   { v: '2.31.2', d: '19 Aralık 2026', items: ['Başka bir ilin kilidi açılmıyordu: Bölgeyi aç düğmesi düzeltildi', 'Arsa listesinde kilitli ilin arsasından da bölge açılabilir', 'Düğmeli uyarı kartlarındaki düğmeler artık her zaman çalışır'] },
@@ -4895,9 +4896,10 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, 
    ve gelişim ipuçları telefonun metin okuma sesiyle okunur (Türkçe;
    oyun İngilizce ya da Almanca ise o dilde). Varsayılan kapalıdır.
    ===================================================================== */
-const VOICE = { ok: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined', unlocked: false, cur: null, keep: [], count: 0 };
+const VOICE = { ok: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined', unlocked: false, cur: null, keep: [], count: 0, gen: 0, q: Promise.resolve(), au: null, cloudOff: 0, urls: new Map() };
+VOICE.any = VOICE.ok || typeof Audio !== 'undefined';
 const VOICE_LANG = { tr: 'tr-TR', en: 'en-US', de: 'de-DE' };
-const voiceOn = () => VOICE.ok && optOn('voice', false);
+const voiceOn = () => VOICE.any && optOn('voice', false);
 function voicePick(lang) {
   if (!VOICE.ok) return null;
   let vs = [];
@@ -4926,9 +4928,76 @@ function speakable(text, lang) {
   for (const [re, to] of SAY_FIX[lang] || []) t = t.replace(re, to);
   return t.replace(/\s*[·›‹→]\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
 }
-function voiceStop() { VOICE.cur = null; if (VOICE.ok) { try { speechSynthesis.cancel(); } catch (_) { /* yok */ } } }
+function voiceStop() {
+  VOICE.gen += 1; VOICE.cur = null; VOICE.q = Promise.resolve();
+  if (VOICE.au) { try { VOICE.au.pause(); } catch (_) { /* yok */ } }
+  if (VOICE.ok) { try { speechSynthesis.cancel(); } catch (_) { /* yok */ } }
+}
+/* Telefonun kendi metin okuma sesi (kayıtlı ses yoksa ya da çalınamazsa) */
+function voiceDevice(text, lang) {
+  return new Promise((res) => {
+    if (!VOICE.ok) return res();
+    let done = false;
+    const fin = () => { if (!done) { done = true; res(); } };
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = VOICE_LANG[lang];
+      const v = voicePick(lang);
+      if (v) { try { u.voice = v; } catch (_) { /* dil ayarı yeterli */ } }
+      u.onend = u.onerror = fin;
+      VOICE.keep.push(u);
+      if (VOICE.keep.length > 6) VOICE.keep.shift();
+      speechSynthesis.speak(u);
+      setTimeout(fin, 5000 + text.length * 130);
+    } catch (_) { fin(); }
+  });
+}
+/* Kayıtlı ses dosyasını çalar. Çalındıysa (ya da durdurulduysa) true, dosya yoksa ya da çalınamadıysa false */
+function voiceAudio(url, gen) {
+  return new Promise((res) => {
+    const a = VOICE.au || (VOICE.au = new Audio());
+    const fin = (v) => { a.onended = a.onerror = a.onpause = null; res(v); };
+    a.onended = () => fin(true);
+    a.onerror = () => fin(false);
+    a.onpause = () => { if (gen !== VOICE.gen) fin(true); };
+    try {
+      a.src = url;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => fin(gen !== VOICE.gen));
+    } catch (_) { fin(false); }
+  });
+}
+async function voiceHash(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+/* Doğal (kayıtlı) ses: önce depodaki dosya denenir; yoksa sunucu bir kez üretip kaydeder */
+async function voiceCloud(text, lang, gen) {
+  if (typeof Audio === 'undefined' || !window.crypto || !crypto.subtle || text.length > 600 || Date.now() < VOICE.cloudOff) return false;
+  const hash = await voiceHash('v1|' + lang + '|' + text);
+  const known = VOICE.urls.get(hash);
+  const url = known || CONFIG.url + '/storage/v1/object/public/voice/' + lang + '/' + hash + '.mp3';
+  if (await voiceAudio(url, gen)) { VOICE.urls.set(hash, url); return true; }
+  if (gen !== VOICE.gen) return true;
+  if (known) return false;
+  const { data, error } = await sb.functions.invoke('tts', { body: { text, lang } });
+  if (error || !data || !data.url) { VOICE.cloudOff = Date.now() + 30 * 60000; return false; }
+  VOICE.urls.set(hash, data.url);
+  if (gen !== VOICE.gen) return true;
+  return voiceAudio(data.url, gen);
+}
+async function voicePlay(text, lang, key, gen, cloud, wait) {
+  if (gen !== VOICE.gen) return;
+  if (wait) await new Promise((r) => setTimeout(r, 90));
+  if (gen !== VOICE.gen) return;
+  VOICE.cur = key || null;
+  let done = false;
+  if (cloud) { try { done = await voiceCloud(text, lang, gen); } catch (_) { done = false; } }
+  if (!done && gen === VOICE.gen) await voiceDevice(text, lang);
+  if (gen === VOICE.gen && VOICE.cur === (key || null)) VOICE.cur = null;
+}
 function voiceSay(parts, replace, key) {
-  if (!VOICE.ok) return;
+  if (!VOICE.any) return;
   const L = window.LANG || 'tr';
   const raw = (parts || []).map((x) => String(x || '').trim()).filter(Boolean);
   if (!raw.length) return;
@@ -4937,20 +5006,11 @@ function voiceSay(parts, replace, key) {
   const lang = L !== 'tr' && tx.every((x, i) => x === raw[i]) ? 'tr' : L;
   const text = tx.map((x) => speakable(x, lang)).filter(Boolean).map((x) => (/[.!?…:]$/.test(x) ? x : x + '.')).join(' ');
   if (!text) return;
-  const go = () => {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = VOICE_LANG[lang];
-      const v = voicePick(lang);
-      if (v) { try { u.voice = v; } catch (_) { /* dil ayarı yeterli */ } }
-      u.onend = u.onerror = () => { if (VOICE.cur === key) VOICE.cur = null; };
-      VOICE.keep.push(u);
-      if (VOICE.keep.length > 6) VOICE.keep.shift();
-      VOICE.cur = key || null;
-      speechSynthesis.speak(u);
-    } catch (_) { /* ses yok */ }
-  };
-  if (replace) { try { speechSynthesis.cancel(); } catch (_) { /* yok */ } setTimeout(go, 90); } else go();
+  if (replace) voiceStop();
+  const gen = VOICE.gen;
+  /* Rakamlı ipuçları her oyuncuda farklıdır; kayıt biriktirmemek için telefon sesiyle okunur */
+  const cloud = !(String(key || '') === 'tip' && /\d/.test(text));
+  VOICE.q = VOICE.q.then(() => voicePlay(text, lang, key, gen, cloud, !!replace)).catch(() => { /* anlatım oyunu durdurmaz */ });
 }
 /* Bir kartın okunacak metni */
 function voiceParts(key) {
@@ -5012,7 +5072,9 @@ function voiceScan() {
 function voiceUnlock() {
   if (VOICE.unlocked || !voiceOn()) return;
   VOICE.unlocked = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) { /* yok */ }
+  if (VOICE.ok) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) { /* yok */ } }
+  /* Kayıtlı sesin sonradan kendiliğinden çalabilmesi için ses öğesi ilk dokunuşta açılır */
+  try { VOICE.au = VOICE.au || new Audio(); VOICE.au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = VOICE.au.play(); if (p && p.catch) p.catch(() => { /* yok */ }); } catch (_) { /* yok */ }
   setTimeout(voiceScan, 500);
 }
 ['click', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, voiceUnlock, { capture: true, passive: true }));
@@ -5022,7 +5084,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   VOICE.unlocked = true;
   const key = b.dataset.say;
-  if (VOICE.cur === key && VOICE.ok && speechSynthesis.speaking) { voiceStop(); return; }
+  if (VOICE.cur === key) { voiceStop(); return; }
   voiceSayKey(key, true);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) voiceStop(); });
@@ -5033,7 +5095,7 @@ function voiceToggled(on) {
   voiceSay(['Sesli anlatım açıldı. Olaylar, şantiye kararları ve ipuçları sesli okunacak.'], true, 'test');
   setTimeout(() => {
     const L = window.LANG || 'tr';
-    if (VOICE.count && !voicePick(L)) toast(L === 'tr' ? 'Bu cihazda Türkçe ses bulunamadı. Telefon ayarlarından Metin okuma (TTS) için Türkçe sesi indir.' : 'Bu cihazda bu dil için ses bulunamadı. Telefon ayarlarından metin okuma sesini indir.', 'err');
+    if (VOICE.count && !voicePick(L) && Date.now() < VOICE.cloudOff) toast(L === 'tr' ? 'Bu cihazda Türkçe ses bulunamadı. Telefon ayarlarından Metin okuma (TTS) için Türkçe sesi indir.' : 'Bu cihazda bu dil için ses bulunamadı. Telefon ayarlarından metin okuma sesini indir.', 'err');
   }, 1200);
   if (G.profile) render();
 }
@@ -5045,8 +5107,8 @@ function optionsSheet() {
     title: 'Seçenekler',
     body: `<div class="opt-grid">
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${VOICE.ok ? row('voice', 'Sesli anlatım', false) : ''}
-        <span class="muted small">${VOICE.ok ? 'Olaylar, şantiye kararları ve ipuçları sesli okunur.' : 'Bu cihaz sesli anlatımı desteklemiyor.'}</span></div>
+      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${VOICE.any ? row('voice', 'Sesli anlatım', false) : ''}
+        <span class="muted small">${VOICE.any ? 'Olaylar, şantiye kararları ve ipuçları sesli okunur.' : 'Bu cihaz sesli anlatımı desteklemiyor.'}</span></div>
       <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
