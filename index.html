@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.36.2"></script>
+<script src="i18n.js?v=2.36.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -152,6 +152,15 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .askbox{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:20px 18px 16px;box-shadow:0 20px 50px #000a}
 .askbox p{margin:0 0 16px;font-size:16px;line-height:1.45;text-align:center}
 .askbtns{display:flex;gap:10px}.askbtns .btn{flex:1}
+.pickhint{margin:12px 2px 8px}
+.dpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dpick button{appearance:none;text-align:left;display:flex;flex-direction:column;gap:3px;padding:11px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);color:var(--text);cursor:pointer;min-height:44px;font:inherit}
+.dpick button:active{transform:scale(.98)}
+.dpick button b{font-size:15px;font-weight:800;line-height:1.2}
+.dpick button .n{font-size:13px;font-weight:800;color:var(--acc)}
+.dpick button small{font-size:12px;color:var(--muted)}
+.dpick button.none{opacity:.5}.dpick button.none .n{color:var(--muted)}
+.dhead{display:flex;gap:8px;align-items:center;margin-top:10px}.dhead select{flex:1;margin:0!important;min-width:0}.dhead .btn{white-space:nowrap}
 .sheet-back{position:fixed;inset:0;background:#02060dcc;z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:560px;max-height:90vh;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
 .sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -1258,7 +1267,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.36.2'
+  version: '2.36.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3266,20 +3275,47 @@ function distLabels(svg) {
     g.appendChild(t);
   });
 }
+/* İl/ilçe seçme ızgarası: arsalar ancak bir ilçe seçilince listelenir */
+function plotFilterOk(pl) {
+  const f = G.landFilter;
+  return (!f.zoning || pl.zoning === f.zoning) && (!f.maxPrice || plotValue(pl) <= f.maxPrice);
+}
+function distPickHtml(dists, cnt) {
+  const list = dists.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || (b.population || 0) - (a.population || 0));
+  return `<div class="pickhint muted small">Arsaları görmek için bir ilçe seç.</div><div class="dpick">${list.map((d) => {
+    const n = cnt[d.id] || 0;
+    return `<button class="${n ? '' : 'none'}" data-pickd="${esc(d.id)}"><b>${esc(d.name)}</b><span class="n">${n ? esc(n + ' ilan') : 'ilan yok'}</span>
+      <small>${esc(nf0.format(d.base_price_m2))} ₺/m² · ${esc('talep ×' + nf2.format(d.demand_index || 1))}</small></button>`;
+  }).join('')}</div>`;
+}
+function distHeadHtml(dists, cnt, id) {
+  const list = dists.slice().sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  return `<div class="dhead"><button class="btn sm ghost" data-dback>← İlçeler</button><select data-dsel><option value="">İlçe seç</option>${list.map((d) => `<option value="${esc(d.id)}" ${String(id) === String(d.id) ? 'selected' : ''}>${esc(d.name)} · ${esc((cnt[d.id] || 0) + ' ilan')}</option>`).join('')}</select></div>`;
+}
+function bindDistPick(root, set) {
+  $$('[data-pickd]', root).forEach((b) => b.addEventListener('click', () => set(b.dataset.pickd)));
+  const bk = $('[data-dback]', root);
+  if (bk) bk.addEventListener('click', () => set(''));
+  const sl = $('[data-dsel]', root);
+  if (sl) sl.addEventListener('change', (e) => set(e.target.value));
+}
 function cityCard(plate, st) {
   const c = G.cities.find((x) => x.plate === plate) || {};
   const f = G.landFilter;
   const dists = G.districts.filter((d) => d.city_id === c.id).sort((a, b) => (b.population || 0) - (a.population || 0));
   const prices = dists.map((d) => Number(d.base_price_m2));
-  const rows = G.marketPlots.filter((pl) => cityOfPlot(pl).plate === plate && (!f.zoning || pl.zoning === f.zoning) && (!f.maxPrice || plotValue(pl) <= f.maxPrice) && (!f.district || String(pl.district_id) === String(f.district)));
+  if (f.district && !dists.some((d) => String(d.id) === String(f.district))) f.district = '';
+  const all = G.marketPlots.filter((pl) => cityOfPlot(pl).plate === plate && plotFilterOk(pl));
+  const cnt = {};
+  all.forEach((pl) => { cnt[pl.district_id] = (cnt[pl.district_id] || 0) + 1; });
+  const rows = f.district ? all.filter((pl) => String(pl.district_id) === String(f.district)) : [];
   const el = $('#cityCard');
   el.innerHTML = `<div class="card citycard"><div class="row"><div class="plate">${esc(String(plate).padStart(2, '0'))}</div><div class="grow"><h3 style="margin:0">${esc(c.name || '')}</h3>
       <div class="muted small">${esc(c.region || '')} · ${esc(nf0.format(c.population || 0))} kişi · ${esc(dists.length)} ilçe</div></div></div>
     <div class="herostats cstats"><div><b>${esc(prices.length ? nf0.format(Math.min(...prices)) + '–' + nf0.format(Math.max(...prices)) + ' ₺' : '—')}</b><span>m² fiyatı</span></div>
-      <div><b>×${esc(nf2.format(c.demand_index || 1))}</b><span>talep</span></div><div><b>${esc(rows.length)}</b><span>ilan</span></div></div>${regionLockHtml(c)}
-    <select id="fDist" style="margin-top:10px"><option value="">Tüm ilçeler</option>${dists.map((d) => `<option value="${esc(d.id)}" ${String(f.district) === String(d.id) ? 'selected' : ''}>${esc(d.name)} · ${esc(nf0.format(d.base_price_m2))} ₺/m²</option>`).join('')}</select>
-    <div class="list" style="margin-top:10px">${rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu ilde şu an uygun ilan yok. Satılan her arsanın yerine yenisi gelir.</div>'}</div></div>`;
-  $('#fDist', el).addEventListener('change', (e) => { f.district = e.target.value; cityCard(plate, null); });
+      <div><b>×${esc(nf2.format(c.demand_index || 1))}</b><span>talep</span></div><div><b>${esc(all.length)}</b><span>ilan</span></div></div>${regionLockHtml(c)}
+    ${f.district ? distHeadHtml(dists, cnt, f.district) + `<div class="list" style="margin-top:10px">${rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu ilçede şu an uygun ilan yok. Satılan her arsanın yerine yenisi gelir.</div>'}</div>` : distPickHtml(dists, cnt)}</div>`;
+  bindDistPick(el, (id) => { f.district = id; cityCard(plate, null); });
   bindBuy(el);
   bindUnlock(el, () => cityCard(plate, null));
   if (G.landFilter.scroll !== false) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3302,21 +3338,32 @@ function drawList() {
   const cities = [...new Map(G.marketPlots.map((pl) => [cityOfPlot(pl).id, cityOfPlot(pl)])).values()].filter((c) => c.id).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const city = cities.find((c) => String(c.plate) === String(f.plate));
   box.innerHTML = `<div class="filters" style="margin-bottom:10px">
-      <select id="fCity"><option value="">Tüm iller</option>${cities.map((c) => `<option value="${esc(c.plate)}" ${String(f.plate) === String(c.plate) ? 'selected' : ''}>${esc(String(c.plate).padStart(2, '0'))} ${esc(c.name)}</option>`).join('')}</select>
+      <select id="fCity"><option value="">İl seç</option>${cities.map((c) => `<option value="${esc(c.plate)}" ${String(f.plate) === String(c.plate) ? 'selected' : ''}>${esc(String(c.plate).padStart(2, '0'))} ${esc(c.name)}</option>`).join('')}</select>
       <select id="fSort"><option value="price" ${f.sort !== 'm2' && f.sort !== 'demand' ? 'selected' : ''}>En ucuz</option><option value="m2" ${f.sort === 'm2' ? 'selected' : ''}>En büyük</option><option value="demand" ${f.sort === 'demand' ? 'selected' : ''}>En yüksek talep</option></select></div>
-    ${city ? `<select id="fDist2" style="margin-bottom:10px"><option value="">Tüm ilçeler</option>${G.districts.filter((d) => d.city_id === city.id).sort((a, b) => a.name.localeCompare(b.name, 'tr')).map((d) => `<option value="${esc(d.id)}" ${String(f.district) === String(d.id) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>` : ''}
-    <div class="list" id="mList"></div>`;
-  const rows = G.marketPlots.filter((pl) => (!f.plate || String(cityOfPlot(pl).plate) === String(f.plate)) && (!f.district || String(pl.district_id) === String(f.district))
-      && (!f.zoning || pl.zoning === f.zoning) && (!f.maxPrice || plotValue(pl) <= f.maxPrice))
+    <div id="mPick"></div><div class="list" id="mList"></div>`;
+  const dists = city ? G.districts.filter((d) => d.city_id === city.id) : [];
+  if (f.district && !dists.some((d) => String(d.id) === String(f.district))) f.district = '';
+  const pick = $('#mPick', box);
+  if (!city) {
+    const cc = {};
+    G.marketPlots.forEach((pl) => { if (plotFilterOk(pl)) { const k = cityOfPlot(pl).id; cc[k] = (cc[k] || 0) + 1; } });
+    const list = cities.slice().sort((a, b) => (regionOpen(b.id) ? 1 : 0) - (regionOpen(a.id) ? 1 : 0) || (cc[b.id] || 0) - (cc[a.id] || 0));
+    pick.innerHTML = `<div class="pickhint muted small">Arsaları görmek için önce bir il, sonra bir ilçe seç.</div><div class="dpick">${list.map((c) => `<button class="${cc[c.id] ? '' : 'none'}" data-pickc="${esc(c.plate)}"><b>${esc(String(c.plate).padStart(2, '0') + ' ' + c.name)}</b><span class="n">${cc[c.id] ? esc(cc[c.id] + ' ilan') : 'ilan yok'}</span><small>${regionOpen(c.id) ? 'Açık' : '🔒 Kilitli'}</small></button>`).join('')}</div>`;
+    $$('[data-pickc]', pick).forEach((b) => b.addEventListener('click', () => { f.plate = b.dataset.pickc; f.district = ''; drawList(); }));
+  } else {
+    const cnt = {};
+    G.marketPlots.forEach((pl) => { if (String(cityOfPlot(pl).plate) === String(f.plate) && plotFilterOk(pl)) cnt[pl.district_id] = (cnt[pl.district_id] || 0) + 1; });
+    pick.innerHTML = f.district ? distHeadHtml(dists, cnt, f.district) : distPickHtml(dists, cnt);
+    bindDistPick(pick, (id) => { f.district = id; drawList(); });
+  }
+  const rows = (f.district ? G.marketPlots : []).filter((pl) => String(pl.district_id) === String(f.district) && plotFilterOk(pl))
     .sort((a, b) => (f.sort === 'm2' ? b.area_m2 - a.area_m2 : f.sort === 'demand' ? Number(districtOf(b.district_id).demand_index) - Number(districtOf(a.district_id).demand_index) : a.base_price - b.base_price))
     .slice(0, 80);
-  $('#mList').innerHTML = rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu filtreye uyan arsa yok.</div>';
+  $('#mList').innerHTML = !f.district ? '' : rows.length ? rows.map(plotRow).join('') : '<div class="empty">Bu ilçede şu an uygun ilan yok. Satılan her arsanın yerine yenisi gelir.</div>';
   bindBuy(box);
   bindUnlock(box, () => drawList());
   $('#fCity', box).addEventListener('change', (e) => { f.plate = e.target.value; f.district = ''; drawList(); });
   $('#fSort', box).addEventListener('change', (e) => { f.sort = e.target.value; drawList(); });
-  const fd = $('#fDist2', box);
-  if (fd) fd.addEventListener('change', (e) => { f.district = e.target.value; drawList(); });
 }
 function buyLand(pl) {
   const price = plotValue(pl);
@@ -5059,6 +5106,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.3', d: '19 Aralık 2026', items: ['Arsalar artık ilçe ilçe listelenir: önce ilçeyi seçersin, sonra o ilçedeki arsalar görünür'] },
   { v: '2.36.2', d: '19 Aralık 2026', items: ['Onay soruları artık oyunun içinde açılır; başlangıç ili seçerken oyun tam ekrandan çıkmaz'] },
   { v: '2.36.1', d: '19 Aralık 2026', items: ['Oyunun kurucusu sıralamalarda Kurucu rozeti ve sarı çerçeveyle görünür'] },
   { v: '2.36.0', d: '19 Aralık 2026', items: ['Bütün kartlar yeni görünümde: simgeli başlıklar, daha derin ve parlak kart tasarımı', 'Dünya projeleri 11’den 24’e çıktı: Bakü, Paris, Riyad, Singapur ve Sidney eklendi', 'Yeni tür: Enerji projeleri (güneş, rüzgâr, baraj, nükleer) değişken getirili', 'Yeni tür: Altyapı projeleri (metro, liman, hızlı tren, akıllı şehir)'] },
