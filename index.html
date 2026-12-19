@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.31.3"></script>
+<script src="i18n.js?v=2.32.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -709,6 +709,7 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .banner.rich{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;border-width:1px;border-style:solid;box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff0d;font-size:14px;line-height:1.45}
 .banner.rich .bi{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1a}
 .banner.rich .bi .lic{width:24px;height:24px}.banner.rich .be{font-size:22px;line-height:1}
+.saybtn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff14;color:#fff;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:8px}.saybtn:active{background:#ffffff33}.tch .saybtn{width:28px;height:28px;font-size:14px;margin:0 6px 0 0}
 .banner.closable{position:relative;padding-right:48px!important}.banner .bx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:#ffffff1a;color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.banner .bx:active{background:#ffffff33}
 .banner.rich .bt{min-width:0;flex:1}.banner.rich .bt > b{display:block;font-size:15.5px;font-weight:700;color:#fff;margin-bottom:2px}
 .banner.rich .bt > div{opacity:.92}
@@ -1214,7 +1215,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.31.3'
+  version: '2.32.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1772,6 +1773,7 @@ function render(arg) {
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, land: viewLand,
     bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding }[G.tab];
   Promise.resolve(fn(v, arg)).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
+  voiceScan();
 }
 async function refresh(arg) { await loadAll(); render(arg); }
 
@@ -3992,7 +3994,7 @@ function eventHtml() {
   if (!e) return '';
   const npc = NPC[e.npc];
   return `<div class="card evcard ${npc ? 'hasnpc' : ''}"><div class="row">${npc ? npcPortrait(e.npc) : `<div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>`}
-    <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div></div>
+    <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div>${sayBtn('ev:' + e.id)}</div>
     <p style="margin:10px 0 2px">${esc(e.body)}</p>
     ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</button>`).join('')}
     <div class="dim small" style="margin-top:8px">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
@@ -4494,7 +4496,7 @@ function progressTips() {
   add({ icon: 'finans', tone: 'info', title: 'Kredi ile hızlan', text: 'Bankadan kredi çekip arsa alabilirsin; taksitler her gün otomatik ödenir. Arsanı teminat gösterirsen limit artar, faiz düşer.', btn: 'Banka', run: () => setTab('bank') });
   return out;
 }
-function hideTip() { if (GTIP.el) { GTIP.el.classList.add('out'); const e = GTIP.el; setTimeout(() => e.remove(), 250); GTIP.el = null; } }
+function hideTip() { if (GTIP.el) { if (VOICE.cur === 'tip') voiceStop(); GTIP.el.classList.add('out'); const e = GTIP.el; setTimeout(() => e.remove(), 250); GTIP.el = null; } }
 function showTip(i) {
   if (!GTIP.list.length) return;
   GTIP.idx = (i + GTIP.list.length) % GTIP.list.length;
@@ -4503,11 +4505,12 @@ function showTip(i) {
   const el = document.createElement('div');
   el.className = 'tipcard t-' + t.tone;
   el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="tch"><span class="eyebrow">Gelişim yolu · ${GTIP.idx + 1}/${GTIP.list.length}</span><button type="button" class="tx" aria-label="Kapat">✕</button></div>
+  el.innerHTML = `<div class="tch"><span class="eyebrow">Gelişim yolu · ${GTIP.idx + 1}/${GTIP.list.length}</span><span class="grow"></span>${sayBtn('tip')}<button type="button" class="tx" aria-label="Kapat">✕</button></div>
     <div class="tcb"><div class="bi">${lic(t.icon)}</div><div><b>${esc(t.title)}</b><p>${esc(t.text)}</p></div></div>
     <div class="tcf"><button type="button" class="btn sm primary" data-ta>${esc(t.btn)} ›</button>${GTIP.list.length > 1 ? '<button type="button" class="btn sm" data-tn>Başka yol</button>' : ''}<span class="grow"></span><a href="#" data-toff>Gösterme</a></div>`;
   document.body.appendChild(el);
   GTIP.el = el;
+  if (voiceOn() && VOICE.unlocked && !document.hidden) voiceSayKey('tip', true);
   $('.tx', el).addEventListener('click', hideTip);
   $('[data-ta]', el).addEventListener('click', () => { hideTip(); try { t.run(); } catch (_) { /* yok */ } });
   const n = $('[data-tn]', el);
@@ -4598,14 +4601,14 @@ function liveEventCard() {
   if (!e) return '';
   const eff = Object.entries(e.effects || {}).map(([k, v]) => `<span class="hb-chip"><b>${esc(bonusText(k, Number(v)))}</b>${esc((BONUS_TXT[k] || [k])[0])}</span>`).join('');
   return `<div class="live-card"><div class="li-ico">${esc(e.icon || '🎉')}</div><div class="grow"><div class="eyebrow">SÜRELİ ETKİNLİK · <span data-kald="${esc(e.ends_at)}">${esc(dur(new Date(e.ends_at) - Date.now()))} kaldı</span></div>
-    <b class="li-t">${esc(e.title)}</b><div class="muted small">${esc(e.descr || '')}</div><div class="hb-row">${eff}</div></div></div>`;
+    <b class="li-t">${esc(e.title)}</b><div class="muted small">${esc(e.descr || '')}</div><div class="hb-row">${eff}</div></div>${sayBtn('live:' + e.id)}</div>`;
 }
 
 /* ---------- Şantiye kararları ---------- */
 function decisionCard(d) {
   const pj = G.projects.find((p) => p.id === d.project_id);
   return `<div class="dec-card"><div class="dec-h"><span class="dec-ico">⚠️</span><div class="grow"><div class="eyebrow">ŞANTİYE KARARI${pj ? ' · ' + esc(projectName(pj)) : ''}</div><b>${esc(d.title)}</b></div>
-      <span class="small muted" data-kald="${esc(d.expires_at)}">${esc(dur(new Date(d.expires_at) - Date.now()))} kaldı</span></div>
+      <span class="small muted" data-kald="${esc(d.expires_at)}">${esc(dur(new Date(d.expires_at) - Date.now()))} kaldı</span>${sayBtn('dec:' + d.id)}</div>
     <div class="muted small">${esc(d.body || '')}</div>
     <div class="dec-opts">${(d.options || []).map((o, i) => `<button type="button" class="dec-opt ${i === d.default_choice ? 'def' : ''}" data-dec="${esc(d.id)}:${i}"><b>${esc(o.label)}</b><span>${esc(o.desc || '')}</span>${i === d.default_choice ? '<em>Süre dolunca bu seçilir</em>' : ''}</button>`).join('')}</div></div>`;
 }
@@ -4788,6 +4791,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.32.0', d: '19 Aralık 2026', items: ['Türkçe sesli anlatım: olaylar, şantiye kararları, süreli etkinlikler ve ipuçları sesli okunur', 'Açmak için: Seçenekler → Ses ve titreşim → Sesli anlatım', 'Kartlardaki 🔊 düğmesiyle metni yeniden dinleyebilirsin', 'Oyun İngilizce ya da Almanca ise anlatım da o dilde yapılır'] },
   { v: '2.31.3', d: '19 Aralık 2026', items: ['Duyurular ✕ ile kapatılabilir; kapatılan duyuru bir daha görünmez', 'Duyurular yalnızca ana ekranda görünür, diğer ekranlarda oyunu kapatmaz', 'Bildirimler penceresinde Tümünü temizle'] },
   { v: '2.31.2', d: '19 Aralık 2026', items: ['Başka bir ilin kilidi açılmıyordu: Bölgeyi aç düğmesi düzeltildi', 'Arsa listesinde kilitli ilin arsasından da bölge açılabilir', 'Düğmeli uyarı kartlarındaki düğmeler artık her zaman çalışır'] },
   { v: '2.31.1', d: '19 Aralık 2026', items: ['Yeni proje tipi: Dükkan ve ofis. Ticari arsalarda Holding Sv.1’den itibaren inşaat yapılabilir', 'Yerel ihaleler: Sv.1 ve Sv.2 için şehrinde küçük kamu işleri (anaokulu, mahalle yolu, sağlık merkezi, afet konutu)', 'Küçük kamu işleri daha kısa sürede teslim edilir', 'Genel müdür, para en yüksek kata yetmezse daha az katlı proje başlatır', 'Satılan arsaların yerine eksik kalan türde arsa gelir; küçük arsalar tükenmez', 'Gelir toplamada nadiren görülen kilitlenme hatası giderildi'] },
@@ -4886,6 +4890,154 @@ function tapFx() {
 }
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .tap, [data-tab], a.btn')) tapFx(); }, { passive: true });
 
+/* =====================================================================
+   Sesli anlatım: olaylar, şantiye kararları, süreli etkinlikler, duyurular
+   ve gelişim ipuçları telefonun metin okuma sesiyle okunur (Türkçe;
+   oyun İngilizce ya da Almanca ise o dilde). Varsayılan kapalıdır.
+   ===================================================================== */
+const VOICE = { ok: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined', unlocked: false, cur: null, keep: [], count: 0 };
+const VOICE_LANG = { tr: 'tr-TR', en: 'en-US', de: 'de-DE' };
+const voiceOn = () => VOICE.ok && optOn('voice', false);
+function voicePick(lang) {
+  if (!VOICE.ok) return null;
+  let vs = [];
+  try { vs = speechSynthesis.getVoices() || []; } catch (_) { vs = []; }
+  VOICE.count = vs.length;
+  const want = VOICE_LANG[lang].toLowerCase(), pre = want.slice(0, 2);
+  const norm = (v) => String(v.lang || '').replace('_', '-').toLowerCase();
+  return vs.find((v) => norm(v) === want && v.localService) || vs.find((v) => norm(v) === want) || vs.find((v) => norm(v).startsWith(pre)) || null;
+}
+if (VOICE.ok) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => voicePick(window.LANG || 'tr')); } catch (_) { /* yok */ } }
+/* Ekrandaki kısaltmaları okunur hale getirir: 26,4 Mn ₺ → 26,4 milyon lira */
+const SAY_END = '(?=\\s|$|[.,;:!?)])';
+const SAY_FIX = {
+  tr: [[/[-−]\s*%\s*(\d+(?:[.,]\d+)?)/g, 'eksi yüzde $1'], [/%\s*(\d+(?:[.,]\d+)?)/g, 'yüzde $1'], [/×\s*(\d+(?:[.,]\d+)?)/g, '$1 kat'],
+    [new RegExp('(\\d)\\s*Mr' + SAY_END, 'g'), '$1 milyar'], [new RegExp('(\\d)\\s*Mn' + SAY_END, 'g'), '$1 milyon'], [new RegExp('(\\d)\\s*B' + SAY_END, 'g'), '$1 bin'],
+    [/\s*₺/g, ' lira'], [/\s*m²/g, ' metrekare'], [/Sv\.\s*/g, 'seviye '], [new RegExp('(\\d)\\s*dk' + SAY_END, 'g'), '$1 dakika'], [new RegExp('(\\d)\\s*sa' + SAY_END, 'g'), '$1 saat'], [/\/gün/g, ' günlük']],
+  en: [[/[-−]\s*%\s*(\d+(?:[.,]\d+)?)/g, 'minus $1 percent'], [/%\s*(\d+(?:[.,]\d+)?)/g, '$1 percent'], [/×\s*(\d+(?:[.,]\d+)?)/g, '$1 times'],
+    [new RegExp('(\\d)\\s*bn' + SAY_END, 'g'), '$1 billion'], [new RegExp('(\\d)\\s*M' + SAY_END, 'g'), '$1 million'], [new RegExp('(\\d)\\s*K' + SAY_END, 'g'), '$1 thousand'],
+    [/\s*₺/g, ' lira'], [/\s*m²/g, ' square metres'], [/Lv\.\s*/g, 'level ']],
+  de: [[/[-−]\s*%\s*(\d+(?:[.,]\d+)?)/g, 'minus $1 Prozent'], [/%\s*(\d+(?:[.,]\d+)?)/g, '$1 Prozent'], [/×\s*(\d+(?:[.,]\d+)?)/g, '$1-fach'],
+    [new RegExp('(\\d)\\s*Mrd' + SAY_END, 'g'), '$1 Milliarden'], [new RegExp('(\\d)\\s*Mio' + SAY_END, 'g'), '$1 Millionen'], [new RegExp('(\\d)\\s*Tsd' + SAY_END, 'g'), '$1 Tausend'],
+    [/\s*₺/g, ' Lira'], [/\s*m²/g, ' Quadratmeter']]
+};
+function speakable(text, lang) {
+  let t = String(text || '').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, ' ');
+  for (const [re, to] of SAY_FIX[lang] || []) t = t.replace(re, to);
+  return t.replace(/\s*[·›‹→]\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+}
+function voiceStop() { VOICE.cur = null; if (VOICE.ok) { try { speechSynthesis.cancel(); } catch (_) { /* yok */ } } }
+function voiceSay(parts, replace, key) {
+  if (!VOICE.ok) return;
+  const L = window.LANG || 'tr';
+  const raw = (parts || []).map((x) => String(x || '').trim()).filter(Boolean);
+  if (!raw.length) return;
+  const tx = raw.map((x) => T(x));
+  /* Çevirisi olmayan metin, yabancı sesle değil Türkçe sesle okunur */
+  const lang = L !== 'tr' && tx.every((x, i) => x === raw[i]) ? 'tr' : L;
+  const text = tx.map((x) => speakable(x, lang)).filter(Boolean).map((x) => (/[.!?…:]$/.test(x) ? x : x + '.')).join(' ');
+  if (!text) return;
+  const go = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = VOICE_LANG[lang];
+      const v = voicePick(lang);
+      if (v) { try { u.voice = v; } catch (_) { /* dil ayarı yeterli */ } }
+      u.onend = u.onerror = () => { if (VOICE.cur === key) VOICE.cur = null; };
+      VOICE.keep.push(u);
+      if (VOICE.keep.length > 6) VOICE.keep.shift();
+      VOICE.cur = key || null;
+      speechSynthesis.speak(u);
+    } catch (_) { /* ses yok */ }
+  };
+  if (replace) { try { speechSynthesis.cancel(); } catch (_) { /* yok */ } setTimeout(go, 90); } else go();
+}
+/* Bir kartın okunacak metni */
+function voiceParts(key) {
+  const i = key.indexOf(':'), k = i < 0 ? key : key.slice(0, i), id = i < 0 ? '' : key.slice(i + 1);
+  const opts = (list) => (list.length ? T('Seçeneklerin') + ': ' + list.map((x) => T(String(x || ''))).join(', ') : '');
+  if (k === 'ev' && G.event && String(G.event.id) === id) {
+    const e = G.event, n = NPC[e.npc];
+    return [n ? n.name + ', ' + T(n.role) : '', e.title, e.body, opts((e.choices || []).map((c) => c.label))];
+  }
+  if (k === 'dec') {
+    const d = (G.decisions || []).find((x) => String(x.id) === id);
+    if (d) return ['Şantiye kararı', d.title, d.body || '', opts((d.options || []).map((o) => o.label))];
+  }
+  if (k === 'live') {
+    const e = (G.live || []).find((x) => String(x.id) === id);
+    if (e) return ['Süreli etkinlik', e.title, e.descr || ''];
+  }
+  if (k === 'ge') {
+    const e = (G.events || []).find((x) => String(x.id) === id);
+    if (e) return [e.title, String(e.description || '').length <= 160 ? e.description : ''];
+  }
+  if (k === 'tip') {
+    const t = GTIP.list[GTIP.idx];
+    if (t) return [t.title, t.text];
+  }
+  return null;
+}
+function voiceSayKey(key, replace) {
+  const parts = voiceParts(key);
+  if (parts) voiceSay(parts, replace, key);
+}
+const sayBtn = (key) => (voiceOn() ? `<button type="button" class="saybtn" data-say="${esc(key)}" aria-label="Sesli dinle" title="Sesli dinle">🔊</button>` : '');
+/* Daha önce okunanlar bir daha kendiliğinden okunmaz */
+function voiceSaid() { try { return JSON.parse(localStorage.getItem('voiceSaid_' + G.uid) || '[]'); } catch (_) { return []; } }
+function voiceMark(keys) {
+  const a = voiceSaid();
+  for (const k of keys) if (!a.includes(k)) a.push(k);
+  try { localStorage.setItem('voiceSaid_' + G.uid, JSON.stringify(a.slice(-150))); } catch (_) { /* depolama kapalı */ }
+}
+function voiceKeys() {
+  const keys = [];
+  if (G.event && G.event.id != null) keys.push('ev:' + G.event.id);
+  for (const d of G.decisions || []) keys.push('dec:' + d.id);
+  for (const e of G.live || []) keys.push('live:' + e.id);
+  for (const e of G.events || []) keys.push('ge:' + e.id);
+  return keys;
+}
+/* Yeni gelen olayları sırayla okur; oyun açılışında en fazla iki tanesini */
+function voiceScan() {
+  try {
+    if (!voiceOn() || !VOICE.unlocked || !G.profile || document.hidden) return;
+    const said = voiceSaid(), fresh = voiceKeys().filter((k) => !said.includes(k));
+    if (!fresh.length) return;
+    voiceMark(fresh);
+    fresh.slice(0, 2).forEach((k) => voiceSayKey(k, false));
+  } catch (_) { /* anlatım oyunu durdurmaz */ }
+}
+/* Tarayıcılar sesi ilk dokunuştan sonra açar */
+function voiceUnlock() {
+  if (VOICE.unlocked || !voiceOn()) return;
+  VOICE.unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) { /* yok */ }
+  setTimeout(voiceScan, 500);
+}
+['click', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, voiceUnlock, { capture: true, passive: true }));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-say]');
+  if (!b) return;
+  e.preventDefault();
+  VOICE.unlocked = true;
+  const key = b.dataset.say;
+  if (VOICE.cur === key && VOICE.ok && speechSynthesis.speaking) { voiceStop(); return; }
+  voiceSayKey(key, true);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) voiceStop(); });
+function voiceToggled(on) {
+  if (!on) { voiceStop(); if (G.profile) render(); return; }
+  VOICE.unlocked = true;
+  if (G.profile) voiceMark(voiceKeys());
+  voiceSay(['Sesli anlatım açıldı. Olaylar, şantiye kararları ve ipuçları sesli okunacak.'], true, 'test');
+  setTimeout(() => {
+    const L = window.LANG || 'tr';
+    if (VOICE.count && !voicePick(L)) toast(L === 'tr' ? 'Bu cihazda Türkçe ses bulunamadı. Telefon ayarlarından Metin okuma (TTS) için Türkçe sesi indir.' : 'Bu cihazda bu dil için ses bulunamadı. Telefon ayarlarından metin okuma sesini indir.', 'err');
+  }, 1200);
+  if (G.profile) render();
+}
+
 function optionsSheet() {
   const L = window.LANG || 'tr', money = OPT.money === 'full' ? 'full' : 'short';
   const row = (k, label, def) => `<label class="opt-row"><span>${label}</span><input type="checkbox" data-opt="${k}" ${optOn(k, def) ? 'checked' : ''}></label>`;
@@ -4893,7 +5045,8 @@ function optionsSheet() {
     title: 'Seçenekler',
     body: `<div class="opt-grid">
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}</div>
+      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${VOICE.ok ? row('voice', 'Sesli anlatım', false) : ''}
+        <span class="muted small">${VOICE.ok ? 'Olaylar, şantiye kararları ve ipuçları sesli okunur.' : 'Bu cihaz sesli anlatımı desteklemiyor.'}</span></div>
       <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
@@ -4922,6 +5075,7 @@ function optionsSheet() {
         else { OPT[k] = c.checked; saveOpts(); }
         if (k === 'badge' && G.profile) renderHud();
         if (k === 'sound' && c.checked) tapFx();
+        if (k === 'voice') voiceToggled(c.checked);
       }));
       $('#optFs', form).addEventListener('click', () => { if (IS_IOS && !IS_STANDALONE) iosInstallSheet(); else goLandscape(); });
     }
