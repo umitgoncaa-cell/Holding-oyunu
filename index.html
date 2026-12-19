@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.34.0"></script>
+<script src="i18n.js?v=2.35.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -874,6 +874,11 @@ html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:
 .hq-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hq-ico{font-size:40px;line-height:1}
 .bg-list{display:flex;flex-direction:column;gap:8px}.bg-item{display:flex;gap:10px;align-items:center;background:#0f1f25;border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 .bg-item.done{border-color:#c49a3c}.bg-item.got{opacity:.6}.bg-bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:6px 0 4px}.bg-bar i{display:block;height:100%;background:var(--acc)}
+.wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+.wp-card{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.wp-card.run{border-color:#c49a3c;background:linear-gradient(160deg,#2a2412,#0f1f25)}.wp-card.lock{opacity:.62}
+.wp-h{display:flex;gap:10px;align-items:center}.wp-ico{font-size:30px;line-height:1}
+.wp-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}.wp-kv span{color:var(--muted)}.wp-kv b{text-align:right;font-weight:600}
 .cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start}
 .cm-card{background:#0f1f25;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .cm-card.own{border-color:#c49a3c66;background:linear-gradient(160deg,#1c2a22,#0f1f25)}
@@ -1240,7 +1245,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.34.0'
+  version: '2.35.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1495,7 +1500,7 @@ sb.auth.onAuthStateChange((event) => {
 });
 
 /* ---------------- Sabitler ---------------- */
-const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
+const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası', 'Küresel holding', 'Sanayi devi'];
 const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', dukkan: '🏪', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', fabrika: '🏭', diger: '🏗️' };
 const QUALITY = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
 const MODE = { satis: 'Satış', kira: 'Kiralama', hakedis: 'Hakediş' };
@@ -2374,7 +2379,7 @@ function tierSheet() {
     const types = G.types.filter((x) => Number(x.min_tier || 1) === Number(t.tier) && !x.zonings.includes('kamu')).map((x) => x.name);
     const prev = levels.find((x) => Number(x.tier) === Number(t.tier) - 1);
     return [`${nf0.format(prev ? Number(prev.max_plot) + 1 : 0)}–${Number(t.max_plot) >= 1e6 ? 'sınırsız' : nf0.format(t.max_plot) + ' m²'} arsa`, ...types.map((x) => x + ' projesi'),
-      `Sv.${t.tier} kamu ihaleleri`, 'Yeni personel, makine ve yatırım araçları'];
+      `Sv.${t.tier} kamu ihaleleri`, ...(Number(t.tier) <= 6 ? ['Yeni personel, makine ve yatırım araçları'] : []), ...(t.perks || [])];
   };
   sheet({
     title: 'Holding seviyesi',
@@ -3624,12 +3629,12 @@ async function viewRank(v) {
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
     <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}</div>` : ''}</div>
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
       <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
 /* ---------- Profil ---------- */
-const LEDGER = { istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
+const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
@@ -4589,7 +4594,7 @@ function clientPing() {
 async function loadHoldingData() {
   const uid = G.uid;
   const opt = (b, d) => q(b).catch(() => d);
-  const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold] = await Promise.all([
+  const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world] = await Promise.all([
     G.subTypes || opt(sb.from('subsidiary_types').select('*').order('sort'), []),
     opt(sb.from('player_subsidiaries').select('*').eq('player_id', uid), []),
     G.starTypes || opt(sb.from('star_managers').select('*'), []),
@@ -4601,9 +4606,10 @@ async function loadHoldingData() {
     opt(sb.from('rivals').select('*').order('net_worth', { ascending: false }), []),
     opt(sb.from('general_managers').select('*').eq('player_id', uid).maybeSingle(), null),
     opt(sb.from('city_managers').select('*').eq('player_id', uid), []),
-    call('holding_overview', {}).catch(() => null)
+    call('holding_overview', {}).catch(() => null),
+    call('world_overview', {}).catch(() => null)
   ]);
-  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold,
+  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world,
     live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
   clientPing();
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
@@ -4831,6 +4837,51 @@ function viewManagers(v) {
       onSubmit: async () => { await call('fire_city_manager', { p_id: m.id }); await loadAll(); } }).then((x) => { if (x) { toast('İl müdürü ayrıldı'); render(); } });
   }));
 }
+/* ---------- Dünya projeleri: yurt dışı ve mega projeler (Holding Sv.6+) ---------- */
+function worldCardHtml() {
+  const w = G.world;
+  if (!w) return '';
+  const tier = myTier(), cat = w.catalog || [], act = w.active || [], open = tier >= 6;
+  const curTxt = (x) => (x.currency === 'TRY' ? money(x.reward) : nf1.format(Number(x.reward) / 1e6) + ' Mn ' + x.currency);
+  const hrs = (h) => (Number(h) >= 24 ? nf0.format(Number(h) / 24) + ' gün' : nf0.format(h) + ' saat');
+  const item = (x) => {
+    const running = act.find((a) => a.project_id === x.id), lock = tier < Number(x.min_tier);
+    const kindFull = act.filter((a) => a.kind === x.kind).length >= Number(w.slots || 0);
+    const profit = Number(x.reward_try) - Number(x.cost);
+    return `<div class="wp-card ${running ? 'run' : ''} ${lock ? 'lock' : ''}"><div class="wp-h"><span class="wp-ico">${esc(x.icon)}</span><div class="grow"><div class="eyebrow">${esc(x.place)}${Number(x.times) ? ' · ' + esc(x.times) + ' kez yapıldı' : ''}</div><b>${esc(x.name)}</b></div></div>
+      <div class="wp-kv"><span>Maliyet</span><b>${esc(money(x.cost))}</b><span>Süre</span><b>${esc(hrs(x.hours))}</b><span>Hakediş</span><b class="green">${esc(curTxt(x))}</b>
+        <span>${x.currency === 'TRY' ? 'Kâr' : 'Bugünkü kurla kâr'}</span><b class="${profit >= 0 ? 'green' : 'red'}">${profit >= 0 ? '+' : '−'}${esc(money(Math.abs(profit)))}</b><span>İtibar</span><b>+${esc(nf0.format(x.reputation))} ⭐${Number(x.times) ? '' : ' (ilk teslimde 2 kat)'}</b></div>
+      ${running ? (running.ready ? `<button type="button" class="btn sm primary" data-wclaim="${esc(running.id)}">Teslim al</button>` : `<span class="chip acc" data-kald="${esc(running.finish_at)}">${esc(dur(new Date(running.finish_at) - Date.now()))} kaldı</span>`)
+        : lock ? `<span class="chip">Holding Sv.${esc(x.min_tier)} gerekli</span>`
+        : kindFull ? `<span class="chip">Önce süren ${x.kind === 'abroad' ? 'yurt dışı' : 'mega'} projeyi bitir</span>`
+        : `<button type="button" class="btn sm ${G.profile.cash >= Number(x.cost) ? 'primary' : ''}" data-wstart="${esc(x.id)}">Başlat</button>`}</div>`;
+  };
+  const group = (k, title, note) => `<div class="eyebrow" style="margin-top:10px">${title}</div><p class="muted small" style="margin:2px 0 8px">${note}</p><div class="wp-grid">${cat.filter((x) => x.kind === k).map(item).join('')}</div>`;
+  return `<div class="card wp"><div class="h-head"><h3>Dünya projeleri</h3>${w.title ? `<span class="chip acc">${esc(w.title)}</span>` : '<span class="chip">Holding Sv.6 ile açılır</span>'}</div>
+    <p class="muted small" style="margin:0 0 4px">${open ? `Dev projelerle holdingini dünyaya aç. Aynı anda ${esc(w.slots)} yurt dışı ve ${esc(w.slots)} mega proje yürütebilirsin. Tamamlanan: <b>${esc(w.done)}</b> · farklı proje ${esc(w.distinct)} / ${esc(w.total)}.` : 'Holding’in Uluslararası (Sv.6) olunca yurt dışı ve mega projeler açılır: milyarlık yatırım, saatler süren inşaat, döviz ya da dev hakediş.'}</p>
+    ${group('abroad', 'YURT DIŞI', 'Hakediş dövizle ödenir; teslim anındaki kurla Türk lirasına çevrilir. Kur yükselirse kârın artar, düşerse azalır. Dolar ' + esc(nf2.format((w.fx || {}).USD || 0)) + ' ₺ · Euro ' + esc(nf2.format((w.fx || {}).EUR || 0)) + ' ₺')}
+    ${group('mega', 'MEGA PROJELER', 'Türkiye’nin en büyük işleri. Hakediş Türk lirasıyla, sabit.')}</div>`;
+}
+function bindWorld(v) {
+  $$('[data-wstart]', v).forEach((b) => b.addEventListener('click', () => {
+    const x = G.world.catalog.find((c) => c.id === b.dataset.wstart);
+    sheet({ title: x.icon + ' ' + x.place + ' · ' + x.name, submit: 'Projeyi başlat',
+      body: `<div class="kv"><span>Maliyet (şimdi ödenir)</span><span>${esc(full(x.cost))}</span><span>Süre</span><span>${esc(nf0.format(x.hours))} saat (gerçek zaman)</span>
+        <span>Hakediş</span><span>${x.currency === 'TRY' ? esc(full(x.reward)) : esc(nf0.format(x.reward)) + ' ' + esc(x.currency) + ' ≈ ' + esc(money(x.reward_try))}</span>
+        <span>Kasan</span><span class="${G.profile.cash >= Number(x.cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span></div>
+        <p class="muted small" style="margin:0">Proje başladıktan sonra iptal edilemez ve hızlandırılamaz. Bitince Holding ekranından teslim alırsın.${x.currency === 'TRY' ? '' : ' Hakediş teslim anındaki kurla çevrilir.'}</p>`,
+      onSubmit: async () => { await call('world_start', { p_project: x.id }); await loadAll(); } }).then((r) => { if (r) { toast(x.place + ' projesi başladı', 'ok'); render(); } });
+  }));
+  $$('[data-wclaim]', v).forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = await call('world_claim', { p_id: b.dataset.wclaim });
+      await refresh();
+      sheet({ title: '🌍 Proje teslim edildi', body: `<div class="kv"><span>Kasana giren</span><span class="green"><b>+${esc(full(r.payout))}</b></span>${r.currency !== 'TRY' ? `<span>Hakediş</span><span>${esc(nf0.format(r.reward))} ${esc(r.currency)} · kur ${esc(nf2.format(r.rate))}</span>` : ''}
+        <span>Kâr</span><span class="${Number(r.profit) >= 0 ? 'green' : 'red'}">${Number(r.profit) >= 0 ? '+' : '−'}${esc(full(Math.abs(Number(r.profit))))}</span><span>İtibar</span><span>+${esc(nf0.format(r.reputation))} ⭐${r.first ? ' (ilk teslim, 2 kat)' : ''}</span></div>` });
+    } catch (e) { toast(errText(e), 'err'); b.disabled = false; }
+  }));
+}
 function holdCardsHtml() {
   const h = G.hold;
   if (!h) return '';
@@ -4848,12 +4899,12 @@ function holdCardsHtml() {
         <div class="muted small">Sv.3 ve Sv.5: birer il müdürü yeri daha · şirket değerini yükseltir</div></div>
         ${nx ? (myTier() >= Number(nx.tier) ? `<button type="button" class="btn sm ${G.profile.cash >= Number(nx.cost) ? 'primary' : ''}" id="hqUp">${esc(nx.icon)} ${esc(nx.name)} · ${esc(money(nx.cost))}</button>` : `<span class="chip">${esc(nx.name)} · Holding Sv.${esc(nx.tier)} gerekli</span>`) : '<span class="chip green">En üst seviye</span>'}</div></div>
     <div class="card bg"><div class="h-head"><h3>Yönetim kurulu hedefleri</h3><span class="chip" data-kald="${esc(bd.week_end || '')}">${bd.week_end ? esc(dur(new Date(bd.week_end) - Date.now())) + ' kaldı' : ''}</span></div>
-      <p class="muted small" style="margin:0 0 8px">Kurul her hafta üç hedef koyar. Tutturduğun hedefin ödülünü al: itibar ve elmas.</p>
+      <p class="muted small" style="margin:0 0 8px">Kurul her hafta üç hedef koyar. Tutturduğun hedefin ödülünü al: itibar ve para.</p>
       <div class="bg-list">${goals.map((g, i) => {
         const done = Number(g.progress) >= Number(g.target), isMoney = g.key === 'rent';
         const pv = isMoney ? money(Math.min(Number(g.progress), Number(g.target))) + ' / ' + money(g.target) : nf0.format(Math.min(Number(g.progress), Number(g.target))) + ' / ' + nf0.format(g.target);
         return `<div class="bg-item ${g.claimed ? 'got' : done ? 'done' : ''}"><div class="grow"><b>${esc(g.title)}</b><div class="bg-bar"><i style="width:${Math.min(100, Math.round(Number(g.progress) / Number(g.target) * 100))}%"></i></div>
-          <div class="muted small">${esc(pv)} · ödül +${esc(g.rep)} ⭐ · +${esc(g.dia)} 💎</div></div>
+          <div class="muted small">${esc(pv)} · ödül +${esc(g.rep)} ⭐${Number(g.cash) ? ' · +' + esc(money(g.cash)) : ''}</div></div>
           ${g.claimed ? '<span class="chip green">Alındı</span>' : done ? `<button type="button" class="btn sm primary" data-bgclaim="${i}">Ödülü al</button>` : '<span class="chip">Sürüyor</span>'}</div>`;
       }).join('') || '<div class="muted small">Bu hafta hedef yok.</div>'}</div></div>`;
 }
@@ -4867,7 +4918,7 @@ function bindHoldCards(v) {
   });
   $$('[data-bgclaim]', v).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
-    try { const r = await call('board_claim', { p_idx: Number(b.dataset.bgclaim) }); toast('Kurul ödülü: +' + r.rep + ' itibar, +' + r.dia + ' elmas', 'ok'); await refresh(); }
+    try { const r = await call('board_claim', { p_idx: Number(b.dataset.bgclaim) }); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
     catch (e) { toast(errText(e), 'err'); b.disabled = false; }
   }));
 }
@@ -4881,6 +4932,7 @@ function viewHolding(v) {
     <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
     ${holdCardsHtml()}
     <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${gm ? esc(gm.name) + ' genel müdür' : 'Genel müdür yok'} · ${esc((G.cityMgrs || []).length)} il müdürü</div></div><span class="dim">›</span></div>
+    ${worldCardHtml()}
     <div class="card"><div class="h-head"><h3>Yan şirketler</h3>${G.hold && Number(G.hold.subs.daily) > 0 ? `<span class="chip green">Günlük kâr +${esc(money(G.hold.subs.daily))}</span>` : ''}</div><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir ve her gün kâr getirir.${G.hold && Number(G.hold.subs.week) > 0 ? ' Son 7 günde kasana giren kâr: <b class="green">+' + esc(money(G.hold.subs.week)) + '</b>.' : ''}</p>
       <div class="sub-grid">${(G.subTypes || []).map((t) => {
         const lv = lvOf(t.id), max = Number(t.max_level), next = Number(t.base_price) * (lv + 1), lock = tier < Number(t.min_tier);
@@ -4904,6 +4956,7 @@ function viewHolding(v) {
   </div>`;
   $('#hTier', v).addEventListener('click', () => tierSheet());
   bindHoldCards(v);
+  bindWorld(v);
   const act = hAct;
   $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi'); }));
   $$('[data-star]', v).forEach((b) => b.addEventListener('click', () => { const [id, on] = b.dataset.star.split(':'); act('set_star_active', { p_star: id, p_on: on === '1' }, on === '1' ? 'Görevlendirildi' : 'Yedeğe alındı'); }));
@@ -4933,7 +4986,8 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.34.0', d: '19 Aralık 2026', items: ['Yan şirketler artık her gün kâr getirir; Holding ekranında kâr raporu', 'Holding binası: 5 seviye, her seviye kira ve satış gelirini %2 artırır', 'Şirket değeri ve hisse fiyatı: Holding ekranında ve sıralamada', 'Yönetim kurulu hedefleri: her hafta 3 hedef, itibar ve elmas ödülü'] },
+  { v: '2.35.0', d: '19 Aralık 2026', items: ['Dünya projeleri (Holding Sv.6): Dubai, Berlin, Londra gibi şehirlerde dövizle ödenen yurt dışı projeler', 'Mega projeler: stadyum, gökdelen, havalimanı ve daha fazlası', 'İki yeni kademe: Sv.7 Küresel holding ve Sv.8 Sanayi devi', 'Sıralamada prestij unvanı: Uluslararası, Küresel holding, Sanayi devi', 'Yönetim kurulu hedeflerinin ödülü artık itibar ve para'] },
+  { v: '2.34.0', d: '19 Aralık 2026', items: ['Yan şirketler artık her gün kâr getirir; Holding ekranında kâr raporu', 'Holding binası: 5 seviye, her seviye kira ve satış gelirini %2 artırır', 'Şirket değeri ve hisse fiyatı: Holding ekranında ve sıralamada', 'Yönetim kurulu hedefleri: her hafta 3 hedef, itibar ve para ödülü'] },
   { v: '2.33.0', d: '19 Aralık 2026', items: ['Yeni sekme: Müdürler. Genel müdür artık burada', 'İl müdürleri: açtığın illere müdür ata; o ilde inşaat hızlanır, kira ve satış geliri artar', 'İl müdürü ildeki kamu ihalelerinde teklifine puan ekler', 'İl müdürleri deneyim kazanıp seviye atlar (en fazla Sv.10)', 'İstersen il müdürü ilini kendi yönetir: proje başlatır, arsa alır'] },
   { v: '2.32.7', d: '19 Aralık 2026', items: ['Ana ekran düzeni: Kasa ve Bugün kartları en üstte, her zaman yan yana', 'Süreli etkinlik kartı küçüldü ve kasanın altına alındı'] },
   { v: '2.32.6', d: '19 Aralık 2026', items: ['Genel müdür herkes için 15 dakikada bir çalışır; aralık seçimi kaldırıldı'] },
