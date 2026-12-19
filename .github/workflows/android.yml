@@ -12,15 +12,15 @@ jobs:
     env:
       KEY_PASS: deneme-sifresi-123
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Gizli şifre kontrolü
         run: |
           if [ -z "$KEY_PASS" ] || [ ${#KEY_PASS} -lt 8 ]; then
             echo "::error::ANDROID_KEY_PASS gizli değeri eksik veya 8 karakterden kısa (Settings > Secrets and variables > Actions)"; exit 1
           fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: '20' }
       - name: Yükleme anahtarı (ilk seferde oluşturulur, şifreli saklanır)
         working-directory: android
@@ -43,13 +43,21 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Android projesini oluştur
         working-directory: android
-        run: yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+        run: |
+          set +o pipefail
+          yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json > ../update.log 2>&1; rc=${PIPESTATUS[1]}
+          cat ../update.log
+          if [ "$rc" != 0 ]; then echo "::error title=bubblewrap update::$(tail -c 3000 ../update.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
       - name: Derle ve imzala
         working-directory: android
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: deneme-sifresi-123
           BUBBLEWRAP_KEY_PASSWORD: deneme-sifresi-123
-        run: yes | bubblewrap build --skipPwaValidation
+        run: |
+          set +o pipefail
+          yes | bubblewrap build --skipPwaValidation > ../build.log 2>&1; rc=${PIPESTATUS[1]}
+          cat ../build.log
+          if [ "$rc" != 0 ]; then echo "::error title=bubblewrap build::$(tail -c 3000 ../build.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: deneme-paketi
