@@ -1,9 +1,8 @@
-name: Android paketi (Google Play)
+name: Android paketi DENEME
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['android/twa-manifest.json', '.github/workflows/android.yml']
+    branches: [android-test]
 permissions:
   contents: write
 concurrency: android-build
@@ -11,7 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+      KEY_PASS: deneme-sifresi-123
     steps:
       - uses: actions/checkout@v4
       - name: Gizli şifre kontrolü
@@ -48,17 +47,12 @@ jobs:
       - name: Derle ve imzala
         working-directory: android
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASS }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASS }}
+          BUBBLEWRAP_KEYSTORE_PASSWORD: deneme-sifresi-123
+          BUBBLEWRAP_KEY_PASSWORD: deneme-sifresi-123
         run: yes | bubblewrap build --skipPwaValidation
-      - name: Şifreli anahtarı ve parmak izini depoya kaydet
-        run: |
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add android/upload.keystore.enc android/upload-cert-sha256.txt
-          git diff --cached --quiet || { git commit -m "Android yükleme anahtarı (şifreli) ve parmak izi"; git push; }
       - uses: actions/upload-artifact@v4
         with:
-          name: holding-simulasyonu-google-play
+          name: deneme-paketi
           path: |
             android/app-release-bundle.aab
             android/app-release-signed.apk
