@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.36.5"></script>
+<script src="i18n.js?v=2.36.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1271,7 +1271,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.36.5'
+  version: '2.36.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3751,7 +3751,7 @@ async function viewRank(v) {
 
 /* ---------- Profil ---------- */
 const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
-  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
+  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
@@ -4178,14 +4178,14 @@ async function chooseEvent(b) {
   } catch (err) { toast(errText(err), 'err'); $$('[data-choice]').forEach((x) => { x.disabled = false; }); }
 }
 
-/* ---------------- Ödüllü reklam ---------------- */
+/* ---------------- Günlük bonus ---------------- */
 function adHtml() {
   const a = G.ad;
   if (!a || !G.companies.length) return '';
   const wait = a.next_at && new Date(a.next_at) > new Date();
-  return `<div class="card">${cardHead(a.is_vip ? 'kalite' : 'bakiye', '#c7a6ff', a.is_vip ? 'VIP ödülü' : 'Reklam izle, ödül kazan',
+  return `<div class="card">${cardHead(a.is_vip ? 'kalite' : 'bakiye', '#c7a6ff', 'Günlük bonus',
       `+${esc(full(a.cash_reward))} · bugün ${esc(a.remaining)} / ${esc(a.limit)} hak${wait ? ' · ' + esc(dur(new Date(a.next_at) - Date.now())) + ' sonra' : ''}`,
-      `<button class="btn sm primary" id="adCash" ${a.remaining > 0 && !wait ? '' : 'disabled'}>${a.is_vip ? 'Ödülü al' : 'İzle'}</button>`)}</div>`;
+      `<button class="btn sm primary" id="adCash" ${a.remaining > 0 && !wait ? '' : 'disabled'}>Al</button>`)}</div>`;
 }
 async function adFlow(kind, projectId) {
   let st;
@@ -4193,11 +4193,10 @@ async function adFlow(kind, projectId) {
   const secs = Number(st.watch_sec || 0);
   let timer = null;
   const res = await sheet({
-    title: secs ? 'Sponsor reklamı' : 'VIP ödülü', submit: 'Ödülü al',
-    body: secs ? `<div class="card" style="text-align:center;padding:28px 12px"><div style="font-size:40px">📺</div>
-        <div style="font-weight:750;margin-top:8px">Reklam oynatılıyor</div><div class="muted" id="adLeft">${secs} sn</div></div>
-        <p class="dim small" style="margin:0">Reklam bitince ödülünü alabilirsin.</p>`
-      : '<p style="margin:0">VIP olduğun için reklam izlemeden ödülünü alabilirsin.</p>',
+    title: 'Günlük bonus', submit: 'Bonusu al',
+    body: secs ? `<div class="card" style="text-align:center;padding:28px 12px"><div style="font-size:40px">🎁</div>
+        <div style="font-weight:750;margin-top:8px">Bonusun hazırlanıyor</div><div class="muted" id="adLeft">${secs} sn</div></div>`
+      : '<p style="margin:0">🎁 Bonusun hazır, hemen alabilirsin.</p>',
     onOpen: (form) => {
       const btn = $('button[type=submit]', form);
       if (!secs) return;
@@ -4214,7 +4213,7 @@ async function adFlow(kind, projectId) {
   });
   if (timer) clearInterval(timer);
   if (!res) return;
-  toast(res.kind === 'cash' ? `Reklam ödülü: +${full(res.amount)}` : `İnşaat ${res.amount} dakika kısaldı`, 'ok');
+  toast(res.kind === 'cash' ? `Günlük bonus: +${full(res.amount)}` : `İnşaat ${res.amount} dakika kısaldı`, 'ok');
   render(G.openCompany);
 }
 
@@ -4228,7 +4227,7 @@ function speedSheet(p) {
   sheet({
     title: 'İnşaatı hızlandır',
     body: `<p class="muted" style="margin:0">${esc(ptOf(p.type).name)} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
-      <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎬 ${a && a.is_vip ? 'VIP' : 'Reklam izle'}: ${esc((a && a.speedup_min) || 15)} dk kısalt${adOk ? '' : ' (hak yok)'}</button>
+      <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Bonus: ${esc((a && a.speedup_min) || 15)} dk kısalt${adOk ? '' : ' (hak yok)'}</button>
       <button type="button" class="btn block" id="spDia" ${(G.profile.diamonds || 0) >= dia ? '' : 'disabled'}>💎 ${esc(dia)} elmasla hemen bitir</button>
       <button type="button" class="btn block primary" id="spCash" ${G.profile.cash >= cash ? '' : 'disabled'}>💰 ${esc(full(cash))} ile hemen bitir</button>
       <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))}. Elmas mağazadan ya da VIP günlük ödülünden gelir.</p>`,
@@ -4315,7 +4314,7 @@ async function storeSheet() {
     title: 'Mağaza',
     body: `<div class="card daily"><h3 style="margin:0 0 6px">👑 VIP ${st.is_vip ? '· aktif' : ''}</h3>
         ${st.is_vip ? `<div class="muted small">Bitiş: ${esc(dt(st.vip_until))}</div>` : ''}
-        <div class="kv" style="margin-top:8px"><span>Reklamsız ödül</span><span>✓</span><span>Günlük elmas</span><span>${esc(b.daily_diamonds)}</span>
+        <div class="kv" style="margin-top:8px"><span>Günlük elmas</span><span>${esc(b.daily_diamonds)}</span>
           <span>Kira bonusu</span><span>${esc(pct(Number(b.income_bonus || 0), 0))}</span><span>Günlük ödül</span><span>×${esc(b.daily_mult)}</span>
           <span>Çevrimdışı gelir</span><span>${esc(b.offline_hours)} saat</span></div></div>
       <div class="list">${prods.map(row).join('')}</div>
@@ -5106,6 +5105,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.6', d: '20 Aralık 2026', items: ['“Reklam izle” bölümü “Günlük bonus” oldu: bekleme yok, ödülünü hemen alırsın'] },
   { v: '2.36.5', d: '20 Aralık 2026', items: ['Dikey telefonda alt menü tek satır oldu; Müdürler ve Sıralama da alt menüde, sığmayanlar yana kaydırılır'] },
   { v: '2.36.4', d: '19 Aralık 2026', items: ['Haritadaki il kartı sadeleşti: arsalar için haritada ilçeye dokunman yeterli'] },
   { v: '2.36.3', d: '19 Aralık 2026', items: ['Arsalar artık ilçe ilçe listelenir: önce ilçeyi seçersin, sonra o ilçedeki arsalar görünür'] },

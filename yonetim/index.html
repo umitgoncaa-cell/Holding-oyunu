@@ -241,7 +241,7 @@ const ROLE_NAMES = { owner: 'OWNER', admin: 'ADMIN', moderator: 'MODERATOR' };
 const roleName = (r) => ROLE_NAMES[r] || r || '';
 const SECTORS = { land: 'Arsa', housing: 'Konut', contracting: 'Müteahhitlik', commercial: 'AVM ve ticari', retail: 'Market', factory: 'Fabrika', fuel: 'Akaryakıt', hotel: 'Otel', trade: 'Dış ticaret', finance: 'Finans', holding: 'Holding', abroad: 'Yurt dışı' };
 const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira',
-  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Reklam ödülü',
+  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım', olay: 'Olay kartı', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
@@ -1363,7 +1363,7 @@ async function loadExtra(id) {
       <div class="kpi"><div class="kpi-label">Net servet</div><div class="kpi-value">${esc(tl(d.net_worth))}</div></div>
       <div class="kpi"><div class="kpi-label">Elmas / itibar</div><div class="kpi-value">${esc(num(d.diamonds))} / ${esc(num(d.reputation))}</div><div class="kpi-sub">${esc(TIER[(d.tier || 1) - 1])}</div></div>
       <div class="kpi"><div class="kpi-label">VIP</div><div class="kpi-value">${d.premium_until && new Date(d.premium_until) > new Date() ? esc(dt(d.premium_until)) : 'Yok'}</div></div>
-      <div class="kpi"><div class="kpi-label">Bugünkü reklam</div><div class="kpi-value">${esc(num(d.ads_today))}</div></div></div>
+      <div class="kpi"><div class="kpi-label">Bugünkü bonus</div><div class="kpi-value">${esc(num(d.ads_today))}</div></div></div>
     <h3>Krediler</h3>${tbl([{ label: 'Anapara', get: (r) => tl(r.principal), cls: 'num' }, { label: 'Kalan', get: (r) => tl(r.remaining), cls: 'num' },
       { label: 'Taksit', get: (r) => tl(r.installment), cls: 'num' }, { label: 'Durum', get: (r) => (LOAN_ST[r.status] || r.status) + (r.missed_payments ? ` (${r.missed_payments}/3 kaçan)` : '') },
       { label: 'Teminat', get: (r) => (r.collateral_plot_id ? 'Arsa' : '—') },
@@ -1387,7 +1387,7 @@ async function renderFinance(c) {
   if (S.page !== 'finance') return;
   const L = d.loans, kpis = [
     ['Aktif kredi', num(L.active)], ['Gecikmiş kredi', num(L.overdue), '', L.overdue ? 'warn' : ''], ['Toplam kredi borcu', tl(L.outstanding)],
-    ['Açık artırma', num(d.auctions.length)], ['Açık kamu ihalesi', num((d.tenders || []).length)], ['Bugünkü reklam', `${num(d.ads.today)} (${num(d.ads.players_today)} oyuncu)`],
+    ['Açık artırma', num(d.auctions.length)], ['Açık kamu ihalesi', num((d.tenders || []).length)], ['Bugünkü bonus', `${num(d.ads.today)} (${num(d.ads.players_today)} oyuncu)`],
     ['Aktif VIP', num(d.vip.active)], ['Bugün çıkan olay', num(d.events.today)], ['Bekleyen olay', num(d.events.open)]];
   c.innerHTML = `<div class="page-head"><h2>Finans ve İhaleler</h2><button class="btn sm" id="finRefresh">Yenile</button></div>
     <div class="kpis">${kpis.map((k) => `<div class="kpi ${k[3] || ''}"><div class="kpi-label">${esc(k[0])}</div><div class="kpi-value">${esc(k[1])}</div></div>`).join('')}</div>
@@ -1523,13 +1523,13 @@ const ECON_FIELDS = [
   { name: 'company_fee', label: 'Şirket kurma ücreti (TL)', step: '1' },
   { name: 'land_sell_ratio', label: 'Arsa satış oranı', step: '0.001', hint: '0,90 = piyasa değerinin %90’ı' },
   { name: 'daily_bonus', label: 'Günlük ödül tabanı (TL)', step: '1', hint: 'Seri günüyle çarpılır; VIP iki katı alır' },
-  { name: 'ad_reward', label: 'Reklam ödülü (TL)', step: '1', hint: 'Holding seviyesi × 4 ile çarpılır' },
+  { name: 'ad_reward', label: 'Günlük bonus (TL)', step: '1', hint: 'Holding seviyesi × 4 ile çarpılır' },
   { name: 'trade_fee', label: 'Borsa işlem ücreti', step: '0.0001', hint: '0,0025 = %0,25' },
   { name: 'loan_late_fee', label: 'Kredi gecikme cezası', step: '0.001', hint: 'Kaçan taksitin oranı' },
-  { name: 'ad_daily_limit', label: 'Günlük reklam hakkı', step: '1' },
-  { name: 'ad_cooldown_sec', label: 'Reklamlar arası bekleme (sn)', step: '1' },
-  { name: 'ad_watch_sec', label: 'Reklam izleme süresi (sn)', step: '1', hint: 'VIP için 0' },
-  { name: 'ad_speedup_min', label: 'Reklamla hızlandırma (dk)', step: '1' },
+  { name: 'ad_daily_limit', label: 'Günlük bonus hakkı', step: '1' },
+  { name: 'ad_cooldown_sec', label: 'Bonuslar arası bekleme (sn)', step: '1' },
+  { name: 'ad_watch_sec', label: 'Bonus bekleme süresi (sn)', step: '1', hint: '0 = beklemesiz' },
+  { name: 'ad_speedup_min', label: 'Bonusla hızlandırma (dk)', step: '1' },
   { name: 'speedup_cost_per_min', label: 'Nakitle hızlandırma (TL/dk)', step: '1', hint: 'İnşaat endeksiyle çarpılır' },
   { name: 'speedup_min_per_diamond', label: 'Bir elmasın kısalttığı süre (dk)', step: '1' },
   { name: 'vip_income_bonus', label: 'VIP kira bonusu', step: '0.01', hint: '0,10 = %10' },
