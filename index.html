@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.32.6"></script>
+<script src="i18n.js?v=2.32.7"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -869,6 +869,19 @@ html[lang=de] .sidenav button span,html[lang=en] .sidenav button span{font-size:
 .live-card .li-ico{font-size:30px;line-height:1}.li-t{display:block;font-size:18px;margin:2px 0}.live-card .hb-row{margin-top:6px}
 .eyebrow{font-size:10.5px;letter-spacing:.12em;color:var(--acc);font-weight:600;text-transform:uppercase}
 .hx-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+/* Ana ekran: Kasa ve Bugün her zaman en üstte yan yana; süreli etkinlik tek satırlık ince kart */
+.dash.toprow{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:stretch;margin-bottom:12px}
+.dash.toprow > .stack > *{height:100%}
+#hxSlot:empty{display:none}
+.live-card{padding:8px 12px;gap:10px;align-items:center;border-radius:14px}
+.live-card .li-ico{font-size:22px}
+.live-card .grow{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}
+.live-card .eyebrow{flex-basis:100%;font-size:10.5px}
+.live-card .li-t{display:inline;font-size:15px;margin:0}
+.live-card .hb-row{margin:0 0 0 auto}
+.live-card .hb-chip{flex-direction:row;align-items:center;gap:6px;padding:3px 9px;border-radius:10px}
+.live-card .hb-chip b{font-size:13px}
+.live-card .saybtn{width:28px;height:28px;font-size:13px}
 .dec-card{background:linear-gradient(160deg,#2c2316,#16252b);border:1.5px solid #d08a3c;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .dec-h{display:flex;gap:10px;align-items:center}.dec-h b{font-size:16px}.dec-ico{font-size:22px}
 .dec-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1215,7 +1228,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.32.6'
+  version: '2.32.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1813,13 +1826,13 @@ function viewHome(v) {
       <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Proje başlat'}</button></div>` : '';
   const active = G.projects.filter((p) => p.status === 'insaat');
   v.innerHTML = `
+    <div class="dash toprow"><div class="stack" style="min-width:0">${kasaCardHtml()}</div><div class="stack" style="min-width:0">${todayHtml()}</div></div>
+    <div id="hxSlot"></div>
     ${banners()}
     <div class="dash"><div class="stack" style="gap:14px;min-width:0">
-      ${kasaCardHtml()}
       <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
       <div class="pstrip">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
     </div><div class="stack" style="gap:14px;min-width:0">
-      ${todayHtml()}
       <button type="button" class="mapcta" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button>
     </div></div>
     <div class="dmore">
@@ -4639,7 +4652,9 @@ function homeExtras(v) {
       <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Holdingi senin yerine yönetiyor.'}</div></div><span class="dim">›</span></div>`);
   }
   const html = parts.filter(Boolean).join('');
-  if (html) v.insertAdjacentHTML('afterbegin', `<div class="hx-wrap">${html}</div>`);
+  const slot = $('#hxSlot', v);
+  if (html && slot) slot.innerHTML = `<div class="hx-wrap">${html}</div>`;
+  else if (html) v.insertAdjacentHTML('afterbegin', `<div class="hx-wrap">${html}</div>`);
 }
 
 /* ---------- Proje detayı ekleri ---------- */
@@ -4808,6 +4823,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.32.7', d: '19 Aralık 2026', items: ['Ana ekran düzeni: Kasa ve Bugün kartları en üstte, her zaman yan yana', 'Süreli etkinlik kartı küçüldü ve kasanın altına alındı'] },
   { v: '2.32.6', d: '19 Aralık 2026', items: ['Genel müdür herkes için 15 dakikada bir çalışır; aralık seçimi kaldırıldı'] },
   { v: '2.32.3', d: '19 Aralık 2026', items: ['Sesli anlatım geliştirme için şimdilik kapatıldı; daha doğal bir sesle geri gelecek'] },
   { v: '2.32.2', d: '19 Aralık 2026', items: ['Oyunda beklenmeyen bir hata olursa kendiliğinden geliştiriciye bildirilir', 'Test botları artık oyunun bütün bölümlerini deniyor: personel, makine, malzeme, pazar, açık artırma, sigorta, ortaklık'] },
