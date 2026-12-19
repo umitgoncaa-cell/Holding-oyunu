@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.32.1"></script>
+<script src="i18n.js?v=2.32.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1215,7 +1215,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.32.1'
+  version: '2.32.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1331,9 +1331,26 @@ function errText(e) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Bağlantı kurulamadı. İnternetini kontrol et.';
   return m;
 }
+/* Hata bildirimi: beklenmeyen hatalar sunucudaki hata defterine yazılır (oturum başına en fazla 6, aynısı bir kez) */
+const ERR_SENT = new Set();
+function reportError(msg, extra) {
+  try {
+    const m = String(msg || '').slice(0, 300);
+    if (!m || ERR_SENT.size >= 6 || ERR_SENT.has(m)) return;
+    if (/Failed to fetch|NetworkError|Load failed|AbortError|network|timeout|Script error|ResizeObserver/i.test(m)) return;
+    ERR_SENT.add(m);
+    sb.rpc('client_error', { p_msg: m, p_detail: Object.assign({ v: CONFIG.version, lang: window.LANG || 'tr', tab: document.body.dataset.tab || '', ua: navigator.userAgent.slice(0, 120) }, extra || {}) }).then(() => {}, () => {});
+  } catch (_) { /* bildirim oyunu durdurmaz */ }
+}
+window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
+window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
 async function call(fn, params = {}) {
   const { data, error } = await sb.rpc(fn, params);
-  if (error) throw new Error(errText(error));
+  if (error) {
+    /* P0001 oyunun kendi uyarısıdır (para yetmiyor vb.); diğerleri sunucu hatasıdır ve bildirilir */
+    if (fn !== 'client_error' && error.code && error.code !== 'P0001' && !/^(PGRST301|401|403)$/.test(String(error.code))) reportError('Sunucu hatası ' + error.code + ' · ' + fn + ': ' + (error.message || ''), { fn });
+    throw new Error(errText(error));
+  }
   return data;
 }
 async function q(builder) {
@@ -4791,6 +4808,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.32.2', d: '19 Aralık 2026', items: ['Oyunda beklenmeyen bir hata olursa kendiliğinden geliştiriciye bildirilir', 'Test botları artık oyunun bütün bölümlerini deniyor: personel, makine, malzeme, pazar, açık artırma, sigorta, ortaklık'] },
   { v: '2.32.1', d: '19 Aralık 2026', items: ['Sesli anlatım doğal kayıtlı sese hazırlandı: ses kaydı olan metinler her telefonda aynı doğal sesle çalınır', 'Kaydı olmayan metinler telefonun kendi sesiyle okunmaya devam eder'] },
   { v: '2.32.0', d: '19 Aralık 2026', items: ['Türkçe sesli anlatım: olaylar, şantiye kararları, süreli etkinlikler ve ipuçları sesli okunur', 'Açmak için: Seçenekler → Ses ve titreşim → Sesli anlatım', 'Kartlardaki 🔊 düğmesiyle metni yeniden dinleyebilirsin', 'Oyun İngilizce ya da Almanca ise anlatım da o dilde yapılır'] },
   { v: '2.31.3', d: '19 Aralık 2026', items: ['Duyurular ✕ ile kapatılabilir; kapatılan duyuru bir daha görünmez', 'Duyurular yalnızca ana ekranda görünür, diğer ekranlarda oyunu kapatmaz', 'Bildirimler penceresinde Tümünü temizle'] },
