@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.31.2"></script>
+<script src="i18n.js?v=2.31.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -709,6 +709,7 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .banner.rich{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;border-width:1px;border-style:solid;box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff0d;font-size:14px;line-height:1.45}
 .banner.rich .bi{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1a}
 .banner.rich .bi .lic{width:24px;height:24px}.banner.rich .be{font-size:22px;line-height:1}
+.banner.closable{position:relative;padding-right:48px!important}.banner .bx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:#ffffff1a;color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.banner .bx:active{background:#ffffff33}
 .banner.rich .bt{min-width:0;flex:1}.banner.rich .bt > b{display:block;font-size:15.5px;font-weight:700;color:#fff;margin-bottom:2px}
 .banner.rich .bt > div{opacity:.92}
 .banner.rich.warn{background:linear-gradient(135deg,#3a2c0c,#24210f);border-color:#6b5218}.banner.rich.warn .bi{background:#f2c46b26;color:#ffd98a}
@@ -1213,7 +1214,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.31.2'
+  version: '2.31.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1675,7 +1676,7 @@ function renderHud() {
   $('#hudXp').style.width = (tp ? Math.round(tp.pct * 100) : 100) + '%';
   $('#hudXpText').textContent = tp ? `${tierName(myTier())} · Sv.${tp.next.tier} için ${money(tp.next.cost)}${tp.pct >= 1 ? ' · yükseltebilirsin!' : ''}` : `${tierName(myTier())} · en üst seviye`;
   const seen = Number(localStorage.getItem('seenNotif_' + G.uid) || 0);
-  const unread = G.notifications.filter((n) => n.id > seen).length;
+  const unread = visibleNotifs().filter((n) => n.id > seen).length;
   $('#bellDot').textContent = unread;
   $('#bellDot').classList.toggle('hidden', unread === 0 || (window.OPTS && window.OPTS.badge === false));
 }
@@ -1683,26 +1684,64 @@ $('#tbDay').addEventListener('click', weatherSheet);
 $('#hudWx').addEventListener('click', weatherSheet);
 $('#tbDay').setAttribute('role', 'button');
 $('#tbDay').style.cursor = 'pointer';
+/* Bildirimler: oyuncu hepsini temizleyebilir; herkese giden duyurular bu cihazda gizlenir */
+function visibleNotifs() {
+  let c = 0;
+  try { c = Number(localStorage.getItem('clearNotif_' + G.uid) || 0); } catch (_) { /* depolama kapalı */ }
+  return (G.notifications || []).filter((n) => n.id > c);
+}
 $('#bellBtn').addEventListener('click', () => {
-  const top = G.notifications[0];
+  const list = visibleNotifs(), top = list[0];
   if (top) { try { localStorage.setItem('seenNotif_' + G.uid, String(top.id)); } catch (_) { /* depolama kapalı */ } }
   renderHud();
   sheet({
     title: 'Bildirimler',
-    body: G.notifications.length ? `<div class="list">${G.notifications.map((n) => `<div class="card"><div style="font-weight:750">${esc(n.title)}</div>
+    submit: list.length ? 'Tümünü temizle' : null,
+    onSubmit: async () => {
+      try { await call('clear_my_notifications', {}); } catch (_) { /* sunucu silemese de bu cihazda gizlenir */ }
+      try { localStorage.setItem('clearNotif_' + G.uid, String(Math.max(...G.notifications.map((n) => n.id), 0))); } catch (_) { /* depolama kapalı */ }
+      G.notifications = [];
+      renderHud();
+      toast('Bildirimler temizlendi', 'ok');
+      return true;
+    },
+    body: list.length ? `<div class="list">${list.map((n) => `<div class="card"><div style="font-weight:750">${esc(n.title)}</div>
       <div class="muted" style="margin-top:4px">${esc(n.body)}</div><div class="dim small" style="margin-top:6px">${esc(dt(n.created_at))}${n.player_id ? '' : ' · herkese'}</div></div>`).join('')}</div>`
       : '<div class="empty">Henüz bildirim yok.</div>'
   });
 });
 $('#repBtn').addEventListener('click', () => tierSheet());
 
+/* Duyuru kapatma: oyuncu ✕ ile kapattığı duyuruyu bir daha görmez (bu cihazda) */
+function annHidden() {
+  try { return JSON.parse(localStorage.getItem('annHide_' + G.uid) || '[]'); } catch (_) { return []; }
+}
+function hideAnn(k) {
+  const a = annHidden();
+  if (!a.includes(k)) a.push(k);
+  try { localStorage.setItem('annHide_' + G.uid, JSON.stringify(a.slice(-100))); } catch (_) { /* depolama kapalı */ }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-dismiss]');
+  if (!b) return;
+  e.preventDefault();
+  hideAnn(b.dataset.dismiss);
+  const bn = b.closest('.banner');
+  if (bn) bn.remove();
+});
 function banners() {
   const out = [];
   const b = blocked();
   if (b) out.push(`<div class="banner red">⛔ ${esc(b)}</div>`);
   if (cfg('app.maintenance', false)) out.push(`<div class="banner warn">🛠️ Oyun bakımda: ${esc(cfg('app.maintenance_message', '') || 'Kısa süre sonra geri döneceğiz.')} Bu sırada para işlemi yapılamaz.</div>`);
-  if (cfg('app.announcement_active', false) && cfg('app.announcement', '')) out.push(`<div class="banner info">📣 ${esc(cfg('app.announcement', ''))}</div>`);
-  for (const ev of G.events) out.push(`<div class="banner event">🎉 <b>${esc(ev.title)}</b>${ev.description ? ' · ' + esc(ev.description) : ''}</div>`);
+  if (G.tab === 'home') {
+    const hid = annHidden(), at = String(cfg('app.announcement', '') || '');
+    if (cfg('app.announcement_active', false) && at && !hid.includes('ann:' + at.slice(0, 80))) out.push(alertCard({ tone: 'info', emoji: '📣', title: 'Duyuru', text: at, close: 'ann:' + at.slice(0, 80) }));
+    for (const ev of G.events) {
+      if (hid.includes('ev:' + ev.id)) continue;
+      out.push(alertCard({ tone: 'event', emoji: '🎉', title: ev.title, text: ev.description || '', close: 'ev:' + ev.id }));
+    }
+  }
   if (G.profile.delete_requested_at) out.push(`<div class="banner red">🗑️ Hesabın ${esc(dt(new Date(new Date(G.profile.delete_requested_at).getTime() + 7 * 864e5)))} tarihinde silinecek. Vazgeçmek için Profil sekmesine git.</div>`);
   const lq = recentQuake();
   if (lq) out.push(`<div class="banner warn">🌋 ${esc(lq.city)}'de ${esc(nf1.format(lq.magnitude))} büyüklüğünde deprem oldu${Number(lq.damaged) ? ' · ' + esc(lq.damaged) + ' bina hasar aldı' : ''}. ${(G.ins || {}).active ? 'Sigortan seni koruyor.' : 'Binaların sigortasız!'}</div>`);
@@ -2782,8 +2821,8 @@ function mapLabels(svg) {
 /* ---------- Kartlı uyarılar ---------- */
 const AL_ICON = { warn: 'uyari', red: 'uyari', info: 'denetim', event: 'deprem', green: 'kalite', acc: 'bakiye' };
 const AL_TITLE = { warn: 'Dikkat', red: 'Önemli uyarı', info: 'Bilgi', event: 'Olay', green: 'Tamam', acc: 'Not' };
-function alertCard({ tone = 'warn', icon, emoji, title, text, stats, tip, html }) {
-  return `<div class="banner ${tone} rich"><div class="bi">${emoji ? `<span class="be">${esc(emoji)}</span>` : lic(icon || AL_ICON[tone] || 'uyari')}</div>
+function alertCard({ tone = 'warn', icon, emoji, title, text, stats, tip, html, close }) {
+  return `<div class="banner ${tone} rich${close ? ' closable' : ''}">${close ? `<button type="button" class="bx" data-dismiss="${esc(close)}" aria-label="Kapat" title="Kapat">✕</button>` : ''}<div class="bi">${emoji ? `<span class="be">${esc(emoji)}</span>` : lic(icon || AL_ICON[tone] || 'uyari')}</div>
     <div class="bt"><b>${esc(title || AL_TITLE[tone] || 'Uyarı')}</b>${text ? `<div>${esc(text)}</div>` : ''}${html || ''}
     ${stats && stats.length ? `<div class="bstats">${stats.map(([k, v]) => `<span><i>${esc(k)}</i>${esc(v)}</span>`).join('')}</div>` : ''}
     ${tip ? `<div class="btip">${lic('itibar')} ${esc(tip)}</div>` : ''}</div></div>`;
@@ -4749,6 +4788,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.31.3', d: '19 Aralık 2026', items: ['Duyurular ✕ ile kapatılabilir; kapatılan duyuru bir daha görünmez', 'Duyurular yalnızca ana ekranda görünür, diğer ekranlarda oyunu kapatmaz', 'Bildirimler penceresinde Tümünü temizle'] },
   { v: '2.31.2', d: '19 Aralık 2026', items: ['Başka bir ilin kilidi açılmıyordu: Bölgeyi aç düğmesi düzeltildi', 'Arsa listesinde kilitli ilin arsasından da bölge açılabilir', 'Düğmeli uyarı kartlarındaki düğmeler artık her zaman çalışır'] },
   { v: '2.31.1', d: '19 Aralık 2026', items: ['Yeni proje tipi: Dükkan ve ofis. Ticari arsalarda Holding Sv.1’den itibaren inşaat yapılabilir', 'Yerel ihaleler: Sv.1 ve Sv.2 için şehrinde küçük kamu işleri (anaokulu, mahalle yolu, sağlık merkezi, afet konutu)', 'Küçük kamu işleri daha kısa sürede teslim edilir', 'Genel müdür, para en yüksek kata yetmezse daha az katlı proje başlatır', 'Satılan arsaların yerine eksik kalan türde arsa gelir; küçük arsalar tükenmez', 'Gelir toplamada nadiren görülen kilitlenme hatası giderildi'] },
   { v: '2.31.0', d: '19 Aralık 2026', items: ['Google Play uygulamasına hazırlık: mağaza satın almaları Google Play ile yapılacak ve sunucuda doğrulanacak', 'Yarım kalan satın almalar oyun açılınca otomatik tamamlanır'] },
