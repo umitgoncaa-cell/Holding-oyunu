@@ -1,0 +1,7 @@
+# Bubblewrap'in ürettiği Android projesi depoya girmez; yalnızca ayar, şifreli anahtar ve parmak izi tutulur
+/*
+!.gitignore
+!twa-manifest.json
+!upload.keystore.enc
+!upload-cert-sha256.txt
+!README.md
