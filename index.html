@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.38.0"></script>
+<script src="i18n.js?v=2.38.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1292,7 +1292,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.38.0'
+  version: '2.38.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4266,23 +4266,20 @@ function speedSheet(p) {
   if (!p || p.status !== 'insaat' || isDue(p)) return;
   const mins = Math.ceil((new Date(p.finish_at) - Date.now()) / 6e4);
   const dia = Math.max(1, Math.ceil(mins / Number(cfg('economy.speedup_min_per_diamond', 10))));
-  const cash = Math.round(mins * Number(cfg('economy.speedup_cost_per_min', 10000)) * Number(cfg('market.construction_index', 1)));
-  const a = G.ad, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
+  const a = G.ad, has = (G.profile.diamonds || 0) >= dia, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
   sheet({
     title: 'İnşaatı hızlandır',
     body: `<p class="muted" style="margin:0">${esc(ptOf(p.type).name)} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
-      <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Bonus: ${esc((a && a.speedup_min) || 15)} dk kısalt${adOk ? '' : ' (hak yok)'}</button>
-      <button type="button" class="btn block" id="spDia" ${(G.profile.diamonds || 0) >= dia ? '' : 'disabled'}>💎 ${esc(dia)} elmasla hemen bitir</button>
-      <button type="button" class="btn block primary" id="spCash" ${G.profile.cash >= cash ? '' : 'disabled'}>💰 ${esc(full(cash))} ile hemen bitir</button>
-      <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))}. Elmas mağazadan ya da VIP günlük ödülünden gelir.</p>`,
+      <button type="button" class="btn block primary" id="spDia">💎 ${esc(dia)} elmasla hemen bitir${has ? '' : ' · elmas al'}</button>
+      <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Günlük bonus: ${esc((a && a.speedup_min) || 10)} dk kısalt${adOk ? '' : ' (bugünkü hak bitti)'}</button>
+      <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))} · 1 elmas ${esc(cfg('economy.speedup_min_per_diamond', 2))} dakika kısaltır. İnşaat oyun parasıyla hızlandırılamaz; elmas mağazadan ve VIP günlük ödülünden gelir.</p>`,
     onOpen: (form, close) => {
       $('#spAd', form).addEventListener('click', () => { close(null); adFlow('speedup', p.id); });
       const pay = async (kind) => {
         try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(null); await refresh(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
         catch (err) { toast(errText(err), 'err'); }
       };
-      $('#spDia', form).addEventListener('click', () => pay('diamond'));
-      $('#spCash', form).addEventListener('click', () => pay('cash'));
+      $('#spDia', form).addEventListener('click', () => { if (has) pay('diamond'); else { close(null); storeSheet(); } });
     }
   });
 }
@@ -5201,6 +5198,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.38.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma artık yalnızca elmas ve günlük bonusla yapılır; oyun parasıyla hızlandırma kaldırıldı', 'Elmasın yetmezse hızlandırma penceresinden doğrudan mağazaya geçebilirsin'] },
   { v: '2.38.0', d: '20 Aralık 2026', items: ['Başlangıç rehberi: 6 adımı tamamla, 1 Mn ₺ ve 10 elmas kazan', 'Telefon bildirimleri: inşaat bitince, ihale ve şantiye kararlarında haber verir (Seçenekler’den aç/kapat)', 'Oyun içinden geri bildirim: hata ve önerini doğrudan ekibe gönder, yanıtı bildirimlerinde gör', 'Google Play test ekibine özel günlük ödül, 7. günde Test Ekibi rozeti, 14. günde 50 elmas'] },
   { v: '2.37.2', d: '20 Aralık 2026', items: ['Google Play uygulamasında yeni sürüm çıkınca oyun içinde bildirim ve “Google Play’de güncelle” düğmesi'] },
   { v: '2.37.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma dengelendi: 1 elmas 2 dakika kısaltır, günlük bonus 10 dakika', 'Hız bonusları düşürüldü: toplam en fazla %30; lojistik şirketi seviye başına %3; yıldız yöneticiler %4, %7 ve %10; il müdürlerinin hız etkisi yarıya indi'] },
