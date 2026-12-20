@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.2"></script>
+<script src="i18n.js?v=2.50.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1460,6 +1460,7 @@ html.glass .item,html.glass .pcs .pc,html.glass .scard,html.glass .pd-tile,html.
 html.glass .pcs .pc,html.glass .item,html.glass .scard{background:linear-gradient(150deg,#ffffff1c,#ffffff0a 60%,#ffffff10)!important}
 html.glass .card,html.glass .feat{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
+.landtools{display:contents}.maptools{flex-wrap:wrap}.maptools .landtools .citysel{max-width:170px}
 </style>
 </head>
 <body>
@@ -1741,7 +1742,7 @@ html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.2'
+  version: '2.50.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3560,9 +3561,9 @@ async function tenderSheet(t) {
 
 /* ---------- Arsalar ---------- */
 async function viewLand(v) {
-  v.innerHTML = `${banners()}<div class="tabs"><button data-lt="market" class="${G.landTab === 'market' ? 'on' : ''}">🗺️ Pazar</button>
+  v.innerHTML = `${banners()}${G.landTab === 'market' ? '' : `<div class="tabs"><button data-lt="market" class="${G.landTab === 'market' ? 'on' : ''}">🗺️ Pazar</button>
     <button data-lt="mine" class="${G.landTab === 'mine' ? 'on' : ''}">Arsalarım (${esc(G.plots.length)})</button>
-    <button data-lt="players" class="${G.landTab === 'players' ? 'on' : ''}">🤝 İlanlar</button></div><div id="landBody"><div class="empty">Yükleniyor…</div></div>`;
+    <button data-lt="players" class="${G.landTab === 'players' ? 'on' : ''}">🤝 İlanlar</button></div>`}<div id="landBody"><div class="empty">Yükleniyor…</div></div>`;
   $$('[data-lt]', v).forEach((b) => b.addEventListener('click', () => { G.landTab = b.dataset.lt; viewLand(v); }));
   if (G.landTab === 'mine') return landMine();
   if (G.landTab === 'players') return viewPlayerMarket();
@@ -3631,17 +3632,24 @@ function landMarket() {
   }
   const mine = new Set(G.plots.map((pl) => cityOfPlot(pl).plate));
   const affordable = market.filter((pl) => match(pl) && plotValue(pl) <= G.profile.cash).length;
-  body.innerHTML = `${budgetHtml()}<div class="seg inline" id="viewSeg" style="margin-bottom:10px"><button type="button" data-view="map" class="${f.view === 'map' ? 'on' : ''}">🗺️ Harita</button><button type="button" data-view="list" class="${f.view === 'list' ? 'on' : ''}">☰ Liste</button></div>
-    <div class="filters" style="margin-bottom:10px">
-      <select id="fZone"><option value="">Tüm imarlar</option>${Object.entries(ZONING).filter(([k]) => k !== 'kamu').map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      <select id="fMax"><option value="">Tüm fiyatlar</option>${[[2e6, '2 Mn ₺ altı'], [5e6, '5 Mn ₺ altı'], [10e6, '10 Mn ₺ altı'], [25e6, '25 Mn ₺ altı'], [-1, 'Param yeter']].map(([k, t]) => `<option value="${k}" ${String(f.maxSel || '') === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-    <div class="muted small" style="margin-bottom:8px">${esc(nf0.format(Object.values(byCity).reduce((a, x) => a + x.n, 0)))} ilan · ${esc(Object.keys(byCity).length)} ilde · kasana yeten ${esc(affordable)} arsa</div>
+  body.innerHTML = `${budgetHtml()}<div class="muted small" style="margin-bottom:8px">${esc(nf0.format(Object.values(byCity).reduce((a, x) => a + x.n, 0)))} ilan · ${esc(Object.keys(byCity).length)} ilde · kasana yeten ${esc(affordable)} arsa</div>
     <div id="landView"></div>`;
-  $$('[data-view]', body).forEach((b) => b.addEventListener('click', () => { f.view = b.dataset.view; landMarket(); }));
-  $('#fZone', body).addEventListener('change', (e) => { f.zoning = e.target.value; landMarket(); });
-  $('#fMax', body).addEventListener('change', (e) => { f.maxSel = e.target.value; f.maxPrice = e.target.value === '-1' ? G.profile.cash : Number(e.target.value) || 0; landMarket(); });
+  body.onclick = (e) => {
+    const b = e.target.closest('[data-view],[data-lt]'); if (!b || !b.closest('.landtools')) return;
+    if (b.dataset.view) { f.view = b.dataset.view; landMarket(); } else { G.landTab = b.dataset.lt; viewLand($('#view')); }
+  };
+  body.onchange = (e) => {
+    if (e.target.id === 'fZone') { f.zoning = e.target.value; landMarket(); }
+    else if (e.target.id === 'fMax') { f.maxSel = e.target.value; f.maxPrice = e.target.value === '-1' ? G.profile.cash : Number(e.target.value) || 0; landMarket(); }
+  };
   if (f.view === 'map' && window.TR_MAP) return drawMap(byCity, mine);
   drawList();
+}
+/* Arsa pazarı araçları: harita satırına sığan kısa düğmeler */
+function landTools() {
+  const f = G.landFilter;
+  return `<span class="landtools"><select id="fZone" class="citysel"><option value="">Tüm imarlar</option>${Object.entries(ZONING).filter(([k]) => k !== 'kamu').map(([k, t]) => `<option value="${k}" ${f.zoning === k ? 'selected' : ''}>${t}</option>`).join('')}</select><select id="fMax" class="citysel"><option value="">Tüm fiyatlar</option>${[[2e6, '2 Mn ₺ altı'], [5e6, '5 Mn ₺ altı'], [10e6, '10 Mn ₺ altı'], [25e6, '25 Mn ₺ altı'], [-1, 'Param yeter']].map(([k, t]) => `<option value="${k}" ${String(f.maxSel || '') === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    ${f.view === 'map' ? '<button type="button" class="btn sm" data-view="list">☰ Liste</button>' : '<button type="button" class="btn sm" data-view="map">🗺️ Harita</button>'}<button type="button" class="btn sm" data-lt="mine">Arsalarım (${esc(G.plots.length)})</button><button type="button" class="btn sm" data-lt="players">🤝 İlanlar</button></span>`;
 }
 /* İl isimleri: her ilin şeklinin ortasına, şekle sığacak büyüklükte yazılır (Büyüt ile okunur hale gelir) */
 function mapLabels(svg) {
@@ -3919,7 +3927,7 @@ function drawMap(byCity, mine) {
       <div class="lgrow"><span class="pin mine">S</span><b>Senin arsaların · ${esc(ilce.reduce((s, x) => s + (myDist[x.id] || 0), 0))}</b></div>
       <div class="dim small" style="margin-top:10px">İlçeye dokun: arsa portföyü açılır.</div></aside>` : '';
   box.innerHTML = `<div class="maptools">${sel ? `<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${(() => { const srt = G.cities.slice().sort((a, c) => a.name.localeCompare(c.name, 'tr')); const op = srt.filter((c) => regionOpen(c.id)), lk = srt.filter((c) => !regionOpen(c.id)); const o = (c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>${regionOpen(c.id) ? '📍' : '🔒'} ${esc(c.name)}</option>`; return `<optgroup label="Açık illerin">${op.map(o).join('')}</optgroup>${lk.length ? `<optgroup label="Kilitli iller">${lk.map(o).join('')}</optgroup>` : ''}`; })()}</select>` : `${homeCity() ? `<button type="button" class="btn sm primary" id="mapHome">📍 ${esc(homeCity().name)}</button>` : ''}`}
-      <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İsimleri göster' : 'İsimleri gizle'}</button></div>
+      <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İsimleri göster' : 'İsimleri gizle'}</button>${landTools()}</div>
     <div class="${sel ? 'citymap' : ''}"><div class="mapwrap pz${sel ? ' focus' : ''}"><div class="zoombtns"><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button><button type="button" id="zReset" class="hidden" aria-label="Sıfırla" title="Haritayı sıfırla">⟲</button></div>${sel ? '<div class="sea">KARADENİZ</div>' : ''}<div class="pzhint">${matchMedia('(pointer:coarse)').matches ? 'İki parmakla yakınlaştır · sürükleyerek gez' : 'Tekerlekle yakınlaştır · sürükleyerek gez · çift tıkla yaklaş'}</div><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
       ${Object.entries(m.paths).map(([pl, d]) => {
         const st = byCity[pl];
@@ -4211,7 +4219,7 @@ function drawList() {
   const f = G.landFilter, box = $('#landView');
   const cities = [...new Map(G.marketPlots.map((pl) => [cityOfPlot(pl).id, cityOfPlot(pl)])).values()].filter((c) => c.id).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const city = cities.find((c) => String(c.plate) === String(f.plate));
-  box.innerHTML = `<div class="filters" style="margin-bottom:10px">
+  box.innerHTML = `<div class="maptools" style="margin-bottom:10px">${landTools()}</div><div class="filters" style="margin-bottom:10px">
       <select id="fCity"><option value="">İl seç</option>${cities.map((c) => `<option value="${esc(c.plate)}" ${String(f.plate) === String(c.plate) ? 'selected' : ''}>${esc(String(c.plate).padStart(2, '0'))} ${esc(c.name)}</option>`).join('')}</select>
       <select id="fSort"><option value="price" ${f.sort !== 'm2' && f.sort !== 'demand' ? 'selected' : ''}>En ucuz</option><option value="m2" ${f.sort === 'm2' ? 'selected' : ''}>En büyük</option><option value="demand" ${f.sort === 'demand' ? 'selected' : ''}>En yüksek talep</option></select></div>
     <div id="mPick"></div><div class="list" id="mList"></div>`;
@@ -6365,6 +6373,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.3', d: '21 Aralık 2026', items: ['Arsalar: üstteki sekmeler ve filtreler kaldırıldı, harita yukarı taşındı; Arsalarım, İlanlar, Liste ve filtreler harita satırında'] },
   { v: '2.50.2', d: '21 Aralık 2026', items: ['Donma düzeltmesi: cam efekti hafifletildi, arka plan sabitlendi, 3D görseller sen ekrana dokunmazken çiziliyor', 'Projeler listesi 30’ar 30’ar açılıyor'] },
   { v: '2.50.1', d: '21 Aralık 2026', items: ['3D görseller çok projeli hesaplarda da açılıyor; büyük proje kartı önce çiziliyor'] },
   { v: '2.50.0', d: '21 Aralık 2026', items: ['Yeni cam arayüz: yarı saydam, bulanık arka planlı kartlar ve renkli hareketli arka plan', 'Seçenekler → Tema: Cam, Oyun, Lüks ya da Klasik görünüm seçilebilir'] },
