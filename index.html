@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.48.0"></script>
+<script src="i18n.js?v=2.48.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1280,6 +1280,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .rolebadge{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
 .rolebadge.admin{background:#0f2f1d;border:1.5px solid #34d27a;color:#7ff0aa}
 .rolebadge.mod{background:#0f2140;border:1.5px solid #4d9fff;color:#9cc8ff}
+.bjk{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;background:#111;border:1.5px solid #fff;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.05em;white-space:nowrap;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1559,7 +1560,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.48.0'
+  version: '2.48.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4421,7 +4422,7 @@ function matSheet(m) {
 
 /* ---------- Sıralama ---------- */
 /* Kurucu rozeti: oyunun sahibi sıralamalarda ve profilde sarı çerçeve ve rozetle görünür */
-const founderBadge = () => `<span class="fbadge">⭐ Kurucu</span><span class="ftest">Oyun test</span>`;
+const founderBadge = (bjk) => `<span class="fbadge">⭐ Kurucu</span>${bjk ? '<span class="bjk">(EN BÜYÜK BEŞİKTAŞ)</span>' : ''}<span class="ftest">Oyun test</span>`;
 async function viewRank(v) {
   const per = G.rankPeriod || 'weekly';
   v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="tabs"><button data-rp="weekly" class="${per === 'weekly' ? 'on' : ''}">Haftalık</button>
@@ -4432,11 +4433,11 @@ async function viewRank(v) {
   const r = await call('get_leaderboard', { p_period: per });
   if (G.tab !== 'rank' || (G.rankPeriod || 'weekly') !== per) return;
   const rows = r.top || [], me = r.me;
-  $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.founder ? ' ' + founderBadge() : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
+  $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.founder ? ' ' + founderBadge(true) : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
     <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''} ${x.badge ? 'bdg-' + esc(x.badge) : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}${x.badge === 'admin' ? ' <span class="rolebadge admin">🛡️ ADMİN</span>' : x.badge === 'moderator' ? ' <span class="rolebadge mod">🔷 MODERATÖR</span>' : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge(true) : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}${x.badge === 'admin' ? ' <span class="rolebadge admin">🛡️ ADMİN</span>' : x.badge === 'moderator' ? ' <span class="rolebadge mod">🔷 MODERATÖR</span>' : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
       <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
@@ -4810,7 +4811,7 @@ async function viewSeason() {
   box.innerHTML = `<div class="card me"><div class="row"><div class="grow"><div class="muted small">${esc(s.season.name)}</div><div style="font-size:22px;font-weight:850">⭐ ${esc(nf0.format(s.my_points || 0))} puan</div></div>
       <div style="text-align:right"><div class="muted small">Bitişe</div><div style="font-weight:800" data-left="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))}</div></div></div></div>
     <p class="muted small" style="margin:0">Sezon puanı, sezon boyunca kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Sezon sonunda ilk 100 kalıcı rozet kazanır; para ödülü yoktur.</p>
-    <div class="list">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''} ${x.founder ? 'founder' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}</div></div>
+    <div class="list">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''} ${x.founder ? 'founder' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge(true) : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}</div></div>
       <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`).join('') || '<div class="empty">Bu sezon henüz puan alan yok. İlk sen ol!</div>'}</div>
     ${s.badges.length ? `<div class="card"><h3>🎖️ Sezon rozetlerin</h3><div class="badges">${s.badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div></div>` : ''}`;
 }
@@ -6074,6 +6075,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.1', d: '20 Aralık 2026', items: ['Sıralamada kurucu rozetine ek yazı'] },
   { v: '2.48.0', d: '20 Aralık 2026', items: ['Sıralamada Admin (yeşil çerçeve) ve Moderatör (mavi çerçeve) rozetleri'] },
   { v: '2.47.1', d: '20 Aralık 2026', items: ['Rekabet bölümlerinin açılış seviyeleri yönetim panelinden ayarlanabiliyor'] },
   { v: '2.47.0', d: '20 Aralık 2026', items: ['Kiradaki binalar artık piyasa fiyatından satılabilir: bina ve arsa birlikte satılır, para hemen kasaya girer (%5 emlak komisyonu)'] },
