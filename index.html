@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.47.1"></script>
+<script src="i18n.js?v=2.48.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1273,6 +1273,13 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .cp-kind.me{background:#4fd1a1;color:#04261a}.cp-kind.rival{background:#e5484d;color:#fff}.cp-kind.player{background:#7cb6ff33;color:#a9cfff}.cp-kind.none{background:#ffffff14;color:var(--muted)}
 .cp-lead{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.cp-kpis div{background:#ffffff08;border-radius:12px;padding:8px 10px}.cp-kpis small{display:block;color:var(--muted);font-size:11px}.cp-kpis b{font-size:18px}
+
+/* 2.48 admin / moderatör rozetleri */
+.list .item.bdg-admin{border:2px solid #34d27a!important;box-shadow:0 0 0 1px #34d27a33,0 0 16px #34d27a33;background:linear-gradient(90deg,#34d27a14,transparent 60%)}
+.list .item.bdg-moderator{border:2px solid #4d9fff!important;box-shadow:0 0 0 1px #4d9fff33,0 0 16px #4d9fff33;background:linear-gradient(90deg,#4d9fff14,transparent 60%)}
+.rolebadge{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.rolebadge.admin{background:#0f2f1d;border:1.5px solid #34d27a;color:#7ff0aa}
+.rolebadge.mod{background:#0f2140;border:1.5px solid #4d9fff;color:#9cc8ff}
 </style>
 </head>
 <body>
@@ -1552,7 +1559,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.47.1'
+  version: '2.48.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4428,8 +4435,8 @@ async function viewRank(v) {
   $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.founder ? ' ' + founderBadge() : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
-    <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
+    <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''} ${x.badge ? 'bdg-' + esc(x.badge) : ''}">
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.tester ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}${x.badge === 'admin' ? ' <span class="rolebadge admin">🛡️ ADMİN</span>' : x.badge === 'moderator' ? ' <span class="rolebadge mod">🔷 MODERATÖR</span>' : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
       <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
@@ -6067,6 +6074,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.0', d: '20 Aralık 2026', items: ['Sıralamada Admin (yeşil çerçeve) ve Moderatör (mavi çerçeve) rozetleri'] },
   { v: '2.47.1', d: '20 Aralık 2026', items: ['Rekabet bölümlerinin açılış seviyeleri yönetim panelinden ayarlanabiliyor'] },
   { v: '2.47.0', d: '20 Aralık 2026', items: ['Kiradaki binalar artık piyasa fiyatından satılabilir: bina ve arsa birlikte satılır, para hemen kasaya girer (%5 emlak komisyonu)'] },
   { v: '2.46.1', d: '20 Aralık 2026', items: ['Oyundayken ekran ışığı artık kısılmıyor ve telefon kilitlenmiyor (Seçenekler → Ekran ile kapatılabilir)'] },

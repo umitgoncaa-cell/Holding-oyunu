@@ -266,7 +266,7 @@ const ACTIONS = {
   'v2.record.revert': 'Ayar geri alma', 'v2.vip.set': 'VIP', 'v2.grant.all': 'Toplu ödül', 'v2.migrate.adjust': 'Eski panel işlemi aktarımı',
   'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Holding seviyesi ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
-  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme', 'v2.player.grant_rename': 'Holding adı hakkı verme', 'v2.player.set_tester': 'Test kullanıcısı rozeti',
+  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme', 'v2.player.grant_rename': 'Holding adı hakkı verme', 'v2.player.set_tester': 'Test kullanıcısı rozeti', 'v2.player.set_badge': 'Admin / moderatör rozeti',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
   'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.version.announce': 'Sürüm duyurusu', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
   'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
@@ -1375,9 +1375,11 @@ async function playerAction(act, d) {
     const ACTS = [['set_tier', 'Holding seviyesini ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
       ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
       ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et'], ['set_prestige', 'Prestij seviyesini ayarla'],
-      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar'], ['grant_rename', 'Holding adı değiştirme hakkı ver (+1)'], ['set_tester', 'Test kullanıcısı rozetini ver / kaldır']];
+      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar'], ['grant_rename', 'Holding adı değiştirme hakkı ver (+1)'], ['set_tester', 'Test kullanıcısı rozetini ver / kaldır'], ...(S.role === 'owner' ? [['set_badge', 'Admin / moderatör rozeti ver']] : [])];
     const TIERS = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
     let plots = [];
+    let curBadge = null;
+    try { const b = await selectAll(v2().from('player_badges').select('badge').eq('player_id', id)); curBadge = b[0] ? b[0].badge : null; } catch (_) { /* yok */ }
     try { plots = ((await rpc('admin_list_records', { p_table: 'plots' })).data || []).slice(0, 120); } catch (_) { /* arsa listesi isteğe bağlı */ }
     const [dists, cities] = await Promise.all([selectAll(v2().from('districts').select('id,name,city_id').range(0, 2999)), selectAll(v2().from('cities').select('id,name'))]);
     const place = (pl) => { const d = dists.find((x) => x.id === pl.district_id) || {}; return ((cities.find((c) => c.id === d.city_id) || {}).name || '') + ' / ' + (d.name || ''); };
@@ -1390,6 +1392,7 @@ async function playerAction(act, d) {
         <label id="gTier" class="hidden">Yeni holding seviyesi<select name="tier">${TIERS.map((t, i) => `<option value="${i + 1}" ${d.profile.tier === i + 1 ? 'selected' : ''}>Sv.${i + 1} · ${t}</option>`).join('')}</select></label>
         <label id="gPres" class="hidden">Prestij (0-50)<input name="prestige" type="number" min="0" max="50" value="${esc(d.profile.prestige || 0)}"></label>
         <label id="gIns" class="hidden">Sigorta süresi (gün, 1-90)<input name="days" type="number" min="1" max="90" value="7"></label>
+        <label id="gBadge" class="hidden">Rozet <span class="muted small">(şu an: ${esc(({ admin: 'Admin', moderator: 'Moderatör' })[curBadge] || 'yok')})</span><select name="badge"><option value="moderator" ${curBadge === 'moderator' ? 'selected' : ''}>🔷 Moderatör · mavi çerçeve</option><option value="admin" ${curBadge === 'admin' ? 'selected' : ''}>🛡️ Admin · yeşil çerçeve</option><option value="none">Rozeti kaldır</option></select><span class="muted small">Sadece görünüm rozetidir; panel yetkisi vermez. Sıralamada oyuncunun adının yanında görünür.</span></label>
         <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(pl.zoning)} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
         ${reasonField}`,
       note: 'Kritik işlem: 2FA kodun istenebilir. Her işlem denetim kaydına yazılır.',
@@ -1402,6 +1405,7 @@ async function playerAction(act, d) {
           $('#gPlot', form).classList.toggle('hidden', a !== 'grant_plot');
           $('#gPres', form).classList.toggle('hidden', a !== 'set_prestige');
           $('#gIns', form).classList.toggle('hidden', a !== 'give_insurance');
+          $('#gBadge', form).classList.toggle('hidden', a !== 'set_badge');
         };
         form.elements.action.addEventListener('change', sync);
         sync();
@@ -1409,7 +1413,7 @@ async function playerAction(act, d) {
       onSubmit: async (v) => {
         const params = v.action === 'set_level' ? { level: Number(v.level) } : v.action === 'add_xp' ? { xp: Number(v.xp) }
           : v.action === 'set_tier' ? { tier: Number(v.tier) } : v.action === 'grant_plot' ? { plot_id: v.plot }
-          : v.action === 'set_prestige' ? { prestige: Number(v.prestige) } : v.action === 'give_insurance' ? { days: Number(v.days) } : {};
+          : v.action === 'set_prestige' ? { prestige: Number(v.prestige) } : v.action === 'give_insurance' ? { days: Number(v.days) } : v.action === 'set_badge' ? { badge: v.badge } : {};
         await rpc('admin_player_action', { p_player: id, p_action: v.action, p_params: params, p_reason: v.reason });
         return (ACTS.find((x) => x[0] === v.action) || [])[1] + ': uygulandı';
       }
