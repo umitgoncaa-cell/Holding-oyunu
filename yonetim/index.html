@@ -266,7 +266,7 @@ const ACTIONS = {
   'v2.record.revert': 'Ayar geri alma', 'v2.vip.set': 'VIP', 'v2.grant.all': 'Toplu ödül', 'v2.migrate.adjust': 'Eski panel işlemi aktarımı',
   'v2.player.set_level': 'Seviye ayarı', 'v2.player.add_xp': 'XP verme', 'v2.player.set_tier': 'Holding seviyesi ayarı', 'v2.player.finish_projects': 'İnşaatları bitirme',
   'v2.player.grant_plot': 'Arsa verme', 'v2.player.reset_daily': 'Günlük ödül sıfırlama', 'v2.player.refresh_candidates': 'Aday havuzu yenileme',
-  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme',
+  'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme', 'v2.player.grant_rename': 'Holding adı hakkı verme',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
   'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.version.announce': 'Sürüm duyurusu', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
   'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
@@ -1359,7 +1359,7 @@ async function playerAction(act, d) {
     const ACTS = [['set_tier', 'Holding seviyesini ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
       ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
       ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et'], ['set_prestige', 'Prestij seviyesini ayarla'],
-      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar']];
+      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar'], ['grant_rename', 'Holding adı değiştirme hakkı ver (+1)']];
     const TIERS = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
     let plots = [];
     try { plots = ((await rpc('admin_list_records', { p_table: 'plots' })).data || []).slice(0, 120); } catch (_) { /* arsa listesi isteğe bağlı */ }

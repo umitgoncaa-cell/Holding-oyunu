@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.38.2"></script>
+<script src="i18n.js?v=2.39.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1030,6 +1030,7 @@ html.force-land .topbar{padding-top:6px!important}
 .gstep.done{opacity:.62;cursor:default;padding:5px 10px}.gstep.done small{display:none}.gstep.done .gi{background:#1d5a45;color:#9ff0c8;font-weight:800}.gstep.done b{text-decoration:line-through;text-decoration-color:#ffffff55}
 .gstep.next{border-color:var(--acc);box-shadow:0 0 0 1px #f0c46c55 inset}
 .askbox.rate p{margin-bottom:8px}.rstars{text-align:center;color:#f0c46c;font-size:28px;letter-spacing:4px;margin:0 0 14px}
+.hname{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#14262d;border:1px solid var(--line2)}.hname .k{font-size:12px;color:var(--muted)}.hname b{font-size:16px}
 </style>
 </head>
 <body>
@@ -1292,7 +1293,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.38.2'
+  version: '2.39.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1753,7 +1754,7 @@ function renderHud() {
   const sal = monthlySalaries() / 30;
   updateGauge();
   const co = G.companies[0];
-  $('#tbCo').textContent = ((co && co.name) || p.company_name || p.username || '') + ' · ' + G.projects.length + ' ' + T('proje');
+  $('#tbCo').textContent = (p.company_name || (co && co.name) || p.username || '') + ' · ' + G.projects.length + ' ' + T('proje');
   const po = G.tab === 'projects' && G.projOpen && G.projects.find((x) => x.id === G.projOpen);
   if (po) { const pl = plotOf(po.plot_id), fx = pl.id ? plotFacts(pl) : null, d = districtOf(pl.district_id); $('#tbCo').textContent = (d.name || 'Kamu') + (fx ? ' · ADA ' + fx.ada + ' / PARSEL ' + fx.parsel : ''); }
   const gd = gameDay(p), mw = mainWeather();
@@ -3800,12 +3801,27 @@ const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
+/* Holding adı: sıralamada görünen ad; sınırlı değiştirme hakkı */
+function holdingRenameSheet() {
+  const p = G.profile, cur = p.company_name || (G.companies[0] && G.companies[0].name) || '';
+  if (!(Number(p.holding_renames) > 0)) return toast('Holding adını değiştirme hakkın kalmadı', 'err');
+  sheet({
+    title: 'Holding adını değiştir', submit: 'Değiştir', cancel: 'Vazgeç',
+    body: `<p class="muted small" style="margin:0 0 10px">Holding adın sıralamada ve rakiplerin gözünde seni temsil eder. <b>${esc(p.holding_renames)} değiştirme hakkın var</b>; kullandıktan sonra geri alınamaz.</p>
+      <label>Yeni holding adı<input name="name" maxlength="28" value="${esc(cur)}" required autocomplete="off"></label>
+      <p class="muted small" style="margin:6px 0 0">3-28 karakter; harf, rakam, boşluk ve . & ' - kullanılabilir. Başka bir oyuncunun adını alamazsın.</p>`,
+    onSubmit: async (v) => { const r = await call('rename_holding', { p_name: v.name }); await loadAll(); return r; }
+  }).then((r) => { if (r) { toast('🏢 Holding adın artık: ' + r.name, 'ok'); render(); } });
+}
+
 async function viewProfile(v) {
   const p = G.profile;
   v.innerHTML = `${banners()}
     <div class="card ${G.hold && G.hold.founder ? 'founder' : ''}"><div class="row"><div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>
       <div class="grow"><h2>${esc(p.username)}</h2>${G.hold && G.hold.founder ? `<div style="margin:2px 0 4px">${founderBadge()}</div>` : ''}<div class="muted small">Holding Sv.${esc(myTier())} · ${esc(tierName(myTier()))}</div></div>
       <button class="btn sm" id="rename">Adı değiştir</button></div>
+      <div class="hname"><div class="grow"><div class="k">🏢 Holding adı · sıralamada görünür</div><b>${esc(p.company_name || (G.companies[0] && G.companies[0].name) || p.username)}</b></div>
+        <button class="btn sm ${Number(p.holding_renames) > 0 ? 'primary' : ''}" id="hRename" ${Number(p.holding_renames) > 0 ? '' : 'disabled'}>${Number(p.holding_renames) > 0 ? 'Holding adını değiştir (' + esc(p.holding_renames) + ' hak)' : 'Değiştirme hakkın yok'}</button></div>
       <div class="grid2" style="margin-top:12px">
         <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(p.cash))}</div></div>
         <div class="stat"><div class="k">Günlük kira</div><div class="v green">${esc(money(dailyIncome()))}</div></div>
@@ -3828,6 +3844,8 @@ async function viewProfile(v) {
     body: `<label>Yeni kullanıcı adı<input name="name" maxlength="20" value="${esc(p.username)}" required></label><p class="muted small" style="margin:0">3-20 karakter; harf, rakam ve alt çizgi.</p>`,
     onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await loadAll(); return true; }
   }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
+  const hr = $('#hRename');
+  if (hr) hr.addEventListener('click', () => holdingRenameSheet());
   $('#logout').addEventListener('click', () => sb.auth.signOut());
   const ia = $('#iosAdd');
   if (ia) ia.addEventListener('click', () => iosInstallSheet());
@@ -5198,6 +5216,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.39.0', d: '20 Aralık 2026', items: ['Sıralamada oyuncu adı yerine holding adı görünür', 'Holding adını 1 kez ücretsiz değiştirebilirsin: Profil → Holding adını değiştir'] },
   { v: '2.38.2', d: '20 Aralık 2026', items: ['Sıralamada her oyuncunun güncel holding seviyesi görünür (Sv.1 Şahıs firmasından Sv.8 Sanayi devine)'] },
   { v: '2.38.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma artık yalnızca elmas ve günlük bonusla yapılır; oyun parasıyla hızlandırma kaldırıldı', 'Elmasın yetmezse hızlandırma penceresinden doğrudan mağazaya geçebilirsin'] },
   { v: '2.38.0', d: '20 Aralık 2026', items: ['Başlangıç rehberi: 6 adımı tamamla, 1 Mn ₺ ve 10 elmas kazan', 'Telefon bildirimleri: inşaat bitince, ihale ve şantiye kararlarında haber verir (Seçenekler’den aç/kapat)', 'Oyun içinden geri bildirim: hata ve önerini doğrudan ekibe gönder, yanıtı bildirimlerinde gör', 'Google Play test ekibine özel günlük ödül, 7. günde Test Ekibi rozeti, 14. günde 50 elmas'] },
