@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.40.0"></script>
+<script src="i18n.js?v=2.40.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -233,6 +233,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .splash.fail .b,.splash.fail .win,.splash.fail .line,.splash.fail .block,.splash.fail .jib{animation:none}
 /* Dokunma tepkisi ve geçiş animasyonları */
 .btn,.scard,.plotcard,.mapcta,.gstep,[data-go],.tierbadge,.tb-icon,.sidenav button,#tabbar button{transition:scale .11s ease,filter .11s ease}
+body.pressed,html.pressed,#app.pressed,#view.pressed,main.pressed{scale:none!important;filter:none!important}
 .pressed{scale:.95;filter:brightness(1.12)}
 .card.pressed,.scard.pressed,.plotcard.pressed,.mapcta.pressed,.gstep.pressed,.pchip.pressed,[data-go].pressed{scale:.975}
 .pchip{transition:scale .11s ease,box-shadow .15s,filter .11s}
@@ -1319,7 +1320,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.40.0'
+  version: '2.40.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5255,6 +5256,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.40.1', d: '20 Aralık 2026', items: ['Boş bir yere basınca tüm ekranın küçülmesi düzeltildi'] },
   { v: '2.40.0', d: '20 Aralık 2026', items: ['Dokunma tepkisi: kartlar ve düğmeler basınca hafifçe içe çöker, telefon kısaca titrer', 'Pencereler aşağıdan kayarak açılır, sekme değişince kartlar sırayla belirir', 'Kasa ve elmas değişince rakam sayarak artar ya da azalır'] },
   { v: '2.39.2', d: '20 Aralık 2026', items: ['Google Play test ekibindeki oyuncular sıralamada 🧪 TEST KULLANICISI rozetiyle görünür'] },
   { v: '2.39.1', d: '20 Aralık 2026', items: ['Profil ve ayarlar artık üstteki isim kutunda: dokun, açılsın'] },
@@ -5378,11 +5380,14 @@ function tapFx() {
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.08);
   } catch (_) { /* ses yok */ }
 }
-const PRESS_SEL = 'button, .tap, [data-tab], a.btn, [data-go], .scard, .plotcard, .mapcta, [data-gstep]';
+const PRESS_SEL = 'button, .tap, button[data-tab], a.btn, [data-go], .scard, .plotcard, .mapcta, [data-gstep]';
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest && e.target.closest(PRESS_SEL);
-  if (!el || el.disabled) return;
+  if (!el || el.disabled || el === document.body || el === document.documentElement) return;
   tapFx();
+  /* Yalnızca düğme ve kart boyutundaki öğeler içe çöker; ekranın büyük kısmını kaplayan alanlar asla */
+  const r = el.getBoundingClientRect();
+  if (r.width * r.height > innerWidth * innerHeight * 0.35 || el.closest('#view') === null && !el.closest('button, a.btn, #tabbar, .sidenav, .topbar, .tb-sub, .sheet, .askbox, .tipcard, .pu-bar, .upd-bar')) return;
   el.classList.add('pressed');
   const up = () => { el.classList.remove('pressed'); ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.removeEventListener(n, up)); };
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, up, { passive: true }));
