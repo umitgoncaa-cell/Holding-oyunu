@@ -1797,8 +1797,8 @@ const CFG_FIELDS = [
   { name: 'maintenance', label: 'Bakım modu açık', type: 'bool' },
   { name: 'announcement_active', label: 'Duyuru yayında', type: 'bool' },
   { name: 'payments_enabled', label: 'Mağazada satın alma açık', type: 'bool', hint: 'Google Play ödeme doğrulaması kurulmadan açma' },
-  { name: 'min_app_version', label: 'En düşük uygulama sürümü', type: 'text', hint: 'Oyunun bu değeri okuyup güncelleme istemesi gerekir' },
-  { name: 'latest_app_version', label: 'Güncel uygulama sürümü', type: 'text' },
+  { name: 'min_app_version', label: 'Zorunlu en düşük Play sürümü', type: 'text', hint: 'Bunun altındaki Google Play uygulamaları güncellemeden oyuna devam edemez (ör. 1.0.0)' },
+  { name: 'latest_app_version', label: 'Google Play\'deki güncel sürüm', type: 'text', hint: 'Play\'de yayınlandıktan sonra yaz (ör. 1.0.5). Eski sürümdeki Play oyuncularına bildirim ve “Google Play\'de güncelle” düğmesi gider' },
   { name: 'maintenance_message', label: 'Bakım mesajı', type: 'textarea' },
   { name: 'announcement', label: 'Sunucu duyurusu', type: 'textarea' }
 ];

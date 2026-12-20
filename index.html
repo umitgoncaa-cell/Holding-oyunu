@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.37.1"></script>
+<script src="i18n.js?v=2.37.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1010,6 +1010,10 @@ html.force-land .topbar{padding-top:6px!important}
 .tabbar .in::-webkit-scrollbar{display:none}
 .tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
 .gm-mode.off{opacity:.45}
+.pu-block{position:fixed;inset:0;z-index:960;background:#02060df2;display:flex;align-items:center;justify-content:center;padding:16px}
+.pu-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.pu-box b{font-size:19px}.pu-box p{margin:0;color:var(--muted);line-height:1.45}
+.pu-bar{border-color:#3ddc97}
 </style>
 </head>
 <body>
@@ -1272,7 +1276,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.37.1'
+  version: '2.37.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4717,6 +4721,47 @@ setInterval(() => {
   showTip(GTIP.idx);
 }, 5000);
 
+/* ---------- Google Play uygulama sürümü ve güncelleme yönlendirmesi ---------- */
+/* Play uygulaması oyunu ?pv=1.0.x ile açar; eski paketler (1.0.4 ve öncesi) bu bilgiyi göndermez */
+(() => { try { const pv = new URLSearchParams(location.search).get('pv'); if (pv && /^[\d.]{1,12}$/.test(pv)) localStorage.setItem('hs_pv', pv); } catch (_) { /* yok */ } })();
+const PLAY_PKG = 'com.umitgonca.holdingsimulasyonu';
+const isPlayApp = () => { try { return inPlayApp() || sessionStorage.getItem('twa') === '1' || document.referrer.startsWith('android-app://') || !!new URLSearchParams(location.search).get('pv'); } catch (_) { return inPlayApp(); } };
+function playAppVersion() { try { return localStorage.getItem('hs_pv') || (isPlayApp() ? '1.0.4' : ''); } catch (_) { return ''; } }
+function openPlayStore() {
+  const web = 'https://play.google.com/store/apps/details?id=' + PLAY_PKG;
+  let left = false;
+  const off = () => { left = true; };
+  document.addEventListener('visibilitychange', off, { once: true });
+  location.href = 'market://details?id=' + PLAY_PKG;
+  setTimeout(() => { if (!left && !document.hidden) window.open(web, '_blank') || (location.href = web); }, 900);
+}
+function playUpdateCheck() {
+  if (!isPlayApp() || !G.config) return;
+  const cur = playAppVersion(), latest = String(cfg('app.latest_app_version', '') || ''), min = String(cfg('app.min_app_version', '') || '');
+  if (!cur || !latest) return;
+  const must = min && newer(min, cur), has = newer(latest, cur);
+  let el = $('#playUpd');
+  if (!has && !must) { if (el) el.remove(); return; }
+  if (el && el.dataset.v === latest + (must ? '!' : '')) return;
+  if (el) el.remove();
+  try { if (!must && sessionStorage.getItem('hs_pu_skip') === latest) return; } catch (_) { /* yok */ }
+  el = document.createElement('div');
+  el.id = 'playUpd'; el.dataset.v = latest + (must ? '!' : '');
+  el.className = must ? 'pu-block' : 'upd-bar pu-bar';
+  el.innerHTML = must
+    ? `<div class="pu-box"><div style="font-size:40px">📲</div><b>Güncelleme gerekli</b><p>Oyunu oynamaya devam etmek için Google Play'deki yeni sürümü (${esc(latest)}) yükle.</p><button type="button" class="btn primary block" data-pu="go">Google Play'de güncelle</button><div class="muted small">Yüklü sürüm: ${esc(cur)}</div></div>`
+    : `<span>📲 Google Play'de yeni sürüm: <b>${esc(latest)}</b></span><button type="button" class="btn sm primary" data-pu="go">Google Play'de güncelle</button><button type="button" class="ibx" data-pu="x" aria-label="Kapat">✕</button>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pu]');
+    if (!b) return;
+    if (b.dataset.pu === 'go') openPlayStore();
+    else { try { sessionStorage.setItem('hs_pu_skip', latest); } catch (_) { /* yok */ } el.remove(); }
+  });
+}
+setInterval(() => { if (!document.hidden) playUpdateCheck(); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(playUpdateCheck, 1500); });
+setTimeout(playUpdateCheck, 6000);
 /* Sürüm ve cihaz bilgisini sunucuya bildirir (panelde Sürümler sekmesi) */
 function clientPing() {
   const sa = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -4727,6 +4772,7 @@ function clientPing() {
   const platform = play ? 'android-play' : ios ? (sa ? 'ios-app' : 'ios-safari') : and ? (sa ? 'android-app' : 'android-browser') : 'desktop';
   const top = (typeof CHANGELOG !== 'undefined' && CHANGELOG[0] && CHANGELOG[0].v === CONFIG.version) ? CHANGELOG[0].items : null;
   const info = { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' };
+  if (play) info.app_version = playAppVersion() || '';
   if (top) info.changes = top;
   return call('client_ping', { p_info: info }).catch(() => {});
 }
@@ -5138,6 +5184,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.37.2', d: '20 Aralık 2026', items: ['Google Play uygulamasında yeni sürüm çıkınca oyun içinde bildirim ve “Google Play’de güncelle” düğmesi'] },
   { v: '2.37.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma dengelendi: 1 elmas 2 dakika kısaltır, günlük bonus 10 dakika', 'Hız bonusları düşürüldü: toplam en fazla %30; lojistik şirketi seviye başına %3; yıldız yöneticiler %4, %7 ve %10; il müdürlerinin hız etkisi yarıya indi'] },
   { v: '2.37.0', d: '20 Aralık 2026', items: ['Android telefonlarda daha kompakt ve sabit arayüz; büyük kartlar küçüldü', 'Arsalar haritası yatay ekrana tam sığıyor', 'Klavye açılınca ekran artık zıplamıyor'] },
   { v: '2.36.7', d: '20 Aralık 2026', items: ['İl müdürlerine sat veya kirala seçeneği: her il için yeni projelerin satılık, kiralık ya da otomatik yapılacağını seç'] },
