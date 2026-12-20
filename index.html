@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.4"></script>
+<script src="i18n.js?v=2.50.5"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1369,9 +1369,9 @@ html.glass .card,html.glass .item,html.glass .feat,html.glass .scard,html.glass 
 html.glass .card .item,html.glass .card .stat,html.glass .card .cp-row,html.glass .card .pd-tile,html.glass .feat .stat{-webkit-backdrop-filter:none;backdrop-filter:none;background:#ffffff0f!important;box-shadow:inset 0 1px 0 #ffffff1f!important}
 html.glass .item.me,html.glass .card.me,html.glass .pcs .pc.on,html.glass .cp-row.me{border-color:#f6cf74aa!important;box-shadow:0 0 0 1px #f6cf7466,0 12px 30px #f4c24d26,inset 0 1px 0 #ffffff40!important}
 html.glass .list .item.bdg-admin{border:2px solid #34d27a!important}html.glass .list .item.bdg-moderator{border:2px solid #4d9fff!important}
-html.glass .topbar{background:#0b1a20a6!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid #ffffff1f!important;box-shadow:0 8px 28px #0005!important}
-html.glass .sidenav{background:#0b1a2099!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-right:1px solid #ffffff1a!important}
-html.glass .tabbar{background:#0b1a20b3!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:1px solid #ffffff1f!important}
+html.glass .topbar{background:#0b1a20a6!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff1f!important;box-shadow:0 8px 28px #0005!important}
+html.glass .sidenav{background:#0b1a2099!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-right:1px solid #ffffff1a!important}
+html.glass .tabbar{background:#0b1a20b3!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #ffffff1f!important}
 html.glass .sidenav button.on{background:#ffffff1f!important;box-shadow:inset 3px 0 0 var(--acc),inset 0 1px 0 #ffffff26!important}
 html.glass .sheet{background:linear-gradient(160deg,#1d3440d9,#0f1f26e6)!important;-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border:1px solid #ffffff29!important}
 html.glass .sheet-back{background:#05101466;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -1458,9 +1458,10 @@ html.lux .eyebrow{color:#f3d58a!important}
 /* 2.50.2 performans: bulanıklık sadece büyük yüzeylerde */
 html.glass .item,html.glass .pcs .pc,html.glass .scard,html.glass .pd-tile,html.glass .stat,html.glass .cp-row,html.glass .more-tile,html.glass .tile,html.glass .wtype,html.glass .wplot,html.glass .banner,html.glass .infobar,html.glass .chip,html.glass .seg,html.glass .chips button,html.glass .opt-seg,html.glass .btn,html.glass .pchip,html.glass .tb-cash,html.glass #tbDay,html.glass .cm-kpis > div,html.glass .cp-kpis > div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.glass .pcs .pc,html.glass .item,html.glass .scard{background:linear-gradient(150deg,#ffffff1c,#ffffff0a 60%,#ffffff10)!important}
-html.glass .card,html.glass .feat{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
-html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
 .landtools{display:contents}.maptools{flex-wrap:wrap}.maptools .landtools .citysel{max-width:170px}
+/* 2.50.5: kaydırırken içerik kaybolmasın: kaydırılan alanda bulanıklık yok */
+html.glass #view *,html.glass main *,html.glass .app .card,html.glass .chip,html.glass .btn,html.glass .pchip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass .pcs .pc{background:linear-gradient(150deg,#2a4a55b8,#16303ac4 55%,#1d3a44bd)!important}
 </style>
 </head>
 <body>
@@ -1742,7 +1743,7 @@ html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.4'
+  version: '2.50.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6374,6 +6375,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.5', d: '21 Aralık 2026', items: ['Kaydırırken kartların içi kaybolma sorunu düzeltildi'] },
   { v: '2.50.4', d: '21 Aralık 2026', items: ['Projeler: “Bitenleri kaldır” düğmesi; satılan projeler tek dokunuşla listeden kalkar'] },
   { v: '2.50.3', d: '21 Aralık 2026', items: ['Arsalar: üstteki sekmeler ve filtreler kaldırıldı, harita yukarı taşındı; Arsalarım, İlanlar, Liste ve filtreler harita satırında'] },
   { v: '2.50.2', d: '21 Aralık 2026', items: ['Donma düzeltmesi: cam efekti hafifletildi, arka plan sabitlendi, 3D görseller sen ekrana dokunmazken çiziliyor', 'Projeler listesi 30’ar 30’ar açılıyor'] },
