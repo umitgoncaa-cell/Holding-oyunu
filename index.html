@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.38.1"></script>
+<script src="i18n.js?v=2.38.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1292,7 +1292,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.38.1'
+  version: '2.38.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3789,7 +3789,7 @@ async function viewRank(v) {
       <div style="text-align:right"><div class="muted small">Net servet</div><div style="font-weight:800">${esc(money(me.net_worth))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Net servet = nakit + projeler + arsalar + depo + yatırımlar + makineler − kredi borcu. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
     <div class="list">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge() : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
       <div style="font-weight:800">${esc(money(x.net_worth))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
@@ -5198,6 +5198,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.38.2', d: '20 Aralık 2026', items: ['Sıralamada her oyuncunun güncel holding seviyesi görünür (Sv.1 Şahıs firmasından Sv.8 Sanayi devine)'] },
   { v: '2.38.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma artık yalnızca elmas ve günlük bonusla yapılır; oyun parasıyla hızlandırma kaldırıldı', 'Elmasın yetmezse hızlandırma penceresinden doğrudan mağazaya geçebilirsin'] },
   { v: '2.38.0', d: '20 Aralık 2026', items: ['Başlangıç rehberi: 6 adımı tamamla, 1 Mn ₺ ve 10 elmas kazan', 'Telefon bildirimleri: inşaat bitince, ihale ve şantiye kararlarında haber verir (Seçenekler’den aç/kapat)', 'Oyun içinden geri bildirim: hata ve önerini doğrudan ekibe gönder, yanıtı bildirimlerinde gör', 'Google Play test ekibine özel günlük ödül, 7. günde Test Ekibi rozeti, 14. günde 50 elmas'] },
   { v: '2.37.2', d: '20 Aralık 2026', items: ['Google Play uygulamasında yeni sürüm çıkınca oyun içinde bildirim ve “Google Play’de güncelle” düğmesi'] },
