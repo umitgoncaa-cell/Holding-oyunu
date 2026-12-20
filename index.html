@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.37.2"></script>
+<script src="i18n.js?v=2.38.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1014,6 +1014,22 @@ html.force-land .topbar{padding-top:6px!important}
 .pu-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .pu-box b{font-size:19px}.pu-box p{margin:0;color:var(--muted);line-height:1.45}
 .pu-bar{border-color:#3ddc97}
+.fb-seg{margin-bottom:10px}
+.fb-text{width:100%;box-sizing:border-box;background:#0c1a20;border:1px solid var(--line2);border-radius:14px;color:var(--text);font:inherit;font-size:15px;padding:11px 12px;resize:vertical;min-height:110px}
+.fb-h{margin:16px 0 8px;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.fb-item{background:#0f2028;border:1px solid var(--line2);border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.fb-reply{margin-top:6px;background:#12302a;border-radius:9px;padding:7px 9px;font-size:13px;color:#bff3d9}
+.card.tester{border-color:#2c6b55;background:linear-gradient(160deg,#11302a,var(--bg2) 70%)}
+.tdots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tdots i{flex:1;min-width:10px;height:8px;border-radius:9px;background:#1b3038}.tdots i.on{background:#3ddc97}
+.card.guide{border-color:#5f4b1f;background:linear-gradient(160deg,#2b2412,var(--bg2) 70%)}
+.gsteps{display:flex;flex-direction:column;gap:6px}
+.gstep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0f2028;border:1px solid var(--line2);border-radius:13px;padding:8px 10px;color:var(--text);font:inherit;cursor:pointer}
+.gstep b{display:block;font-size:14px}.gstep small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.gstep .gi{flex:none;width:30px;height:30px;border-radius:10px;background:#16303a;display:flex;align-items:center;justify-content:center;font-size:16px}
+.gstep .gb{flex:none;color:var(--acc);font-size:12.5px;font-weight:650}
+.gstep.done{opacity:.62;cursor:default;padding:5px 10px}.gstep.done small{display:none}.gstep.done .gi{background:#1d5a45;color:#9ff0c8;font-weight:800}.gstep.done b{text-decoration:line-through;text-decoration-color:#ffffff55}
+.gstep.next{border-color:var(--acc);box-shadow:0 0 0 1px #f0c46c55 inset}
+.askbox.rate p{margin-bottom:8px}.rstars{text-align:center;color:#f0c46c;font-size:28px;letter-spacing:4px;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -1276,7 +1292,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.37.2'
+  version: '2.38.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1868,7 +1884,7 @@ function viewHome(v) {
   const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue) + (p.mode === 'satis' && plotOf(p.plot_id).base_price ? plotValue(plotOf(p.plot_id)) : 0), 0);
   const show = G.projects.some((p) => p.status === 'kirada') || due.length || G.staff.length || G.loans.some((l) => l.status === 'aktif' || l.status === 'gecikmede');
   const collectCard = show ? flowCardHtml(due, dueCash) : '';
-  const firstSteps = !(hasCompany && hasLand && hasProject && delivered) ? `<div class="card"><img class="siteart" src="santiye-2.svg" alt="" loading="lazy"><h3>İlk adımlar</h3><ol class="steps">
+  const firstSteps = !(hasCompany && hasLand && hasProject && delivered) ? `<div class="card" id="firstSteps"><img class="siteart" src="santiye-2.svg" alt="" loading="lazy"><h3>İlk adımlar</h3><ol class="steps">
         <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>İnşaat şirketini kur (${esc(money(cfg('economy.company_fee', 250000)))})</li>
         <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından konut imarlı bir arsa al</li>
         <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Proje sihirbazıyla apartman ya da villa başlat</li>
@@ -1886,7 +1902,7 @@ function viewHome(v) {
       <button type="button" class="mapcta" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button>
     </div></div>
     <div class="dmore">
-      ${eventHtml()}${dailyHtml()}${adHtml()}${firstSteps}${collectCard}
+      <div id="guideSlot"></div><div id="testerSlot">${testerHtml()}</div>${eventHtml()}${dailyHtml()}${adHtml()}${firstSteps}${collectCard}
       <div class="card qcard">${cardHead('itibar', '#4fd1a1', 'Görevler', (() => { const l = (G.quests && G.quests.quests) || []; const r = l.filter((x) => !x.claimed && Number(x.progress) >= Number(x.target)).length; const o = l.filter((x) => !x.claimed).length; return (r ? `<em class="green">${r} ödül hazır</em> · ` : '') + o + ' aktif görev'; })())}${questHtml()}</div>
       <div class="card">${cardHead('finans', '#7cb6ff', 'Piyasa', 'Maliyet, arsa değeri ve faiz')}<div class="grid2">
       <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf2.format(cfg('market.construction_index', 1)))}</div></div>
@@ -1895,6 +1911,7 @@ function viewHome(v) {
       <div class="stat"><div class="k">Faiz (yıllık)</div><div class="v">%${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}</div></div>
     </div>${cfg('market.crisis_level', 0) > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(cfg('market.crisis_level', 0))}/3</div>` : ''}</div></div>`;
   loadSpark();
+  homeGrowSlots();
   $$('[data-go]', v).forEach((el) => el.addEventListener('click', () => { if (el.dataset.go === 'daily') { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else setTab(el.dataset.go); }));
   $('#homeMap', v).addEventListener('click', () => { const hc = homeCity(); G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: hc ? String(hc.plate) : null }); setTab('land'); });
   loadFlowToday();
@@ -3778,7 +3795,7 @@ async function viewRank(v) {
 
 /* ---------- Profil ---------- */
 const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
-  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus',
+  maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi',
   hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
@@ -4800,7 +4817,7 @@ async function loadHoldingData() {
   ]);
   Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world,
     live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
-  clientPing();
+  clientPing().then(growStart);
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
 }
 setInterval(() => { if (G.profile && !document.hidden) clientPing(); }, 120000);
@@ -5184,6 +5201,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.38.0', d: '20 Aralık 2026', items: ['Başlangıç rehberi: 6 adımı tamamla, 1 Mn ₺ ve 10 elmas kazan', 'Telefon bildirimleri: inşaat bitince, ihale ve şantiye kararlarında haber verir (Seçenekler’den aç/kapat)', 'Oyun içinden geri bildirim: hata ve önerini doğrudan ekibe gönder, yanıtı bildirimlerinde gör', 'Google Play test ekibine özel günlük ödül, 7. günde Test Ekibi rozeti, 14. günde 50 elmas'] },
   { v: '2.37.2', d: '20 Aralık 2026', items: ['Google Play uygulamasında yeni sürüm çıkınca oyun içinde bildirim ve “Google Play’de güncelle” düğmesi'] },
   { v: '2.37.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma dengelendi: 1 elmas 2 dakika kısaltır, günlük bonus 10 dakika', 'Hız bonusları düşürüldü: toplam en fazla %30; lojistik şirketi seviye başına %3; yıldız yöneticiler %4, %7 ve %10; il müdürlerinin hız etkisi yarıya indi'] },
   { v: '2.37.0', d: '20 Aralık 2026', items: ['Android telefonlarda daha kompakt ve sabit arayüz; büyük kartlar küçüldü', 'Arsalar haritası yatay ekrana tam sığıyor', 'Klavye açılınca ekran artık zıplamıyor'] },
@@ -5235,7 +5253,7 @@ async function checkUpdate() {
   return UPD.latest;
 }
 async function doUpdate() {
-  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (_) { /* yok */ }
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) { const w = r.active || r.waiting || r.installing; if (w && String(w.scriptURL).endsWith('sw-push.js')) continue; await r.unregister(); } } catch (_) { /* yok */ }
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (_) { /* yok */ }
   location.replace(location.pathname + '?v=' + encodeURIComponent(UPD.latest || Date.now()) + location.hash);
 }
@@ -5521,7 +5539,8 @@ function optionsSheet() {
     body: `<div class="opt-grid">
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
-      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
+      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
+      <div class="opt-sec"><h4>Destek</h4><button type="button" class="btn sm block" data-feedback="hata">💬 Geri bildirim gönder</button><span class="muted small">Hata ya da önerini doğrudan ekibe ilet.</span></div>
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
         <span class="muted small">Sürüm ${esc(CONFIG.version)}</span></div>
@@ -5551,6 +5570,8 @@ function optionsSheet() {
         if (k === 'sound' && c.checked) tapFx();
         if (k === 'voice') voiceToggled(c.checked);
       }));
+      const op = $('#optPush', form);
+      if (op) op.addEventListener('change', async () => { if (op.checked) { op.checked = await pushEnable(false); } else await pushDisable(); });
       $('#optFs', form).addEventListener('click', () => { if (IS_IOS && !IS_STANDALONE) iosInstallSheet(); else goLandscape(); });
     }
   });
@@ -5560,6 +5581,211 @@ $$('#langSw [data-lang]').forEach((b) => {
   b.classList.toggle('on', b.dataset.lang === (window.LANG || 'tr'));
   b.addEventListener('click', () => setLang(b.dataset.lang));
 });
+
+/* =====================================================================
+   Büyüme: geri bildirim, test ekibi ödülü, başlangıç rehberi,
+   telefon bildirimleri ve Play'de puan isteme
+   ===================================================================== */
+const GROW = { started: false, guide: null, guideAt: 0, tester: null };
+const lsGet = (k, d = '') => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) { /* yok */ } };
+const freeUi = () => !$('.sheet-back') && !$('.askback') && !$('.startpick') && !$('#playUpd.pu-block') && !$('#app').classList.contains('hidden');
+
+/* ---------- Geri bildirim ---------- */
+function feedbackSheet(kind) {
+  let k = kind || 'hata';
+  sheet({
+    title: 'Geri bildirim gönder', submit: 'Gönder', cancel: 'Vazgeç',
+    body: `<p class="muted small" style="margin:0 0 10px">Gördüğün hatayı ya da önerini yaz. Ekibimiz okur; yanıt verirsek bildirimlerinde görürsün.</p>
+      <div class="opt-seg fb-seg">${[['hata', '🐞 Hata'], ['oneri', '💡 Öneri'], ['diger', '💬 Diğer']].map(([x, t]) => `<button type="button" data-fbk="${x}" class="${x === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <textarea name="msg" class="fb-text" maxlength="1500" rows="5" placeholder="Örn: Arsalar sekmesinde haritaya dokununca ilçe açılmıyor…"></textarea>
+      <div class="muted small" style="margin-top:6px">Sürüm ${esc(CONFIG.version)} ve cihaz bilgisi otomatik eklenir.</div>
+      <div id="fbMine"></div>`,
+    onOpen: (form) => {
+      $$('[data-fbk]', form).forEach((b) => b.addEventListener('click', () => { k = b.dataset.fbk; $$('[data-fbk]', form).forEach((x) => x.classList.toggle('on', x === b)); }));
+      setTimeout(() => { const t = $('.fb-text', form); if (t && !IS_ANDROID && !IS_IOS) t.focus(); }, 50);
+      q(sb.from('feedback').select('id,kind,message,status,reply,created_at').order('id', { ascending: false }).limit(5)).then((rows) => {
+        const box = $('#fbMine', form);
+        if (!box || !rows || !rows.length) return;
+        box.innerHTML = `<h4 class="fb-h">Gönderdiklerin</h4>` + rows.map((r) => `<div class="fb-item"><div class="row" style="gap:6px"><span class="chip ${r.status === 'cozuldu' ? 'green' : r.status === 'okundu' ? 'acc' : ''}">${r.status === 'cozuldu' ? '✓ Çözüldü' : r.status === 'okundu' ? 'Okundu' : 'Gönderildi'}</span><span class="muted small">${esc(new Date(r.created_at).toLocaleDateString('tr-TR'))}</span></div>
+          <div class="small" style="margin-top:4px">${esc(r.message.length > 140 ? r.message.slice(0, 140) + '…' : r.message)}</div>${r.reply ? `<div class="fb-reply">💬 ${esc(r.reply)}</div>` : ''}</div>`).join('');
+      }).catch(() => {});
+    },
+    onSubmit: async (vals) => {
+      const m = String(vals.msg || '').trim();
+      if (m.length < 5) throw new Error('Biraz daha ayrıntı yaz (en az 5 karakter)');
+      const sa = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+      await call('send_feedback', { p_kind: k, p_message: m, p_meta: {
+        version: CONFIG.version, platform: isPlayApp() ? 'android-play' : IS_IOS ? (sa ? 'ios-app' : 'ios-safari') : IS_ANDROID ? 'android' : 'desktop',
+        app_version: playAppVersion() || '', tab: G.tab || '', ua: navigator.userAgent.slice(0, 180), screen: innerWidth + 'x' + innerHeight, lang: window.LANG || 'tr', ui: uiKey() } });
+      return true;
+    }
+  }).then((ok) => { if (ok) { toast('Teşekkürler! Geri bildirimin bize ulaştı.', 'ok'); lsSet('hs_fb_sent', Date.now()); } });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-feedback]'); if (b) { e.preventDefault(); feedbackSheet(b.dataset.feedback || ''); } });
+
+/* ---------- Test ekibi (Google Play kapalı test) ---------- */
+async function testerCheck() {
+  if (!isPlayApp()) return;
+  try {
+    const r = await call('tester_checkin');
+    GROW.tester = r;
+    if (r && r.active && r.new) {
+      await refresh();
+      const fin = Number(r.diamonds) > 0;
+      toast(fin ? `🧪 Test tamamlandı! +${full(r.cash)} ve +${r.diamonds} elmas` : `🧪 Test ekibi ödülü: +${full(r.cash)} · ${r.days}/${r.final_days}. gün`, 'ok');
+    } else if (G.tab === 'home') { const s = $('#testerSlot'); if (s) s.innerHTML = testerHtml(); }
+  } catch (_) { /* test ödülü isteğe bağlı */ }
+}
+function testerHtml() {
+  const t = GROW.tester;
+  if (!t || !t.active) return '';
+  const n = Number(t.days), f = Number(t.final_days), left = Math.max(0, f - n);
+  const dots = Array.from({ length: f }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+  return `<div class="card tester">${cardHead('kalite', '#3ddc97', '🧪 Test ekibi', left ? `${n}/${f} gün · her gün +${esc(shortMoney(cfg('tester.daily_cash', 250000)))} ₺` : 'Test tamamlandı, teşekkürler!', `<span class="chip green">${n}/${f}</span>`)}
+    <div class="tdots">${dots}</div>
+    <div class="muted small" style="margin-top:8px">${left ? `Uygulamayı silme; ${f}. günde <b>+${esc(cfg('tester.final_diamonds', 50))} elmas</b>, 7. günde <b>Test Ekibi</b> rozeti seni bekliyor.` : 'Rozetin ve elmasların hesabında.'}</div>
+    <button type="button" class="btn sm block" style="margin-top:10px" data-feedback="hata">🐞 Hata ya da öneri bildir</button></div>`;
+}
+
+/* ---------- Başlangıç rehberi ---------- */
+const GUIDE_STEPS = [
+  ['plot', '🗺️', 'Arsa al', 'Haritada bir ilçeye dokun, uygun bir arsa seç', () => { G.landTab = 'market'; setTab('land'); }, 'Arsalar'],
+  ['project', '🏗️', 'İlk inşaatını başlat', 'Proje sihirbazıyla apartman ya da villa kur', () => projectWizard(), 'Proje başlat'],
+  ['staff', '👷', 'Personel işe al', 'Usta başı ve mühendis inşaatı hızlandırır', () => setTab('team'), 'Personel'],
+  ['tender', '📋', 'Kamu ihalesine teklif ver', 'Arsa gerektirmez; kazanırsan hakediş alırsın', () => setTab('tenders'), 'İhaleler'],
+  ['daily', '📅', 'Günlük ödülünü al', 'Her gün gel, serin büyüsün', () => { setTab('home'); setTimeout(() => { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); }, 'Ödül'],
+  ['deliver', '🔑', 'İlk binanı teslim et', 'İnşaat bitince satılır ya da kiraya verilir', () => setTab('projects'), 'Projelerim']
+];
+async function loadGuide(force) {
+  if (!force && GROW.guide && Date.now() - GROW.guideAt < 20000) return GROW.guide;
+  try { GROW.guide = await call('guide_status'); GROW.guideAt = Date.now(); } catch (_) { /* yok */ }
+  return GROW.guide;
+}
+function guideHtml() {
+  const g = GROW.guide;
+  if (!g || g.claimed) return '';
+  const done = GUIDE_STEPS.filter((s) => g[s[0]]).length, all = done === GUIDE_STEPS.length;
+  const next = GUIDE_STEPS.find((s) => !g[s[0]]);
+  return `<div class="card guide">${cardHead('itibar', '#f0c46c', '🚀 Başlangıç rehberi', `${done}/${GUIDE_STEPS.length} adım · ödül +${esc(shortMoney(g.reward_cash))} ₺ ve ${esc(g.reward_diamonds)} elmas`, all ? '<span class="chip green">Hazır</span>' : '')}
+    <div class="prog" style="margin:4px 0 10px"><i style="width:${Math.max(4, done / GUIDE_STEPS.length * 100)}%"></i></div>
+    <div class="gsteps">${GUIDE_STEPS.map((s, i) => `<button type="button" class="gstep ${g[s[0]] ? 'done' : ''} ${next === s ? 'next' : ''}" data-gstep="${i}">
+      <span class="gi">${g[s[0]] ? '✓' : s[1]}</span><span class="grow"><b>${esc(s[2])}</b><small>${esc(s[3])}</small></span>${g[s[0]] ? '' : `<span class="gb">${esc(s[5])} ›</span>`}</button>`).join('')}</div>
+    ${all ? '<button type="button" class="btn primary block" style="margin-top:10px" id="guideClaim">🎁 Rehber ödülünü al</button>' : ''}</div>`;
+}
+function bindGuide(root) {
+  $$('[data-gstep]', root).forEach((b) => b.addEventListener('click', () => { const s = GUIDE_STEPS[+b.dataset.gstep]; if (s && !(GROW.guide || {})[s[0]]) { tapFx && tapFx(); s[4](); } }));
+  const c = $('#guideClaim', root);
+  if (c) c.addEventListener('click', async () => {
+    c.disabled = true;
+    try { const r = await call('guide_claim'); GROW.guide.claimed = true; await refresh(); toast(`🎉 Rehber tamamlandı: +${full(r.cash)} ve +${r.diamonds} elmas`, 'ok'); }
+    catch (err) { toast(errText(err), 'err'); c.disabled = false; }
+  });
+}
+async function homeGrowSlots() {
+  const gs = $('#guideSlot'), ts = $('#testerSlot');
+  if (ts) ts.innerHTML = testerHtml();
+  if (!gs) return;
+  const g = await loadGuide();
+  const box = $('#guideSlot');
+  if (!box || G.tab !== 'home') return;
+  if (g && !g.claimed) { box.innerHTML = guideHtml(); bindGuide(box); const fs = $('#firstSteps'); if (fs) fs.remove(); }
+  else box.innerHTML = '';
+}
+
+/* ---------- Telefon bildirimleri (Web Push) ---------- */
+const PUSH_SW = 'sw-push.js';
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!cfg('push.vapid_public', '');
+const pushOn = () => pushSupported() && Notification.permission === 'granted' && lsGet('hs_push') === '1';
+function b64u(s) { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }
+async function pushReg() {
+  let r = await navigator.serviceWorker.getRegistration('./');
+  if (!r || !(r.active || r.installing || r.waiting) || !String((r.active || r.installing || r.waiting).scriptURL).endsWith(PUSH_SW)) r = await navigator.serviceWorker.register(PUSH_SW, { scope: './' });
+  await navigator.serviceWorker.ready;
+  return r;
+}
+async function pushEnable(quiet) {
+  if (!pushSupported()) { if (!quiet) toast(IS_IOS && !IS_STANDALONE ? 'iPhone\'da bildirim için oyunu önce ana ekrana ekle.' : 'Bu cihaz telefon bildirimlerini desteklemiyor.', 'err'); return false; }
+  try {
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') { lsSet('hs_push', '0'); if (!quiet) toast('Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.', 'err'); return false; }
+    const reg = await pushReg();
+    const key = b64u(cfg('push.vapid_public', ''));
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const a = new Uint8Array(sub.options.applicationServerKey);
+      if (a.length !== key.length || a.some((x, i) => x !== key[i])) { await sub.unsubscribe(); sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await call('push_subscribe', { p_sub: sub.toJSON(), p_platform: isPlayApp() ? 'android-play' : IS_IOS ? 'ios' : IS_ANDROID ? 'android' : 'desktop' });
+    lsSet('hs_push', '1'); lsSet('hs_push_sync', Date.now());
+    if (!quiet) toast('🔔 Bildirimler açık: inşaat bitince ve önemli olaylarda haber vereceğiz.', 'ok');
+    return true;
+  } catch (err) { if (!quiet) toast('Bildirim açılamadı: ' + errText(err), 'err'); return false; }
+}
+async function pushDisable() {
+  lsSet('hs_push', '0');
+  try {
+    const r = await navigator.serviceWorker.getRegistration('./');
+    const sub = r && await r.pushManager.getSubscription();
+    if (sub) { await call('push_unsubscribe', { p_endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+  } catch (_) { /* yok */ }
+  toast('Telefon bildirimleri kapatıldı.');
+}
+function pushResync() {
+  if (!pushOn()) return;
+  if (Date.now() - Number(lsGet('hs_push_sync', '0')) < 864e5) return;
+  pushEnable(true);
+}
+function pushAsk() {
+  if (!pushSupported() || Notification.permission !== 'default' || lsGet('hs_push') === '1') return;
+  const n = Number(lsGet('hs_push_asked_n', '0')), last = Number(lsGet('hs_push_asked', '0'));
+  if (n >= 2 || Date.now() - last < 7 * 864e5) return;
+  if (!G.projects.some((p) => p.status === 'insaat')) return;
+  if (!freeUi()) return;
+  lsSet('hs_push_asked', Date.now()); lsSet('hs_push_asked_n', n + 1);
+  askBox('🔔 İnşaatın bitince haber verelim mi?', 'Bina teslimi, ihale sonucu ve şantiye kararları için telefonuna bildirim gelir. Gece 23:00–08:00 arası rahatsız etmeyiz.', { ok: 'Bildirimleri aç' })
+    .then((ok) => { if (ok) pushEnable(false); });
+}
+
+/* ---------- Play'de puan isteme ---------- */
+function rateAsk() {
+  if (!isPlayApp() || lsGet('hs_rated') === '1' || !freeUi()) return;
+  const n = Number(lsGet('hs_rate_n', '0')), last = Number(lsGet('hs_rate_at', '0'));
+  if (n >= 3 || Date.now() - last < 21 * 864e5) return;
+  const first = Number(lsGet('hs_first', '0'));
+  if (!first) { lsSet('hs_first', Date.now()); return; }
+  const delivered = G.projects.filter((p) => p.status !== 'insaat').length;
+  if (Date.now() - first < 2 * 864e5 || delivered < 3) return;
+  lsSet('hs_rate_at', Date.now()); lsSet('hs_rate_n', n + 1);
+  const el = document.createElement('div');
+  el.className = 'askback';
+  el.innerHTML = `<div class="askbox rate" role="dialog" aria-modal="true"><div style="font-size:38px;text-align:center">🏗️</div>
+    <p><b>Holding Simülasyonu'nu beğendin mi?</b><br><span class="muted small">Google Play'de puan vermen oyunun daha çok kişiye ulaşmasını sağlar.</span></p>
+    <div class="rstars">★★★★★</div>
+    <div class="stack" style="gap:8px"><button class="btn primary block" data-r="yes">⭐ Evet, puan ver</button><button class="btn block" data-r="no">Pek değil, önerim var</button><button class="btn ghost block" data-r="later">Daha sonra</button></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-r]');
+    if (!b && e.target !== el) return;
+    el.remove();
+    const r = b ? b.dataset.r : 'later';
+    if (r === 'yes') { lsSet('hs_rated', '1'); openPlayStore(); }
+    else if (r === 'no') { lsSet('hs_rated', '1'); feedbackSheet('oneri'); }
+  });
+}
+
+/* Oturum başında bir kez; sonra seyrek denetimler */
+function growStart() {
+  if (GROW.started) return;
+  GROW.started = true;
+  if (!lsGet('hs_first')) lsSet('hs_first', Date.now());
+  setTimeout(testerCheck, 2500);
+  setTimeout(pushResync, 4000);
+  setTimeout(() => { pushAsk(); }, 45000);
+  setTimeout(() => { rateAsk(); }, 90000);
+  setInterval(() => { if (!document.hidden && G.profile) { pushAsk(); rateAsk(); } }, 5 * 60000);
+}
 
 }
 </script>
