@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.48.2"></script>
+<script src="i18n.js?v=2.48.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1563,7 +1563,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.48.2'
+  version: '2.48.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2121,13 +2121,13 @@ function updateGauge() {
 }
 $('#hudGauge').addEventListener('click', () => { if (G.tab !== 'home') setTab('home'); });
 $('.tb-cash').addEventListener('click', () => { if (G.profile) toast('Kasa: ' + full(G.profile.cash)); });
-/* ---------- Oyun takvimi ve hava (30 gerçek dakika = 1 oyun günü) ---------- */
-const DAY_MS = 30 * 60e3;
+/* ---------- Oyun takvimi ve hava (10 gerçek saat = 1 oyun günü) ---------- */
+const DAY_MS = 10 * 3600e3;
 const AYLAR = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] }[window.LANG] || ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function gameDay(p) {
   const d = Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / DAY_MS));
   const y = Math.floor(d / 360) + 1;
-  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası = 1,25 gerçek saniye
+  const m = Math.floor(((Date.now() - new Date(p.created_at).getTime()) % DAY_MS + DAY_MS) % DAY_MS / (DAY_MS / 1440)); // 1 oyun dakikası = 25 gerçek saniye
   const time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   return { day: d + 1, time, date: (d % 30 + 1) + ' ' + AYLAR[Math.floor(d / 30) % 12] + (y > 1 ? ' · ' + (window.LANG === 'en' ? 'Year ' + y : window.LANG === 'de' ? 'Jahr ' + y : y + '. yıl') : '') };
 }
@@ -2138,7 +2138,7 @@ function updateClock() {
   el.classList.remove('hidden');
   const frac = (((Date.now() - new Date(G.profile.created_at).getTime()) % DAY_MS) + DAY_MS) % DAY_MS / DAY_MS;
   el.innerHTML = lic('takvim') + ' ' + T('Gün') + ' ' + esc(gd.day) + ' · ' + esc(gd.time) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
-  el.title = gd.date + ' · ' + gd.time + ' (30 gerçek dakika = 1 oyun günü)';
+  el.title = gd.date + ' · ' + gd.time + ' (10 gerçek saat = 1 oyun günü)';
   const td = $('#tbDay');
   if (td && td.dataset.base) td.innerHTML = esc(td.dataset.base.replace('{t}', gd.time)) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`;
 }
@@ -6078,6 +6078,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.3', d: '20 Aralık 2026', items: ['Oyun günü 10 gerçek saat oldu; takvim ve saat daha yavaş ilerliyor'] },
   { v: '2.48.2', d: '20 Aralık 2026', items: ['Giriş ekranında Oyna düğmesi artık kayıtlı hesaba giriş açıyor; yeni hesap da aynı yerden oluşturulabiliyor'] },
   { v: '2.48.1', d: '20 Aralık 2026', items: ['Sıralamada kurucu rozetine ek yazı'] },
   { v: '2.48.0', d: '20 Aralık 2026', items: ['Sıralamada Admin (yeşil çerçeve) ve Moderatör (mavi çerçeve) rozetleri'] },
