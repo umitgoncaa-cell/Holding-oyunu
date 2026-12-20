@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.48.3"></script>
+<script src="i18n.js?v=2.48.4"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1563,7 +1563,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.48.3'
+  version: '2.48.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5532,6 +5532,26 @@ async function loadHoldingData() {
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
 }
 setInterval(() => { if (G.profile && !document.hidden) clientPing(); }, 120000);
+/* 2.48.4: Panelden yapılan bakiye değişiklikleri oyunda hemen görünsün (30 sn'de bir hafif denetim) */
+const BAL = { busy: false };
+async function balanceSync() {
+  if (!G.profile || document.hidden || BAL.busy) return;
+  BAL.busy = true;
+  try {
+    const r = await q(sb.from('profiles').select('cash,diamonds,reputation,tier,premium_until,holding_renames').eq('id', G.uid).single());
+    const p = G.profile, ch = ['cash', 'diamonds', 'reputation', 'tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    if (!ch) return;
+    const lastN = Math.max(0, ...(G.notifications || []).map((n) => n.id));
+    if ($('.sheet-back')) { Object.assign(G.profile, r); renderHud(); return; }
+    await loadAll();
+    render();
+    const adm = (G.notifications || []).find((n) => n.id > lastN && /^(Kasan|Elmasların|İtibarın) güncellendi$/.test(n.title));
+    if (adm) toast(adm.title + ': ' + adm.body, 'ok');
+  } catch (_) { /* sessiz */ } finally { BAL.busy = false; }
+}
+setInterval(balanceSync, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(balanceSync, 800); });
+
 /* Genel müdür oyun açıkken de çalıştığı için veriler birkaç dakikada bir sessizce tazelenir */
 setInterval(async () => {
   const cmAny = (G.cityMgrs || []).some((m) => m.auto);
@@ -6078,6 +6098,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.4', d: '20 Aralık 2026', items: ['Kasa, elmas ve itibardaki değişiklikler oyunu yeniden açmadan birkaç saniye içinde görünüyor'] },
   { v: '2.48.3', d: '20 Aralık 2026', items: ['Oyun günü 10 gerçek saat oldu; takvim ve saat daha yavaş ilerliyor'] },
   { v: '2.48.2', d: '20 Aralık 2026', items: ['Giriş ekranında Oyna düğmesi artık kayıtlı hesaba giriş açıyor; yeni hesap da aynı yerden oluşturulabiliyor'] },
   { v: '2.48.1', d: '20 Aralık 2026', items: ['Sıralamada kurucu rozetine ek yazı'] },
