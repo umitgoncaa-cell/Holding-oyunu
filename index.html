@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.36.6"></script>
+<script src="i18n.js?v=2.36.7"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1009,6 +1009,7 @@ html.force-land .topbar{padding-top:6px!important}
 .tabbar .in{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .tabbar .in::-webkit-scrollbar{display:none}
 .tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
+.gm-mode.off{opacity:.45}
 </style>
 </head>
 <body>
@@ -1271,7 +1272,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.36.6'
+  version: '2.36.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4925,6 +4926,7 @@ function viewManagers(v) {
       <div class="cm-xp"><i style="width:${Number(m.level) >= 10 ? 100 : Math.min(100, Math.round(Number(m.xp) / need * 100))}%"></i></div>
       <div class="gm-grid"><label class="gm-tg"><input type="checkbox" data-cmauto="${esc(m.id)}" ${m.auto ? 'checked' : ''}><span>Bu ili kendi yönetsin</span></label>
         <label class="gm-tg"><input type="checkbox" data-cmland="${esc(m.id)}" ${m.buy_land ? 'checked' : ''} ${m.auto ? '' : 'disabled'}><span>Bu ilde arsa da alsın</span></label></div>
+      <div class="gm-mode${m.auto ? '' : ' off'}"><div class="eyebrow">BU İLDEKİ YENİ PROJELERİ</div><div class="opt-seg">${GM_MODES.map(([k, t, d]) => `<button type="button" data-cmmode="${esc(m.id)}" data-mode="${k}" class="${(m.mode || 'auto') === k ? 'on' : ''}" ${m.auto ? '' : 'disabled'}><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
       ${last ? `<div class="gm-rl"><span>${esc(dt(last.at))}</span>${esc(last.text)}</div>` : ''}
       <div class="row"><span class="grow"></span><button type="button" class="btn sm danger-ghost" data-cmfire="${esc(m.id)}">İşten çıkar</button></div></div>`;
   };
@@ -4946,6 +4948,10 @@ function viewManagers(v) {
   }));
   $$('[data-cmauto]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmauto, p_auto: c.checked, p_buy_land: null }, c.checked ? 'Müdür ili yönetecek' : 'Müdür yalnızca bonus verecek')));
   $$('[data-cmland]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmland, p_auto: null, p_buy_land: c.checked }, 'Ayar kaydedildi')));
+  $$('[data-cmmode]', v).forEach((b) => b.addEventListener('click', () => {
+    if (b.disabled || b.classList.contains('on')) return;
+    hAct('set_city_manager', { p_id: b.dataset.cmmode, p_mode: b.dataset.mode }, ({ satis: 'Bu ildeki yeni projeler satılacak', kira: 'Bu ildeki yeni projeler kiraya verilecek' })[b.dataset.mode] || 'Bu ilde en kârlısı seçilecek');
+  }));
   $$('[data-cmfire]', v).forEach((b) => b.addEventListener('click', () => {
     const m = list.find((x) => x.id === b.dataset.cmfire);
     sheet({ title: 'İl müdürünü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(m.name)} işten çıkarılacak. Seviyesi ve deneyimi silinir; ildeki bonus biter.</p>`,
@@ -5105,6 +5111,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.36.7', d: '20 Aralık 2026', items: ['İl müdürlerine sat veya kirala seçeneği: her il için yeni projelerin satılık, kiralık ya da otomatik yapılacağını seç'] },
   { v: '2.36.6', d: '20 Aralık 2026', items: ['“Reklam izle” bölümü “Günlük bonus” oldu: bekleme yok, ödülünü hemen alırsın'] },
   { v: '2.36.5', d: '20 Aralık 2026', items: ['Dikey telefonda alt menü tek satır oldu; Müdürler ve Sıralama da alt menüde, sığmayanlar yana kaydırılır'] },
   { v: '2.36.4', d: '19 Aralık 2026', items: ['Haritadaki il kartı sadeleşti: arsalar için haritada ilçeye dokunman yeterli'] },
