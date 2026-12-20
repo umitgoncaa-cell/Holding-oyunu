@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.42.1"></script>
+<script src="i18n.js?v=2.42.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1450,7 +1450,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.42.1'
+  version: '2.42.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5638,6 +5638,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.42.2', d: '20 Aralık 2026', items: ['Holding performansındaki kâr düzeltildi: satıştan arsa alım maliyeti de düşülüyor', 'Büyük değişimler “14 kat” gibi okunur gösteriliyor'] },
   { v: '2.42.1', d: '20 Aralık 2026', items: ['Arsalar haritasında elle yakınlaştırma: iki parmakla büyüt, sürükleyerek gez, çift dokunuşla yaklaş; bilgisayarda fare tekerleği', 'Yakınlaşınca ilçe adları ve ilan işaretleri okunur boyutta kalır; ⟲ ile haritayı sıfırla'] },
   { v: '2.42.0', d: '20 Aralık 2026', items: ['Arsalar haritası daha derli toplu: büyük ekranlarda harita küçüldü', 'İl özeti: satılık arsa sayısı, ortalama m² fiyatı, talep, imar dağılımı, kentsel dönüşüm ilanları ve o ildeki arsaların', 'Öne çıkan ilçeler ve en uygun 3 ilan: tek dokunuşla ilçeye git ya da hemen satın al'] },
   { v: '2.41.1', d: '20 Aralık 2026', items: ['Ekip ekranında şirket projeleri kısa ve kaydırılabilir listede: aynı anda 3 proje, inşaattakiler üstte'] },
@@ -6315,14 +6316,20 @@ function donutSvg(data, total) {
 }
 function perfCardHtml() {
   const f = HOME2.fin;
-  const pct = (a, b) => { a = Number(a); b = Number(b); if (!b) return ''; const c = (a - b) / Math.abs(b); return `<em class="${c >= 0 ? 'up' : 'down'}">${c >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(c) * 100))}</em>`; };
+  const pct = (a, b) => {
+    a = Number(a); b = Number(b);
+    if (!(b > 0) || !(a > 0)) return '';
+    const r = a / b, up = r >= 1;
+    const txt = r >= 3 ? nf1.format(r) + ' kat' : r <= 1 / 3 ? nf1.format(1 / r) + ' kat' : '%' + nf1.format(Math.abs(r - 1) * 100);
+    return `<em class="${up ? 'up' : 'down'}" title="Dünkü 24 saate göre">${up ? '▲' : '▼'} ${esc(txt)}</em>`;
+  };
   const row = (ic, k, v, extra, cls) => `<div class="prow"><span>${ic} ${esc(k)}</span><b class="${cls || ''}">${v === null ? '<i class="skel"></i>' : esc(money(v))}</b>${extra || ''}</div>`;
   const data = sectorData(), total = data.reduce((s, x) => s + x[1], 0);
-  return `<div class="card perf"><div class="chd"><span class="cic" style="--c:#f0c46c">${lic('finans')}</span><div class="grow"><b>Holding performansı</b><span>son 24 saat ve 30 gün</span></div><button type="button" class="btn sm" data-qt="bank">Detaylı rapor ›</button></div>
+  return `<div class="card perf"><div class="chd"><span class="cic" style="--c:#f0c46c">${lic('finans')}</span><div class="grow"><b>Holding performansı</b><span>son 24 saat ve 30 gün · kâr: gelirden arsa, inşaat ve işletme giderleri düşülür</span></div><button type="button" class="btn sm" data-qt="bank">Detaylı rapor ›</button></div>
     <div class="perfgrid"><div class="prows">
-      ${row('💰', 'Günlük gelir', f ? Number(f.rev_24h) : null, f ? pct(f.rev_24h, f.rev_prev) : '')}
+      ${row('💰', 'Günlük ciro', f ? Number(f.rev_24h) : null, f ? pct(f.rev_24h, f.rev_prev) : '')}
       ${row('📊', 'Günlük kâr', f ? Number(f.net_24h) : null, f ? pct(f.net_24h, f.net_prev) : '', f && Number(f.net_24h) < 0 ? 'red' : 'green')}
-      ${row('🗓️', 'Aylık gelir', f ? Number(f.rev_30d) : null)}
+      ${row('🗓️', 'Aylık ciro', f ? Number(f.rev_30d) : null)}
       ${row('📈', 'Aylık kâr', f ? Number(f.net_30d) : null, '', f && Number(f.net_30d) < 0 ? 'red' : 'green')}
       <div class="prow hv"><span>🏢 Holding değeri</span><b>${f ? esc(money(Number(f.company_value || 0))) : '<i class="skel"></i>'}</b></div></div>
       <div class="sector"><div class="sh">Sektör dağılımı</div>${total ? donutSvg(data, total) + `<div class="slg">${data.map(([n, v], i) => `<span><i style="background:${SECT_COL[i % SECT_COL.length]}"></i>${esc(n)}<b>%${esc(Math.round(v / total * 100))}</b></span>`).join('')}</div>` : '<div class="muted small" style="padding:18px 0">Henüz projen yok. İlk inşaatını başlatınca burada görünür.</div>'}</div></div></div>`;
