@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.41.1"></script>
+<script src="i18n.js?v=2.42.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -323,6 +323,20 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .list.cproj .s{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list.cproj .stages{margin:3px 0 2px}
 .list.cproj .grow{min-width:0}
+.citymap .trmap,.mapwrap:not(.zoomed):not(.focus) .trmap{margin:0 auto}
+.cdetail .cdgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:1100px){.cdetail .cdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cdstat{background:#0f2028;border:1px solid var(--line2);border-radius:13px;padding:9px 11px;min-width:0}
+.cdstat span{display:block;font-size:11.5px;color:var(--muted)}.cdstat b{display:block;font-size:17px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cdstat small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.cdrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.cdl{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-right:4px}
+.dchip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 11px;border-radius:12px;border:1px solid #c49a3c66;background:#1d2a2f;color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.dchip b{font-size:13px}.dchip span{font-size:11px;color:var(--muted)}.dchip:hover{border-color:var(--acc)}
+.cdh{margin:12px 0 6px;font-size:13px;font-weight:750;color:#f7d68c}
+.cdcheap{display:flex;flex-direction:column;gap:6px}
+.cditem{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#0f2028;border:1px solid #ffffff0f}
+.cditem .zi{width:32px;height:32px;flex:none;border-radius:9px;background:#16303a;display:flex;align-items:center;justify-content:center;font-size:16px}
+.cditem b{display:block;font-size:13.5px}.cditem small{display:block;font-size:11.5px;color:var(--muted)}.cditem .grow{min-width:0}.cditem .buycol{display:flex;align-items:center;gap:8px}
+@media (orientation:landscape) and (max-height:500px){.cdetail .cdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.cdstat b{font-size:15px}}
 /* Dokunma tepkisi ve geçiş animasyonları */
 .btn,.scard,.plotcard,.mapcta,.gstep,[data-go],.tierbadge,.tb-icon,.sidenav button,#tabbar button{transition:scale .11s ease,filter .11s ease}
 body.pressed,html.pressed,#app.pressed,#view.pressed,main.pressed{scale:none!important;filter:none!important}
@@ -1429,7 +1443,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.41.1'
+  version: '2.42.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3365,8 +3379,12 @@ const SHORT_LAND = () => window.innerWidth > window.innerHeight && window.innerH
 function fitMap(box) {
   const svg = $('.trmap', box), wrap = $('.mapwrap', box), tools = $('.maptools', box);
   if (!svg || !wrap) return;
-  svg.style.height = ''; wrap.style.maxHeight = '';
-  if (!SHORT_LAND()) return;
+  svg.style.height = ''; wrap.style.maxHeight = ''; svg.style.maxHeight = '';
+  if (!SHORT_LAND()) {
+    const big0 = wrap.classList.contains('zoomed') || / z[23]\b/.test(wrap.className);
+    if (!big0) svg.style.maxHeight = Math.round(Math.min(window.innerHeight / uiScale() * 0.58, 520)) + 'px';
+    return;
+  }
   const z = uiScale(), big = wrap.classList.contains('zoomed') || / z[23]\b/.test(wrap.className);
   const lg = $('.maplegend', box);
   const avail = window.innerHeight / z - (tools ? tools.getBoundingClientRect().height / z + 8 : 0) - (lg ? lg.getBoundingClientRect().height / z + 8 : 0) - 40;
@@ -3650,18 +3668,43 @@ function bindDistPick(root, set) {
 }
 function cityCard(plate, st) {
   const c = G.cities.find((x) => x.plate === plate) || {};
-  const f = G.landFilter;
   const dists = G.districts.filter((d) => d.city_id === c.id).sort((a, b) => (b.population || 0) - (a.population || 0));
   const prices = dists.map((d) => Number(d.base_price_m2));
   const all = G.marketPlots.filter((pl) => cityOfPlot(pl).plate === plate && plotFilterOk(pl));
   const el = $('#cityCard');
-  el.innerHTML = `<div class="card citycard"><div class="row"><div class="plate">${esc(String(plate).padStart(2, '0'))}</div><div class="grow"><h3 style="margin:0">${esc(c.name || '')}</h3>
-      <div class="muted small">${esc(c.region || '')} · ${esc(nf0.format(c.population || 0))} kişi · ${esc(dists.length)} ilçe</div></div></div>
-    <div class="herostats cstats"><div><b>${esc(prices.length ? nf0.format(Math.min(...prices)) + '–' + nf0.format(Math.max(...prices)) + ' ₺' : '—')}</b><span>m² fiyatı</span></div>
-      <div><b>×${esc(nf2.format(c.demand_index || 1))}</b><span>talep</span></div><div><b>${esc(all.length)}</b><span>ilan</span></div></div>${regionLockHtml(c)}
-    <div class="pickhint muted small">🗺️ Haritada bir ilçeye dokun; o ilçenin arsaları açılır.</div></div>`;
+  const open = regionOpen(c.id);
+  const zc = {}; let sumM2 = 0, sumA = 0, renew = 0;
+  const byD = new Map();
+  for (const pl of all) {
+    zc[pl.zoning] = (zc[pl.zoning] || 0) + 1;
+    const v = plotValue(pl); sumM2 += v; sumA += Number(pl.area_m2) || 0;
+    if (pl.renewal_state === 'bekliyor') renew++;
+    const s2 = byD.get(pl.district_id) || { n: 0, min: Infinity }; s2.n++; s2.min = Math.min(s2.min, v); byD.set(pl.district_id, s2);
+  }
+  const avgM2 = sumA ? sumM2 / sumA : 0;
+  const cheap = all.slice().sort((a, b) => plotValue(a) - plotValue(b)).slice(0, 3);
+  const topD = [...byD.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  const myPlots = G.plots.filter((pl) => cityOfPlot(pl).plate === plate).length;
+  const myProj = G.projects.filter((p) => { const pl = plotOf(p.plot_id); return pl.id && cityOfPlot(pl).plate === plate; }).length;
+  const ZI = { konut: '🏘️', ticari: '🏬', turizm: '🏖️', sanayi: '🏭' };
+  el.innerHTML = `<div class="card citycard cdetail"><div class="row"><div class="plate">${esc(String(plate).padStart(2, '0'))}</div><div class="grow"><h3 style="margin:0">${esc(c.name || '')}</h3>
+      <div class="muted small">${esc(c.region || '')} · ${esc(nf0.format(c.population || 0))} kişi · ${esc(dists.length)} ilçe</div></div>${open ? '<span class="chip green">📍 Açık</span>' : '<span class="chip">🔒 Kilitli</span>'}</div>
+    <div class="cdgrid">
+      <div class="cdstat"><span>Satılık arsa</span><b>${esc(nf0.format(all.length))}</b><small>${esc(byD.size)} ilçede</small></div>
+      <div class="cdstat"><span>Ortalama ilan</span><b>${avgM2 ? esc(nf0.format(avgM2)) + ' ₺' : '—'}</b><small>m² başına</small></div>
+      <div class="cdstat"><span>m² taban fiyatı</span><b>${esc(prices.length ? nf0.format(Math.round(Math.min(...prices) / 1000)) + '–' + nf0.format(Math.round(Math.max(...prices) / 1000)) + ' bin ₺' : '—')}</b><small>ilçelere göre</small></div>
+      <div class="cdstat"><span>Talep</span><b>×${esc(nf2.format(c.demand_index || 1))}</b><small>${Number(c.demand_index || 1) >= 1.1 ? 'yüksek' : Number(c.demand_index || 1) <= 0.9 ? 'düşük' : 'normal'}</small></div>
+      <div class="cdstat"><span>Senin burada</span><b>${esc(myPlots)} arsa</b><small>${esc(myProj)} proje</small></div>
+      <div class="cdstat"><span>Kentsel dönüşüm</span><b>${esc(renew)}</b><small>ucuz, anlaşma gerekir</small></div>
+    </div>
+    ${all.length ? `<div class="cdrow"><span class="cdl">İmar</span>${Object.entries(zc).sort((a, b) => b[1] - a[1]).map(([z, n]) => `<span class="chip ${esc(z)}">${ZI[z] || '📍'} ${esc(ZONING[z] || z)} · ${esc(n)}</span>`).join('')}</div>` : ''}
+    ${topD.length ? `<div class="cdrow"><span class="cdl">Öne çıkan ilçeler</span>${topD.map(([id, s2]) => `<button type="button" class="dchip" data-pdist="${esc(id)}"><b>${esc(districtOf(id).name || '')}</b><span>${esc(s2.n)} ilan · ${esc(money(s2.min))}'den</span></button>`).join('')}</div>` : ''}
+    ${cheap.length ? `<div class="cdh">💡 En uygun ilanlar</div><div class="cdcheap">${cheap.map((pl) => { const v = plotValue(pl), ok = open && G.profile.cash >= v; return `<div class="cditem"><span class="zi">${ZI[pl.zoning] || '📍'}</span><div class="grow"><b>${esc(plotPlace(pl))}</b><small>${esc(ZONING[pl.zoning] || pl.zoning)} · ${esc(nf0.format(pl.area_m2))} m² · ${esc(pl.max_floors)} kat</small></div><div class="buycol"><b>${esc(money(v))}</b>${open ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>Satın al</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty" style="margin-top:10px">Bu ilde şu an uygun ilan yok. Arsa arzı her saat yenilenir.</div>'}
+    ${regionLockHtml(c)}
+    <div class="pickhint muted small">🗺️ Haritada bir ilçeye dokun ya da öne çıkan ilçelerden birini seç; o ilçenin arsaları açılır.</div></div>`;
   bindBuy(el);
   bindUnlock(el, () => cityCard(plate, null));
+  $$('[data-pdist]', el).forEach((b) => b.addEventListener('click', () => { G.landFilter.portfolio = b.dataset.pdist; plotPortfolio(Number(b.dataset.pdist)); }));
 }
 function plotRow(pl) {
   const price = plotValue(pl), d = districtOf(pl.district_id);
@@ -5515,6 +5558,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.42.0', d: '20 Aralık 2026', items: ['Arsalar haritası daha derli toplu: büyük ekranlarda harita küçüldü', 'İl özeti: satılık arsa sayısı, ortalama m² fiyatı, talep, imar dağılımı, kentsel dönüşüm ilanları ve o ildeki arsaların', 'Öne çıkan ilçeler ve en uygun 3 ilan: tek dokunuşla ilçeye git ya da hemen satın al'] },
   { v: '2.41.1', d: '20 Aralık 2026', items: ['Ekip ekranında şirket projeleri kısa ve kaydırılabilir listede: aynı anda 3 proje, inşaattakiler üstte'] },
   { v: '2.41.0', d: '20 Aralık 2026', items: ['Yepyeni giriş ekranı: hareketli gece şehri, büyük Oyna düğmesi ve Google ile giriş', 'Ana ekranda renkli hızlı işlem kartları', 'Holding performansı: günlük ve aylık gelir, kâr ve holding değeri; sektör dağılımı grafiği', 'Holding haberleri: ihaleler, büyük satışlar, dünya projeleri, depremler ve borsa hareketleri', 'Günlük giriş serisi penceresi: oyuna girince bugünkü ödülünü tek dokunuşla al'] },
   { v: '2.40.1', d: '20 Aralık 2026', items: ['Boş bir yere basınca tüm ekranın küçülmesi düzeltildi'] },
