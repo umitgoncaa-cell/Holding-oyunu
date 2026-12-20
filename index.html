@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.42.2"></script>
+<script src="i18n.js?v=2.43.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -344,6 +344,19 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .mapwrap.pzon .trmap .il{stroke-width:calc(.8px / var(--k))!important}.mapwrap.pzon .trmap .il.mine{stroke-width:calc(2.2px / var(--k))!important}
 .mapwrap.pzon .trmap .il.sel{stroke-width:calc(2.6px / var(--k))!important}.mapwrap.pzon.focus .trmap .il.sel{stroke-width:calc(.6px / var(--k))!important}
 .mapwrap.pzon .trmap .ilceler path,.mapwrap.pzon .trmap .ilc{stroke-width:calc(.25px / var(--k))!important}.mapwrap.pzon .trmap .ilc.mine{stroke-width:calc(.7px / var(--k))!important}.mapwrap.pzon .trmap .ilc.sel{stroke-width:calc(.8px / var(--k))!important}
+.cm-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cm-kpis div{background:#0f2028;border:1px solid var(--line2);border-radius:13px;padding:9px 11px}.cm-kpis b{display:block;font-size:17px}.cm-kpis span{font-size:11.5px;color:var(--muted)}
+@media (max-width:760px){.cm-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hold > .cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+.cm-card.paused{opacity:.85}
+.cm-stats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cm-stats div{flex:1 1 70px;background:#0f2028;border:1px solid #ffffff0f;border-radius:11px;padding:6px 9px}.cm-stats b{display:block;font-size:15px}.cm-stats span{font-size:11px;color:var(--muted)}
+.cm-sliders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cm-sliders.off{opacity:.5}
+.cm-sliders label{display:flex;flex-direction:column;gap:6px;background:#0f2028;border:1px solid #ffffff0f;border-radius:12px;padding:9px 11px}
+.cm-sliders label > span{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column}.cm-sliders b{color:#ffe3a1;font-size:15px}.cm-sliders small{font-size:11px}
+.cm-sliders input[type=range]{width:100%;accent-color:#f0c46c}
+@media (max-width:560px){.cm-sliders{grid-template-columns:1fr}}
+.cm-log{margin-top:10px}.cm-log .gm-rl{margin-top:4px}
+.cm-freelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.cm-free{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:13px;background:#0f2028;border:1px solid var(--line2)}.cm-free .grow{min-width:0}
 /* Dokunma tepkisi ve geçiş animasyonları */
 .btn,.scard,.plotcard,.mapcta,.gstep,[data-go],.tierbadge,.tb-icon,.sidenav button,#tabbar button{transition:scale .11s ease,filter .11s ease}
 body.pressed,html.pressed,#app.pressed,#view.pressed,main.pressed{scale:none!important;filter:none!important}
@@ -1450,7 +1463,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.42.2'
+  version: '2.43.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5267,10 +5280,11 @@ async function loadHoldingData() {
 setInterval(() => { if (G.profile && !document.hidden) clientPing(); }, 120000);
 /* Genel müdür oyun açıkken de çalıştığı için veriler birkaç dakikada bir sessizce tazelenir */
 setInterval(async () => {
-  if (!G.profile || !G.gm || document.hidden || $('.sheet-back') || G.tab === 'land') return;
-  const before = G.gm.last_run_at;
+  const cmAny = (G.cityMgrs || []).some((m) => m.auto);
+  if (!G.profile || !cmAny || document.hidden || $('.sheet-back') || G.tab === 'land') return;
+  const before = (G.cityMgrs || []).map((m) => m.last_run_at).join();
   try { await loadAll(); } catch (_) { return; }
-  if (G.gm && G.gm.last_run_at !== before && !$('.sheet-back') && ['home', 'projects', 'holding'].includes(G.tab)) render();
+  if ((G.cityMgrs || []).map((m) => m.last_run_at).join() !== before && !$('.sheet-back') && ['home', 'projects', 'holding', 'managers'].includes(G.tab)) render();
 }, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G.profile) clientPing(); });
 
@@ -5316,11 +5330,6 @@ function decisionCard(d) {
 /* ---------- Ana ekran ekleri ---------- */
 function homeExtras(v) {
   const parts = [liveEventCard(), ...(G.decisions || []).slice(0, 3).map(decisionCard)];
-  if (G.gm) {
-    const last = (G.gm.report || [])[0];
-    parts.push(`<div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc(G.gm.name)} · ${esc(gmModeText((G.gm.settings || {}).mode))}</div>
-      <div class="small">${last ? esc(last.text) + ' · ' + esc(dt(last.at)) : 'Holdingi senin yerine yönetiyor.'}</div></div><span class="dim">›</span></div>`);
-  }
   const html = parts.filter(Boolean).join('');
   const slot = $('#hxSlot', v);
   if (html && slot) slot.innerHTML = `<div class="hx-wrap">${html}</div>`;
@@ -5440,37 +5449,65 @@ function bindGm(v) {
       onSubmit: async () => { await call('fire_general_manager'); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür ayrıldı'); render(); } }));
   }
 }
-/* ---------- Müdürler sekmesi: genel müdür ve il müdürleri ---------- */
+/* ---------- Müdürler sekmesi: il müdürleri (genel müdür kaldırıldı) ---------- */
 const cmBonus = (m) => Math.min(0.20, 0.03 + Number(m.skill) * 0.0005 + (Number(m.level) - 1) * 0.01);
+const CM_RES = [0, 1e6, 2e6, 5e6, 1e7, 2.5e7, 5e7, 1e8, 2.5e8, 1e9];
+const CM_Q = [['ekonomik', 'Ekonomik', 'Ucuz, hızlı, kalite düşük'], ['standart', 'Standart', 'Dengeli'], ['luks', 'Lüks', 'Pahalı, kaliteli, daha değerli']];
+function cmCityStats(cityId) {
+  const inCity = (pl) => pl && pl.district_id && Number(districtOf(pl.district_id).city_id) === Number(cityId);
+  const plots = G.plots.filter(inCity);
+  const projs = G.projects.filter((p) => inCity(plotOf(p.plot_id)));
+  return { plots: plots.length, free: plots.filter((pl) => !G.projects.some((p) => p.plot_id === pl.id)).length,
+    build: projs.filter((p) => p.status === 'insaat').length, rent: projs.filter((p) => p.status === 'kirada').length,
+    rentDay: projs.filter((p) => p.status === 'kirada').reduce((t, p) => t + rentDaily(p), 0), dmg: projs.filter((p) => p.status === 'hasarli').length,
+    dec: (G.decisions || []).filter((d) => inCity(plotOf((G.projects.find((p) => p.id === d.project_id) || {}).plot_id))).length };
+}
 function viewManagers(v) {
   const tier = myTier(), list = G.cityMgrs || [], slots = (G.hold && Number(G.hold.manager_slots)) || Math.max(1, tier);
   const open = (G.regions || []).filter((r) => r.unlocked).sort((a, b) => (list.some((x) => Number(x.city_id) === Number(b.city_id)) ? 1 : 0) - (list.some((x) => Number(x.city_id) === Number(a.city_id)) ? 1 : 0) || Number(b.my_plots || 0) - Number(a.my_plots || 0) || String(a.name).localeCompare(String(b.name), 'tr'));
   const full_ = list.length >= slots;
-  const row = (r) => {
-    const m = list.find((x) => Number(x.city_id) === Number(r.city_id));
+  const day = Date.now() - 864e5;
+  const acts24 = list.reduce((t, m) => t + (m.report || []).filter((r) => new Date(r.at).getTime() > day).length, 0);
+  const salary = list.reduce((t, m) => t + Number(m.salary_monthly || 0), 0);
+  const avgSkill = list.length ? Math.round(list.reduce((t, m) => t + Number(m.skill || 0), 0) / list.length) : 0;
+  const working = list.filter((m) => m.auto).length;
+  const plate = (r) => esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'));
+  const free = open.filter((r) => !list.some((x) => Number(x.city_id) === Number(r.city_id)));
+  const freeRow = (r) => {
     const base = 120000 + Number(r.unlock_cost || 0) * 0.015;
-    if (!m) return `<div class="cm-card"><div class="cm-h"><div class="plate sm">${esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'))}</div><div class="grow"><b>${esc(r.name)}</b><div class="muted small">${esc(r.my_plots || 0)} arsan var · müdür yok</div></div>
-        ${full_ ? `<span class="chip">Yer yok</span>` : `<button type="button" class="btn sm primary" data-cmhire="${esc(r.city_id)}">Müdür ata</button>`}</div>
-        <div class="muted small">Maaş yeteneğe göre ${esc(money(Math.round(base * 1.05 / 1000) * 1000))} – ${esc(money(Math.round(base * 1.55 / 1000) * 1000))}/ay</div></div>`;
-    const b = cmBonus(m), last = (m.report || [])[0], need = Number(m.level) * 100;
-    return `<div class="cm-card own"><div class="cm-h"><div class="plate sm">${esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'))}</div><div class="grow"><div class="eyebrow">${esc(r.name)} İL MÜDÜRÜ</div><b>${esc(m.name)}</b></div><span class="chip acc">Sv.${esc(m.level)}</span></div>
-      <div class="gm-skill"><i style="width:${esc(m.skill)}%"></i></div>
+    return `<div class="cm-free"><div class="plate sm">${plate(r)}</div><div class="grow"><b>${esc(r.name)}</b><div class="muted small">${esc(r.my_plots || 0)} arsan var · maaş ${esc(money(Math.round(base * 1.05 / 1000) * 1000))}–${esc(money(Math.round(base * 1.55 / 1000) * 1000))}/ay</div></div>
+      ${full_ ? '<span class="chip">Yer yok</span>' : `<button type="button" class="btn sm primary" data-cmhire="${esc(r.city_id)}">Müdür ata</button>`}</div>`;
+  };
+  const card = (m) => {
+    const r = open.find((x) => Number(x.city_id) === Number(m.city_id)) || regionOf(Number(m.city_id)) || { name: (cityOf(m.city_id) || {}).name || '', city_id: m.city_id };
+    const b = cmBonus(m), need = Number(m.level) * 100, st = cmCityStats(m.city_id), rep = (m.report || []).slice(0, 4), dis = m.auto ? '' : 'disabled';
+    const resIdx = CM_RES.reduce((bi, x, i) => (Math.abs(x - Number(m.reserve || 0)) < Math.abs(CM_RES[bi] - Number(m.reserve || 0)) ? i : bi), 0);
+    return `<div class="cm-card own${m.auto ? '' : ' paused'}"><div class="cm-h"><div class="plate sm">${plate(r)}</div><div class="grow"><div class="eyebrow">${esc(r.name)} İL MÜDÜRÜ</div><b>${esc(m.name)}</b></div>
+        <span class="chip ${m.auto ? 'green' : ''}">${m.auto ? '● Çalışıyor' : '❚❚ Yalnızca bonus'}</span><span class="chip acc">Sv.${esc(m.level)}</span></div>
+      <div class="gm-skill" title="Yetenek ${esc(m.skill)}"><i style="width:${esc(m.skill)}%"></i></div>
       <div class="hb-row"><span class="hb-chip"><b>+%${esc(nf1.format(b * 100))}</b>kira, satış</span><span class="hb-chip"><b>+%${esc(nf1.format(b * 50))}</b>hız</span><span class="hb-chip"><b>+${esc(nf1.format(2 + Number(m.level) * 0.5))}</b>ihale puanı</span><span class="hb-chip"><b>${esc(m.skill)}</b>yetenek</span></div>
+      <div class="cm-stats"><div><b>${esc(st.plots)}</b><span>arsa · ${esc(st.free)} boş</span></div><div><b>${esc(st.build)}</b><span>inşaat</span></div><div><b>${esc(st.rent)}</b><span>kirada</span></div><div><b class="green">${esc(money(st.rentDay))}</b><span>kira/gün</span></div>${st.dmg ? `<div><b class="red">${esc(st.dmg)}</b><span>hasarlı</span></div>` : ''}${st.dec ? `<div><b class="acc">${esc(st.dec)}</b><span>karar bekliyor</span></div>` : ''}</div>
       <div class="muted small">Maaş ${esc(money(m.salary_monthly))}/ay · ${Number(m.level) >= 10 ? 'en üst seviye' : 'deneyim ' + esc(m.xp) + ' / ' + esc(need)}</div>
       <div class="cm-xp"><i style="width:${Number(m.level) >= 10 ? 100 : Math.min(100, Math.round(Number(m.xp) / need * 100))}%"></i></div>
       <div class="gm-grid"><label class="gm-tg"><input type="checkbox" data-cmauto="${esc(m.id)}" ${m.auto ? 'checked' : ''}><span>Bu ili kendi yönetsin</span></label>
-        <label class="gm-tg"><input type="checkbox" data-cmland="${esc(m.id)}" ${m.buy_land ? 'checked' : ''} ${m.auto ? '' : 'disabled'}><span>Bu ilde arsa da alsın</span></label></div>
-      <div class="gm-mode${m.auto ? '' : ' off'}"><div class="eyebrow">BU İLDEKİ YENİ PROJELERİ</div><div class="opt-seg">${GM_MODES.map(([k, t, d]) => `<button type="button" data-cmmode="${esc(m.id)}" data-mode="${k}" class="${(m.mode || 'auto') === k ? 'on' : ''}" ${m.auto ? '' : 'disabled'}><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
-      ${last ? `<div class="gm-rl"><span>${esc(dt(last.at))}</span>${esc(last.text)}</div>` : ''}
+        <label class="gm-tg"><input type="checkbox" data-cmland="${esc(m.id)}" ${m.buy_land ? 'checked' : ''} ${dis}><span>Bu ilde arsa da alsın</span></label>
+        <label class="gm-tg"><input type="checkbox" data-cmopt="${esc(m.id)}" data-k="auto_repair" ${m.auto_repair !== false ? 'checked' : ''} ${dis}><span>Hasarlı binaları onarsın</span></label>
+        <label class="gm-tg"><input type="checkbox" data-cmopt="${esc(m.id)}" data-k="auto_decide" ${m.auto_decide !== false ? 'checked' : ''} ${dis}><span>Şantiye kararlarını versin</span></label></div>
+      <div class="gm-mode${m.auto ? '' : ' off'}"><div class="eyebrow">BU İLDEKİ YENİ PROJELERİ</div><div class="opt-seg">${GM_MODES.map(([k, t, d]) => `<button type="button" data-cmmode="${esc(m.id)}" data-mode="${k}" class="${(m.mode || 'auto') === k ? 'on' : ''}" ${dis}><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
+      <div class="gm-mode${m.auto ? '' : ' off'}"><div class="eyebrow">İNŞAAT KALİTESİ</div><div class="opt-seg">${CM_Q.map(([k, t, d]) => `<button type="button" data-cmq="${esc(m.id)}" data-q="${k}" class="${(m.quality || 'standart') === k ? 'on' : ''}" ${dis}><b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
+      <div class="cm-sliders${m.auto ? '' : ' off'}">
+        <label><span>Arsa bütçesi <b data-lpv="${esc(m.id)}">%${esc(m.land_pct || 30)}</b><small>kasanın rezerv üstü kısmından</small></span><input type="range" min="5" max="80" step="5" value="${esc(m.land_pct || 30)}" data-cmlp="${esc(m.id)}" ${dis || (m.buy_land ? '' : 'disabled')}></label>
+        <label><span>Kasada bırakılacak para <b data-rsv="${esc(m.id)}">${esc(CM_RES[resIdx] ? money(CM_RES[resIdx]) : 'Yok')}</b><small>bunun altına inmeden harcar</small></span><input type="range" min="0" max="${CM_RES.length - 1}" step="1" value="${resIdx}" data-cmres="${esc(m.id)}" ${dis}></label></div>
+      <div class="cm-log"><div class="eyebrow">SON İŞLERİ</div>${rep.length ? rep.map((x) => `<div class="gm-rl"><span>${esc(agoTxt(x.at))}</span>${esc(x.text)}</div>`).join('') : '<div class="muted small">Henüz bir iş yapmadı. 15 dakikada bir çalışır.</div>'}</div>
       <div class="row"><span class="grow"></span><button type="button" class="btn sm danger-ghost" data-cmfire="${esc(m.id)}">İşten çıkar</button></div></div>`;
   };
   v.innerHTML = `${banners()}<div class="hold">
-    <div class="card"><h3>Genel müdür</h3>${gmCardHtml()}</div>
-    <div class="card"><div class="h-head"><h3>İl müdürleri</h3><span class="chip">Görevde ${esc(list.length)} / ${esc(slots)}</span></div>
-      <p class="muted small" style="margin:0 0 8px">Açtığın illere müdür ata. Müdür o ilde inşaatı hızlandırır, kira ve satış gelirini artırır, ildeki kamu ihalelerinde teklifine puan ekler. Teslim ettiğin her projeyle deneyim kazanıp seviye atlar. İstersen ili kendi yönetir: boş arsalara proje başlatır, arsa alır (15 dakikada bir). Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
-      <div class="cm-grid">${open.length ? open.map(row).join('') : '<div class="empty">Henüz açık ilin yok.</div>'}</div></div>
+    <div class="card cm-over"><div class="h-head"><h3>İl müdürleri</h3><span class="chip">Görevde ${esc(list.length)} / ${esc(slots)}</span></div>
+      <p class="muted small" style="margin:0 0 10px">İl müdürleri illerini senin yerine yönetir: boş arsalara proje başlatır, arsa alır, hasarlı binaları onarır ve şantiye kararlarını verir (15 dakikada bir). Ayrıca o ilde kira ve satış gelirini artırır, inşaatı hızlandırır, kamu ihalelerinde teklifine puan ekler. Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
+      <div class="cm-kpis"><div><b>${esc(working)} / ${esc(list.length)}</b><span>ili yönetiyor</span></div><div><b>${esc(acts24)}</b><span>iş · son 24 saat</span></div><div><b>${esc(avgSkill || '—')}</b><span>ortalama yetenek</span></div><div><b class="red">${esc(money(salary))}</b><span>toplam maaş/ay</span></div><div><b>${esc(free.length)}</b><span>müdürsüz il</span></div></div></div>
+    ${list.length ? `<div class="cm-grid">${list.slice().sort((a, b) => Number(b.level) - Number(a.level) || Number(b.skill) - Number(a.skill)).map(card).join('')}</div>` : '<div class="card empty">Henüz il müdürün yok. Aşağıdan açık illerine müdür atayabilirsin.</div>'}
+    ${free.length ? `<div class="card"><div class="h-head"><h3>Müdürsüz iller</h3>${full_ ? `<span class="chip">Holding Sv.${esc(tier + 1)} ile +1 yer</span>` : `<span class="chip green">${esc(slots - list.length)} boş yer</span>`}</div><div class="cm-freelist">${free.map(freeRow).join('')}</div></div>` : ''}
   </div>`;
-  bindGm(v);
   $$('[data-cmhire]', v).forEach((b) => b.addEventListener('click', () => {
     const r = regionOf(Number(b.dataset.cmhire)), base = 120000 + Number(r.unlock_cost || 0) * 0.015;
     sheet({ title: '👔 ' + r.name + ' il müdürü', submit: 'İşe al',
@@ -5486,6 +5523,18 @@ function viewManagers(v) {
     if (b.disabled || b.classList.contains('on')) return;
     hAct('set_city_manager', { p_id: b.dataset.cmmode, p_mode: b.dataset.mode }, ({ satis: 'Bu ildeki yeni projeler satılacak', kira: 'Bu ildeki yeni projeler kiraya verilecek' })[b.dataset.mode] || 'Bu ilde en kârlısı seçilecek');
   }));
+  const opt = (id, o, msg) => hAct('set_city_manager_opts', { p_id: id, p_opts: o }, msg);
+  $$('[data-cmq]', v).forEach((b) => b.addEventListener('click', () => { if (b.disabled || b.classList.contains('on')) return; opt(b.dataset.cmq, { quality: b.dataset.q }, 'Kalite: ' + b.querySelector('b').textContent); }));
+  $$('[data-cmopt]', v).forEach((c) => c.addEventListener('change', () => opt(c.dataset.cmopt, { [c.dataset.k]: c.checked }, 'Ayar kaydedildi')));
+  $$('[data-cmlp]', v).forEach((r) => {
+    r.addEventListener('input', () => { const o = $(`[data-lpv="${r.dataset.cmlp}"]`, v); if (o) o.textContent = '%' + r.value; });
+    r.addEventListener('change', () => opt(r.dataset.cmlp, { land_pct: Number(r.value) }, 'Arsa bütçesi %' + r.value));
+  });
+  $$('[data-cmres]', v).forEach((r) => {
+    const lab = () => (CM_RES[Number(r.value)] ? money(CM_RES[Number(r.value)]) : 'Yok');
+    r.addEventListener('input', () => { const o = $(`[data-rsv="${r.dataset.cmres}"]`, v); if (o) o.textContent = lab(); });
+    r.addEventListener('change', () => opt(r.dataset.cmres, { reserve: CM_RES[Number(r.value)] }, 'Kasada bırakılacak: ' + lab()));
+  });
   $$('[data-cmfire]', v).forEach((b) => b.addEventListener('click', () => {
     const m = list.find((x) => x.id === b.dataset.cmfire);
     sheet({ title: 'İl müdürünü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(m.name)} işten çıkarılacak. Seviyesi ve deneyimi silinir; ildeki bonus biter.</p>`,
@@ -5590,7 +5639,7 @@ function viewHolding(v) {
     ${liveEventCard()}
     <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
     ${holdCardsHtml()}
-    <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${gm ? esc(gm.name) + ' genel müdür' : 'Genel müdür yok'} · ${esc((G.cityMgrs || []).length)} il müdürü</div></div><span class="dim">›</span></div>
+    <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${esc((G.cityMgrs || []).length)} il müdürü görevde · illerini senin yerine yönetirler</div></div><span class="dim">›</span></div>
     ${worldCardHtml()}
     <div class="card"><div class="h-head"><h3>Yan şirketler</h3>${G.hold && Number(G.hold.subs.daily) > 0 ? `<span class="chip green">Günlük kâr +${esc(money(G.hold.subs.daily))}</span>` : ''}</div><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir ve her gün kâr getirir.${G.hold && Number(G.hold.subs.week) > 0 ? ' Son 7 günde kasana giren kâr: <b class="green">+' + esc(money(G.hold.subs.week)) + '</b>.' : ''}</p>
       <div class="sub-grid">${(G.subTypes || []).map((t) => {
@@ -5645,6 +5694,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.43.0', d: '20 Aralık 2026', items: ['Genel müdür kaldırıldı; görevlerini il müdürleri üstlendi. Genel müdürü olanlara bir aylık maaşı iade edildi', 'İl müdürleri artık hasarlı binaları onarır ve şantiye kararlarını verir', 'Her il müdürü için ayrı ayarlar: inşaat kalitesi, arsa bütçesi, kasada bırakılacak para, onarım ve karar yetkisi', 'Müdürler sekmesi yenilendi: genel özet, ildeki arsa/inşaat/kira bilgileri, son işler ve müdürsüz iller listesi'] },
   { v: '2.42.2', d: '20 Aralık 2026', items: ['Günlük kira göstergesi sunucudaki hesapla birebir: genel merkez, yan şirket, yıldız yönetici ve prestij bonusları da dahil', 'Holding performansındaki kâr düzeltildi: satıştan arsa alım maliyeti de düşülüyor', 'Büyük değişimler “14 kat” gibi okunur gösteriliyor'] },
   { v: '2.42.1', d: '20 Aralık 2026', items: ['Arsalar haritasında elle yakınlaştırma: iki parmakla büyüt, sürükleyerek gez, çift dokunuşla yaklaş; bilgisayarda fare tekerleği', 'Yakınlaşınca ilçe adları ve ilan işaretleri okunur boyutta kalır; ⟲ ile haritayı sıfırla'] },
   { v: '2.42.0', d: '20 Aralık 2026', items: ['Arsalar haritası daha derli toplu: büyük ekranlarda harita küçüldü', 'İl özeti: satılık arsa sayısı, ortalama m² fiyatı, talep, imar dağılımı, kentsel dönüşüm ilanları ve o ildeki arsaların', 'Öne çıkan ilçeler ve en uygun 3 ilan: tek dokunuşla ilçeye git ya da hemen satın al'] },
