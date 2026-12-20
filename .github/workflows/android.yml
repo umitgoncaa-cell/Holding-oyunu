@@ -1,5 +1,5 @@
 name: Android paketi (Google Play)
-# Derleme: 19 Aralık 2026 (3)
+# Derleme: 20 Aralık 2026 (4)
 on:
   workflow_dispatch:
   push:
