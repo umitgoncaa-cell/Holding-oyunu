@@ -766,10 +766,11 @@ function renderThumb(spec, w, h) {
 }
 function pump() {
   if (busy || !QUEUE.length) return; busy = true;
+  if (Date.now() - (window.__b3busy || 0) < 650) { busy = false; setTimeout(pump, 300); return; }
   const job = QUEUE.shift(), run = () => {
     try { const t0 = performance.now(), url = renderThumb(job.spec, job.w, job.h), ms = performance.now() - t0, mp = job.w * job.h / 1e6; B3D.times.push(ms / Math.max(.05, mp)); if (B3D.times.length >= 3) { const a = B3D.times.slice(-3).sort((x, y) => x - y)[1]; B3D.lowres = a > 3500; } job.res(url); }
     catch (e) { job.rej(e); }
-    busy = false; if (QUEUE.length) setTimeout(pump, 140);
+    busy = false; if (QUEUE.length) setTimeout(pump, 220);
   };
   (window.requestIdleCallback || ((f) => setTimeout(f, 16)))(run, { timeout: 400 });
 }

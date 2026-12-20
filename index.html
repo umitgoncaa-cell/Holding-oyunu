@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.1"></script>
+<script src="i18n.js?v=2.50.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1358,7 +1358,7 @@ html.glass body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-
     radial-gradient(40% 46% at 78% 86%,#f4b23f77,transparent 70%),
     radial-gradient(36% 40% at 22% 88%,#b04cff66,transparent 70%),
     radial-gradient(60% 60% at 50% 50%,#13303a,#0a1418 80%);
-  filter:saturate(1.15);animation:glassbg 38s ease-in-out infinite alternate}
+  filter:saturate(1.15)}
 @keyframes glassbg{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3%,2%,0) scale(1.06)}100%{transform:translate3d(2%,-2%,0) scale(1.03)}}
 @media (prefers-reduced-motion:reduce){html.glass body::before{animation:none}}
 html.glass .card,html.glass .item,html.glass .feat,html.glass .scard,html.glass .pcs .pc,html.glass .pd-tile,html.glass .stat,html.glass .cp-row,html.glass .more-tile,html.glass .infobar,html.glass .banner,html.glass .tile,html.glass .wtype,html.glass .wplot,html.glass .cm-kpis > div,html.glass .cp-kpis > div{
@@ -1454,6 +1454,12 @@ html.lux .sheet{background:linear-gradient(180deg,#13204a,#0a1129)!important;bor
 html.lux .sheet-head{border-bottom:1px solid #c9a24a44}
 html.lux .scard .pbar i,html.lux .pd-prog i,html.lux .pcs .pc .mbar i,html.lux .lockbar i{background:linear-gradient(90deg,#a8822e,#f3d58a)!important;box-shadow:0 0 8px #f3d58a55!important}
 html.lux .eyebrow{color:#f3d58a!important}
+
+/* 2.50.2 performans: bulanıklık sadece büyük yüzeylerde */
+html.glass .item,html.glass .pcs .pc,html.glass .scard,html.glass .pd-tile,html.glass .stat,html.glass .cp-row,html.glass .more-tile,html.glass .tile,html.glass .wtype,html.glass .wplot,html.glass .banner,html.glass .infobar,html.glass .chip,html.glass .seg,html.glass .chips button,html.glass .opt-seg,html.glass .btn,html.glass .pchip,html.glass .tb-cash,html.glass #tbDay,html.glass .cm-kpis > div,html.glass .cp-kpis > div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass .pcs .pc,html.glass .item,html.glass .scard{background:linear-gradient(150deg,#ffffff1c,#ffffff0a 60%,#ffffff10)!important}
+html.glass .card,html.glass .feat{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
 </style>
 </head>
 <body>
@@ -1735,7 +1741,7 @@ html.lux .eyebrow{color:#f3d58a!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.1'
+  version: '2.50.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3020,11 +3026,12 @@ function viewProjects(v) {
         <div class="stack" style="gap:10px">
           ${insuranceBar()}
           <div class="infobar">${vipOn ? '👑 VIP bonusun aktif: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat sürüyor · ' + esc(cnt.rent) + ' bina kirada'}<span class="ib-btns">${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
-          <div class="pcs">${list.map((p) => `<button class="pc ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><div class="art"${b3dAttr(p, 's')}>${buildingArt(p, 200, 92)}</div>
+          <div class="pcs">${list.slice(0, G.projShow || 30).map((p) => `<button class="pc ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><div class="art"${b3dAttr(p, 's')}>${buildingArt(p, 200, 92)}</div>
             <div class="pb"><div class="st ${projState(p)}">${STATE_TXT[projState(p)]}${projState(p) === 'build' ? ' · %' + Math.floor(projPct(p)) : ''}</div>
             <div class="nm">${esc(projectName(p))}</div><div class="mini">${esc(ptOf(p.type).name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''} · ${esc(money(p.total_cost))}</div>
-            ${projState(p) === 'build' ? `<div class="mbar"><i style="width:${projPct(p)}%"></i></div>` : ''}</div></button>`).join('')}</div></div></div>`}`;
-  $$('[data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; viewProjects(v); }));
+            ${projState(p) === 'build' ? `<div class="mbar"><i style="width:${projPct(p)}%"></i></div>` : ''}</div></button>`).join('')}</div>${list.length > (G.projShow || 30) ? `<button type="button" class="btn block" id="pMore" style="margin-top:10px">Daha fazla göster · ${esc(list.length - (G.projShow || 30))} proje daha</button>` : ''}</div></div>`}`;
+  $$('[data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; G.projShow = 30; viewProjects(v); }));
+  { const pm = $('#pMore', v); if (pm) pm.addEventListener('click', () => { G.projShow = (G.projShow || 30) + 30; viewProjects(v); }); }
   $$('[data-pc]', v).forEach((b) => b.addEventListener('click', () => {
     G.projFeat = b.dataset.pc;
     $$('[data-pc]', v).forEach((x) => x.classList.toggle('on', x === b));
@@ -5972,6 +5979,7 @@ function b3dScan() {
   }
   b3dLive();
 }
+['pointerdown', 'pointermove', 'touchmove', 'wheel', 'scroll'].forEach((ev) => window.addEventListener(ev, () => { window.__b3busy = Date.now(); }, { passive: true, capture: true }));
 (() => {
   const mo = new MutationObserver((recs) => { if (recs.some((r) => r.addedNodes.length && [...r.addedNodes].some((n) => n.nodeType === 1))) b3dScan(); });
   for (const id of ['#view', '#sheetRoot']) { const n = $(id); if (n) mo.observe(n, { childList: true, subtree: true }); }
@@ -6357,6 +6365,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.2', d: '21 Aralık 2026', items: ['Donma düzeltmesi: cam efekti hafifletildi, arka plan sabitlendi, 3D görseller sen ekrana dokunmazken çiziliyor', 'Projeler listesi 30’ar 30’ar açılıyor'] },
   { v: '2.50.1', d: '21 Aralık 2026', items: ['3D görseller çok projeli hesaplarda da açılıyor; büyük proje kartı önce çiziliyor'] },
   { v: '2.50.0', d: '21 Aralık 2026', items: ['Yeni cam arayüz: yarı saydam, bulanık arka planlı kartlar ve renkli hareketli arka plan', 'Seçenekler → Tema: Cam, Oyun, Lüks ya da Klasik görünüm seçilebilir'] },
   { v: '2.49.1', d: '21 Aralık 2026', items: ['3D görseller daha net; ekran yenilenince artık kaybolup tekrar gelmiyor', 'Çizilen 3D görseller telefonda saklanıyor, oyun daha akıcı açılıyor'] },
