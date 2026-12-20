@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.48.1"></script>
+<script src="i18n.js?v=2.48.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1281,6 +1281,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .rolebadge.admin{background:#0f2f1d;border:1.5px solid #34d27a;color:#7ff0aa}
 .rolebadge.mod{background:#0f2140;border:1.5px solid #4d9fff;color:#9cc8ff}
 .bjk{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:999px;background:#111;border:1.5px solid #fff;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.05em;white-space:nowrap;vertical-align:middle}
+.auth-alt{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #ffffff1a;text-align:center}.auth-alt span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -1360,6 +1361,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
       <label>Şifre<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn primary block" type="submit">Giriş yap</button>
       <button class="link" type="button" id="forgotBtn">Şifremi unuttum</button>
+      <div class="auth-alt"><span>Hesabın yok mu?</span><button type="button" class="btn block" data-amode="register">🆕 Yeni hesap oluştur</button></div>
     </form>
     <form id="registerForm" class="stack hidden" method="post">
       <label>Kullanıcı adı<input name="username" maxlength="20" autocomplete="nickname" placeholder="3-20 karakter" required></label>
@@ -1367,6 +1369,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
       <label>Şifre<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="En az 8 karakter" required></label>
       <label>Şifre tekrar<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
       <button class="btn primary block" type="submit">Kayıt ol ve başla</button>
+      <div class="auth-alt"><span>Zaten hesabın var mı?</span><button type="button" class="btn block" data-amode="login">🔑 Hesabıma giriş yap</button></div>
     </form>
     <form id="resetForm" class="stack hidden" method="post">
       <h2>Yeni şifre belirle</h2>
@@ -1560,7 +1563,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.48.1'
+  version: '2.48.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1759,13 +1762,13 @@ function showAuth(mode = 'login', msg = '', t = 'err') {
   $$('#authSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
   authMsg(msg, t);
 }
-$$('#authSeg button').forEach((b) => b.addEventListener('click', () => showAuth(b.dataset.mode)));
-$$('[data-amode]').forEach((b) => b.addEventListener('click', () => showAuth(b.dataset.amode, '')));
+$$('#authSeg button').forEach((b) => b.addEventListener('click', () => { showAuth(b.dataset.mode, ' ', 'ok'); authMsg(''); }));
+$$('[data-amode]').forEach((b) => b.addEventListener('click', () => { showAuth(b.dataset.amode, ' ', 'ok'); authMsg(''); }));
 $('#authBack').addEventListener('click', () => showAuth('menu'));
 $('#authPlay').addEventListener('click', () => {
   let em = ''; try { em = localStorage.getItem('hs_last_email') || ''; } catch (_) { /* yok */ }
-  if (em) { showAuth('login', ''); $('#loginForm').email.value = em; setTimeout(() => $('#loginForm').password.focus(), 60); }
-  else { showAuth('register', ''); setTimeout(() => $('#registerForm').username.focus(), 60); }
+  showAuth('login', ' ', 'ok'); authMsg('');
+  if (em) { $('#loginForm').email.value = em; setTimeout(() => $('#loginForm').password.focus(), 60); }
 });
 $('#authGoogle').addEventListener('click', async () => {
   authMsg('');
@@ -6075,6 +6078,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.2', d: '20 Aralık 2026', items: ['Giriş ekranında Oyna düğmesi artık kayıtlı hesaba giriş açıyor; yeni hesap da aynı yerden oluşturulabiliyor'] },
   { v: '2.48.1', d: '20 Aralık 2026', items: ['Sıralamada kurucu rozetine ek yazı'] },
   { v: '2.48.0', d: '20 Aralık 2026', items: ['Sıralamada Admin (yeşil çerçeve) ve Moderatör (mavi çerçeve) rozetleri'] },
   { v: '2.47.1', d: '20 Aralık 2026', items: ['Rekabet bölümlerinin açılış seviyeleri yönetim panelinden ayarlanabiliyor'] },
