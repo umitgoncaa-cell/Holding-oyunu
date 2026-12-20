@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.3"></script>
+<script src="i18n.js?v=2.50.4"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1742,7 +1742,7 @@ html.glass .pcs{content-visibility:auto;contain-intrinsic-size:900px}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.3'
+  version: '2.50.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2191,7 +2191,7 @@ async function loadAll() {
   const [profile, companies, projects, plots, staff, vehicles, loans, config, effects, gEvents, moderation, notifications, quests, event, ad, auctions] = await Promise.all([
     q(sb.from('profiles').select('*').eq('id', uid).single()),
     q(sb.from('companies').select('*').eq('owner_id', uid).order('created_at')),
-    q(sb.from('projects').select('*').order('started_at', { ascending: false })),
+    q(sb.from('projects').select('*').eq('archived', false).order('started_at', { ascending: false })),
     q(sb.from('plots').select('*').eq('owner_id', uid).order('created_at')),
     q(sb.from('staff').select('*').eq('status', 'calisiyor').order('hired_at')),
     q(sb.from('vehicles').select('*')),
@@ -3026,7 +3026,7 @@ function viewProjects(v) {
       : `<div class="projgrid"><div id="featBox">${feat ? featHtml(feat) : '<div class="card empty">Bu filtrede proje yok.</div>'}</div>
         <div class="stack" style="gap:10px">
           ${insuranceBar()}
-          <div class="infobar">${vipOn ? '👑 VIP bonusun aktif: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat sürüyor · ' + esc(cnt.rent) + ' bina kirada'}<span class="ib-btns">${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
+          <div class="infobar">${vipOn ? '👑 VIP bonusun aktif: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat sürüyor · ' + esc(cnt.rent) + ' bina kirada'}<span class="ib-btns">${cnt.done ? '<button id="pClrDone">🧹 Bitenleri kaldır</button>' : ''}${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
           <div class="pcs">${list.slice(0, G.projShow || 30).map((p) => `<button class="pc ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><div class="art"${b3dAttr(p, 's')}>${buildingArt(p, 200, 92)}</div>
             <div class="pb"><div class="st ${projState(p)}">${STATE_TXT[projState(p)]}${projState(p) === 'build' ? ' · %' + Math.floor(projPct(p)) : ''}</div>
             <div class="nm">${esc(projectName(p))}</div><div class="mini">${esc(ptOf(p.type).name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''} · ${esc(money(p.total_cost))}</div>
@@ -3041,6 +3041,7 @@ function viewProjects(v) {
     if (window.innerWidth < 720) $('#featBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   { const b = $('#pDemAll', v); if (b) b.addEventListener('click', demolishAllSheet); }
+  { const b = $('#pClrDone', v); if (b) b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('archive_done'); G.projFeat = null; if (G.projFilter === 'done') G.projFilter = 'all'; await loadAll(); render(); toast(nf0.format((r && r.n) || 0) + ' biten proje kaldırıldı', 'ok'); } catch (e) { b.disabled = false; toast(errText(e), 'err'); } }); }
   for (const id of ['#pNew', '#pNew2']) { const b = $(id, v); if (b) b.addEventListener('click', () => (G.companies.length ? projectWizard() : createCompanySheet())); }
   bindFeat(v);
   bindInsBar(v);
@@ -6373,6 +6374,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.4', d: '21 Aralık 2026', items: ['Projeler: “Bitenleri kaldır” düğmesi; satılan projeler tek dokunuşla listeden kalkar'] },
   { v: '2.50.3', d: '21 Aralık 2026', items: ['Arsalar: üstteki sekmeler ve filtreler kaldırıldı, harita yukarı taşındı; Arsalarım, İlanlar, Liste ve filtreler harita satırında'] },
   { v: '2.50.2', d: '21 Aralık 2026', items: ['Donma düzeltmesi: cam efekti hafifletildi, arka plan sabitlendi, 3D görseller sen ekrana dokunmazken çiziliyor', 'Projeler listesi 30’ar 30’ar açılıyor'] },
   { v: '2.50.1', d: '21 Aralık 2026', items: ['3D görseller çok projeli hesaplarda da açılıyor; büyük proje kartı önce çiziliyor'] },
