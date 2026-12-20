@@ -238,7 +238,7 @@ const dt = (v) => (v ? new Date(v).toLocaleString('tr-TR', { timeZone: 'Europe/I
 const short = (id) => String(id || '').slice(0, 8);
 const can = (a) => S.perms.includes('*') || S.perms.includes(a);
 
-const ROLE_NAMES = { owner: 'OWNER', admin: 'ADMIN', moderator: 'MODERATOR' };
+const ROLE_NAMES = { owner: 'KURUCU', admin: 'ADMIN', moderator: 'MODERATOR' };
 const roleName = (r) => ROLE_NAMES[r] || r || '';
 const SECTORS = { land: 'Arsa', housing: 'Konut', contracting: 'Müteahhitlik', commercial: 'AVM ve ticari', retail: 'Market', factory: 'Fabrika', fuel: 'Akaryakıt', hotel: 'Otel', trade: 'Dış ticaret', finance: 'Finans', holding: 'Holding', abroad: 'Yurt dışı' };
 const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira',
@@ -255,7 +255,7 @@ const REPORT = { open: 'Açık', resolved: 'Çözüldü', dismissed: 'Reddedildi
 const PURCHASE = { pending: 'Bekliyor', verified: 'Doğrulandı', refunded: 'İade edildi', failed: 'Başarısız' };
 const SEC = { denied: 'Reddedilen işlem', panel_denied: 'Yetkisiz panel girişi', panel_login: 'Panel girişi', auth_failed: 'Hatalı giriş', reauth_required: 'Yeniden doğrulama istendi' };
 const ACTIONS = {
-  'owner.bootstrap': 'Owner ilk kurulumu', 'balance.adjust': 'Bakiye düzenleme', 'balance.revert': 'Bakiye geri alma',
+  'owner.bootstrap': 'Kurucu ilk kurulumu', 'balance.adjust': 'Bakiye düzenleme', 'balance.revert': 'Bakiye geri alma',
   'record.update': 'Ayar/fiyat değişikliği', 'record.revert': 'Ayar geri alma', 'player.status': 'Hesap durumu',
   'player.status.revert': 'Hesap durumu geri alma', 'premium.set': 'Premium', 'premium.revert': 'Premium geri alma',
   'notification.send': 'Bildirim', 'quest.create': 'Görev oluşturma', 'event.start': 'Etkinlik başlatma', 'event.end': 'Etkinlik bitirme',
@@ -1286,7 +1286,7 @@ async function playerAction(act, d) {
       body: `<p style="margin:0 0 8px">Oyuncunun giriş hesabı ve tüm oyun verisi (şirketler, projeler, arsalar, elmaslar, VIP, satın alma kayıtları) silinir; arsaları pazara döner. Oyuncu aynı e-postayla yeniden kayıt olursa sıfırdan başlar.</p>
         <p style="margin:0 0 8px">Silmeden hemen önce tam yedek alınır ve işlem denetim kaydına yazılır.</p>
         ${reasonField}<p style="margin:8px 0 0"><b>Onaylamak için oyuncunun adını yaz:</b></p><input name="confirm" required autocomplete="off" placeholder="${esc(name)}" style="margin-top:6px">`,
-      note: 'Kritik işlem: 2FA kodun istenebilir. Yalnızca Owner yapabilir; yetkili hesaplar silinemez.',
+      note: 'Kritik işlem: 2FA kodun istenebilir. Yalnızca Kurucu yapabilir; yetkili hesaplar silinemez.',
       onSubmit: async (v) => {
         if (String(v.confirm || '').trim() !== name) throw new Error('Onay için oyuncunun adını aynen yaz');
         await rpc('admin_delete_account', { p_player: id, p_reason: v.reason, p_confirm: v.confirm.trim() });
@@ -2212,7 +2212,7 @@ async function renderRoles(c) {
       { label: '', html: (r) => (r.role !== 'owner' ? `<button class="btn sm danger-outline" data-revoke="${esc(r.user_id)}" data-email="${esc(r.email)}">Rolü kaldır</button>` : '') }
     ], staff)}</section>
     <section class="card"><h3>Yeni yönetici</h3>
-      <p class="info">Kişi önce oyuna veya panele e-postasıyla kayıt olup e-postasını onaylamalı. Owner rolü buradan verilemez; yalnızca sunucudan atanır.</p>
+      <p class="info">Kişi önce oyuna veya panele e-postasıyla kayıt olup e-postasını onaylamalı. Kurucu rolü buradan verilemez; yalnızca sunucudan atanır.</p>
       <form id="roleForm" class="form-grid" method="post">
         <label>E-posta<input name="email" type="email" required></label>
         <label>Rol<select name="role"><option value="moderator">MODERATOR</option><option value="admin">ADMIN</option></select></label>
@@ -2220,7 +2220,7 @@ async function renderRoles(c) {
       </form>
     </section>
     <section class="card"><h3>Yetki tablosu</h3>${tbl([
-      { label: 'İşlem', get: (r) => r[0] }, { label: 'OWNER', get: (r) => r[1] }, { label: 'ADMIN', get: (r) => r[2] }, { label: 'MODERATOR', get: (r) => r[3] }
+      { label: 'İşlem', get: (r) => r[0] }, { label: 'KURUCU', get: (r) => r[1] }, { label: 'ADMIN', get: (r) => r[2] }, { label: 'MODERATOR', get: (r) => r[3] }
     ], MATRIX)}<p class="muted small">Bu tablo bilgi içindir; asıl kurallar veritabanında uygulanır. Kritik işlemler son 5 dakika içinde 2FA doğrulaması ister.</p></section>`;
   $('#roleForm').addEventListener('submit', async (e) => {
     e.preventDefault();
