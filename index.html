@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.37.0"></script>
+<script src="i18n.js?v=2.37.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1272,7 +1272,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.37.0'
+  version: '2.37.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4948,7 +4948,7 @@ function viewManagers(v) {
     const b = cmBonus(m), last = (m.report || [])[0], need = Number(m.level) * 100;
     return `<div class="cm-card own"><div class="cm-h"><div class="plate sm">${esc(String(r.plate ?? (cityOf(r.city_id) || {}).plate ?? '').padStart(2, '0'))}</div><div class="grow"><div class="eyebrow">${esc(r.name)} İL MÜDÜRÜ</div><b>${esc(m.name)}</b></div><span class="chip acc">Sv.${esc(m.level)}</span></div>
       <div class="gm-skill"><i style="width:${esc(m.skill)}%"></i></div>
-      <div class="hb-row"><span class="hb-chip"><b>+%${esc(nf1.format(b * 100))}</b>hız, kira, satış</span><span class="hb-chip"><b>+${esc(nf1.format(2 + Number(m.level) * 0.5))}</b>ihale puanı</span><span class="hb-chip"><b>${esc(m.skill)}</b>yetenek</span></div>
+      <div class="hb-row"><span class="hb-chip"><b>+%${esc(nf1.format(b * 100))}</b>kira, satış</span><span class="hb-chip"><b>+%${esc(nf1.format(b * 50))}</b>hız</span><span class="hb-chip"><b>+${esc(nf1.format(2 + Number(m.level) * 0.5))}</b>ihale puanı</span><span class="hb-chip"><b>${esc(m.skill)}</b>yetenek</span></div>
       <div class="muted small">Maaş ${esc(money(m.salary_monthly))}/ay · ${Number(m.level) >= 10 ? 'en üst seviye' : 'deneyim ' + esc(m.xp) + ' / ' + esc(need)}</div>
       <div class="cm-xp"><i style="width:${Number(m.level) >= 10 ? 100 : Math.min(100, Math.round(Number(m.xp) / need * 100))}%"></i></div>
       <div class="gm-grid"><label class="gm-tg"><input type="checkbox" data-cmauto="${esc(m.id)}" ${m.auto ? 'checked' : ''}><span>Bu ili kendi yönetsin</span></label>
@@ -5138,6 +5138,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.37.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma dengelendi: 1 elmas 5 dakika kısaltır, günlük bonus 10 dakika', 'Hız bonusları düşürüldü: toplam en fazla %30; lojistik şirketi seviye başına %3; yıldız yöneticiler %4, %7 ve %10; il müdürlerinin hız etkisi yarıya indi'] },
   { v: '2.37.0', d: '20 Aralık 2026', items: ['Android telefonlarda daha kompakt ve sabit arayüz; büyük kartlar küçüldü', 'Arsalar haritası yatay ekrana tam sığıyor', 'Klavye açılınca ekran artık zıplamıyor'] },
   { v: '2.36.7', d: '20 Aralık 2026', items: ['İl müdürlerine sat veya kirala seçeneği: her il için yeni projelerin satılık, kiralık ya da otomatik yapılacağını seç'] },
   { v: '2.36.6', d: '20 Aralık 2026', items: ['“Reklam izle” bölümü “Günlük bonus” oldu: bekleme yok, ödülünü hemen alırsın'] },
