@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.39.0"></script>
+<script src="i18n.js?v=2.39.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1031,6 +1031,14 @@ html.force-land .topbar{padding-top:6px!important}
 .gstep.next{border-color:var(--acc);box-shadow:0 0 0 1px #f0c46c55 inset}
 .askbox.rate p{margin-bottom:8px}.rstars{text-align:center;color:#f0c46c;font-size:28px;letter-spacing:4px;margin:0 0 14px}
 .hname{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#14262d;border:1px solid var(--line2)}.hname .k{font-size:12px;color:var(--muted)}.hname b{font-size:16px}
+.pchip{display:inline-flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border-radius:14px;border:1.5px solid #c49a3c;background:linear-gradient(135deg,#33290f,#16282f 75%);color:var(--text);font:inherit;cursor:pointer;box-shadow:0 0 0 3px #f0c46c14;transition:transform .12s,box-shadow .15s}
+.pchip:hover{box-shadow:0 0 0 4px #f0c46c33}.pchip:active{transform:scale(.97)}
+.pchip-go{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#f7d68c;padding-left:9px;border-left:1px solid #c49a3c66;white-space:nowrap}
+body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f);border-color:#f6cf74;color:#2b1c00}body[data-tab=profile] .pchip .pchip-go{color:#2b1c00;border-color:#2b1c0044}body[data-tab=profile] .pchip .lvl{background:#2b1c0022;color:#2b1c00}
+#profileBtn.pbtn{display:none}
+#pbAv{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:linear-gradient(135deg,#ffd877,#f59e0b);color:#2a1d00;box-shadow:0 0 0 2px #f0c46c55}
+@media (orientation:landscape) and (max-height:560px){#profileBtn.pbtn{display:flex}}
+@media (orientation:portrait) and (max-width:719px){.pchip-go{font-size:0;gap:0;padding-left:7px}.pchip-go svg{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -1130,12 +1138,12 @@ html.force-land .topbar{padding-top:6px!important}
         <button class="tb-chip" id="repBtn" type="button" aria-label="İtibar ve kademe"><svg class="ni"><use href="#f-trophy"/></svg><span id="hudRep">0</span></button>
         <button class="tb-store" id="diaBtn" type="button" aria-label="Mağaza ve elmas"><span class="bag">🛍️</span>Mağaza<span class="tb-dia">💎<span id="hudDia">0</span></span></button>
         <button class="tb-icon bell" id="bellBtn" type="button" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
-        <button class="tb-icon" id="optBtn" type="button" aria-label="Seçenekler" title="Seçenekler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="tb-icon" id="fsBtn" type="button" aria-label="Tam ekran" title="Tam ekran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="tb-icon" id="profileBtn" type="button" aria-label="Profil ve ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+        <button class="tb-icon" id="optBtn" type="button" aria-label="Seçenekler" title="Seçenekler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="tb-icon" id="fsBtn" type="button" aria-label="Tam ekran" title="Tam ekran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button class="tb-icon pbtn" id="profileBtn" type="button" aria-label="Profil ve ayarlar" title="Profil ve ayarlar"><span id="pbAv">?</span></button>
         <div class="tb-day" id="tbDay">📅 Gün 1</div>
       </div>
     </header>
     <div class="tb-sub">
-      <span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button><span class="clockchip hidden" id="hudClock" title="Oyun saati: 1 gerçek saat = 1 oyun günü"></span>
+      <button type="button" class="pchip" id="profileChip" aria-label="Profil ve ayarlar"><span class="avatar sm" id="hudAvatar">?</span><span class="tb-who"><b id="hudName">—</b> <span class="lvl" id="hudLevel">Seviye 1</span></span><span class="pchip-go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Profil ve ayarlar ›</span></button><button type="button" class="wxchip hidden" id="hudWx" aria-label="Hava durumu"></button><span class="clockchip hidden" id="hudClock" title="Oyun saati: 1 gerçek saat = 1 oyun günü"></span>
       <span class="subline" id="hudIncome">—</span>
       <span class="gauge" id="hudGauge" title="Kira birikimi"><span class="gi">₺</span><i><b id="hudGaugeBar"></b></i><span id="hudGaugeText">0/24 sa</span></span>
       <span class="xpwrap"><span class="xpbar"><i id="hudXp" style="width:0"></i></span><span class="subline small" id="hudXpText"></span></span>
@@ -1293,7 +1301,7 @@ html.force-land .topbar{padding-top:6px!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.39.0'
+  version: '2.39.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -1745,6 +1753,7 @@ function weatherSheet() {
 function renderHud() {
   const p = G.profile;
   $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
+  $('#pbAv').textContent = (p.username || '?').slice(0, 1).toUpperCase();
   $('#hudName').textContent = p.username;
   $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '');
   $('#hudDia').textContent = nf0.format(p.diamonds || 0);
@@ -1846,6 +1855,7 @@ function banners() {
   return out.join('');
 }
 $('#profileBtn').addEventListener('click', () => setTab('profile'));
+$('#profileChip').addEventListener('click', () => setTab('profile'));
 
 /* ---------------- Sekmeler ---------------- */
 function setTab(t) {
@@ -5216,6 +5226,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.39.1', d: '20 Aralık 2026', items: ['Profil ve ayarlar artık üstteki isim kutunda: dokun, açılsın'] },
   { v: '2.39.0', d: '20 Aralık 2026', items: ['Sıralamada oyuncu adı yerine holding adı görünür', 'Holding adını 1 kez ücretsiz değiştirebilirsin: Profil → Holding adını değiştir'] },
   { v: '2.38.2', d: '20 Aralık 2026', items: ['Sıralamada her oyuncunun güncel holding seviyesi görünür (Sv.1 Şahıs firmasından Sv.8 Sanayi devine)'] },
   { v: '2.38.1', d: '20 Aralık 2026', items: ['İnşaat hızlandırma artık yalnızca elmas ve günlük bonusla yapılır; oyun parasıyla hızlandırma kaldırıldı', 'Elmasın yetmezse hızlandırma penceresinden doğrudan mağazaya geçebilirsin'] },
