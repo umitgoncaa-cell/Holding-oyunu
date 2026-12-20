@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.46.1"></script>
+<script src="i18n.js?v=2.47.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1552,7 +1552,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.46.1'
+  version: '2.47.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2949,6 +2949,7 @@ function featHtml(p) {
       ${st === 'build' ? `<div class="muted small" style="margin-top:8px"><span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></div>` : ''}
       <div class="row" style="gap:8px">${st === 'build' ? `<button class="btn speedbtn go" data-speed="${esc(p.id)}" style="flex:1">⚡ Hızlandır</button>` : ''}
         ${st === 'dmg' ? `<button class="btn danger go" data-repair="${esc(p.id)}" style="flex:1">🔧 Onar · ${esc(money(p.repair_cost))}</button>` : ''}
+        ${st === 'rent' ? `<button class="btn green go" data-sellb="${esc(p.id)}" style="flex:1">💰 Sat</button>` : ''}
         ${st === 'due' ? '<button class="btn green go" disabled style="flex:1">Teslim ediliyor…</button>' : `<button class="btn primary go" data-feat="${esc(p.id)}" style="flex:1">Projeye git ›</button>`}</div></div></div>`;
 }
 function bindFeat(v) {
@@ -5588,6 +5589,7 @@ function pdExtra(p, st) {
     else btns.push(`<button type="button" class="btn sm" data-presale="${esc(p.id)}">🏷️ Maketten sat</button>`);
   }
   if ((st === 'build' || st === 'due') && canDemolish(p)) btns.push(`<button type="button" class="btn sm danger-ghost" data-demolish="${esc(p.id)}">🧨 İnşaatı yık</button>`);
+  if (st === 'rent') btns.push(`<button type="button" class="btn sm green" data-sellb="${esc(p.id)}">💰 Piyasa fiyatına sat</button>`);
   if (st === 'rent' || st === 'dmg') btns.push(`<button type="button" class="btn sm danger-ghost" data-demolish="${esc(p.id)}">🧨 Binayı yık</button>`);
   if (st === 'done') btns.push(`<button type="button" class="btn sm ghost" data-demolish="${esc(p.id)}">Listeden kaldır</button>`);
   if (btns.length) out.push(`<div class="pd-btns">${btns.join('')}</div>`);
@@ -5619,6 +5621,24 @@ function demolishBlock(p) {
   return '';
 }
 const canDemolish = (p) => !demolishBlock(p) && ['insaat', 'kirada', 'hasarli'].includes(p.status);
+async function sellBuildingSheet(p) {
+  let q;
+  try { q = await call('building_quote', { p_project: p.id }); } catch (err) { return toast(errText(err), 'err'); }
+  const pl = plotOf(p.plot_id);
+  const pay = Number(q.rent_daily) > 0 ? Math.round(Number(q.price) / Number(q.rent_daily)) : 0;
+  sheet({
+    title: '💰 Binayı sat', submit: 'Sat · ' + money(q.price), cancel: 'Vazgeç',
+    body: `<p style="margin:0"><b>${esc(projectName(p))}</b> arsasıyla birlikte bugünkü piyasa fiyatından satılır. Para hemen kasana girer, kira geliri durur.</p>
+      <div class="kv"><span>Arsa</span><span>${esc(plotPlace(pl))} · ${esc(nf0.format(pl.area_m2 || 0))} m²</span>
+        <span>Bina piyasa değeri</span><span>${esc(full(q.building))}</span>
+        <span>Arsa piyasa değeri</span><span>${esc(full(q.land))}</span>
+        <span>Emlak komisyonu (%${esc(Math.round(Number(q.fee_rate) * 100))})</span><span class="red">−${esc(full(q.fee))}</span>
+        <span><b>Kasana girecek</b></span><span class="green"><b>+${esc(full(q.price))}</b></span>
+        <span>Kaybedeceğin kira</span><span>${esc(money(q.rent_daily))}/gün${pay ? ` · satış fiyatı ${esc(nf0.format(pay))} günlük kiraya eşit` : ''}</span></div>
+      <p class="muted small" style="margin:0">Satılan bina ve arsa artık senin olmaz. Bu işlem geri alınamaz.</p>`,
+    onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await loadAll(); return r; }
+  }).then((r) => { if (r) { toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
+}
 function demolishSheet(p) {
   const pl = plotOf(p.plot_id), owned = pl && pl.id && G.plots.some((x) => x.id === pl.id);
   const ref = owned && ['insaat', 'kirada', 'hasarli'].includes(p.status) ? demoRefund(p) : 0;
@@ -6029,7 +6049,8 @@ function viewHolding(v) {
 
 /* ---------- Ortak tıklama dinleyicisi ---------- */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-dec],[data-presale],[data-demolish],[data-gotab]');
+  const t = e.target.closest('[data-dec],[data-presale],[data-demolish],[data-gotab],[data-sellb]');
+  if (t && t.dataset.sellb) { const p = G.projects.find((x) => x.id === t.dataset.sellb); if (p) sellBuildingSheet(p); return; }
   if (!t || !G.profile) return;
   if (t.dataset.gotab) { setTab(t.dataset.gotab); return; }
   if (t.dataset.presale) { const p = G.projects.find((x) => x.id === t.dataset.presale); if (p) presaleSheet(p); return; }
@@ -6046,6 +6067,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.47.0', d: '20 Aralık 2026', items: ['Kiradaki binalar artık piyasa fiyatından satılabilir: bina ve arsa birlikte satılır, para hemen kasaya girer (%5 emlak komisyonu)'] },
   { v: '2.46.1', d: '20 Aralık 2026', items: ['Oyundayken ekran ışığı artık kısılmıyor ve telefon kilitlenmiyor (Seçenekler → Ekran ile kapatılabilir)'] },
   { v: '2.46.0', d: '20 Aralık 2026', items: ['Müdürler, Borsa, Ortaklık ve Sıralama yeniden sol menüde', 'Yeni Rekabet bölümü (Daha fazla menüsünde): İl Arenası (Sv.2), İhale Sonuçları (Sv.2), Rakipler (Sv.3), Liderler (Sv.4)', 'İl Arenası: her ilde holdingler puanla yarışır, ilin 1 numarası İl Lideri olur', 'İhale Sonuçları: kapanan ihaleleri kimin kaç liraya kazandığını ve bu haftanın ihale krallarını gör'] },
   { v: '2.45.0', d: '20 Aralık 2026', items: ['Projeleri yıkma: süren inşaatlar ve kiradaki binalar yıkılabilir, yatırımın yarısı kasana iade edilir', 'Projeler ekranında Toplu yık: bütün inşaatları ya da binaları tek seferde yık', 'Üst bölümde holding adı ve proje sayısı daha belirgin'] },
