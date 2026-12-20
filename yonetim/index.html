@@ -158,6 +158,12 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
   .kpi-value{font-size:16px}
 }
 .fbrow{border:1px solid var(--line,#2a3a44);border-radius:12px;padding:12px 14px;margin-top:10px}.fbreply{margin-top:8px;padding:8px 10px;border-radius:10px;background:#12302a;color:#bff3d9}
+.badge-rows{display:flex;flex-direction:column;gap:8px}
+.badge-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line,#2a3a48);border-radius:12px;cursor:pointer}
+.badge-row>span:first-child{display:flex;flex-direction:column;gap:2px}.badge-row.dis{opacity:.55;cursor:default}
+.badge-row .sw{position:relative;width:46px;height:26px;flex:none}.badge-row .sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.badge-row .sw i{position:absolute;inset:0;border-radius:999px;background:#3a4656;transition:background .15s}.badge-row .sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.badge-row .sw input:checked+i{background:#2fbf71}.badge-row .sw input:checked+i::after{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -1180,6 +1186,38 @@ async function renderPlayers(c) {
   await run();
 }
 
+
+/* ---------- Oyuncu rozetleri: test kullanıcısı, moderatör, admin (aç/kapa) ---------- */
+async function renderBadgeCard(box, id, name) {
+  let badge = null, tester = null;
+  try { const b = await selectAll(v2().from('player_badges').select('badge').eq('player_id', id)); badge = b[0] ? b[0].badge : null; } catch (_) { /* yok */ }
+  try { const t = await selectAll(v2().from('play_testers').select('player_id').eq('player_id', id)); tester = t.length > 0; } catch (_) { tester = null; }
+  const own = S.role === 'owner';
+  const rows = [
+    { k: 'tester', label: '🧪 Test kullanıcısı', desc: 'Sıralamada TEST KULLANICISI etiketi', on: tester, can: true },
+    { k: 'moderator', label: '🔷 Moderatör', desc: 'Sıralamada mavi çerçeve ve MODERATÖR etiketi', on: badge === 'moderator', can: true },
+    { k: 'admin', label: '🛡️ Admin', desc: 'Sıralamada yeşil çerçeve ve ADMİN etiketi' + (own ? '' : ' · sadece Kurucu değiştirebilir'), on: badge === 'admin', can: own }
+  ];
+  box.innerHTML = `<h3 style="margin:0 0 4px">Rozetler</h3><p class="muted small" style="margin:0 0 10px">Sadece görünüm rozetleridir; panel yetkisi vermez. Bir oyuncunun aynı anda tek bir moderatör/admin rozeti olur. Değişiklikte oyuncuya oyun içi bildirim gider.</p>
+    <div class="badge-rows">${rows.map((r) => `<label class="badge-row ${r.can ? '' : 'dis'}"><span><b>${r.label}</b><span class="muted small">${esc(r.desc)}</span></span>
+      <span class="sw"><input type="checkbox" data-badge="${r.k}" ${r.on ? 'checked' : ''} ${r.can && r.on !== null ? '' : 'disabled'}><i></i></span></label>`).join('')}</div>`;
+  $$('[data-badge]', box).forEach((cb) => cb.addEventListener('change', async () => {
+    const k = cb.dataset.badge, want = cb.checked;
+    const txt = (rows.find((r) => r.k === k) || {}).label;
+    const ok = await openModal({
+      title: `${txt} ${want ? 'ver' : 'kaldır'}: ${name}`, submitText: want ? 'Ver' : 'Kaldır', danger: !want,
+      body: `<p style="margin:0">${want ? 'Rozet verilecek ve oyuncuya bildirim gidecek.' : 'Rozet kaldırılacak.'}${k !== 'tester' && want && badge && badge !== k ? ' Oyuncunun mevcut rozeti bununla değişir.' : ''}</p>${reasonField}`,
+      note: 'Her işlem denetim kaydına yazılır.',
+      onSubmit: async (v) => {
+        if (k === 'tester') await rpc('admin_player_action', { p_player: id, p_action: 'set_tester', p_params: {}, p_reason: v.reason });
+        else await rpc('admin_player_action', { p_player: id, p_action: 'set_badge', p_params: { badge: want ? k : 'none' }, p_reason: v.reason });
+        return true;
+      }
+    });
+    if (ok) toast(txt + (want ? ' verildi' : ' kaldırıldı'), 'ok');
+    renderBadgeCard(box, id, name).catch(() => {});
+  }));
+}
 async function renderPlayer(c, id) {
   const [det, x23, cityList] = await Promise.all([rpc('admin_player_detail', { p_player: id }), rpc('admin_player_v23', { p_player: id }).catch(() => null),
     selectAll(v2().from('cities').select('id,name,plate').order('plate')).catch(() => [])]);
@@ -1205,6 +1243,7 @@ async function renderPlayer(c, id) {
         <div class="muted small">${esc(a.email)} · <span class="mono">${esc(p.id)}</span></div></div>
       <div class="actions">${acts.join('')}</div>
     </section>
+    ${can('economy.adjust') && ['owner', 'admin'].includes(S.role) ? '<section class="card" id="badgeCard"><h3 style="margin:0 0 8px">Rozetler</h3><div class="muted small">Yükleniyor…</div></section>' : ''}
     <div class="kpis small">
       <div class="kpi"><div class="kpi-label">Nakit</div><div class="kpi-value">${esc(tl(w.balance))}</div><div class="kpi-sub">${esc(num(w.diamonds))} elmas · ${esc(num(w.reputation))} itibar</div></div>
       <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">Sv.${esc(p.tier || 1)} · ${esc(TIER[(p.tier || 1) - 1])}</div>${p.delete_requested_at ? `<div class="kpi-sub">Silme talebi: ${esc(dt(p.delete_requested_at))}</div>` : ''}</div>
@@ -1281,6 +1320,7 @@ async function renderPlayer(c, id) {
   show(0);
   $('#back').addEventListener('click', () => navigate('players'));
   $$('[data-act]', c).forEach((b) => b.addEventListener('click', () => playerAction(b.dataset.act, d).catch((err) => toast(err.message, 'error'))));
+  if ($('#badgeCard', c)) renderBadgeCard($('#badgeCard', c), id, p.username).catch((err) => { $('#badgeCard', c).innerHTML = '<div class="error-box">' + esc(err.message) + '</div>'; });
 }
 
 async function playerAction(act, d) {
@@ -1375,7 +1415,7 @@ async function playerAction(act, d) {
     const ACTS = [['set_tier', 'Holding seviyesini ayarla'], ['finish_projects', 'Süren inşaatları hemen bitir'],
       ['grant_plot', 'Pazardan arsa hediye et'], ['reset_daily', 'Günlük ödülü yeniden alabilsin'], ['refresh_candidates', 'Aday havuzunu yenile'],
       ['close_loans', 'Tüm kredilerini kapat'], ['cancel_deletion', 'Hesap silme talebini iptal et'], ['set_prestige', 'Prestij seviyesini ayarla'],
-      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar'], ['grant_rename', 'Holding adı değiştirme hakkı ver (+1)'], ['set_tester', 'Test kullanıcısı rozetini ver / kaldır'], ...(S.role === 'owner' ? [['set_badge', 'Admin / moderatör rozeti ver']] : [])];
+      ['give_insurance', 'Deprem sigortası tanımla'], ['repair_all', 'Hasarlı binalarını onar'], ['remove_from_guild', 'Ortaklıktan çıkar'], ['grant_rename', 'Holding adı değiştirme hakkı ver (+1)'], ['set_tester', 'Test kullanıcısı rozetini ver / kaldır']];
     const TIERS = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
     let plots = [];
     let curBadge = null;

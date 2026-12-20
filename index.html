@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.48.5"></script>
+<script src="i18n.js?v=2.48.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1563,7 +1563,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.48.5'
+  version: '2.48.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5538,14 +5538,16 @@ async function balanceSync() {
   if (!G.profile || document.hidden || BAL.busy) return;
   BAL.busy = true;
   try {
-    const r = await q(sb.from('profiles').select('cash,diamonds,reputation,tier,premium_until,holding_renames').eq('id', G.uid).single());
-    const p = G.profile, ch = ['cash', 'diamonds', 'reputation', 'tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    const [r, nn] = await Promise.all([q(sb.from('profiles').select('cash,diamonds,reputation,tier,premium_until,holding_renames').eq('id', G.uid).single()),
+      q(sb.schema('public').from('notifications').select('id').order('id', { ascending: false }).limit(1)).catch(() => [])]);
+    const p = G.profile, newN = (nn[0] || {}).id > Math.max(0, ...(G.notifications || []).map((n) => n.id));
+    const ch = newN || ['cash', 'diamonds', 'reputation', 'tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
     if (!ch) return;
     const lastN = Math.max(0, ...(G.notifications || []).map((n) => n.id));
     if ($('.sheet-back')) { Object.assign(G.profile, r); renderHud(); return; }
     await loadAll();
     render();
-    const adm = (G.notifications || []).find((n) => n.id > lastN && /^(Kasan|Elmasların|İtibarın) güncellendi$/.test(n.title));
+    const adm = (G.notifications || []).find((n) => n.id > lastN && (n.created_by || /^(Kasan|Elmasların|İtibarın) güncellendi$/.test(n.title)));
     if (adm) toast(adm.title + ': ' + adm.body, 'ok');
   } catch (_) { /* sessiz */ } finally { BAL.busy = false; }
 }
@@ -6098,6 +6100,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.48.6', d: '20 Aralık 2026', items: ['Yönetimden gelen bildirimler (kasa, elmas, rozet) oyun açıkken birkaç saniye içinde görünüyor'] },
   { v: '2.48.5', d: '20 Aralık 2026', items: ['Sıralamada kurucu rozeti sadeleşti', 'Yönetimden gelen kasa, elmas ve rozet bildirimleri telefona da gönderiliyor'] },
   { v: '2.48.4', d: '20 Aralık 2026', items: ['Kasa, elmas ve itibardaki değişiklikler oyunu yeniden açmadan birkaç saniye içinde görünüyor'] },
   { v: '2.48.3', d: '20 Aralık 2026', items: ['Oyun günü 10 gerçek saat oldu; takvim ve saat daha yavaş ilerliyor'] },
