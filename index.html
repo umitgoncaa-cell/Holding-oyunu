@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.41.0"></script>
+<script src="i18n.js?v=2.41.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -315,6 +315,14 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .dmday.done{opacity:.55}.dmday.done i{color:#4fd1a1}
 .dmday.today{background:linear-gradient(180deg,#ffe08a,#d99a26);border-color:#ffe08a;color:#2b1c00;box-shadow:0 0 0 3px #f0c46c44;animation:playGlow 2.4s ease-in-out infinite}.dmday.today small{color:#3b2700}
 @media (orientation:landscape) and (max-height:500px){.qtile{width:104px;min-height:104px;border-radius:16px}.qtile .qti{width:28px;height:28px}.qtile b{font-size:13px}.qtile span{display:none}.dmday{padding:6px 2px}}
+.cproj-h{margin:-2px 0 8px}
+.list.cproj{max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:#3b6672 transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000);mask-image:linear-gradient(#000 calc(100% - 22px),#0000)}
+.list.cproj .item{flex:none;padding:7px 10px;min-height:0;gap:10px;border-radius:13px}
+.list.cproj .siteico{width:44px;height:44px;flex:none}.list.cproj .siteico img{width:44px;height:44px}
+.list.cproj .t{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.cproj .s{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.cproj .stages{margin:3px 0 2px}
+.list.cproj .grow{min-width:0}
 /* Dokunma tepkisi ve geçiş animasyonları */
 .btn,.scard,.plotcard,.mapcta,.gstep,[data-go],.tierbadge,.tb-icon,.sidenav button,#tabbar button{transition:scale .11s ease,filter .11s ease}
 body.pressed,html.pressed,#app.pressed,#view.pressed,main.pressed{scale:none!important;filter:none!important}
@@ -1421,7 +1429,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.41.0'
+  version: '2.41.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2795,7 +2803,7 @@ function viewCompany(v, id) {
         <div class="stat"><div class="k">Satış kârı</div><div class="v">${esc(pct(ef.price, 1))}</div></div>
         <div class="stat"><div class="k">Aylık maaş</div><div class="v red">${esc(money(monthlySalaries(c.id)))}</div></div></div>
       <button class="btn primary block" id="invest" style="margin-top:12px">Proje başlat</button></div>
-    <div class="card"><h3>Projeler</h3>${projects.length ? `<div class="list">${projects.map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>
+    <div class="card"><h3>Projeler</h3>${projects.length ? `<div class="muted small cproj-h">${esc(projects.length)} proje · ${esc(projects.filter((x) => x.status === 'insaat').length)} inşaatta · ${esc(projects.filter((x) => x.status === 'kirada').length)} kirada${projects.length > 3 ? ' · kaydırarak gör' : ''}</div><div class="list cproj">${projects.slice().sort((x, y) => (x.status === 'insaat' ? 0 : 1) - (y.status === 'insaat' ? 0 : 1)).map(projItem).join('')}</div>` : '<div class="empty">Bu şirketin henüz projesi yok.</div>'}</div>
     ${staffCard(c)}${machineCard(c)}`;
   $('#back').addEventListener('click', () => setTab('team'));
   $('#invest').addEventListener('click', () => projectWizard(c));
@@ -5507,6 +5515,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.41.1', d: '20 Aralık 2026', items: ['Ekip ekranında şirket projeleri kısa ve kaydırılabilir listede: aynı anda 3 proje, inşaattakiler üstte'] },
   { v: '2.41.0', d: '20 Aralık 2026', items: ['Yepyeni giriş ekranı: hareketli gece şehri, büyük Oyna düğmesi ve Google ile giriş', 'Ana ekranda renkli hızlı işlem kartları', 'Holding performansı: günlük ve aylık gelir, kâr ve holding değeri; sektör dağılımı grafiği', 'Holding haberleri: ihaleler, büyük satışlar, dünya projeleri, depremler ve borsa hareketleri', 'Günlük giriş serisi penceresi: oyuna girince bugünkü ödülünü tek dokunuşla al'] },
   { v: '2.40.1', d: '20 Aralık 2026', items: ['Boş bir yere basınca tüm ekranın küçülmesi düzeltildi'] },
   { v: '2.40.0', d: '20 Aralık 2026', items: ['Dokunma tepkisi: kartlar ve düğmeler basınca hafifçe içe çöker, telefon kısaca titrer', 'Pencereler aşağıdan kayarak açılır, sekme değişince kartlar sırayla belirir', 'Kasa ve elmas değişince rakam sayarak artar ya da azalır'] },
