@@ -383,7 +383,7 @@ const V2_FNS = new Set(['admin_announce_version', 'admin_client_versions', 'admi
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -1179,6 +1179,7 @@ async function renderPlayer(c, id) {
   if (can('premium.set')) acts.push('<button class="btn" data-act="premium">Premium</button>');
   if (can('premium.set')) acts.push('<button class="btn" data-act="grant">Ürün ver</button>');
   if (S.role === 'owner') acts.push('<button class="btn danger" data-act="reset">Hesabı sıfırla</button>');
+  if (S.role === 'owner' && !isStaff) acts.push('<button class="btn danger" data-act="delete">Hesabı sil</button>');
   if (can('economy.adjust')) acts.push('<button class="btn" data-act="game">Oyun durumu</button>');
   const premiumActive = p.premium_until && new Date(p.premium_until) > new Date();
   c.innerHTML = `
@@ -1277,6 +1278,22 @@ async function playerAction(act, d) {
        <p style="margin:0"><b>Onaylamak için oyuncunun adını yaz:</b></p><input name="confirm" required autocomplete="off" placeholder="${esc(name)}" style="margin-top:6px">`,
       'Sıfırla', true);
     if (done) { toast('Hesap sıfırlandı; öncesi yedeklendi', 'ok'); navigate('player', id); }
+    return;
+  }
+  if (act === 'delete') {
+    const ok = await openModal({
+      title: 'Hesabı kalıcı olarak sil: ' + name, submitText: 'Kalıcı olarak sil', danger: true,
+      body: `<p style="margin:0 0 8px">Oyuncunun giriş hesabı ve tüm oyun verisi (şirketler, projeler, arsalar, elmaslar, VIP, satın alma kayıtları) silinir; arsaları pazara döner. Oyuncu aynı e-postayla yeniden kayıt olursa sıfırdan başlar.</p>
+        <p style="margin:0 0 8px">Silmeden hemen önce tam yedek alınır ve işlem denetim kaydına yazılır.</p>
+        ${reasonField}<p style="margin:8px 0 0"><b>Onaylamak için oyuncunun adını yaz:</b></p><input name="confirm" required autocomplete="off" placeholder="${esc(name)}" style="margin-top:6px">`,
+      note: 'Kritik işlem: 2FA kodun istenebilir. Yalnızca Owner yapabilir; yetkili hesaplar silinemez.',
+      onSubmit: async (v) => {
+        if (String(v.confirm || '').trim() !== name) throw new Error('Onay için oyuncunun adını aynen yaz');
+        await rpc('admin_delete_account', { p_player: id, p_reason: v.reason, p_confirm: v.confirm.trim() });
+        return true;
+      }
+    });
+    if (ok) { toast(name + ' hesabı silindi; öncesi yedeklendi', 'ok'); navigate('players'); }
     return;
   }
   if (act === 'balance') {
