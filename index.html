@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.47.0"></script>
+<script src="i18n.js?v=2.47.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1552,7 +1552,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.47.0'
+  version: '2.47.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2295,7 +2295,7 @@ const COMP = {
   rivals: { name: 'Rakipler', emo: '⚔️', need: 3, info: 'Seninle ihalelerde yarışan rakip holdingler ve güçleri.' },
   leaders: { name: 'Liderler', emo: '🏆', need: 4, info: 'En çok kira, en çok bina, en çok ihale ve bu haftanın en hızlı teslim edenleri.' }
 };
-const compNeed = (k) => Number((cfg('compete.tiers', null) || {})[{ tresults: 'tenders' }[k] || k]) || COMP[k].need;
+const compNeed = (k) => Number(cfg('compete.' + ({ tresults: 'tenders' }[k] || k) + '_tier', 0)) || COMP[k].need;
 const MORE_ITEMS = [
   ...Object.keys(COMP).map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
   { tab: 'profile', name: 'Profil ve ayarlar', emo: '👤' },
@@ -6067,6 +6067,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.47.1', d: '20 Aralık 2026', items: ['Rekabet bölümlerinin açılış seviyeleri yönetim panelinden ayarlanabiliyor'] },
   { v: '2.47.0', d: '20 Aralık 2026', items: ['Kiradaki binalar artık piyasa fiyatından satılabilir: bina ve arsa birlikte satılır, para hemen kasaya girer (%5 emlak komisyonu)'] },
   { v: '2.46.1', d: '20 Aralık 2026', items: ['Oyundayken ekran ışığı artık kısılmıyor ve telefon kilitlenmiyor (Seçenekler → Ekran ile kapatılabilir)'] },
   { v: '2.46.0', d: '20 Aralık 2026', items: ['Müdürler, Borsa, Ortaklık ve Sıralama yeniden sol menüde', 'Yeni Rekabet bölümü (Daha fazla menüsünde): İl Arenası (Sv.2), İhale Sonuçları (Sv.2), Rakipler (Sv.3), Liderler (Sv.4)', 'İl Arenası: her ilde holdingler puanla yarışır, ilin 1 numarası İl Lideri olur', 'İhale Sonuçları: kapanan ihaleleri kimin kaç liraya kazandığını ve bu haftanın ihale krallarını gör'] },

@@ -605,7 +605,8 @@ const PAGES = [
 function buildNav(unseen) {
   $('#nav').innerHTML = PAGES.filter((p) => p.show()).map((p) =>
     `<a href="#" data-page="${p.id}"><span class="ni">${p.icon}</span>${esc(p.label)}${p.id === 'security' && unseen > 0 ? `<span class="pill" id="secPill">${esc(unseen)}</span>` : ''}</a>`).join('') +
-    '<div class="nav-foot muted small">Her işlem; tarih, gerekçe, eski ve yeni değer ve yönetici kimliğiyle silinemez kayda yazılır.</div>';
+    '<div class="nav-foot muted small"><div id="navVer" style="margin-bottom:6px"></div>Her işlem; tarih, gerekçe, eski ve yeni değer ve yönetici kimliğiyle silinemez kayda yazılır.</div>';
+  fetch('../?_v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((h) => { const m = h.match(/version: '([\d.]+)'/); const el = $('#navVer'); if (m && el) el.innerHTML = 'Oyun sürümü <b class="mono">' + esc(m[1]) + '</b> · <a href="#" id="navVerGo">notlar</a>'; const g = $('#navVerGo'); if (g) g.addEventListener('click', (e) => { e.preventDefault(); navigate('versions'); }); }).catch(() => {});
   $$('#nav a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.page); }));
 }
 
@@ -657,6 +658,14 @@ const QUALITY_FIELDS = [
   { name: 'daily_risk_scale', label: 'Günlük risk çarpanı', step: '0.1', hint: '1 = kalite 40 olan binada günde %15' },
   { name: 'fine_rate', label: 'Belediye cezası oranı', step: '0.001', hint: 'Bina maliyetinin oranı' },
   { name: 'bonus_threshold', label: 'Ödül eşiği (kalite puanı)', step: '1', hint: 'Üstündeki binalar ara sıra +2 itibar getirir' }];
+const NEW247_FIELDS = [
+  { name: 'demolish.refund_pct', label: 'Yıkımda iade oranı', step: '0.01', hint: '0,5 = yatırılan paranın %50’si geri ödenir (süren inşaat, kiradaki ve hasarlı bina)' },
+  { name: 'building.sell_fee', label: 'Kiradaki bina satış komisyonu', step: '0.01', hint: '0,05 = %5; bina ve arsa piyasa değerinden düşülür' },
+  { name: 'compete.arena_tier', label: 'İl Arenası açılış seviyesi', step: '1', hint: 'Holding seviyesi (1-8)' },
+  { name: 'compete.tenders_tier', label: 'İhale Sonuçları açılış seviyesi', step: '1' },
+  { name: 'compete.rivals_tier', label: 'Rakipler açılış seviyesi', step: '1' },
+  { name: 'compete.leaders_tier', label: 'Liderler açılış seviyesi', step: '1' },
+  { name: 'ui.nav_locks_off', label: 'Yeni oyuncu sayfa kilitlerini kapat', type: 'bool', hint: 'Açıksa 21 Aralık sonrası hesaplarda Müdürler (Sv.2), Borsa (Sv.2), Ortaklık (Sv.3) kilidi kalkar' }];
 const MISC23_FIELDS = [{ name: 'cost_share', label: 'Malzemenin inşaat maliyetindeki payı', step: '0.01', hint: 'Depodan malzeme kullanınca düşülen en yüksek pay' }];
 
 const INSPECT_TR = { gecti: 'Geçti', ceza: 'Cezalı', muhur: 'Mühürlendi', gecti_tekrar: 'İkinci denetimde geçti' };
@@ -684,6 +693,9 @@ async function renderVersions(c) {
     const m = html.match(/version: '([\d.]+)'/); live = m ? m[1] : null;
     const cm = html.match(/const CHANGELOG = \[\s*\{ v: '([\d.]+)', d: '[^']*', items: \[(.*?)\] \}/);
     if (cm && cm[1] === live) liveItems = [...cm[2].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]);
+    const blk = html.slice(html.indexOf('const CHANGELOG = ['), html.indexOf('const CHANGELOG = [') + 60000);
+    S.changelog = [...blk.matchAll(/\{ v: '([\d.]+)', d: '([^']*)', items: \[(.*?)\] \}/g)].slice(0, 15)
+      .map((x) => ({ v: x[1], d: x[2], items: [...x[3].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((y) => y[1].replace(/\\'/g, "'")) }));
   } catch (_) { /* yok */ }
   let announced = null;
   try { const a = await selectAll(v2().from('game_config').select('value').eq('key', 'app.announced_version')); announced = a[0] ? a[0].value : null; } catch (_) { /* yok */ }
@@ -719,6 +731,8 @@ async function renderVersions(c) {
       ${liveItems.length ? `<ul class="small" style="margin:8px 0">${liveItems.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
       ${live && can('notify.broadcast') ? (vcmp(live, announced || '0') > 0 ? `<button class="btn primary" id="vAnnounce">${esc(live)} sürümünü oyunculara şimdi duyur</button>` : '<span class="badge ok">Yayındaki sürüm duyuruldu</span>') : ''}
     </section>
+    ${(S.changelog || []).length ? `<section class="card"><h3>Güncelleme geçmişi</h3><p class="muted small" style="margin-top:0">Yayındaki oyunun sürüm notları (son ${esc(S.changelog.length)} sürüm). Oyuncular aynı notları oyunda Daha fazla → Güncellemeler bölümünde görür.</p>
+      ${S.changelog.map((u, i) => `<details ${i < 4 ? 'open' : ''} style="margin:6px 0"><summary><span class="mono"><b>${esc(u.v)}</b></span> · <span class="muted small">${esc(u.d)}</span>${u.v === live ? ' <span class="badge ok">Yayında</span>' : ''}${announced && vcmp(u.v, announced) === 0 ? ' <span class="badge">Duyuruldu</span>' : ''}</summary><ul class="small" style="margin:6px 0 4px">${u.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>`).join('')}</section>` : ''}
     <div class="grid2">
       <div class="card"><h3>Sürüm dağılımı</h3>${Object.keys(vers).length ? tbl([{ label: 'Sürüm', html: (r) => `<span class="mono">${esc(r.v)}</span>${vcmp(r.v, latest) >= 0 ? ' <span class="badge ok">güncel</span>' : ''}` }, { label: 'Oyuncu', get: (r) => num(r.n), cls: 'num' }],
         Object.entries(vers).sort((a, b) => vcmp(b[0], a[0])).map(([v, n]) => ({ v, n }))) : '<div class="empty">Henüz sürüm bildiren oyuncu yok</div>'}</div>
@@ -872,6 +886,7 @@ async function renderWorld(c) {
     insp: configCard('Belediye denetimi (iskan)', 'Teslimden hemen önce yapılır. Kalite 80 üstü otomatik geçer; 55-80 arası ceza, 55 altı mühür riski taşır. Şirkette şantiye şefi varsa riskler yarıya iner.', 'inspection.', [
       { name: 'enabled', label: 'Açık (1) / kapalı (0)', step: '1' }, { name: 'fine_chance', label: 'Ceza olasılığı (0-1)', step: '0.01' }, { name: 'fine_rate', label: 'Ceza (maliyetin oranı)', step: '0.005' },
       { name: 'seal_chance', label: 'Mühür olasılığı (0-1)', step: '0.01' }, { name: 'seal_fee_rate', label: 'Mühür giderme ücreti (oran)', step: '0.01' }, { name: 'seal_hours', label: 'Mühürde erteleme (saat)', step: '1' }], cfg),
+    newf: configCard('Yeni özellikler (2.44 – 2.47)', 'Proje yıkma iadesi, kiradaki bina satışı, Rekabet bölümü (İl Arenası, İhale Sonuçları, Rakipler, Liderler) ve yeni oyuncu sayfa kilitleri.', '', NEW247_FIELDS, cfg),
     wx: configCard('Hava durumu açık/kapalı', 'Kapalıyken tüm iller güneşli sayılır ve inşaatlar havadan etkilenmez.', 'weather.', [{ name: 'enabled', label: 'Hava inşaatları etkilesin', type: 'bool' }], cfg)
   };
   const WXN = { gunesli: '☀️ Güneşli', yagmurlu: '🌧️ Yağmurlu', karli: '❄️ Karlı', firtina: '⛈️ Fırtına' };
@@ -887,6 +902,7 @@ async function renderWorld(c) {
       <div class="kpi"><div class="kpi-label">Pazardaki dönüşüm arsası</div><div class="kpi-value">${esc(num(world.renewal_market))}</div></div>
       <div class="kpi"><div class="kpi-label">Sezon</div><div class="kpi-value">${active ? esc(active.name) : '—'}</div></div>
     </div>
+    ${cards.newf.html}
     <div class="grid2">
       <section class="card"><h3>🌋 Deprem tetikle</h3><p class="info">Seçilen ildeki inşaat ve kiradaki binalar kalitelerine göre hasar alır. Sigortalı oyuncular yalnızca muafiyet öder.</p>
         <form id="qForm" class="form-grid"><label>İl<select name="city">${cityOpts}</select></label>
