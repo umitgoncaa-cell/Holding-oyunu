@@ -767,9 +767,9 @@ function renderThumb(spec, w, h) {
 function pump() {
   if (busy || !QUEUE.length) return; busy = true;
   const job = QUEUE.shift(), run = () => {
-    try { const t0 = performance.now(), url = renderThumb(job.spec, job.w, job.h); B3D.times.push(performance.now() - t0); if (B3D.times.length === 3 && !B3D.force && (B3D.times[1] + B3D.times[2]) / 2 > 900) B3D.slow = true; job.res(url); }
+    try { const t0 = performance.now(), url = renderThumb(job.spec, job.w, job.h); B3D.times.push(performance.now() - t0); if (B3D.times.length === 3 && !B3D.force && (B3D.times[1] + B3D.times[2]) / 2 > 1600) B3D.slow = true; job.res(url); }
     catch (e) { job.rej(e); }
-    busy = false; if (QUEUE.length) setTimeout(pump, 30);
+    busy = false; if (QUEUE.length) setTimeout(pump, 140);
   };
   (window.requestIdleCallback || ((f) => setTimeout(f, 16)))(run, { timeout: 400 });
 }
@@ -811,7 +811,7 @@ B3D.mount = (el, spec, opts = {}) => {
     for (const f of lv.S.anim) f(t + 10);
     lv.fr = (lv.fr || 0) + 1; const sm = lv.rd.r.shadowMap; sm.autoUpdate = false; if (lv.fr % (lv.lowq ? 8 : 2) === 1) sm.needsUpdate = true;
     const r0 = performance.now(); lv.rd.r.render(lv.S.scene, lv.cam);
-    lv.ft = (lv.ft || 0) * .9 + (performance.now() - r0) * .1; if (!lv.lowq && lv.fr > 30 && lv.ft > 26) { lv.lowq = true; lv.rd.r.setPixelRatio(1); lv.w = 0; }
+    lv.ft = (lv.ft || 0) * .9 + (performance.now() - r0) * .1; if (!lv.lowq && lv.fr > 40 && lv.ft > 38) { lv.lowq = true; lv.rd.r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); lv.w = 0; }
   }
   lv.raf = requestAnimationFrame(loop);
   return { unmount() { cancelAnimationFrame(lv.raf); lv.el_ = null; if (lv.canvas.parentNode) lv.canvas.parentNode.removeChild(lv.canvas); } };
