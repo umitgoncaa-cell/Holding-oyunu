@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.42.0"></script>
+<script src="i18n.js?v=2.42.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -337,6 +337,13 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .cditem .zi{width:32px;height:32px;flex:none;border-radius:9px;background:#16303a;display:flex;align-items:center;justify-content:center;font-size:16px}
 .cditem b{display:block;font-size:13.5px}.cditem small{display:block;font-size:11.5px;color:var(--muted)}.cditem .grow{min-width:0}.cditem .buycol{display:flex;align-items:center;gap:8px}
 @media (orientation:landscape) and (max-height:500px){.cdetail .cdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.cdstat b{font-size:15px}}
+.mapwrap.pz{position:relative;overflow:hidden}.mapwrap.pz .trmap{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}.mapwrap.pzon .trmap{cursor:move}
+.mapwrap.pz .zoombtns{z-index:3}#zReset{font-size:18px}
+.pzhint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#0b1430cc;border:1px solid #ffffff1f;color:#c9d6e6;font-size:11.5px;padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;animation:pzh 4.5s ease forwards}
+@keyframes pzh{0%,70%{opacity:1}100%{opacity:0}}
+.mapwrap.pzon .trmap .il{stroke-width:calc(.8px / var(--k))!important}.mapwrap.pzon .trmap .il.mine{stroke-width:calc(2.2px / var(--k))!important}
+.mapwrap.pzon .trmap .il.sel{stroke-width:calc(2.6px / var(--k))!important}.mapwrap.pzon.focus .trmap .il.sel{stroke-width:calc(.6px / var(--k))!important}
+.mapwrap.pzon .trmap .ilceler path,.mapwrap.pzon .trmap .ilc{stroke-width:calc(.25px / var(--k))!important}.mapwrap.pzon .trmap .ilc.mine{stroke-width:calc(.7px / var(--k))!important}.mapwrap.pzon .trmap .ilc.sel{stroke-width:calc(.8px / var(--k))!important}
 /* Dokunma tepkisi ve geçiş animasyonları */
 .btn,.scard,.plotcard,.mapcta,.gstep,[data-go],.tierbadge,.tb-icon,.sidenav button,#tabbar button{transition:scale .11s ease,filter .11s ease}
 body.pressed,html.pressed,#app.pressed,#view.pressed,main.pressed{scale:none!important;filter:none!important}
@@ -1443,7 +1450,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.42.0'
+  version: '2.42.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3376,6 +3383,77 @@ function homeCity() {
 }
 /* Kısa yatay ekranda (telefon): harita ekrana sığsın ve görünür olsun */
 const SHORT_LAND = () => window.innerWidth > window.innerHeight && window.innerHeight <= 500;
+/* ---------- Haritada elle yakınlaştırma: iki parmak, fare tekerleği, çift dokunuş ve sürükleme ---------- */
+const PZ = { off: null };
+function mapPanZoom(svg, wrap) {
+  const v0 = svg.viewBox.baseVal, base = { x: v0.x, y: v0.y, w: v0.width, h: v0.height }, st = Object.assign({}, base), MAXK = 8;
+  const labels = $$('.maplabels text', svg).map((t) => ({ t, fs: Number(t.getAttribute('font-size')), sw: parseFloat(t.style.strokeWidth) || 0 }));
+  const pins = $$('.dpin', svg).map((g) => ({ g, x: Number(g.dataset.ax), y: Number(g.dataset.ay) }));
+  const reset = $('#zReset', wrap);
+  const geo = () => { const r = svg.getBoundingClientRect(), s = Math.min(r.width / st.w, r.height / st.h); return { r, s, ox: (r.width - st.w * s) / 2, oy: (r.height - st.h * s) / 2 }; };
+  const toSvg = (cx, cy) => { const g = geo(); return { x: st.x + (cx - g.r.left - g.ox) / g.s, y: st.y + (cy - g.r.top - g.oy) / g.s }; };
+  const clampPos = () => {
+    const mx = st.w * 0.35, my = st.h * 0.35;
+    st.x = Math.min(base.x + base.w - st.w + mx, Math.max(base.x - mx, st.x));
+    st.y = Math.min(base.y + base.h - st.h + my, Math.max(base.y - my, st.y));
+    if (st.w >= base.w - 0.001) { st.x = base.x; st.y = base.y; }
+  };
+  const apply = () => {
+    svg.setAttribute('viewBox', `${st.x} ${st.y} ${st.w} ${st.h}`);
+    const k = base.w / st.w, c = Math.pow(k, 0.8);
+    for (const l of labels) { l.t.setAttribute('font-size', (l.fs / c).toFixed(3)); if (l.sw) l.t.style.strokeWidth = (l.sw / c).toFixed(3) + 'px'; }
+    for (const p of pins) p.g.setAttribute('transform', k > 1.01 ? `translate(${p.x} ${p.y}) scale(${(1 / c).toFixed(4)}) translate(${-p.x} ${-p.y})` : '');
+    svg.style.setProperty('--k', k.toFixed(3));
+    const zoomed = k > 1.02;
+    svg.style.touchAction = zoomed ? 'none' : 'pan-y';
+    wrap.classList.toggle('pzon', zoomed);
+    if (reset) reset.classList.toggle('hidden', !zoomed);
+  };
+  const zoomAt = (cx, cy, f) => {
+    const p = toSvg(cx, cy), nw = Math.min(base.w, Math.max(base.w / MAXK, st.w / f)), q = nw / st.w;
+    st.x = p.x - (p.x - st.x) * q; st.y = p.y - (p.y - st.y) * q; st.w = nw; st.h = nw * base.h / base.w;
+    clampPos(); apply();
+  };
+  const zoomCenter = (f) => { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); };
+  const ptrs = new Map();
+  let moved = false, startDist = 0, startW = 0, last = null, downAt = 0;
+  const dist2 = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  const mid = () => { const a = [...ptrs.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+  svg.addEventListener('pointerdown', (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+    if (ptrs.size === 1) { moved = false; last = { x: e.clientX, y: e.clientY }; downAt = Date.now(); }
+    if (ptrs.size === 2) { startDist = dist2(); startW = st.w; last = mid(); moved = true; }
+  });
+  const onMove = (e) => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size >= 2) {
+      const m = mid(), f = (dist2() / (startDist || 1)), target = startW / f;
+      const pt = toSvg(m.x, m.y), nw = Math.min(base.w, Math.max(base.w / MAXK, target)), q = nw / st.w;
+      st.x = pt.x - (pt.x - st.x) * q; st.y = pt.y - (pt.y - st.y) * q; st.w = nw; st.h = nw * base.h / base.w;
+      const g = geo(); st.x -= (m.x - last.x) / g.s; st.y -= (m.y - last.y) / g.s; last = m;
+      clampPos(); apply(); e.preventDefault(); return;
+    }
+    if (Math.hypot(p.x - p.sx, p.y - p.sy) > 6) moved = true;
+    if (st.w < base.w - 0.001 && moved) {
+      const g = geo(); st.x -= (e.clientX - last.x) / g.s; st.y -= (e.clientY - last.y) / g.s;
+      clampPos(); apply(); e.preventDefault();
+    }
+    last = { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e) => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (!ptrs.size) setTimeout(() => { moved = false; }, 80); if (ptrs.size === 1) { const a = [...ptrs.values()][0]; last = { x: a.x, y: a.y }; } };
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+  svg.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  svg.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0018)); }, { passive: false });
+  svg.addEventListener('dblclick', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, st.w <= base.w / MAXK + 0.001 ? 1 / MAXK : 2); });
+  /* Harita yeniden çizilince eski dinleyiciler kalmasın */
+  if (PZ.off) PZ.off();
+  PZ.off = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); PZ.off = null; };
+  apply();
+  return { zoomCenter, reset: () => { Object.assign(st, base); apply(); } };
+}
 function fitMap(box) {
   const svg = $('.trmap', box), wrap = $('.mapwrap', box), tools = $('.maptools', box);
   if (!svg || !wrap) return;
@@ -3432,9 +3510,9 @@ function drawMap(byCity, mine) {
       <div class="lgrow"><span class="pin">${esc(ilce.reduce((s, x) => s + ((byDist[x.id] || {}).n || 0), 0))}</span><b>Satılık arsa · ${esc(ilce.filter((x) => byDist[x.id]).length)} ilçe</b></div>
       <div class="lgrow"><span class="pin mine">S</span><b>Senin arsaların · ${esc(ilce.reduce((s, x) => s + (myDist[x.id] || 0), 0))}</b></div>
       <div class="dim small" style="margin-top:10px">İlçeye dokun: arsa portföyü açılır.</div></aside>` : '';
-  box.innerHTML = `<div class="maptools">${sel ? `<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${(() => { const srt = G.cities.slice().sort((a, c) => a.name.localeCompare(c.name, 'tr')); const op = srt.filter((c) => regionOpen(c.id)), lk = srt.filter((c) => !regionOpen(c.id)); const o = (c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>${regionOpen(c.id) ? '📍' : '🔒'} ${esc(c.name)}</option>`; return `<optgroup label="Açık illerin">${op.map(o).join('')}</optgroup>${lk.length ? `<optgroup label="Kilitli iller">${lk.map(o).join('')}</optgroup>` : ''}`; })()}</select>` : `${homeCity() ? `<button type="button" class="btn sm primary" id="mapHome">📍 ${esc(homeCity().name)}</button>` : ''}<button type="button" class="btn sm" id="mapZoom">${f.zoom ? '🔍 Küçült' : '🔍 Büyüt'}</button>`}
+  box.innerHTML = `<div class="maptools">${sel ? `<button type="button" class="btn sm" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${(() => { const srt = G.cities.slice().sort((a, c) => a.name.localeCompare(c.name, 'tr')); const op = srt.filter((c) => regionOpen(c.id)), lk = srt.filter((c) => !regionOpen(c.id)); const o = (c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>${regionOpen(c.id) ? '📍' : '🔒'} ${esc(c.name)}</option>`; return `<optgroup label="Açık illerin">${op.map(o).join('')}</optgroup>${lk.length ? `<optgroup label="Kilitli iller">${lk.map(o).join('')}</optgroup>` : ''}`; })()}</select>` : `${homeCity() ? `<button type="button" class="btn sm primary" id="mapHome">📍 ${esc(homeCity().name)}</button>` : ''}`}
       <button type="button" class="btn sm ${f.names === false ? '' : 'on'}" id="mapNames">${f.names === false ? 'İsimleri göster' : 'İsimleri gizle'}</button></div>
-    <div class="${sel ? 'citymap' : ''}"><div class="mapwrap${f.zoom && !sel ? ' zoomed' : ''}${sel ? ' focus z' + (f.czoom || 1) : ''}">${sel ? '<div class="zoombtns"><button type="button" id="zIn">+</button><button type="button" id="zOut">−</button></div><div class="sea">KARADENİZ</div>' : ''}<svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
+    <div class="${sel ? 'citymap' : ''}"><div class="mapwrap pz${sel ? ' focus' : ''}"><div class="zoombtns"><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button><button type="button" id="zReset" class="hidden" aria-label="Sıfırla" title="Haritayı sıfırla">⟲</button></div>${sel ? '<div class="sea">KARADENİZ</div>' : ''}<div class="pzhint">${matchMedia('(pointer:coarse)').matches ? 'İki parmakla yakınlaştır · sürükleyerek gez' : 'Tekerlekle yakınlaştır · sürükleyerek gez · çift tıkla yaklaş'}</div><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">
       ${Object.entries(m.paths).map(([pl, d]) => {
         const st = byCity[pl];
         const fill = st ? tierColor(st.min) : '#2a3a58';
@@ -3467,12 +3545,14 @@ function drawMap(byCity, mine) {
   if (bk) bk.addEventListener('click', () => { f.plate = null; f.district = ''; f.czoom = 1; f.showTR = true; drawMap(byCity, mine); });
   const cs = $('#mapCity', box);
   if (cs) cs.addEventListener('change', () => { f.plate = cs.value; f.district = ''; f.czoom = 1; drawMap(byCity, mine); });
-  const zi = $('#zIn', box), zo = $('#zOut', box);
-  if (zi) zi.addEventListener('click', () => { f.czoom = Math.min(3, (f.czoom || 1) + 1); drawMap(byCity, mine); });
-  if (zo) zo.addEventListener('click', () => { f.czoom = Math.max(1, (f.czoom || 1) - 1); drawMap(byCity, mine); });
+
   $$('[data-cv]', box).forEach((b) => b.addEventListener('click', () => { f.cityView = b.dataset.cv; drawMap(byCity, mine); }));
   if (f.names !== false) { if (sel) distLabels(svg); else mapLabels(svg); }
   if (sel) distPins(svg);
+  { const pz = mapPanZoom(svg, $('.mapwrap', box));
+    $('#zIn', box).addEventListener('click', () => pz.zoomCenter(1.7));
+    $('#zOut', box).addEventListener('click', () => pz.zoomCenter(1 / 1.7));
+    $('#zReset', box).addEventListener('click', () => pz.reset()); }
   $$('.trmap .il', box).forEach((el) => el.addEventListener('click', () => {
     if (sel === el.dataset.pl) return;
     f.plate = el.dataset.pl; f.district = ''; f.czoom = 1;
@@ -3502,7 +3582,7 @@ function distPins(svg) {
     const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2 - r * 1.3;
     const add = (x, y, txt, cls) => {
       const c = document.createElementNS(ns, 'g');
-      c.setAttribute('class', 'dpin ' + cls);
+      c.setAttribute('class', 'dpin ' + cls); c.dataset.ax = x; c.dataset.ay = y + r * 1.9;
       c.innerHTML = `<path d="M${x},${y + r * 1.9}l${-r * 0.45},${-r * 0.9}h${r * 0.9}z"/><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + r * 0.38}" font-size="${(r * 1.05).toFixed(2)}">${txt}</text>`;
       g.appendChild(c);
     };
@@ -5558,6 +5638,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.42.1', d: '20 Aralık 2026', items: ['Arsalar haritasında elle yakınlaştırma: iki parmakla büyüt, sürükleyerek gez, çift dokunuşla yaklaş; bilgisayarda fare tekerleği', 'Yakınlaşınca ilçe adları ve ilan işaretleri okunur boyutta kalır; ⟲ ile haritayı sıfırla'] },
   { v: '2.42.0', d: '20 Aralık 2026', items: ['Arsalar haritası daha derli toplu: büyük ekranlarda harita küçüldü', 'İl özeti: satılık arsa sayısı, ortalama m² fiyatı, talep, imar dağılımı, kentsel dönüşüm ilanları ve o ildeki arsaların', 'Öne çıkan ilçeler ve en uygun 3 ilan: tek dokunuşla ilçeye git ya da hemen satın al'] },
   { v: '2.41.1', d: '20 Aralık 2026', items: ['Ekip ekranında şirket projeleri kısa ve kaydırılabilir listede: aynı anda 3 proje, inşaattakiler üstte'] },
   { v: '2.41.0', d: '20 Aralık 2026', items: ['Yepyeni giriş ekranı: hareketli gece şehri, büyük Oyna düğmesi ve Google ile giriş', 'Ana ekranda renkli hızlı işlem kartları', 'Holding performansı: günlük ve aylık gelir, kâr ve holding değeri; sektör dağılımı grafiği', 'Holding haberleri: ihaleler, büyük satışlar, dünya projeleri, depremler ve borsa hareketleri', 'Günlük giriş serisi penceresi: oyuna girince bugünkü ödülünü tek dokunuşla al'] },
