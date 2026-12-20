@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.0"></script>
+<script src="i18n.js?v=2.50.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1735,7 +1735,7 @@ html.lux .eyebrow{color:#f3d58a!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.0'
+  version: '2.50.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5894,7 +5894,8 @@ function demolishAllSheet() {
 
 /* ---------- 2.49 3D bina görselleri (bina3d.js + three.js, ihtiyaç olunca yüklenir) ---------- */
 const B3 = { mod: null, loading: null, off: false, urls: new Map(), pend: new Map(), last: new Map(), io: null, live: null, t: 0, fresh: true };
-function b3dOn() { return !B3.off && optOn('g3d', true) && lsGet('hs_3d_slow') !== '1' && !!window.WebGL2RenderingContext; }
+try { if (localStorage.getItem('hs_3d_v') !== '2') { localStorage.setItem('hs_3d_slow', '0'); localStorage.setItem('hs_3d_v', '2'); } } catch (_) { /* yok */ }
+function b3dOn() { return !B3.off && optOn('g3d', true) && !!window.WebGL2RenderingContext; }
 function b3dLoad() {
   if (B3.mod) return Promise.resolve(B3.mod);
   if (!B3.loading) B3.loading = import('./bina3d.js?v=' + CONFIG.version).then((m) => { B3.mod = m.default; if (lsGet('hs_3d_force') === '1') B3.mod.force = true; return B3.mod; }).catch((e) => { B3.off = true; try { console.warn('3D yüklenemedi:', e && e.message); } catch (_) { /* yok */ } throw e; });
@@ -5930,7 +5931,7 @@ function b3dDb() {
 const b3dGet = (k) => b3dDb().then((db) => db && new Promise((res) => { try { const q = db.transaction('t').objectStore('t').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (_) { res(null); } }));
 const b3dPut = (k, v) => b3dDb().then((db) => { try { if (db) db.transaction('t', 'readwrite').objectStore('t').put(v, k); } catch (_) { /* yok */ } });
 function b3dSize(el) {
-  const r = el.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), q = (x) => Math.max(64, Math.min(1400, Math.ceil(x * d / 64) * 64));
+  const r = el.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, B3.mod && B3.mod.lowres ? 1 : 1.5), q = (x) => Math.max(64, Math.min(1100, Math.ceil(x * d / 64) * 64));
   if (el.dataset.b3s === 'i' || r.width < 20) return B3SIZE[el.dataset.b3s] || B3SIZE.s;
   return [q(r.width), q(r.height)];
 }
@@ -5942,9 +5943,9 @@ function b3dRequest(el) {
   let p = B3.pend.get(key);
   if (!p) {
     const spec = JSON.parse(el.dataset.b3d);
-    p = b3dGet(key).then((hit) => hit || b3dLoad().then((m) => m.thumb(spec, w, h)).then((u) => { b3dPut(key, u); return u; }))
+    p = b3dGet(key).then((hit) => hit || b3dLoad().then((m) => m.thumb(spec, w, h, el.dataset.b3s === 'l')).then((u) => { b3dPut(key, u); return u; }))
       .then((u) => { B3.urls.set(key, u); B3.pend.delete(key); if (B3.urls.size > 120) B3.urls.delete(B3.urls.keys().next().value); return u; })
-      .catch((e) => { B3.pend.delete(key); if (B3.mod && B3.mod.slow) { B3.off = true; lsSet('hs_3d_slow', '1'); } throw e; });
+      .catch((e) => { B3.pend.delete(key); throw e; });
     B3.pend.set(key, p);
   }
   p.then((u) => { if (id) B3.last.set(id, u); if (el.dataset.b3key === key) b3dApply(el, u, el.dataset.b3ok === '1'); }).catch(() => {});
@@ -5966,7 +5967,7 @@ function b3dLive() {
 function b3dScan() {
   if (!G.profile) return;
   if (b3dOn()) {
-    if (!B3.io) B3.io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { B3.io.unobserve(e.target); b3dRequest(e.target); } }), { rootMargin: '240px' });
+    if (!B3.io) B3.io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { B3.io.unobserve(e.target); b3dRequest(e.target); } }), { rootMargin: '120px' });
     $$('[data-b3d]:not([data-b3seen])').forEach((el) => { el.dataset.b3seen = '1'; const id = el.dataset.b3i; if (id && B3.last.has(id)) b3dApply(el, B3.last.get(id), true); B3.io.observe(el); });
   }
   b3dLive();
@@ -6356,6 +6357,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.1', d: '21 Aralık 2026', items: ['3D görseller çok projeli hesaplarda da açılıyor; büyük proje kartı önce çiziliyor'] },
   { v: '2.50.0', d: '21 Aralık 2026', items: ['Yeni cam arayüz: yarı saydam, bulanık arka planlı kartlar ve renkli hareketli arka plan', 'Seçenekler → Tema: Cam, Oyun, Lüks ya da Klasik görünüm seçilebilir'] },
   { v: '2.49.1', d: '21 Aralık 2026', items: ['3D görseller daha net; ekran yenilenince artık kaybolup tekrar gelmiyor', 'Çizilen 3D görseller telefonda saklanıyor, oyun daha akıcı açılıyor'] },
   { v: '2.49.0', d: '21 Aralık 2026', items: ['Binalar artık gerçek 3D: ışık, gölge, cam yansıması ve şehir manzarasıyla çiziliyor', 'Proje ekranında canlı 3D şantiye: binayı sürükleyerek döndür, vinç çalışır, arabalar geçer', 'Görseller oyun saatine göre değişir: sabah, gündüz, gün batımı ve ışıkları yanan gece', 'İnşaat ilerledikçe 3D model de yükselir: hafriyat, kaba inşaat, iskele, bitmiş bina', 'Proje türleri ve ihalelerde 3D bina simgeleri', 'Yenilenen kartlar ve daha derin arayüz', 'Seçenekler → Ekran bölümünden 3D görseller kapatılabilir'] },

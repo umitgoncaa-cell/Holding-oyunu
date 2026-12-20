@@ -767,13 +767,13 @@ function renderThumb(spec, w, h) {
 function pump() {
   if (busy || !QUEUE.length) return; busy = true;
   const job = QUEUE.shift(), run = () => {
-    try { const t0 = performance.now(), url = renderThumb(job.spec, job.w, job.h); B3D.times.push(performance.now() - t0); if (B3D.times.length === 3 && !B3D.force && (B3D.times[1] + B3D.times[2]) / 2 > 1600) B3D.slow = true; job.res(url); }
+    try { const t0 = performance.now(), url = renderThumb(job.spec, job.w, job.h), ms = performance.now() - t0, mp = job.w * job.h / 1e6; B3D.times.push(ms / Math.max(.05, mp)); if (B3D.times.length >= 3) { const a = B3D.times.slice(-3).sort((x, y) => x - y)[1]; B3D.lowres = a > 3500; } job.res(url); }
     catch (e) { job.rej(e); }
     busy = false; if (QUEUE.length) setTimeout(pump, 140);
   };
   (window.requestIdleCallback || ((f) => setTimeout(f, 16)))(run, { timeout: 400 });
 }
-B3D.thumb = (spec, w, h) => new Promise((res, rej) => { if (B3D.slow) return rej(new Error('slow')); QUEUE.push({ spec, w, h, res, rej }); pump(); });
+B3D.thumb = (spec, w, h, prio) => new Promise((res, rej) => { const j = { spec, w, h, res, rej }; if (prio) QUEUE.unshift(j); else QUEUE.push(j); pump(); });
 B3D.cancel = () => { QUEUE.splice(0).forEach((j) => j.rej(new Error('cancel'))); };
 
 /* ---------- Canlı görünüm ---------- */
