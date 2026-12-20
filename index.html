@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.46.0"></script>
+<script src="i18n.js?v=2.46.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1552,7 +1552,7 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.46.0'
+  version: '2.46.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5516,6 +5516,7 @@ async function loadHoldingData() {
   Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world,
     live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
   clientPing().then(growStart);
+  wakeSync();
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
 }
 setInterval(() => { if (G.profile && !document.hidden) clientPing(); }, 120000);
@@ -5664,6 +5665,22 @@ function demolishAllSheet() {
 }
 
 
+
+/* ---------- 2.46.1 Ekran açık kalsın (Screen Wake Lock) ---------- */
+const WAKE = { lock: null, busy: false };
+async function wakeSync() {
+  const want = optOn('awake', true) && !!G.profile && document.visibilityState === 'visible';
+  try {
+    if (!('wakeLock' in navigator)) return;
+    if (want && !WAKE.lock && !WAKE.busy) {
+      WAKE.busy = true;
+      WAKE.lock = await navigator.wakeLock.request('screen');
+      WAKE.lock.addEventListener('release', () => { WAKE.lock = null; });
+    } else if (!want && WAKE.lock) { await WAKE.lock.release(); WAKE.lock = null; }
+  } catch (_) { WAKE.lock = null; } finally { WAKE.busy = false; }
+}
+document.addEventListener('visibilitychange', () => { wakeSync(); });
+['pointerdown', 'fullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { if (!WAKE.lock) wakeSync(); }, { passive: true }));
 /* ---------- 2.46 Rekabet: İl Arenası, İhale Sonuçları, Rakipler, Liderler ---------- */
 const CP = { city: null };
 const cpRank = (i) => `<span class="cp-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>`;
@@ -6029,6 +6046,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.46.1', d: '20 Aralık 2026', items: ['Oyundayken ekran ışığı artık kısılmıyor ve telefon kilitlenmiyor (Seçenekler → Ekran ile kapatılabilir)'] },
   { v: '2.46.0', d: '20 Aralık 2026', items: ['Müdürler, Borsa, Ortaklık ve Sıralama yeniden sol menüde', 'Yeni Rekabet bölümü (Daha fazla menüsünde): İl Arenası (Sv.2), İhale Sonuçları (Sv.2), Rakipler (Sv.3), Liderler (Sv.4)', 'İl Arenası: her ilde holdingler puanla yarışır, ilin 1 numarası İl Lideri olur', 'İhale Sonuçları: kapanan ihaleleri kimin kaç liraya kazandığını ve bu haftanın ihale krallarını gör'] },
   { v: '2.45.0', d: '20 Aralık 2026', items: ['Projeleri yıkma: süren inşaatlar ve kiradaki binalar yıkılabilir, yatırımın yarısı kasana iade edilir', 'Projeler ekranında Toplu yık: bütün inşaatları ya da binaları tek seferde yık', 'Üst bölümde holding adı ve proje sayısı daha belirgin'] },
   { v: '2.44.1', d: '20 Aralık 2026', items: ['Yeni Daha fazla menüsü: sık kullanılan sayfalar menüde, diğerleri tek dokunuşla açılan ızgarada', 'Müdürler, Borsa, Ortaklık, Sıralama, Profil, Mağaza, Bildirimler, Güncellemeler ve Geri bildirim tek yerde', 'Yeni oyuncular için sayfalar holding seviyesi yükseldikçe açılıyor', 'Oyun artık yalnızca yatay ekranda oynanıyor', 'Başlangıçta 81 ilin hepsi seçilebilir; iller haritada arsa fiyatına göre renkli: yeşil ucuz, turuncu orta, kırmızı pahalı'] },
@@ -6411,6 +6429,7 @@ function optionsSheet() {
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
       <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
+      <div class="opt-sec"><h4>Ekran</h4>${row('awake', 'Oyundayken ekran açık kalsın', true)}<span class="muted small">Ekrana dokunmasan da telefon ışığı kısmaz ve kilitlenmez.</span></div>
       <div class="opt-sec"><h4>Destek</h4><button type="button" class="btn sm block" data-feedback="hata">💬 Geri bildirim gönder</button><span class="muted small">Hata ya da önerini doğrudan ekibe ilet.</span></div>
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
@@ -6440,6 +6459,7 @@ function optionsSheet() {
         if (k === 'badge' && G.profile) renderHud();
         if (k === 'sound' && c.checked) tapFx();
         if (k === 'voice') voiceToggled(c.checked);
+        if (k === 'awake') wakeSync();
       }));
       const op = $('#optPush', form);
       if (op) op.addEventListener('change', async () => { if (op.checked) { op.checked = await pushEnable(false); } else await pushDisable(); });
