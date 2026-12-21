@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.53.1"></script>
+<script src="i18n.js?v=2.53.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1520,6 +1520,16 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
   .pfkinds{margin-bottom:6px!important}.pfkinds button{font-size:12px!important;padding:4px 10px!important}
 }
 }
+/* 2.53.2 arsa portföyü tam ekran */
+.pfstrip{border-radius:0!important}
+.pfstrip.pffit{align-items:stretch;padding-bottom:6px;box-sizing:border-box;flex:none!important;max-height:none!important;min-height:0}
+.pfstrip.pffit .plotcard{height:100%;box-sizing:border-box;margin:0}
+.pfstrip.pffit .plotcard .pa{flex:1 1 auto;height:auto!important;min-height:56px}
+.pfstrip.pffit .plotcard .pa svg.plotart{width:100%;height:100%;display:block}
+.pfstrip.pffit .plotcard .pc{flex:none;display:flex;flex-direction:column}
+.pfstrip.pffit.roomy .plotcard .dim,.pfstrip.pffit.roomy .plotcard .pfits{display:flex!important}
+.pfstrip.pffit.roomy .plotcard .dim{display:block!important}
+.pfstrip.pffit.roomy .plotcard .pinfo div:nth-child(n+5){display:flex!important}
 </style>
 </head>
 <body>
@@ -1801,7 +1811,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.53.1'
+  version: '2.53.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4232,7 +4242,20 @@ function plotPortfolio(did) {
   $$('[data-build]', box).forEach((b) => b.addEventListener('click', () => projectWizard(null, G.plots.find((x) => x.id === b.dataset.build))));
   $$('[data-renew]', box).forEach((b) => b.addEventListener('click', () => renewalSheet(G.plots.find((x) => x.id === b.dataset.renew))));
   window.scrollTo(0, 0);
+  pfFit(); requestAnimationFrame(pfFit); setTimeout(pfFit, 350); setTimeout(pfFit, 900);
 }
+/* Arsa portföyü ekranı tam doldursun: kartlar kalan yüksekliğe uzar, sayfa kaymaz */
+function pfFit() {
+  const st = $('.pfstrip'); if (!st) return;
+  const vh = (window.visualViewport && visualViewport.height) || innerHeight;
+  const tb = $('#tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0;
+  const rc = st.getBoundingClientRect(), z = st.offsetHeight ? rc.height / st.offsetHeight : 1; // sayfa yakınlaştırması (zoom) varsa düzelt
+  const h = Math.floor((vh - (rc.top + window.scrollY) - tbh - 10) / (z || 1));
+  if (h < 230) { st.classList.remove('pffit'); st.style.height = ''; return; }
+  st.classList.add('pffit'); st.style.height = h + 'px';
+  st.classList.toggle('roomy', h >= 470);
+}
+window.addEventListener('resize', () => { clearTimeout(G.pfT); G.pfT = setTimeout(pfFit, 150); });
 /* İlçe isimleri: yakınlaşılmış ilde her ilçenin ortasına, şekle sığan büyüklükte */
 function distLabels(svg) {
   const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
@@ -6489,6 +6512,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.53.2', d: '21 Aralık 2026', items: ['Arsa portföyü ekranı tam dolduruyor; boşluk kalmıyor, sayfa yukarı aşağı kaymıyor'] },
   { v: '2.53.1', d: '21 Aralık 2026', items: ['Arsa kartları kısaldı: telefon ekranına tek seferde sığıyor'] },
   { v: '2.53.0', d: '21 Aralık 2026', items: ['Akıcılık: ekran artık kaydırırken baştan çizilmiyor, kasa değişince sadece üst bar güncelleniyor', 'Biten projeler toplu teslim ediliyor; 3D şantiye görünümü daha hafif'] },
   { v: '2.52.1', d: '21 Aralık 2026', items: ['Küçük ekranlar için üst bar sadeleşti; tema seçimi telefonda Ana ekranın en üstünde', 'Proje finansı: maliyet arsa dahil gösteriliyor, satış geliri − maliyet = kâr', 'Denge: bina satış geliri, maliyetin en fazla 3 katı (pahalı ilçe ve dev projelerdeki aşırı kâr kırpıldı)'] },
