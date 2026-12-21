@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.60.1"></script>
+<script src="i18n.js?v=2.60.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1978,7 +1978,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.60.1'
+  version: '2.60.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6923,13 +6923,15 @@ async function liveTenders() {
     const f = open.find((t) => t.id === LIVE.sel) || open[0];
     const need = f ? (f.top_bid == null ? Number(f.start_bid) : Number(f.top_bid) + Number(f.step)) : 0;
     const capped = f && need > Number(f.max_bid), lock = f && tier < Number(f.min_tier);
-    body.innerHTML = `<p class="muted small" style="margin:0 0 8px">Herkes aynı anda teklif verir; geçilirsen paran hemen iade edilir. Kazanırsan projeyi işletir, her gün gelir alırsın. Aynı anda en fazla ${esc(d.max_contracts)} iş.</p>
+    const busyN = d.contracts.length + open.filter((t) => t.i_lead).length, full = busyN >= Number(d.max_contracts || 3);
+    body.innerHTML = `<p class="muted small" style="margin:0 0 8px">Herkes aynı anda teklif verir; geçilirsen paran hemen iade edilir. Kazanırsan projeyi işletir, her gün gelir alırsın. Aynı anda en fazla ${esc(d.max_contracts)} iş · <b class="${full ? 'acc' : ''}">şu an ${esc(busyN)}/${esc(d.max_contracts)}</b></p>
       <div class="live">${f ? `<div class="livemain">${invArt(f.kind, 'L' + f.id)}<span class="livetag"><i></i>CANLI · YAP-İŞLET-DEVRET · ${Number(f.min_tier) >= 5 ? 'DEV İŞ' : Number(f.min_tier) >= 3 ? 'BÜYÜK İŞ' : 'UFAK İŞ'}</span><span class="liveclock" data-lclose="${esc(f.closes_at)}">${mmss(new Date(f.closes_at) - Date.now())}</span>
           <div class="livebody"><h2>${esc(f.title)} · ${esc(f.city)}</h2><div class="muted small">${esc(f.days)} gün işletme · günde ~${esc(money(f.daily))} · toplam ${esc(money(f.value))}</div>
           <div class="livekpi"><div><span>EN YÜKSEK TEKLİF</span><b class="acc">${f.top_bid == null ? '—' : esc(money(f.top_bid))}</b></div><div><span>LİDER</span><b class="${f.i_lead ? 'green' : 'acc'}">${f.i_lead ? 'Sen' : esc(f.leader || 'Teklif yok')}</b></div>
             <div><span>KÂR (SONRAKİ TEKLİFLE)</span><b class="green">+${esc(money(Math.max(0, Number(f.value) - Math.min(need, Number(f.max_bid)))))}</b></div></div>
           ${capped ? `<div class="small acc">Teklif tavanına ulaşıldı: en fazla ${esc(money(f.max_bid))}. Kazanana kâr kalması için daha yüksek teklif verilemez.</div>` : ''}
           <div class="row" style="gap:8px">${f.i_lead ? '<span class="chip green" style="padding:10px 14px">En yüksek teklif sende</span>' : lock ? `<span class="chip">Holding Sv.${esc(f.min_tier)} gerekli</span>`
+            : full ? `<span class="chip acc grow" style="padding:12px 14px;justify-content:center">İş kapasiten dolu (${esc(busyN)}/${esc(d.max_contracts)}) · bir işin bitince ya da teklifin geçilince yeniden teklif verebilirsin</span>`
             : `<button type="button" class="btn primary grow" id="lvBid" ${capped ? 'disabled' : ''}>Teklif ver · ${esc(money(need))}</button><button type="button" class="btn" id="lvMax" ${capped ? 'disabled' : ''}>Tavan · ${esc(money(f.max_bid))}</button>`}</div></div></div>` : '<div class="card empty">Şu an açık canlı ihale yok. Yenisi bir dakika içinde açılır.</div>'}
         <div class="liveside">${open.filter((t) => !f || t.id !== f.id).map((t) => `<div class="liveit tap" data-lsel="${esc(t.id)}"><div class="livepic">${invArt(t.kind, 'l' + t.id)}</div><div class="grow"><b>${esc(t.title)}</b><div class="muted small">${esc(t.city)} · ${esc(t.days)} gün${tier < Number(t.min_tier) ? ' · 🔒 Sv.' + esc(t.min_tier) : ''}</div><div class="small ${t.i_lead ? 'green' : 'muted'}">${t.i_lead ? '● Lider sensin' : t.leader ? '● ' + esc(t.leader) : 'Teklif yok'}</div></div>
             <div class="liver"><b class="acc">${esc(money(t.top_bid == null ? t.start_bid : t.top_bid))}</b><span data-lclose="${esc(t.closes_at)}">${mmss(new Date(t.closes_at) - Date.now())}</span></div></div>`).join('')}
@@ -7015,6 +7017,7 @@ async function econDraw(load) {
 }
 
 const CHANGELOG = [
+  { v: '2.60.2', d: '21 Aralık 2026', items: ['Canlı ihalede iş kapasiten doluyken (3/3) teklif düğmesi yerine açıklama gösterilir'] },
   { v: '2.60.1', d: '21 Aralık 2026', items: ['Kasa, elmas ve itibar yeniden anında güncelleniyor (arka plan eşitlemesi düzeltildi)'] },
   { v: '2.60.0', d: '21 Aralık 2026', items: ['Ekonomi Merkezi (Sanayi devi olunca açılır): Genel Merkez prestiji, Ar-Ge araştırmaları, rakip holding satın alma, reklam kampanyaları', 'Yatırımlar ekonomiye göre seviyelendi: madenler Sv.4, bor ve krom Sv.5, bakır ve gaz Sv.6, petrol ve altın Sv.7, dev sahalar Sv.8', 'Holding geliştirme fiyatları 2 katına çıktı', 'Düğmeler daha hızlı tepki verir: geçiş animasyonları kısaldı', 'Yeni uygulama simgesi ve yenilenen giriş ekranı', 'Uzun kartlar iki sütuna alındı: markalar, ihale listeleri ve Holding bağlantıları', 'Oyun ilk dokunuşta sormadan tam ekran ve yatay açılır'] },
   { v: '2.59.3', d: '21 Aralık 2026', items: ['Şube yükseltme fiyatları 3 katına çıktı', 'Maden ve petrol ruhsatları 250 Mn ₺’den başlıyor; gelirleri de aynı oranda arttı'] },
