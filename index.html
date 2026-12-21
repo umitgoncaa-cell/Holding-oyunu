@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.55.0"></script>
+<script src="i18n.js?v=2.56.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1586,6 +1586,49 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .wzmore summary{cursor:pointer;text-align:center;font-size:12.5px;color:var(--muted);list-style:none}.wzmore summary::after{content:" ▾"}.wzmore[open] summary::after{content:" ▴"}
 .wzhint{font-size:11.5px;color:var(--dim);text-align:center}
 @media (max-width:560px){.wzsug{padding-left:0}.wz2{grid-template-columns:1fr}.wzsum{grid-template-columns:1fr 1fr;row-gap:8px}.wzsum>div:nth-child(2){border-right:0}}
+/* 2.56 gelişmiş proje sihirbazı */
+.sheet:has(.wzx){max-width:1020px!important;width:min(1020px,calc(var(--appW, 100vw) - 16px))!important}
+.wzx{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.wzleft,.wzright{display:flex;flex-direction:column;gap:9px;min-width:0}
+.wzart{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 0%,#2e5563,#10222a);border:1px solid #ffffff2a;box-shadow:0 14px 34px #0007,inset 0 1px 0 #ffffff33}
+.wzimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.wzimg>i{font-style:normal;font-size:64px;opacity:.5}
+.wzimg img.b3dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wzart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#061015e6);pointer-events:none}
+.wzart-tag{position:absolute;left:14px;bottom:11px;right:80px;z-index:1;display:flex;flex-direction:column;gap:1px}
+.wzart-tag b{font:800 19px/1.15 Montserrat,Inter,sans-serif;text-shadow:0 2px 10px #000a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wzart-tag span{font-size:12px;color:#cfe0e4}
+.wzring{position:absolute;right:12px;bottom:10px;z-index:1;width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#061015b3;backdrop-filter:blur(6px)}
+.wzring svg{position:absolute;inset:0;transform:rotate(-90deg)}.wzring circle{fill:none;stroke:#ffffff22;stroke-width:3}.wzring circle.v{stroke:#f0c46c;stroke-linecap:round;transition:stroke-dasharray .4s}
+.wzring.hi circle.v{stroke:#4ade80}.wzring.lo circle.v{stroke:#f87171}.wzring b{font:800 17px/1 Inter;z-index:1}.wzring span{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#cfe0e4;z-index:1}
+.wzkpi{display:grid;grid-template-columns:1fr 1fr;gap:7px;transition:opacity .2s}.wzkpi.busy{opacity:.55}
+.wzkpi>div{padding:9px 11px;border-radius:14px;background:linear-gradient(150deg,#ffffff17,#ffffff08);border:1px solid #ffffff22;display:flex;flex-direction:column;gap:1px;min-width:0}
+.wzkpi>div.sel{border-color:#f0c46caa;box-shadow:0 0 0 1px #f0c46c55 inset;background:linear-gradient(150deg,#f0c46c22,#ffffff08)}
+.wzkpi span{font-size:11.5px;color:var(--muted);font-weight:600}.wzkpi b{font:800 19px/1.15 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wzkpi em{font-style:normal;font-size:11px;color:var(--dim)}
+.wzkpi .empty,.wzkpi .alertc{grid-column:1/-1}
+.wzbar{padding:9px 11px;border-radius:14px;background:#0b1a2099;border:1px solid #ffffff1c}
+.wzbar-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}.wzbar-h b{color:#fff}
+.wzbar-t{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff14}.wzbar-t i{display:block;height:100%}
+.wzbar-t i.c{background:linear-gradient(90deg,#5d7f8a,#88a8b2)}.wzbar-t i.p{background:linear-gradient(90deg,#34d399,#a7f3d0)}
+.wzbar-l{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px}.wzbar-l span:last-child{margin-left:auto}
+.wzbar-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.wzbar-l .dc{background:#88a8b2}.wzbar-l .dp{background:#34d399}
+.wzbadges{display:flex;flex-wrap:wrap;gap:6px}.wzbadges span{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22}
+.wzbadges .ok{color:#86efac;border-color:#4ade8055}.wzbadges .bad{color:#fca5a5;border-color:#f8717155}.wzbadges .mid{color:#fcd34d;border-color:#f0c46c55}.wzbadges .wide{flex-basis:100%;text-align:center}
+.wzty button{flex-direction:row;gap:8px;justify-content:flex-start;padding:5px 8px}.wzty button>b,.wzty button>span{text-align:left}
+.wzty button{display:grid!important;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center}
+.wzty button .wzti{grid-row:1/3;font-style:normal;font-size:22px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.wzty button .wzti .tyico{width:34px;height:34px}.wzty button b{font-size:13px}
+@media (max-width:700px){.wzx{grid-template-columns:1fr}}
+@media (max-height:560px){.wzart{aspect-ratio:2/1}.wzkpi b{font-size:16px}.wzkpi>div{padding:6px 9px}.wzkpi em{display:none}}
+/* 2.56 sihirbaz cam teması (her temada) */
+.sheet-back:has(.wzx){background:#02070b66!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.sheet:has(.wzx){background:linear-gradient(155deg,#ffffff24,#ffffff0c 45%,#ffffff14)!important;border:1px solid #ffffff3d!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:0 30px 80px #000b,inset 0 1px 0 #ffffff47!important}
+.sheet:has(.wzx) .sheet-head{border-bottom:1px solid #ffffff1f!important;background:none!important}.sheet:has(.wzx) .sheet-foot{border-top:1px solid #ffffff1f!important;background:none!important}
+.sheet:has(.wzx) .sheet-head h3{font:800 17px Montserrat,Inter,sans-serif;letter-spacing:.01em}
+.wzx .wzrow select,.wzx .wzrow .wname{background:#ffffff12!important;border:1px solid #ffffff33!important;backdrop-filter:blur(8px)}
+.wzx .wzseg,.wzx .wzstep{background:#ffffff0f!important;border:1px solid #ffffff2a!important}
+.wzx .wzbar{background:#ffffff0f!important;border-color:#ffffff26!important}
+.wzx .wzkpi>div{background:linear-gradient(150deg,#ffffff1f,#ffffff0a)!important;border-color:#ffffff2e!important}
+.wzx .wzbadges span{background:#ffffff14}
+.sheet:has(.wzx) .btn.ghost{background:#ffffff14!important;border:1px solid #ffffff33!important}
 </style>
 </head>
 <body>
@@ -1867,7 +1910,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.55.0'
+  version: '2.56.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3539,18 +3582,23 @@ function projectWizard(c, plot) {
   const QS = { ekonomik: ['Ekonomik', '×0,85'], standart: ['Standart', '×1,00'], luks: ['Lüks', '×1,30'] };
   sheet({
     title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
-    body: `<div class="wz">${G.companies.length > 1 ? `<div class="wzrow"><span class="wzl">Şirket</span><select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
+    body: `<div class="wz wzx"><div class="wzleft">
+        <div class="wzart" id="wArt"></div>
+        <div class="wzkpi" id="wQuote"><div class="empty">Proje tipi seç</div></div>
+        <div class="wzbar" id="wBar"></div>
+        <div class="wzbadges" id="wBadges"></div>
+      </div><div class="wzright">
+      ${G.companies.length > 1 ? `<div class="wzrow"><span class="wzl">Şirket</span><select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
       <div class="wzrow"><span class="wzl">Proje adı</span><input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Kendi adını yaz ya da aşağıdan seç"></div>
       <div class="wzsug" id="wSug"></div>
       <div class="wzrow"><span class="wzl">Arsa</span><select id="wPlot">${plots.map((x) => `<option value="${esc(x.id)}" ${x.id === W.plot ? 'selected' : ''}>${esc(districtOf(x.district_id).name || '')} · ${esc(cityOf(districtOf(x.district_id).city_id).name || '')} · ${esc(nf0.format(x.area_m2))} m² · en fazla ${esc(x.max_floors)} kat</option>`).join('')}</select></div>
       <div class="wzh"><span class="wzl">Proje tipi</span><em id="wTinfo"></em></div>
-      <div class="wzseg" id="wTypes"></div>
+      <div class="wzseg wzty" id="wTypes"></div>
       <div class="wz2"><div><div class="wzh"><span class="wzl">Kat sayısı</span></div><div class="wzstep"><button type="button" id="wMinus">−</button><div><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" id="wPlus">+</button></div></div>
         <div><div class="wzh"><span class="wzl">Kalite</span></div><div class="wzseg">${Object.entries(QS).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span></button>`).join('')}</div></div></div>
-      <div class="wzh"><span class="wzl">Bitince</span><div class="wzseg sm"><button type="button" data-m="satis" class="on"><b>Sat</b></button><button type="button" data-m="kira"><b>Kiraya ver</b></button></div></div>
-      <div id="wQuote" class="wzsum"><div class="empty">Proje tipi seç</div></div>
+      <div class="wzh"><span class="wzl">Bitince</span><div class="wzseg sm"><button type="button" data-m="satis" class="on"><b>💰 Sat</b></button><button type="button" data-m="kira"><b>🔑 Kiraya ver</b></button></div></div>
       <details class="wzmore"><summary>Ayrıntılar</summary><div id="wMore"></div></details>
-      <div class="wzhint" id="wFhint"></div></div>`,
+      <div class="wzhint" id="wFhint"></div></div></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const pl = () => G.plots.find((x) => x.id === W.plot);
@@ -3576,17 +3624,25 @@ function projectWizard(c, plot) {
         $('#wMinus', form).disabled = W.floors <= 1; $('#wPlus', form).disabled = W.floors >= mx;
         $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat ve kalite arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
       };
+      const drawArt = () => {
+        const box = $('#wArt', form); if (!box || !W.type) return;
+        const p = pl(), spec = { type: W.type, floors: W.floors, q: W.quality, st: 'done', pct: 100, seed: Math.floor(seeded(String(p.id))() * 6), hour: 18.3 };
+        const t = ptOf(W.type) || {};
+        box.innerHTML = `<div class="wzimg"${b3dOn() ? ` data-b3d="${esc(JSON.stringify(spec))}" data-b3s="l" data-b3i="${esc('wiz' + JSON.stringify(spec))}"` : ''}><i>${PT_ICON[W.type] || '🏗️'}</i></div>
+          <div class="wzart-tag"><b>${esc(($('#wName', form) || {}).value || t.name || '')}</b><span>${esc(districtOf(p.district_id).name || '')} · ${esc(W.floors)} kat · ${esc(QS[W.quality][0])}</span></div>
+          <div class="wzring" id="wRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" stroke-dasharray="0 100"/></svg><b>–</b><span>kalite</span></div>`;
+      };
       const drawTypes = () => {
         const list = typesFor(pl());
         if (!list.some((t) => t.id === W.type) || myTier() < Number((ptOf(W.type) || {}).min_tier || 1)) W.type = (list.find((t) => myTier() >= Number(t.min_tier || 1)) || {}).id || null;
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
           const lk = myTier() < Number(t.min_tier || 1);
-          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><b>${esc(t.name)}</b><span>${lk ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
+          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><i class="wzti">${typeIco(t.id)}</i><b>${esc(t.name)}</b><span>${lk ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
         const t = ptOf(W.type);
         $('#wTinfo', form).textContent = t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)} · Kira %${nf1.format(Number(t.rent_daily_rate) * 100)}/gün` : '';
         $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); drawSug(); requote(); }));
-        drawFloors();
+        drawFloors(); drawArt();
       };
       let timer = null;
       const requote = () => {
@@ -3601,9 +3657,21 @@ function projectWizard(c, plot) {
             if (seq !== W.seq) return;
             W.quote = qd;
             const kira = W.mode === 'kira', pay = Number(qd.cost), left = G.profile.cash - pay, mins = Number(qd.minutes);
-            $('#wQuote', form).innerHTML = `<div><span>Maliyet</span><b>${esc(money(qd.cost))}</b></div><div><span>Süre</span><b>${esc(minsText(qd.minutes))}</b></div>
-              <div class="${kira ? '' : 'sel'}"><span>Satış kârı</span><b class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(money(qd.sale_profit))}</b></div><div class="${kira ? 'sel' : ''}"><span>Kira / gün</span><b class="green">${esc(money(qd.rent_daily))}</b></div>
-              ${left < 0 ? `<p class="wzwarn">Kasan yetmiyor: ${esc(money(-left))} eksik. Katı ya da kaliteyi düşür.</p>` : qd.risk ? `<p class="wzwarn">${esc(qd.risk)}</p>` : ''}`;
+            const prof = Number(qd.sale_profit), rev = Number(qd.sale_revenue), land = Number(qd.land_value) || 0, cost = Number(qd.cost);
+            $('#wQuote', form).innerHTML = `<div><span>💸 Maliyet</span><b>${esc(money(cost))}</b><em>${esc(nf0.format(qd.built_m2))} m² inşaat</em></div>
+              <div><span>⏱️ Süre</span><b>${esc(minsText(qd.minutes))}</b><em>5 aşama</em></div>
+              <div class="${kira ? '' : 'sel'}"><span>💰 Satış kârı</span><b class="${prof >= 0 ? 'green' : 'red'}">${esc(money(prof))}</b><em>marj ${esc(pct(Number(qd.margin), 0))}</em></div>
+              <div class="${kira ? 'sel' : ''}"><span>🔑 Kira / gün</span><b class="green">${esc(money(qd.rent_daily))}</b><em>${esc(nf1.format(qd.payback_days))} günde geri döner</em></div>`;
+            const tot = Math.max(1, cost + Math.max(0, prof));
+            $('#wBar', form).innerHTML = kira
+              ? `<div class="wzbar-h"><span>Geri dönüş</span><b>${esc(nf1.format(qd.payback_days))} gün</b></div><div class="wzbar-t"><i class="c" style="width:${Math.max(8, Math.min(100, 100 * 30 / Math.max(1, Number(qd.payback_days))))}%"></i></div><div class="wzbar-l"><span>30 günlük kira: <b class="green">${esc(money(Number(qd.rent_daily) * 30))}</b></span></div>`
+              : `<div class="wzbar-h"><span>Maliyet → satış</span><b>${esc(money(rev - land))}</b></div><div class="wzbar-t"><i class="c" style="width:${100 * cost / tot}%"></i><i class="p" style="width:${100 * Math.max(0, prof) / tot}%"></i></div><div class="wzbar-l"><span><i class="dc"></i>Maliyet</span><span><i class="dp"></i>Kâr</span><span>+ arsa ${esc(money(land))}</span></div>`;
+            const qs = Number(qd.quality_score) || 0, ring = $('#wRing', form);
+            if (ring) { $('.v', ring).setAttribute('stroke-dasharray', `${qs} 100`); $('b', ring).textContent = qs; ring.className = 'wzring ' + (qs >= 80 ? 'hi' : qs >= 55 ? 'mid' : 'lo'); }
+            $('#wBadges', form).innerHTML = `<span class="${qd.quake_risk === 'düşük' ? 'ok' : qd.quake_risk === 'yüksek' ? 'bad' : 'mid'}">🛡️ Deprem riski ${esc(qd.quake_risk)}</span>
+              ${Number(qd.region_index) !== 1 ? `<span class="${Number(qd.region_index) > 1 ? 'ok' : 'bad'}">📍 Bölge ×${esc(nf2.format(qd.region_index))}</span>` : ''}
+              <span class="${left < 0 ? 'bad' : ''}">🏦 Sonra kasa ${esc(money(left))}</span>
+              ${left < 0 ? `<span class="bad wide">Kasan yetmiyor: ${esc(money(-left))} eksik</span>` : qd.risk ? `<span class="bad wide">${esc(qd.risk)}</span>` : ''}`;
             $('#wMore', form).innerHTML = `<div class="wstages">${STAGES.map(([n, sh, w]) => `<div style="flex:${sh}"><i></i><b>${n}</b><span>${esc(minsText(Math.max(1, Math.ceil(mins * sh))))} · ${w} işçi</span></div>`).join('')}</div>
               <div class="kv" style="margin-top:8px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m² (${esc(qd.floors)} kat)</span>
               <span>Kalite puanı</span><span>${esc(qd.quality_score)} / 100</span>
@@ -3623,11 +3691,13 @@ function projectWizard(c, plot) {
       };
       if (form.co.tagName === 'SELECT') form.co.addEventListener('change', () => { W.co = form.co.value; requote(); });
       $('#wPlot', form).addEventListener('change', (e) => { W.plot = e.target.value; drawTypes(); drawSug(); requote(); });
-      const setFloors = (n) => { W.floors = Math.max(1, Math.min(W.mx || 1, n)); drawFloors(); requote(); };
+      const setFloors = (n) => { W.floors = Math.max(1, Math.min(W.mx || 1, n)); drawFloors(); drawArt(); requote(); };
       $('#wMinus', form).addEventListener('click', () => setFloors(W.floors - 1));
       $('#wPlus', form).addEventListener('click', () => setFloors(W.floors + 1));
-      $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
+      $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); drawArt(); requote(); }));
       $$('[data-m]', form).forEach((b) => b.addEventListener('click', () => { W.mode = b.dataset.m; $$('[data-m]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
+      nameIn.addEventListener('input', () => { const tg = $('.wzart-tag b', form); if (tg) tg.textContent = nameIn.value || (ptOf(W.type) || {}).name || ''; });
+      form.addEventListener('click', (e) => { if (e.target.closest('[data-sug]')) setTimeout(() => nameIn.dispatchEvent(new Event('input')), 0); });
       drawTypes();
       drawSug();
       requote();
@@ -6571,6 +6641,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.56.0', d: '21 Aralık 2026', items: ['Gelişmiş proje sihirbazı: canlı 3D bina görseli, kalite halkası, maliyet ve kâr çubuğu, risk etiketleri; cam görünüm', 'Büyük projelerde daha çok kat: Site 20, AVM 12, Dükkan ve ofis 8, Fabrika 6, Hastane 12; büyük arsaların kat sınırı yükseldi'] },
   { v: '2.55.0', d: '21 Aralık 2026', items: ['Yeni kompakt proje sihirbazı: tek pencerede ad, arsa, tür, kat, kalite, sat/kirala ve özet', 'Proje adı için 3 hazır öneri; 🎲 ile yenilerini görebilirsin'] },
   { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin'] },
   { v: '2.53.2', d: '21 Aralık 2026', items: ['Arsa portföyü ekranı tam dolduruyor; boşluk kalmıyor, sayfa yukarı aşağı kaymıyor'] },
