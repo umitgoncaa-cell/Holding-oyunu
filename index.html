@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.59.2"></script>
+<script src="i18n.js?v=2.59.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1945,7 +1945,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.59.2'
+  version: '2.59.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6806,7 +6806,7 @@ async function viewInvest(v) {
       return `<div class="invrow ${t.mine ? 'own' : ''}"><div class="invpic">${invArt(t.id, t.id)}</div><div class="invtxt grow"><div class="eyebrow">${esc(t.name.toLocaleUpperCase('tr'))}</div><h3>${t.mine ? esc(t.mine) : esc({ kafe: 'Kendi kahve markanı kur, zincir ol', spor: 'Kendi spor salonu markanı kur', akaryakit: 'Kendi akaryakıt markanı kur', giyim: 'Kendi giyim markanı kur' }[t.id] || t.name)}</h3>
           <div class="muted small">${esc(t.descr)}</div>
           ${t.mine ? `<div class="small"><b>${esc(br.length)}</b> ${esc(t.branch_name.toLocaleLowerCase('tr'))} · <b class="green">+${esc(money(dly))} / gün</b>${mul > 1 ? ' · petrol kuyusu bonusu +%' + esc(Math.round((mul - 1) * 100)) : ''}</div>
-          ${br.length ? `<div class="brlist">${br.map((b) => `<button type="button" class="brchip" data-up="${esc(b.id)}" ${b.level >= t.max_level ? 'disabled' : ''}><b>${esc(b.city)}</b> Sv.${esc(b.level)}${b.level >= t.max_level ? '' : ' · ↑ ' + esc(money(Number(t.branch_cost) * (b.level + 1)))}</button>`).join('')}</div>` : ''}` : ''}</div>
+          ${br.length ? `<div class="brlist">${br.map((b) => `<button type="button" class="brchip" data-up="${esc(b.id)}" ${b.level >= t.max_level ? 'disabled' : ''}><b>${esc(b.city)}</b> Sv.${esc(b.level)}${b.level >= t.max_level ? '' : ' · ↑ ' + esc(money(Number(t.branch_cost) * (b.level + 1) * (Number(t.upgrade_mult) || 1)))}</button>`).join('')}</div>` : ''}` : ''}</div>
         <div class="invcta">${lock ? `<span class="chip">Holding Sv.${esc(t.min_tier)} gerekli</span>` : t.mine ? `<button type="button" class="btn primary" data-open="${esc(t.id)}">${esc(t.branch_name)} aç · ${esc(money(t.branch_cost))}</button>`
           : `<button type="button" class="btn primary" data-found="${esc(t.id)}">Markayı kur · ${esc(money(t.found_cost))}</button>`}</div></div>`;
     }).join('')}</div>`;
@@ -6919,6 +6919,7 @@ async function liveTenders() {
 }
 
 const CHANGELOG = [
+  { v: '2.59.3', d: '21 Aralık 2026', items: ['Şube yükseltme fiyatları 3 katına çıktı', 'Maden ve petrol ruhsatları 250 Mn ₺’den başlıyor; gelirleri de aynı oranda arttı'] },
   { v: '2.59.2', d: '21 Aralık 2026', items: ['Canlı ihale sekmesi büyüdü: daha büyük canlı kart, aynı anda 8 ihale ve 16 farklı proje türü (baraj, rüzgâr ve güneş santrali, şehir hastanesi, kampüs, tramvay, fuar merkezi, sanayi bölgesi)', 'Sol menü ekran yüksekliğini doldurur, simge ve yazılar daha belirgin', 'Sol menüde İhaleler yerine üç ayrı sekme: Canlı ihale, Kamu ihalesi ve Dünya ihaleleri', 'Dünya projeleri Holding sayfasından kendi sekmesine taşındı', 'Ana ekrandaki İhaleler kısayolu kaldırıldı'] },
   { v: '2.59.0', d: '21 Aralık 2026', items: ['Yeni Yatırımlar sekmesi: malzeme fabrikaları, petrol ve maden arama, marka zincirleri', '6 yeni fabrika: demir-çelik, kablo, cam ve alüminyum, boya ve yalıtım, kereste, mobilya', 'Petrol ve maden: 22 gerçek sahada ruhsat al, sondaj yap; bulursan her gün gelir', 'Marka zincirleri: kafe, spor salonu, akaryakıt ve giyim markanı kur, illerine şube aç', 'İhaleler sekmesinde canlı ihale: geri sayımlı, herkesin aynı anda teklif verdiği yap-işlet-devret projeleri'] },
   { v: '2.57.4', d: '21 Aralık 2026', items: ['2.56.1 görünümüne geri dönüldü'] },
