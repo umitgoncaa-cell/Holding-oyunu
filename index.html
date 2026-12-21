@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.52.1"></script>
+<script src="i18n.js?v=2.53.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1782,7 +1782,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.52.1'
+  version: '2.53.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2663,6 +2663,12 @@ function render(arg) {
   voiceScan();
 }
 async function refresh(arg) { await loadAll(); render(arg); }
+// Kaydırırken ya da dokunurken ekranı baştan çizme; el boşalınca çiz (takılmayı önler)
+function softRender(arg) {
+  clearTimeout(G.softT);
+  if (Date.now() - (window.__b3busy || 0) < 900 || $('.sheet-back')) { G.softT = setTimeout(() => softRender(arg), 700); return; }
+  const y = window.scrollY; render(arg); if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+}
 
 /* ---------- Ana sayfa ---------- */
 function viewHome(v) {
@@ -2944,7 +2950,8 @@ async function autoCollect() {
   G.autoBusy = true;
   try {
     const r = await call('collect_income');
-    await refresh();
+    G.lastCollect = Date.now();
+    await loadAll(); softRender();
     const parts = [];
     if (Number(r.completed)) parts.push(`${r.completed} proje teslim edildi`);
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
@@ -5343,7 +5350,7 @@ function startTicker() {
       G.projects.forEach((p) => { if (isDue(p)) p._due = true; });
       finishedNow = true;
     }
-    if (finishedNow) autoCollect();
+    if (finishedNow) { clearTimeout(G.colT); G.colT = setTimeout(autoCollect, Math.max(2500, 15000 - (Date.now() - (G.lastCollect || 0)))); }
     else if (G.profile && Date.now() - new Date(G.profile.last_collect_at).getTime() > 36e5 && Date.now() % 60000 < 1000) autoCollect();
   }, 1000);
 }
@@ -5820,9 +5827,10 @@ async function balanceSync() {
     const ch = newN || ['cash', 'diamonds', 'reputation', 'tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
     if (!ch) return;
     const lastN = Math.max(0, ...(G.notifications || []).map((n) => n.id));
-    if ($('.sheet-back')) { Object.assign(G.profile, r); renderHud(); return; }
+    const big = newN || ['tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    if ($('.sheet-back') || !big) { Object.assign(G.profile, r); renderHud(); return; }
     await loadAll();
-    render();
+    softRender();
     const adm = (G.notifications || []).find((n) => n.id > lastN && (n.created_by || /^(Kasan|Elmasların|İtibarın) güncellendi$/.test(n.title)));
     if (adm) toast(adm.title + ': ' + adm.body, 'ok');
   } catch (_) { /* sessiz */ } finally { BAL.busy = false; }
@@ -5836,7 +5844,7 @@ setInterval(async () => {
   if (!G.profile || !cmAny || document.hidden || $('.sheet-back') || G.tab === 'land') return;
   const before = (G.cityMgrs || []).map((m) => m.last_run_at).join();
   try { await loadAll(); } catch (_) { return; }
-  if ((G.cityMgrs || []).map((m) => m.last_run_at).join() !== before && !$('.sheet-back') && ['home', 'projects', 'holding', 'managers'].includes(G.tab)) render();
+  if ((G.cityMgrs || []).map((m) => m.last_run_at).join() !== before && !$('.sheet-back') && ['home', 'projects', 'holding', 'managers'].includes(G.tab)) softRender();
 }, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G.profile) clientPing(); });
 
@@ -6462,6 +6470,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.53.0', d: '21 Aralık 2026', items: ['Akıcılık: ekran artık kaydırırken baştan çizilmiyor, kasa değişince sadece üst bar güncelleniyor', 'Biten projeler toplu teslim ediliyor; 3D şantiye görünümü daha hafif'] },
   { v: '2.52.1', d: '21 Aralık 2026', items: ['Küçük ekranlar için üst bar sadeleşti; tema seçimi telefonda Ana ekranın en üstünde', 'Proje finansı: maliyet arsa dahil gösteriliyor, satış geliri − maliyet = kâr', 'Denge: bina satış geliri, maliyetin en fazla 3 katı (pahalı ilçe ve dev projelerdeki aşırı kâr kırpıldı)'] },
   { v: '2.52.0', d: '21 Aralık 2026', items: ['Yeni başlayanlara tanıtım kartları: her ekranda ne yapacağın ve nasıl büyüyeceğin', 'Seviye sınırları: Müdürler, İl Arenası, Ortaklık ve Rakipler Holding Sv.3, Liderler Sv.4 ile açılır (kullanmaya başladıkların açık kalır)'] },
   { v: '2.51.0', d: '21 Aralık 2026', items: ['Tema seçimi üst bara taşındı: Cam, Oyun, Lüks, Klasik tek dokunuşla', 'Tam ekran düğmesi kaldırıldı; oyun zaten tam ekran açılıyor', 'Küçük mahalle ihaleleri: çocuk parkı ve muhtarlık binası; Sv.1–2 ihalelerinde teminat %1'] },

@@ -752,7 +752,7 @@ function thumbCam(S, view) {
   cf.fov = fov; return cf;
 }
 function renderThumb(spec, w, h) {
-  if (!TR || TR.lost) { const c = document.createElement('canvas'); TR = mkRenderer(c, 2048); TR.r.setPixelRatio(1); }
+  if (!TR || TR.lost) { const c = document.createElement('canvas'); TR = mkRenderer(c, 1024); TR.r.setPixelRatio(1); }
   const hr = spec.hour ?? 11;
   if (!spec.bare && spec.sunAz == null) spec = Object.assign({}, spec, { sunAz: hr > 20 || hr < 5 ? 62 : hr > 16 ? 60 : -24 });
   const S = buildScene(spec, { thumb: true, aspect: w / h }), cf = S.cam; S.camDist = cf.dist;
@@ -782,7 +782,7 @@ let LV = null;
 B3D.mount = (el, spec, opts = {}) => {
   if (!LV || LV.rd.lost) {
     const canvas = document.createElement('canvas'); canvas.className = 'b3d-live';
-    const rd = mkRenderer(canvas, opts.shadow || 2048); rd.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.maxDpr || 2));
+    const rd = mkRenderer(canvas, opts.shadow || 1024); rd.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.maxDpr || 2));
     LV = { rd, canvas, az: 34, el: 21, zoom: 1, auto: true, t0: performance.now(), raf: 0, key: '', S: null, cam: new T.PerspectiveCamera(30, 1, 1, 6000), w: 0, h: 0, vis: true };
     const st = { id: null, x: 0, y: 0 }, pts = new Map(); let pd = 0, pz = 1;
     const pdist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
@@ -803,7 +803,10 @@ B3D.mount = (el, spec, opts = {}) => {
   function loop(now) {
     if (!lv.el_ || !lv.canvas.isConnected) { lv.el_ = null; return; }
     lv.raf = requestAnimationFrame(loop);
-    if (document.hidden || (now - last) < 30) return; last = now;
+    const busy = Date.now() - (window.__b3busy || 0) < 400, drag = !lv.auto;
+    if (document.hidden || (now - last) < (drag ? 30 : busy ? 200 : 55)) return;
+    const rc = lv.canvas.getBoundingClientRect(); if (rc.bottom < 0 || rc.top > innerHeight) return;
+    last = now;
     const cw = lv.canvas.clientWidth, chh = lv.canvas.clientHeight; if (!cw || !chh) return;
     if (cw !== lv.w || chh !== lv.h) { lv.w = cw; lv.h = chh; lv.rd.r.setSize(cw, chh, false); lv.cam.aspect = cw / chh; const cf = camFit(lv.fit, 34 * D2R, (lv.S.done ? 17 : lerp(30, 19, clamp(lv.S.topNow / 30))) * D2R, cw / chh, 30, 1.03, .4); lv.base = Math.min(cf.dist, lv.S.camDist * 1.22); lv.cam.updateProjectionMatrix(); }
     const t = (now - lv.t0) / 1000; if (lv.auto) lv.az = 34 + Math.sin(t * .12) * 26;
@@ -812,7 +815,7 @@ B3D.mount = (el, spec, opts = {}) => {
     for (const f of lv.S.anim) f(t + 10);
     lv.fr = (lv.fr || 0) + 1; const sm = lv.rd.r.shadowMap; sm.autoUpdate = false; if (lv.fr % (lv.lowq ? 8 : 2) === 1) sm.needsUpdate = true;
     const r0 = performance.now(); lv.rd.r.render(lv.S.scene, lv.cam);
-    lv.ft = (lv.ft || 0) * .9 + (performance.now() - r0) * .1; if (!lv.lowq && lv.fr > 40 && lv.ft > 38) { lv.lowq = true; lv.rd.r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); lv.w = 0; }
+    lv.ft = (lv.ft || 0) * .9 + (performance.now() - r0) * .1; if (!lv.lowq && lv.fr > 30 && lv.ft > 22) { lv.lowq = true; lv.rd.r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); lv.w = 0; }
   }
   lv.raf = requestAnimationFrame(loop);
   return { unmount() { cancelAnimationFrame(lv.raf); lv.el_ = null; if (lv.canvas.parentNode) lv.canvas.parentNode.removeChild(lv.canvas); } };
