@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.61.0"></script>
+<script src="i18n.js?v=2.61.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1719,6 +1719,20 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pf-stats>div{background:linear-gradient(180deg,#182d34,#0f1f25);border:1px solid #2a4852;border-radius:14px;padding:8px 12px}.pf-stats span{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--muted)}.pf-stats b{font-size:17px;font-weight:600}
 .pf-stats.in{margin-top:10px}.pf-stats.in>div{background:none;border:0;padding:2px 0}.pf-fast{margin-top:10px;background:linear-gradient(#ef8a5a,#d0552f)!important;color:#fff!important;min-height:50px;font-size:17px}
 @media (max-width:760px){.pf-grid,.pf-grid.amen,.pf-name{grid-template-columns:1fr}.pf-amen{grid-template-columns:1fr 1fr}.pf-stats{grid-template-columns:1fr 1fr}}
+/* 2.61 akış ekrana sığsın */
+.pf-head{margin-bottom:6px}.pf-head h2{font-size:22px}
+.pf-scene img.b3dimg,.pf-scene img.pf-svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pf-scene .pf-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:.4;font-style:normal}
+.pf-scene{height:auto;min-height:150px;background:radial-gradient(120% 90% at 50% 20%,#3a5d82,#13263a)}
+.pf-grid.pffitg{align-items:stretch}.pf-grid.pffitg>.pf-col,.pf-grid.pffitg>.glassy,.pf-grid.pffitg>.pf-amen{min-height:0;overflow:hidden}
+.pf-grid.pffitg .pf-scene{flex:1 1 auto}.pf-grid.pffitg .pf-sliders{flex:1 1 auto;justify-content:space-around}.pf-grid.pffitg .pf-side{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.pf-grid.pffitg .pf-amen{grid-auto-rows:1fr}.pf-grid.pffitg .pf-am{justify-content:space-between}
+.pf-grid.pffitg>.pf-kv{overflow:auto;align-content:space-around}
+.pf-grid.site.pffitg .pf-scene{height:100%}.pf-grid.site .pf-sitecol{min-height:220px}
+.pf-sum{padding:10px 16px}.pf-total b{font-size:24px}
+/* 2.61 anında tepki */
+#view.enter > *,#view.enter .dmore > *,#view.enter .dash > .stack > *{animation:none!important}
+.sheet-back,.sheet{animation-duration:.06s!important}
+.pressed{scale:none!important;filter:brightness(1.18)!important}button,.btn,.tap,.sidenav button,.tabs button,.seg button,.qtile,.tile{transition:none!important}
 </style>
 </head>
 <body>
@@ -2005,7 +2019,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.61.0'
+  version: '2.61.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2751,7 +2765,11 @@ function setTab(t) {
   render();
   window.scrollTo(0, 0);
 }
-$$('[data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+/* 2.61: menü dokunur dokunmaz geçer (parmak kalkmasını beklemez) */
+$$('[data-tab]').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => { if (e.button > 0) return; b._fast = Date.now(); setTab(b.dataset.tab); });
+  b.addEventListener('click', () => { if (Date.now() - (b._fast || 0) < 800) return; setTab(b.dataset.tab); });
+});
 
 /* ---------- 2.44 Daha fazla menüsü ve yeni oyuncu kilitleri ---------- */
 // Kilitler sadece bu tarihten sonra açılan hesaplara uygulanır; mevcut oyunculardan hiçbir şey alınmaz.
@@ -2903,6 +2921,7 @@ function render(arg) {
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, tlive: viewTenders, tworld: viewTenders, land: viewLand,
     bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, arena: viewArena, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
   Promise.resolve(fn(v, arg)).then(() => { introMount(v); themeRowMount(v); }).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
+  FX.enter = false;
   if (FX.enter && !fxReduce()) { FX.enter = false; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(FX.et); FX.et = setTimeout(() => v.classList.remove('enter'), 900); }
   voiceScan();
 }
@@ -7060,7 +7079,7 @@ function pflowStart(pl) {
   const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
   const ok = fits.find((t) => !areaBlock(t, pl) && myTier() >= Number(t.min_tier || 1));
   if (!ok) return toast('Bu arsaya holding seviyene uygun proje türü yok', 'err');
-  PF.s = { did: pl.district_id, plot: pl.id, step: 'design', type: ok.id, floors: 1, quality: 'standart', mode: 'satis', amen: new Set(), q: null, seq: 0, name: '' };
+  PF.s = { did: pl.district_id, plot: pl.id, step: 'design', type: ok.id, floors: 99, quality: 'standart', mode: 'satis', amen: new Set(), q: null, seq: 0, name: '' };
   pflowGo();
 }
 /* Akış arsa portföyü sayfasında çizilir: başka sekmedeysek oraya geçip çiz */
@@ -7084,8 +7103,10 @@ function pfMax(S) {
 }
 function pfScene(S, st, pctv) {
   const pl = G.plots.find((x) => x.id === S.plot) || plotOf(S.plot) || {};
-  const spec = { type: S.type, floors: S.floors, q: S.quality, st: st || 'done', pct: pctv == null ? 100 : pctv, seed: Math.floor(seeded(String(pl.id || 'x'))() * 6), hour: 17.5 };
-  return `<div class="pf-scene"${b3dOn() ? ` data-b3d="${esc(JSON.stringify(spec))}" data-b3s="l" data-b3i="${esc('pf' + JSON.stringify(spec))}"` : ''}><img src="${sitePhase(pctv == null ? 100 : pctv, st !== 'build')}" alt=""><i>${PT_ICON[S.type] || '🏗️'}</i></div>`;
+  const bp = pctv == null ? 100 : Math.max(2, Math.round(pctv / 10) * 10);
+  const spec = { type: S.type, floors: Number(S.floors) || 1, q: S.quality || 'standart', st: st || 'done', pct: st === 'build' ? bp : 100, seed: Math.floor(seeded(String(S.pid || pl.id || 'x'))() * 6), hour: 17.5 };
+  return b3dOn() ? `<div class="pf-scene" data-b3d="${esc(JSON.stringify(spec))}" data-b3s="l" data-b3i="${esc('pf' + JSON.stringify(spec))}"><i class="pf-ph">${PT_ICON[S.type] || '🏗️'}</i></div>`
+    : `<div class="pf-scene"><img class="pf-svg" src="${sitePhase(pctv == null ? 100 : pctv, st !== 'build')}" alt=""></div>`;
 }
 async function pfQuote() {
   const S = PF.s, seq = ++S.seq;
@@ -7095,7 +7116,7 @@ async function pfQuote() {
   } catch (e) { if (PF.s !== S || seq !== S.seq) return; S.q = null; S.qerr = errText(e); }
   pflowDraw(true);
 }
-function pfAmenCost(S) { const c = Number((S.q || {}).cost || 0), sel = S.amen || new Set(); let k = 0, p = 0; AMEN.forEach((a) => { if (sel.has(a[0])) { k += a[3]; p += a[4]; } }); return { cost: Math.round(c * k / 1000) * 1000, price: p }; }
+function pfAmenCost(S) { const c = Number((S.q || {}).cost || 0), sel = S.amen || new Set(); let k = 0, p = 0; AMEN.forEach((a) => { if (sel.has(a[0])) { k += a[3]; p += a[4]; } }); const cost = Math.round(c * k / 1000) * 1000; return { cost, price: p, profit: cost }; }
 function pflowDraw(fromQuote) {
   const S = PF.s, box = pfBox(); if (!S || !box) return;
   clearInterval(PF.tm);
@@ -7122,7 +7143,7 @@ function pflowDraw(fromQuote) {
         <div class="pf-sl"><div class="row"><span>Bitince</span></div><div class="seg pf-mode"><button type="button" data-pm="satis" class="${S.mode === 'satis' ? 'on' : ''}">Satılık</button><button type="button" data-pm="kira" class="${S.mode === 'kira' ? 'on' : ''}">Kiralık</button></div>
           <div class="dim small">${q ? (S.mode === 'kira' ? 'Kira ' + esc(money(q.rent_daily)) + ' / gün · ' + esc(nf1.format(q.payback_days)) + ' günde geri döner' : 'Satış kârı ' + esc(money(q.sale_profit))) : ''}</div></div></div>
         <button type="button" class="btn primary block pf-next" id="pfN" ${q ? '' : 'disabled'}>Sosyal donatıları seç →</button></div></div>`;
-    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { S.type = b.dataset.pt; S.q = null; pflowDraw(); }));
+    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; pflowDraw(); }));
     const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('.pf-sl b', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; pflowDraw(); });
     $('#pfQ', box).addEventListener('change', (e) => { S.quality = PFQ[Number(e.target.value)][0]; S.q = null; pflowDraw(); });
     $$('[data-pm]', box).forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.pm; pflowDraw(true); }));
@@ -7131,22 +7152,22 @@ function pflowDraw(fromQuote) {
   } else if (S.step === 'amen') {
     box.innerHTML = head('Tasarıma dön', 'PROJE · ADIM 2', 'Sosyal donatılar') + `<div class="pf-grid amen">
       <div class="pf-amen">${AMEN.map(([id, n, ds, c, p, ic]) => `<button type="button" class="pf-am ${S.amen.has(id) ? 'on' : ''}" data-am="${id}"><span class="pf-amic">${ic}</span><i class="pf-chk"></i><b>${esc(n)}</b><span class="dim small">${esc(ds)}</span>
-        <div class="row"><span class="red">+${esc(money(cost * c))}</span><span class="green">+%${esc(nf1.format(p * 100))}</span></div><div class="row dim small"><span>maliyet</span><span>daire fiyatı</span></div><div class="pf-amb"><i style="width:${Math.round(p / 0.051 * 100)}%"></i></div></button>`).join('')}</div>
-      <div class="pf-col"><div class="glassy pf-side"><p class="muted small" style="margin:0 0 8px">Maliyeti artırır; satış fiyatını ve kira gelirini yükseltir. Donatı bedeli inşaat başlarken ödenir.</p>
-        <div class="pf-kpi"><span>DONATI MALİYETİ</span><b>+${esc(money(am.cost))}</b></div><div class="pf-kpi"><span>FİYAT VE KİRA</span><b class="green">+%${esc(nf1.format(am.price * 100))}</b></div>
+        <div class="row"><span class="red">−${esc(money(cost * c))}</span><span class="green">+${esc(money(cost * c * 2))}</span></div><div class="row dim small"><span>maliyet</span><span>satış geliri</span></div><div class="pf-amb"><i style="width:${Math.round(p / 0.051 * 100)}%"></i></div></button>`).join('')}</div>
+      <div class="pf-col"><div class="glassy pf-side"><p class="muted small" style="margin:0 0 8px">Donatı bedeli inşaat başlarken ödenir; bitince satış gelirine bedelin 2 katı eklenir, yani ödediğin kadar ek kâr. Kirada kira geliri artar.</p>
+        <div class="pf-kpi"><span>DONATI MALİYETİ</span><b class="red">−${esc(money(am.cost))}</b></div><div class="pf-kpi"><span>EK KÂR</span><b class="green">+${esc(money(am.profit))}</b></div><div class="pf-kpi"><span>KİRA ARTIŞI</span><b class="green">+%${esc(nf1.format(am.price * 100))}</b></div>
         <div class="pf-total"><span>TOPLAM YATIRIM</span><b>${esc(full(tot))}</b></div></div>
         <button type="button" class="btn primary block pf-next" id="pfN">Yatırımı incele →</button></div></div>`;
     $$('[data-am]', box).forEach((b) => b.addEventListener('click', () => { const k = b.dataset.am; if (S.amen.has(k)) S.amen.delete(k); else S.amen.add(k); pflowDraw(true); }));
     $('#pfB', box).addEventListener('click', () => { S.step = 'design'; pflowDraw(true); });
     $('#pfN', box).addEventListener('click', () => { S.step = 'sum'; pflowDraw(true); });
   } else if (S.step === 'sum') {
-    const left = Number(G.profile.cash) - tot, rev = q ? Number(q.sale_revenue) * (1 + am.price) : 0;
+    const left = Number(G.profile.cash) - tot, rev = q ? Number(q.sale_revenue) + am.cost * 2 : 0;
     const names = AMEN.filter((a) => S.amen.has(a[0])).map((a) => a[1]);
     box.innerHTML = head('Donatılara dön', 'PROJE ONAYI', 'Yatırım özeti') + `<div class="pf-grid">
       <div class="glassy pf-kv"><span>Konum</span><b>${esc(d.name || '')}</b><span>Arsa</span><b>${esc(nf0.format(pl.area_m2))} m² · Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</b>
         <span>Ekonomi</span><b>${esc(Number(cfg('market.crisis_level', 0)) > 0 ? 'Kriz ' + cfg('market.crisis_level', 0) + '/3' : Number(cfg('market.inflation', 0)) > 0.04 ? 'Yüksek enflasyon' : 'Büyüme')}</b><span>Yapı</span><b>${esc(ptName(S.type, S.floors))} · ${esc(S.floors)} kat</b>
         <span>Kalite</span><b>${esc(PFQ.find(([k]) => k === S.quality)[1])}</b><span>Donatılar</span><b>${names.length ? esc(names.join(', ')) : 'Yok'}</b>
-        <span>İnşaat süresi</span><b>${esc(minsText(q.minutes))}</b><span>İnşaat</span><b>${esc(full(cost))}</b><span>Donatı</span><b>${esc(full(am.cost))}</b>
+        <span>İnşaat süresi</span><b>${esc(minsText(q.minutes))}</b><span>İnşaat</span><b>${esc(full(cost))}</b><span>Donatı</span><b>${esc(full(am.cost))}${am.cost ? ' · ek kâr +' + esc(money(am.profit)) : ''}</b>
         <span>${S.mode === 'kira' ? 'Kira geliri' : 'Satış geliri (arsa dahil)'}</span><b class="green">${S.mode === 'kira' ? esc(money(Number(q.rent_daily) * (1 + am.price))) + ' / gün' : esc(full(rev))}</b></div>
       <div class="pf-col">${pfScene(S)}<div class="glassy pf-side"><div class="pf-total"><span>TOPLAM YATIRIM</span><b>${esc(full(tot))}</b></div>
         <div class="small ${left < 0 ? 'red' : 'muted'}">İşlem sonrası kasa: ${esc(full(left))}</div>
@@ -7159,7 +7180,7 @@ function pflowDraw(fromQuote) {
     const pr = G.projects.find((p) => p.id === S.pid);
     if (!pr) return pflowBack();
     const ins = pr.status === 'insaat', pc = ins ? projPct(pr) : 100, cur = ins ? currentStage(pr) : null, am2 = Array.isArray(pr.amenities) ? pr.amenities.length : 0;
-    const sv = { type: pr.type, floors: pr.floors, quality: pr.quality_tier, plot: pr.plot_id };
+    const sv = { type: pr.type, floors: pr.floors, quality: pr.quality_tier, plot: pr.plot_id, pid: pr.id };
     box.innerHTML = head('Arsalar', `${esc(d.name || '')} · Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}`, projectName(pr)) + `<div class="pf-grid site">
       <div class="pf-col pf-sitecol">${pfScene(sv, ins ? 'build' : 'done', pc)}<span class="pf-stag"><i></i>${ins ? 'İNŞAAT SÜRÜYOR · %<b id="pfPc">' + esc(Math.floor(pc)) + '</b>' : 'TAMAMLANDI'}</span></div>
       <div class="pf-col"><div class="pf-stats"><div><span>ALAN</span><b>${esc(nf0.format(pl.area_m2))} m²</b></div><div><span>EMSAL</span><b>${esc(nf2.format(fx.emsal))}</b></div><div><span>CEPHE</span><b>${esc(fx.front)} m</b></div><div><span>DONATI</span><b>${esc(am2)}</b></div></div>
@@ -7174,7 +7195,19 @@ function pflowDraw(fromQuote) {
     if (ins) PF.tm = setInterval(() => { if (!document.body.contains(box) || !PF.s || PF.s.step !== 'site') return clearInterval(PF.tm); const v = projPct(pr); const a = $('#pfPc', box), b = $('#pfBar', box); if (a) a.textContent = Math.floor(v); if (b) b.style.width = v + '%'; if (v >= 100) { clearInterval(PF.tm); loadAll().then(() => pflowDraw()); } }, 1000);
   }
   window.scrollTo(0, 0);
+  pfFitFlow(); requestAnimationFrame(pfFitFlow); setTimeout(pfFitFlow, 300);
 }
+/* Akış sayfası ekranı doldursun: ızgara kalan yüksekliğe uzar, sayfa kaymaz */
+function pfFitFlow() {
+  const el = $('.pf-grid'); if (!el) return;
+  const vh = (window.visualViewport && visualViewport.height) || innerHeight;
+  const tb = $('#tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0;
+  const rc = el.getBoundingClientRect(), z = el.offsetHeight ? rc.height / el.offsetHeight : 1;
+  const h = Math.floor((vh - rc.top - tbh - 10) / (z || 1));
+  if (h < 260 || innerWidth < 700) { el.classList.remove('pffitg'); el.style.height = ''; return; }
+  el.classList.add('pffitg'); el.style.height = h + 'px';
+}
+window.addEventListener('resize', () => { clearTimeout(G.pfT2); G.pfT2 = setTimeout(pfFitFlow, 150); });
 function pfNameSheet(S, pl, d, tot) {
   const sug = [d.name + ' ' + (S.mode === 'kira' ? 'Rezidans' : 'Konakları'), d.name + ' Park Evleri', 'Mavi Kule ' + d.name, d.name + ' ' + ptName(S.type, S.floors)].map((x) => x.slice(0, 32));
   sheet({
