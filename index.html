@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.59.3"></script>
+<script src="i18n.js?v=2.60.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1664,6 +1664,34 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .sidenav button .ni{width:clamp(20px,calc(var(--appH,100vh)*.041),34px)!important;height:clamp(20px,calc(var(--appH,100vh)*.041),34px)!important;color:#bccbd0;flex:0 0 auto}
 .sidenav button.on .ni{color:var(--acc)}html.game .sidenav button.on .ni{color:#3a2400}}
 .livemain>.invart{height:190px}.livebody h2{font-size:30px!important}.livekpi b{font-size:24px!important}.livemain .btn{min-height:52px;font-size:17px}.liveclock{font-size:34px!important}.live{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important}
+/* 2.60 Ekonomi Merkezi + hızlı tepki */
+.sheet:has(.econ){max-width:980px!important;width:min(980px,calc(var(--appW, 100vw) - 16px))!important;border-radius:22px!important;border-bottom:1px solid var(--line2)!important}.sheet-back:has(.econ){align-items:center!important}
+.econ{min-height:250px}.ec-tabs{margin-bottom:10px}.ec-tabs button{padding:8px!important}
+.ec-hq{display:flex;gap:18px;align-items:center}.ec-cup{flex:0 0 150px;text-align:center;display:flex;flex-direction:column;gap:6px}.ec-cup span{font-size:70px;line-height:1}.ec-cup b{color:var(--acc);font-size:20px}
+.ec-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.ec-kpi>div{background:#ffffff12;border-radius:14px;padding:10px 14px}.ec-kpi span{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--muted)}.ec-kpi b{font-size:22px;font-weight:600}
+.ec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ec-grid.g3{grid-template-columns:repeat(3,1fr)}
+.ec-card{background:linear-gradient(180deg,#182d34,#0f1f25);border:1px solid #2a4852;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.ec-card .btn,.ec-card .chip{align-self:stretch;justify-content:center}
+.ec-rv{flex-direction:row;align-items:center;gap:10px}.ec-rv .btn,.ec-rv .chip{align-self:center}.ec-rv.own{border-color:#c49a3c88}.ec-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#10212a;flex:0 0 auto}
+.ec-ad{text-align:center;align-items:center}.ec-big{font-size:34px;font-weight:600;line-height:1}.econ-entry.on{border-color:#c49a3c88!important}.econ-entry.lock{opacity:.7}
+@media (max-width:700px){.ec-hq{flex-direction:column}.ec-grid,.ec-grid.g3{grid-template-columns:1fr}}
+html{touch-action:manipulation}
+#view.enter > *,#view.enter .dmore > *,#view.enter .dash > .stack > *{animation-duration:.14s!important;animation-delay:0s!important}
+.sheet-back{animation-duration:.08s!important}.sheet{animation-duration:.13s!important}.sheet-back.out,.sheet-back.out .sheet{animation-duration:.08s!important}
+button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg button{transition-duration:.05s!important}
+/* 2.60 giriş ekranı */
+.auth-feats.af2{width:400px;gap:10px}.af2h{font-size:15px;font-weight:700;color:#fff6e0;display:flex;align-items:center;gap:10px}.af2h span{background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;border-radius:999px;padding:3px 10px;font-size:11px;letter-spacing:.1em}
+.af2g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.afeat2{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #c49a3c66;box-shadow:0 12px 26px #0008;aspect-ratio:300/170;animation:featIn .5s cubic-bezier(.2,.85,.25,1) both;background:#0b1330}
+.afeat2:nth-child(2){animation-delay:.06s}.afeat2:nth-child(3){animation-delay:.12s}.afeat2:nth-child(4){animation-delay:.18s}.afeat2:nth-child(5){animation-delay:.24s}.afeat2:nth-child(6){animation-delay:.3s}
+.afeat2 .invart{position:absolute;inset:0}.afeat2 em{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 7px;background:linear-gradient(transparent,#050a18ee 60%);font-style:normal;font-size:11.5px;color:#c3cde6;line-height:1.25}.afeat2 em b{display:block;font-size:14px;color:#fff}
+.auth .applogo{border-radius:20px;box-shadow:0 10px 30px #f4c24d44,0 0 0 1px #f4c24d55}
+@media (orientation:landscape) and (max-height:620px){.auth-feats.af2{width:340px;gap:6px}.af2g{gap:7px}.afeat2 em{font-size:10.5px;padding:16px 8px 5px}.afeat2 em b{font-size:12.5px}.af2h{font-size:13px}}
+/* 2.60 uzun kartlar iki sütun */
+@media (min-width:900px){
+#view .list{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.invlist{display:grid!important;grid-template-columns:1fr 1fr}.invrow{flex-wrap:wrap;align-items:flex-start}.invrow .invpic{flex:0 0 132px!important;height:96px!important}.invrow .invtxt{flex:1 1 0;min-width:0}.invrow .invtxt h3{font-size:17px}.invcta{flex:1 1 100%}.invcta .btn{width:100%}
+.hold{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}.hold>*{grid-column:1/-1;min-width:0}.hold>.gm-mini{grid-column:auto}
+.live-card,.hold>.banner{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -1762,11 +1790,16 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
       <p id="authMsg" class="auth-msg"></p>
       <div class="upd-box" id="updBox"></div>
     </div>
-    <aside class="auth-feats" aria-label="Oyunda neler var">
-      <div class="afeat"><i>🗺️</i><b>Arsanı seç<br><span>81 il, gerçek ilçeler</span></b></div>
-      <div class="afeat"><i>🏗️</i><b>İnşa et, sat ya da kirala<br><span>Apartmandan gökdelene</span></b></div>
-      <div class="afeat"><i>📋</i><b>İhaleleri kazan<br><span>Kamu projeleri, konsorsiyum</span></b></div>
-      <div class="afeat"><i>🌍</i><b>Holdingini büyüt<br><span>Rakiplerle zirve için yarış</span></b></div>
+    <aside class="auth-feats af2" aria-label="Oyunda neler var">
+      <div class="af2h"><span>YENİ</span>Yatırım çağı başladı</div>
+      <div class="af2g">
+      <div class="afeat2" data-art="konut"><em><b>İnşa et, sat, kirala</b>81 il, gerçek ilçeler</em></div>
+      <div class="afeat2" data-art="kopru"><em><b>Canlı ihale</b>Geri sayımlı teklif</em></div>
+      <div class="afeat2" data-art="petrol"><em><b>Petrol ve maden</b>Ruhsat al, sondaj yap</em></div>
+      <div class="afeat2" data-art="fabrika"><em><b>Fabrikalar</b>Kendi malzemeni üret</em></div>
+      <div class="afeat2" data-art="kafe"><em><b>Kendi markan</b>Şube aç, zincir ol</em></div>
+      <div class="afeat2" data-art="havalimani"><em><b>Dünya ihaleleri</b>Yurt dışı ve mega</em></div>
+      </div>
     </aside>
   </div>
 </section>
@@ -1945,7 +1978,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.59.3'
+  version: '2.60.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2101,7 +2134,7 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
         ${submit ? `<button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${esc(submit)}</button>` : ''}</div></form>`;
     $('#sheetRoot').appendChild(back);
     const form = $('form', back);
-    const close = (v) => { if (back.dataset.closing) return; back.dataset.closing = '1'; resolve(v); back.classList.add('out'); setTimeout(() => back.remove(), 180); };
+    const close = (v) => { if (back.dataset.closing) return; back.dataset.closing = '1'; resolve(v); back.classList.add('out'); setTimeout(() => back.remove(), 90); };
     back.addEventListener('click', (e) => { if (e.target === back) close(null); });
     $$('[data-close]', back).forEach((b) => b.addEventListener('click', () => close(null)));
     form.addEventListener('submit', async (e) => {
@@ -5712,6 +5745,12 @@ async function goLandscape(silent) {
     if (IS_TOUCH && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => null);
   } catch (_) { if (!silent) toast('Tarayıcın tam ekrana geçemedi. Döndürme kilidini kapatıp telefonu yan çevir.', ''); }
 }
+/* 2.60: ilk dokunuşta sormadan tam ekran ve yatay (tarayıcılar dokunuş olmadan izin vermez) */
+document.addEventListener('pointerup', () => {
+  if (!IS_TOUCH || IS_IOS || IS_STANDALONE || !fsOk() || fsEl()) return;
+  let off = false; try { off = sessionStorage.getItem('fsOff') === '1'; } catch (_) { /* yok */ }
+  if (!off) goLandscape(true);
+}, true);
 async function leaveFullscreen() {
   try { if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (_) { /* yok */ }
 }
@@ -5774,6 +5813,7 @@ function armAutoFullscreen() {
 }
 /* Android ve iPad: oyun tam ekranda değilken altta kartlı uyarı; tam ekrana geçince kaybolur */
 function playBar() {
+  return; /* 2.60: sormadan geçilir, uyarı çubuğu yok */
   if (!IS_TOUCH || IS_STANDALONE || !fsOk() || fsEl() || $('.iosbar')) return;
   let off = false;
   try { off = sessionStorage.getItem('playBarOff') === '1'; } catch (_) { /* yok */ }
@@ -6653,6 +6693,7 @@ function viewHolding(v) {
     <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
     ${holdCardsHtml()}
     <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${esc((G.cityMgrs || []).length)} il müdürü görevde · illerini senin yerine yönetirler</div></div><span class="dim">›</span></div>
+    ${econCardHtml()}
     <div class="gm-mini tap" data-gotab="tworld"><span class="gm-av">🌍</span><div class="grow"><div class="eyebrow">DÜNYA İHALELERİ</div><div class="small">Yurt dışı, mega, enerji ve altyapı projeleri kendi sekmesine taşındı</div></div><span class="dim">›</span></div>
     <div class="gm-mini tap" data-gotab="invest"><span class="gm-av">🏭</span><div class="grow"><div class="eyebrow">YATIRIMLAR</div><div class="small">Fabrikalar, petrol ve maden, marka zincirleri</div></div><span class="dim">›</span></div>
     <div class="card"><div class="h-head"><h3>Yan şirketler</h3>${G.hold && Number(G.hold.subs.daily) > 0 ? `<span class="chip green">Günlük kâr +${esc(money(G.hold.subs.daily))}</span>` : ''}</div><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir ve her gün kâr getirir.${G.hold && Number(G.hold.subs.week) > 0 ? ' Son 7 günde kasana giren kâr: <b class="green">+' + esc(money(G.hold.subs.week)) + '</b>.' : ''}</p>
@@ -6677,6 +6718,7 @@ function viewHolding(v) {
         ${ownedShow.has(t.id) ? '<span class="chip green">Vitrininde</span>' : `<button type="button" class="btn sm" data-show="${esc(t.id)}">${esc(money(t.price))} · +${esc(t.reputation)} ⭐</button>`}</div>`).join('')}</div></div>
   </div>`;
   $('#hTier', v).addEventListener('click', () => tierSheet());
+  { const eo = $('#econOpen', v); if (eo) eo.addEventListener('click', econSheet); }
   bindHoldCards(v);
   bindWorld(v);
   const act = hAct;
@@ -6754,6 +6796,7 @@ function invArt(kind, id) {
     <rect width="300" height="170" fill="url(#${u})"/><circle cx="246" cy="58" r="15" fill="${c3}" opacity=".7"/><g fill="#fff" opacity=".13"><ellipse cx="80" cy="36" rx="52" ry="9"/><ellipse cx="200" cy="24" rx="40" ry="7"/></g>
     ${S[pick]}<rect y="150" width="300" height="20" fill="${g}"/><rect y="150" width="300" height="3" fill="#0003"/></svg>`;
 }
+try { $$('.afeat2[data-art]').forEach((e, i) => e.insertAdjacentHTML('afterbegin', invArt(e.dataset.art, 'auth' + i))); } catch (_) { /* giriş görselleri isteğe bağlı */ }
 async function invLoad(force) {
   if (!force && INV.data && Date.now() - INV.at < 20000) return INV.data;
   INV.data = await call('invest_overview', {}); INV.at = Date.now();
@@ -6918,7 +6961,61 @@ async function liveTenders() {
   }, 1000);
 }
 
+/* ---------- 2.60 Ekonomi Merkezi (Sanayi devi sonrası) ---------- */
+const ECON = { d: null, tab: 'hq' };
+function econCardHtml() {
+  const need = Number(cfg('econ.min_tier', 8)) || 8, open = myTier() >= need;
+  return `<div class="gm-mini tap econ-entry ${open ? 'on' : 'lock'}" id="econOpen"><span class="gm-av">🏆</span><div class="grow"><div class="eyebrow">EKONOMİ MERKEZİ${open ? '' : ' · 🔒 SANAYİ DEVİ (SV.' + esc(need) + ')'}</div><div class="small">Genel Merkez prestiji, Ar-Ge, rakip satın alma ve reklam kampanyaları</div></div><span class="dim">›</span></div>`;
+}
+function econSheet() {
+  const need = Number(cfg('econ.min_tier', 8)) || 8;
+  if (myTier() < need) return toast(T(`Ekonomi Merkezi Sanayi devi (Holding Sv.${need}) olunca açılır.`), 'err');
+  sheet({ title: 'Ekonomi Merkezi', body: '<div class="econ" id="econBody"><div class="empty">Yükleniyor…</div></div>', onOpen: () => econDraw(true) });
+}
+async function econDraw(load) {
+  const box = $('#econBody'); if (!box) return;
+  if (load || !ECON.d) { try { ECON.d = await call('econ_overview', {}); } catch (e) { box.innerHTML = `<div class="banner red">${esc(errText(e))}</div>`; return; } }
+  const d = ECON.d, cash = Number(G.profile.cash || 0), pc = (x) => nf1.format(Number(x) * 100).replace(/[.,]0$/, '');
+  const tabs = [['hq', 'Genel Merkez'], ['rd', 'Ar-Ge'], ['rv', 'Rakipler'], ['ad', 'Reklam']];
+  const busy = (d.rd || []).find((r) => r.busy_until && new Date(r.busy_until) > new Date());
+  let b = '';
+  if (ECON.tab === 'hq') {
+    const lv = Number(d.hq.level), tot = lv * Number(d.hq.per) + Number(d.rival_bonus);
+    b = `<div class="ec-hq"><div class="ec-cup"><span>🏆</span><b>Seviye ${esc(lv)}</b></div><div class="grow"><div class="eyebrow">GENEL MERKEZ PRESTİJİ</div>
+      <p class="muted small" style="margin:4px 0 10px">Sanayi devi olduktan sonra Genel Merkez’i büyütmeye devam edebilirsin. Her seviye bir öncekinin 3 katı tutar; kira ve satış gelirlerine kalıcı +%1 ekler. Seviye sınırı yok.</p>
+      <div class="ec-kpi"><div><span>PRESTİJ GELİRİ</span><b class="green">+%${esc(pc(lv * Number(d.hq.per)))}</b></div><div><span>RAKİP GELİRİ</span><b class="green">+%${esc(pc(d.rival_bonus))}</b></div><div><span>TOPLAM BONUS</span><b class="acc">+%${esc(pc(tot))}</b></div></div>
+      <button type="button" class="btn ${cash >= Number(d.hq.next_cost) ? 'primary' : ''} block" data-ec="hq" ${cash >= Number(d.hq.next_cost) ? '' : 'disabled'}>${cash >= Number(d.hq.next_cost) ? 'Sv.' + (lv + 1) + '’e yükselt' : 'Bütçe yetersiz'} · ${esc(money(d.hq.next_cost))}</button></div></div>`;
+  } else if (ECON.tab === 'rd') {
+    b = `<p class="muted small" style="margin:0 0 8px">Bir dal seç. Aynı anda tek araştırma yapılır; süre gerçek zamanla işler (oyun kapalıyken de). Araştırma bitince bonus devreye girer.</p><div class="ec-grid">${d.rd.map((r) => {
+      const run = r.busy_until && new Date(r.busy_until) > new Date(), eff = Number(r.level) - (run ? 1 : 0), max = Number(r.max), neg = r.key === 'speed' || r.key === 'cost';
+      return `<div class="ec-card"><div class="row"><b class="grow">${esc(r.name)}</b><b class="acc">Sv ${esc(eff)}</b></div><div class="small green">${esc(r.label)} ${neg ? '−' : '+'}%${esc(pc(eff * Number(r.per)))} (en fazla %${esc(pc(max * Number(r.per)))})</div>
+        <div class="prog"><i style="width:${eff / max * 100}%;background:var(--green)"></i></div>
+        ${run ? `<span class="chip acc" data-left="${esc(r.busy_until)}">Kalan: ${esc(dur(new Date(r.busy_until) - Date.now()))}</span>` : Number(r.level) >= max ? '<span class="chip green">En üst seviye</span>'
+          : `<button type="button" class="btn sm ${!busy && cash >= Number(r.next_cost) ? 'primary' : ''}" data-ec="rd:${esc(r.id)}" ${busy ? 'disabled' : ''}>Araştır · ${esc(money(r.next_cost))} · ${esc(r.next_hours)} sa</button>`}</div>`;
+    }).join('')}</div>`;
+  } else if (ECON.tab === 'rv') {
+    b = `<p class="muted small" style="margin:0 0 8px">Satın aldığın her rakip kira ve satış gelirine kalıcı bonus verir · şu an +%${esc(pc(d.rival_bonus))}. Rakip ihalelerde yarışmaya devam eder.</p><div class="ec-grid">${d.rivals.map((r) => `<div class="ec-card ec-rv ${r.owned ? 'own' : ''}"><span class="ec-av" style="background:${esc(r.color || '#5aa6d8')}">${esc(r.name.split(' ').map((w) => w[0]).slice(0, 2).join(''))}</span><div class="grow"><b>${esc(r.name)}</b><div class="small green">gelir +%${esc(pc(r.pct))}</div></div>
+      ${r.owned ? '<span class="chip green">Senin</span>' : `<button type="button" class="btn sm ${cash >= Number(r.price) ? 'primary' : ''}" data-ec="rv:${esc(r.id)}">${esc(money(r.price))}</button>`}</div>`).join('')}</div>`;
+  } else {
+    b = `${d.ad ? `<p class="acc small" style="margin:0 0 8px">Kampanya sürüyor: ${esc(d.ad.name)} · satış geliri +%${esc(pc(d.ad.pct))} · <span data-left="${esc(d.ad.until)}">${esc(dur(new Date(d.ad.until) - Date.now()))}</span> kaldı</p>` : '<p class="muted small" style="margin:0 0 8px">Kampanya süresince başlattığın projelerin satış geliri artar. Aynı anda tek kampanya.</p>'}
+      <div class="ec-grid g3">${d.ads.map((a) => `<div class="ec-card ec-ad"><b>${esc(a.name)}</b><div class="ec-big green">+%${esc(pc(a.pct))}</div><div class="muted small">satış geliri</div><div class="acc">${esc(a.hours)} saat</div>
+        <button type="button" class="btn sm ${!d.ad && cash >= Number(a.cost) ? 'primary' : ''}" data-ec="ad:${esc(a.id)}" ${d.ad ? 'disabled' : ''}>Başlat · ${esc(money(a.cost))}</button></div>`).join('')}</div>`;
+  }
+  box.innerHTML = `<div class="tabs ec-tabs">${tabs.map(([k, n]) => `<button type="button" data-ect="${k}" class="${ECON.tab === k ? 'on' : ''}">${n}${k === 'rd' && busy ? ' <i class="livedot" style="background:var(--green)"></i>' : ''}</button>`).join('')}</div>${b}`;
+  $$('[data-ect]', box).forEach((x) => x.addEventListener('click', () => { ECON.tab = x.dataset.ect; econDraw(false); }));
+  $$('[data-ec]', box).forEach((x) => x.addEventListener('click', async () => {
+    const [k, id] = x.dataset.ec.split(':'); x.disabled = true;
+    try {
+      if (k === 'hq') await call('econ_hq_up', {}); else if (k === 'rd') await call('econ_research', { p_branch: id }); else if (k === 'rv') await call('econ_buy_rival', { p_rival: Number(id) }); else await call('econ_ad', { p_kind: id });
+      toast({ hq: 'Genel Merkez prestiji yükseldi', rd: 'Araştırma başladı', rv: 'Rakip satın alındı', ad: 'Kampanya başladı' }[k], 'ok');
+      await loadAll(); renderHud();
+    } catch (e) { toast(errText(e), 'err'); }
+    econDraw(true);
+  }));
+}
+
 const CHANGELOG = [
+  { v: '2.60.0', d: '21 Aralık 2026', items: ['Ekonomi Merkezi (Sanayi devi olunca açılır): Genel Merkez prestiji, Ar-Ge araştırmaları, rakip holding satın alma, reklam kampanyaları', 'Yatırımlar ekonomiye göre seviyelendi: madenler Sv.4, bor ve krom Sv.5, bakır ve gaz Sv.6, petrol ve altın Sv.7, dev sahalar Sv.8', 'Holding geliştirme fiyatları 2 katına çıktı', 'Düğmeler daha hızlı tepki verir: geçiş animasyonları kısaldı', 'Yeni uygulama simgesi ve yenilenen giriş ekranı', 'Uzun kartlar iki sütuna alındı: markalar, ihale listeleri ve Holding bağlantıları', 'Oyun ilk dokunuşta sormadan tam ekran ve yatay açılır'] },
   { v: '2.59.3', d: '21 Aralık 2026', items: ['Şube yükseltme fiyatları 3 katına çıktı', 'Maden ve petrol ruhsatları 250 Mn ₺’den başlıyor; gelirleri de aynı oranda arttı'] },
   { v: '2.59.2', d: '21 Aralık 2026', items: ['Canlı ihale sekmesi büyüdü: daha büyük canlı kart, aynı anda 8 ihale ve 16 farklı proje türü (baraj, rüzgâr ve güneş santrali, şehir hastanesi, kampüs, tramvay, fuar merkezi, sanayi bölgesi)', 'Sol menü ekran yüksekliğini doldurur, simge ve yazılar daha belirgin', 'Sol menüde İhaleler yerine üç ayrı sekme: Canlı ihale, Kamu ihalesi ve Dünya ihaleleri', 'Dünya projeleri Holding sayfasından kendi sekmesine taşındı', 'Ana ekrandaki İhaleler kısayolu kaldırıldı'] },
   { v: '2.59.0', d: '21 Aralık 2026', items: ['Yeni Yatırımlar sekmesi: malzeme fabrikaları, petrol ve maden arama, marka zincirleri', '6 yeni fabrika: demir-çelik, kablo, cam ve alüminyum, boya ve yalıtım, kereste, mobilya', 'Petrol ve maden: 22 gerçek sahada ruhsat al, sondaj yap; bulursan her gün gelir', 'Marka zincirleri: kafe, spor salonu, akaryakıt ve giyim markanı kur, illerine şube aç', 'İhaleler sekmesinde canlı ihale: geri sayımlı, herkesin aynı anda teklif verdiği yap-işlet-devret projeleri'] },
