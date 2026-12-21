@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.5"></script>
+<script src="i18n.js?v=2.50.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -116,7 +116,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .item.tap{cursor:pointer}.item.tap:active{background:var(--card2)}
 .ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px}
 .item .t{font-weight:750}
-.item .s{color:var(--muted);font-size:13px}
+.item .s{color:var(--muted);font-size:13px}.item .s.red{color:var(--red)}.item .s.green{color:var(--green)}
 .prog{height:6px;background:#0b1322;border-radius:99px;overflow:hidden;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--blue);border-radius:99px}
 .steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
@@ -1743,7 +1743,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.5'
+  version: '2.50.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3501,11 +3501,11 @@ async function viewTenders(v) {
     <div class="grid2"><div class="stat"><div class="k">Kademen</div><div class="v">${esc(TIER[(p.tier || 1) - 1])}</div></div><div class="stat"><div class="k">İtibarın</div><div class="v">⭐ ${esc(nf0.format(p.reputation || 0))}</div></div></div>
     ${open.length ? `<div class="list">${open.map((t) => {
       const mb = myBid(t), ok = (p.tier || 1) >= t.min_tier && (p.reputation || 0) >= t.min_reputation;
-      return `<div class="item ${mb || !ok ? '' : 'tap'}" data-tender="${esc(t.id)}"><div class="ico">${typeIco(t.type, '🏛️')}</div><div class="grow">
+      return `<div class="item ${mb ? '' : ok ? 'tap' : 'tap lock'}" data-tender="${esc(t.id)}"><div class="ico">${typeIco(t.type, '🏛️')}</div><div class="grow">
         <div class="t">${esc(t.title)}${t.min_partners > 0 ? ' <span class="chip acc">🤝 Konsorsiyum</span>' : ''}</div><div class="s">${esc(cityOf(t.city_id).name || '')} · keşif ${esc(money(t.estimated_cost))} · teminat ${esc(money(t.deposit))}</div>
         ${rivalLine(t)}<div class="s ${ok ? '' : 'red'}">${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}</div>
         <div class="s" data-left="${esc(t.closes_at)}">Kalan: ${esc(dur(new Date(t.closes_at) - Date.now()))}</div></div>
-        ${mb ? `<span class="chip green">Teklifin: ${esc(money(mb.amount))}</span>` : ok ? '<span class="dim">›</span>' : '<span class="chip">Şart yok</span>'}</div>`;
+        ${mb ? `<span class="chip green">Teklifin: ${esc(money(mb.amount))}</span>` : ok ? '<span class="dim">›</span>' : '<span class="chip red">🔒 Kilitli</span>'}</div>`;
     }).join('')}</div>` : '<div class="card empty">Şu an açık ihale yok. Yenileri birkaç dakikada bir açılır.</div>'}
     ${done.length ? `<div class="card"><h3>Sonuçlananlar</h3>${done.map((t) => {
       const mb = myBid(t), won = mb && t.winner_bid_id === mb.id;
@@ -3513,7 +3513,12 @@ async function viewTenders(v) {
         ${mb ? `<span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span>` : ''}</div>`;
     }).join('')}</div>` : ''}`;
   $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
-  $$('.tap[data-tender]', v).forEach((el) => el.addEventListener('click', () => tenderSheet(open.find((t) => t.id === el.dataset.tender))));
+  $$('.tap[data-tender]', v).forEach((el) => el.addEventListener('click', () => {
+    const t = open.find((x) => x.id === el.dataset.tender);
+    if (!t) return;
+    if (el.classList.contains('lock')) return toast(T(`Bu ihale için ${TIER[t.min_tier - 1]} ve en az ⭐ ${nf0.format(t.min_reputation)} itibar gerekli. Sende: ${TIER[(p.tier || 1) - 1]}, ⭐ ${nf0.format(p.reputation || 0)}.`), 'err');
+    tenderSheet(t);
+  }));
   bindInvites(v);
 }
 async function tenderSheet(t) {
@@ -6375,6 +6380,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.50.6', d: '21 Aralık 2026', items: ['İhaleler: şartını karşılamadığın ihaleler “🔒 Kilitli” olarak gösterilir; dokununca neyin eksik olduğu yazar'] },
   { v: '2.50.5', d: '21 Aralık 2026', items: ['Kaydırırken kartların içi kaybolma sorunu düzeltildi'] },
   { v: '2.50.4', d: '21 Aralık 2026', items: ['Projeler: “Bitenleri kaldır” düğmesi; satılan projeler tek dokunuşla listeden kalkar'] },
   { v: '2.50.3', d: '21 Aralık 2026', items: ['Arsalar: üstteki sekmeler ve filtreler kaldırıldı, harita yukarı taşındı; Arsalarım, İlanlar, Liste ve filtreler harita satırında'] },
