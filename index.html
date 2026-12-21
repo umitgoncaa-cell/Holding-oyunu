@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.57.3"></script>
+<script src="i18n.js?v=2.57.4"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1489,16 +1489,18 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .theme-row{display:none;justify-content:center;margin:0 0 12px}
 .theme-row .tb-theme{display:flex!important;margin:0}
 .theme-row .tb-theme button span{display:inline!important}
-html.narrowui .topbar .tb-theme,html.narrowui .topbar .tb-co{display:none!important}
-html.narrowui .theme-row{display:flex}
-html.narrowui .intro-card{padding:12px 14px!important}
-html.narrowui .intro-card h3{font-size:16px;margin:4px 0 8px}
-html.narrowui .intro-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-html.narrowui .intro-steps>div{padding:8px;gap:8px}
-html.narrowui .intro-steps i{width:24px;height:24px;font-size:13px;border-radius:8px}
-html.narrowui .intro-steps b{font-size:13px}html.narrowui .intro-steps span{font-size:11.5px;line-height:1.35}
-html.narrowui .intro-road>div{padding:6px 10px}html.narrowui .intro-road span{font-size:12px}
-html.narrowui .intro-act{margin-top:8px}
+@media (max-width:980px){
+  .topbar .tb-theme,.topbar .tb-co{display:none!important}
+  .theme-row{display:flex}
+  .intro-card{padding:12px 14px!important}
+  .intro-card h3{font-size:16px;margin:4px 0 8px}
+  .intro-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .intro-steps>div{padding:8px;gap:8px}
+  .intro-steps i{width:24px;height:24px;font-size:13px;border-radius:8px}
+  .intro-steps b{font-size:13px}.intro-steps span{font-size:11.5px;line-height:1.35}
+  .intro-road>div{padding:6px 10px}.intro-road span{font-size:12px}
+  .intro-act{margin-top:8px}
+}
 /* 2.53.1 arsa kartları ekrana sığsın (alttan yukarı kısaltma) */
 @media (max-height:720px){
   .plotcard{padding:7px}
@@ -1627,16 +1629,6 @@ html.narrowui .intro-act{margin-top:8px}
 .wzx .wzkpi>div{background:linear-gradient(150deg,#ffffff1f,#ffffff0a)!important;border-color:#ffffff2e!important}
 .wzx .wzbadges span{background:#ffffff14}
 .sheet:has(.wzx) .btn.ghost{background:#ffffff14!important;border:1px solid #ffffff33!important}
-/* 2.56.2 dar ekran bilgi çubuğu */
-.infobar.pinfo-bar{flex-wrap:wrap;row-gap:6px}
-.infobar.pinfo-bar .ib-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.infobar.pinfo-bar .ib-btns{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px;margin-left:auto}
-.infobar.pinfo-bar .ib-btns button{white-space:nowrap}
-.tb-theme .tb-sep{width:1px;align-self:stretch;background:#ffffff2e;margin:3px 4px}.tb-theme .usz i{font-style:normal;font-weight:800;font-size:12px;width:16px;text-align:center}
-/* 2.57 tema ve boyut ana ekranda ayrı satırda (üst bar sade) */
-.topbar .tb-theme{display:none!important}
-.theme-row{display:flex!important;justify-content:center;margin:0 0 10px}
-.theme-row .tb-theme button span{display:inline!important}
 </style>
 </head>
 <body>
@@ -1918,7 +1910,7 @@ html.narrowui .intro-act{margin-top:8px}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.57.3'
+  version: '2.57.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3259,7 +3251,7 @@ function viewProjects(v) {
       : `<div class="projgrid"><div id="featBox">${feat ? featHtml(feat) : '<div class="card empty">Bu filtrede proje yok.</div>'}</div>
         <div class="stack" style="gap:10px">
           ${insuranceBar()}
-          <div class="infobar pinfo-bar"><span class="ib-txt">${vipOn ? '👑 VIP: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat · ' + esc(cnt.rent) + ' kirada'}</span><span class="ib-btns">${cnt.done ? '<button id="pClrDone">🧹 Bitenleri kaldır</button>' : ''}${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
+          <div class="infobar">${vipOn ? '👑 VIP bonusun aktif: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat sürüyor · ' + esc(cnt.rent) + ' bina kirada'}<span class="ib-btns">${cnt.done ? '<button id="pClrDone">🧹 Bitenleri kaldır</button>' : ''}${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
           <div class="pcs">${list.slice(0, G.projShow || 30).map((p) => `<button class="pc ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><div class="art"${b3dAttr(p, 's')}>${buildingArt(p, 200, 92)}</div>
             <div class="pb"><div class="st ${projState(p)}">${STATE_TXT[projState(p)]}${projState(p) === 'build' ? ' · %' + Math.floor(projPct(p)) : ''}</div>
             <div class="nm">${esc(projectName(p))}</div><div class="mini">${esc(ptName(p.type, p.floors))}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''} · ${esc(money(p.total_cost))}</div>
@@ -3927,12 +3919,9 @@ function landMarket() {
 const THEMES = [['glass', '💎', 'Cam'], ['game', '🎮', 'Oyun'], ['lux', '👑', 'Lüks'], ['klasik', '▦', 'Klasik']];
 function themeBar() {
   const cur = lsGet('hs_theme') || 'glass';
-  const uk = uiKey();
-  $$('.tb-theme').forEach((box) => { box.innerHTML = `<em>${esc(T('Tema'))}</em>` + THEMES.map(([k, i, t]) => `<button type="button" data-theme="${k}" class="${cur === k ? 'on' : ''}" title="${esc(T(t))}" aria-label="${esc(T(t))}"><i>${i}</i><span>${esc(T(t))}</span></button>`).join('') + `<b class="tb-sep"></b><em>${esc(T('Boyut'))}</em>` + [['k', 'K', 'Küçük'], ['o', 'O', 'Orta'], ['b', 'B', 'Büyük']].map(([k, s, t]) => `<button type="button" data-uisz="${k}" class="usz ${uk === k ? 'on' : ''}" title="${esc(T(t))}" aria-label="${esc(T(t))}"><i>${s}</i><span>${esc(T(t))}</span></button>`).join(''); });
+  $$('.tb-theme').forEach((box) => { box.innerHTML = `<em>${esc(T('Tema'))}</em>` + THEMES.map(([k, i, t]) => `<button type="button" data-theme="${k}" class="${cur === k ? 'on' : ''}" title="${esc(T(t))}" aria-label="${esc(T(t))}"><i>${i}</i><span>${esc(T(t))}</span></button>`).join(''); });
 }
 document.addEventListener('click', (e) => {
-  const z = e.target.closest('.tb-theme [data-uisz]');
-  if (z) { const o = window.OPTS || (window.OPTS = {}); o.usz = z.dataset.uisz; try { saveOpts(); } catch (_) { try { localStorage.setItem('hs_opts', JSON.stringify(o)); } catch (__) { /* yok */ } } applyUiScale(); themeBar(); if (typeof pfFit === 'function') setTimeout(pfFit, 100); return; }
   const b = e.target.closest('.tb-theme [data-theme]'); if (!b) return;
   const k = b.dataset.theme; lsSet('hs_theme', k);
   document.documentElement.classList.remove('glass', 'game', 'lux'); if (k !== 'klasik') document.documentElement.classList.add(k);
@@ -5633,27 +5622,16 @@ const UI_SCALES = { s: 0.78, m: 0.86, l: 1 };
 const IS_PHONE = Math.min(screen.width, screen.height) < 600;
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 /* Android telefonlarda yatay ekran kısa olduğu için varsayılan daha kompakt; seçim yapılmışsa o geçerli */
-/* 2.57: varsayılan "Otomatik": ekran ne olursa olsun arayüz ~1200×540 tasarım alanına sığdırılır (tüm Android ve iPhone'larda aynı yerleşim) */
-const uiKey = () => { const o = window.OPTS || {}; return ['k', 'o', 'b'].includes(o.usz) ? o.usz : 'k'; };
-const UI_GROW = { k: 1, o: 1.12, b: 1.25 };
-function uiAuto() {
-  const r = document.documentElement, forced = r.classList.contains('force-land');
-  const w = forced ? window.innerHeight : window.innerWidth, h = forced ? window.innerWidth : window.innerHeight;
-  const land = w >= h;
-  const s = land ? Math.min(w / 1200, h / 540) : Math.min(w / 600, h / 1000);
-  return Math.max(0.6, Math.min(1, Math.round(s * 100) / 100));
-}
-const uiScale = () => Math.min(1, Math.round(uiAuto() * (UI_GROW[uiKey()] || 1) * 100) / 100);
+const uiKey = () => ((window.OPTS || {}).ui || (IS_PHONE ? (IS_ANDROID ? 's' : 'm') : 'l'));
+const uiScale = () => UI_SCALES[uiKey()] || 1;
 function applyUiScale() {
   const s = uiScale(), r = document.documentElement;
   r.style.zoom = s === 1 ? '' : String(s);
   r.classList.toggle('uiz', s !== 1);
-
   const forced = r.classList.contains('force-land');
   const w = forced ? window.innerHeight : window.innerWidth, h = forced ? window.innerWidth : window.innerHeight;
   /* Klavye açılınca yükseklik geçici olarak küçülür; genişlik aynıysa ekranı yeniden boyutlandırma (titremeyi önler) */
   const kb = applyUiScale.w === w && applyUiScale.h && h < applyUiScale.h * 0.8 && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  r.classList.toggle('narrowui', w / s < 980);
   if (!kb) { applyUiScale.w = w; applyUiScale.h = h; r.style.setProperty('--appH', (h / s) + 'px'); r.style.setProperty('--appW', (w / s) + 'px'); }
 }
 const FL = (() => {
@@ -6691,8 +6669,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.57.3', d: '21 Aralık 2026', items: ['2.57.0 görünümüne geri dönüldü'] },
-  { v: '2.57.0', d: '21 Aralık 2026', items: ['Oyun her Android ve iPhone ekranına aynı yerleşimle sığar; en küçük görünüm ekranın tamamını kullanır', 'Arayüz boyutu (Küçük / Orta / Büyük) Ana ekranda, temaların yanında', 'Dar ekranlarda Projeler bilgi çubuğu düzeldi'] },
+  { v: '2.57.4', d: '21 Aralık 2026', items: ['2.56.1 görünümüne geri dönüldü'] },
   { v: '2.56.1', d: '21 Aralık 2026', items: ['Arsa büyüklüğüne göre projeler: büyük arsalarda AVM, plaza, site; küçük arsalarda villa, apartman, dükkan', 'Küçük arsalarda kat sınırı alana göre düşer (300 m² altı 4 kat, 600 m² altı 6 kat, 1.500 m² altı 10 kat, 4.000 m² altı 16 kat)', 'Kat sayısına göre yapı adı: Müstakil ev → Müstakil villa → Villa sitesi; Atölye → Fabrika → Sanayi kompleksi; Çarşı → Alışveriş merkezi → Mega AVM; Ofis binası → Plaza → Gökdelen'] },
   { v: '2.56.0', d: '21 Aralık 2026', items: ['Gelişmiş proje sihirbazı: canlı 3D bina görseli, kalite halkası, maliyet ve kâr çubuğu, risk etiketleri; cam görünüm', 'Büyük projelerde daha çok kat: Site 20, AVM 12, Dükkan ve ofis 8, Fabrika 6, Hastane 12; büyük arsaların kat sınırı yükseldi'] },
   { v: '2.55.0', d: '21 Aralık 2026', items: ['Yeni kompakt proje sihirbazı: tek pencerede ad, arsa, tür, kat, kalite, sat/kirala ve özet', 'Proje adı için 3 hazır öneri; 🎲 ile yenilerini görebilirsin'] },
@@ -7110,12 +7087,19 @@ function optionsSheet() {
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="btn sm" id="optFs">${IS_IOS && !IS_STANDALONE ? 'Ana ekrana ekle' : 'Tam ekrana geç'}</button><button type="button" class="btn sm" data-upd>Güncellemeleri denetle</button></div>
         <span class="muted small">Sürüm ${esc(CONFIG.version)}</span></div>
+      <div class="opt-sec"><h4>Arayüz boyutu</h4><div class="opt-seg">${[['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']].map(([k, t]) => `<button type="button" data-optui="${k}" class="${uiKey() === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <span class="muted small">Telefonlarda varsayılan: Orta</span></div>
       <div class="opt-sec"><h4>Para gösterimi</h4><div class="opt-seg two">
         <button type="button" data-optmoney="short" class="${money === 'short' ? 'on' : ''}">Kısa · ${esc(nf1.format(26.4))} ${esc(UNITS[1])} ₺</button>
         <button type="button" data-optmoney="full" class="${money === 'full' ? 'on' : ''}">Tam · ${esc(nf0.format(26350000))} ₺</button></div></div>
     </div>`,
     onOpen: (form) => {
       $$('[data-optlang]', form).forEach((b) => b.addEventListener('click', () => setLang(b.dataset.optlang)));
+      $$('[data-optui]', form).forEach((b) => b.addEventListener('click', () => {
+        OPT.ui = b.dataset.optui; saveOpts();
+        $$('[data-optui]', form).forEach((x) => x.classList.toggle('on', x === b));
+        FL.apply(); applyUiScale();
+      }));
       $$('[data-optmoney]', form).forEach((b) => b.addEventListener('click', () => {
         OPT.money = b.dataset.optmoney; saveOpts();
         $$('[data-optmoney]', form).forEach((x) => x.classList.toggle('on', x === b));
