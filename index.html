@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.54.1"></script>
+<script src="i18n.js?v=2.55.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1554,6 +1554,38 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
   .wizgrid .wname{padding:8px 12px;margin:2px 0 6px;font-size:14px}
   .wizgrid .wstep b{font-size:14px}.wizgrid .wstep em{font-size:11.5px}
 }
+/* 2.55.0 kompakt proje sihirbazı */
+.sheet:has(.wz){max-width:760px!important;width:min(760px,calc(var(--appW, 100vw) - 16px))!important;max-height:calc(var(--appH, 100dvh) - 12px)!important;border-radius:20px!important;border-bottom:1px solid var(--line2)}
+.sheet-back:has(.wz){align-items:center}
+.sheet:has(.wz) .sheet-head{padding-top:10px;padding-bottom:10px}.sheet:has(.wz) .sheet-foot{padding-top:8px;padding-bottom:10px}
+.sheet:has(.wz) .sheet-body{padding:10px 16px;gap:0}
+.wz{display:flex;flex-direction:column;gap:8px}
+.wzl{font:800 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);flex:none}
+.wzrow{display:flex;align-items:center;gap:12px}.wzrow .wzl{min-width:74px}
+.wzrow select,.wzrow .wname{flex:1;min-width:0;margin:0;padding:9px 12px;border-radius:12px;border:1px solid #ffffff2e;background:#0b1a20aa;color:#fff;font:600 14.5px Inter,sans-serif}
+.wzsug{display:flex;gap:6px;flex-wrap:wrap;padding-left:86px;margin-top:-2px}
+.wzsug button{border:1px dashed #f0c46c88;background:#f0c46c14;color:#f6d99a;border-radius:999px;padding:4px 11px;font:600 12px Inter,sans-serif;cursor:pointer}
+.wzsug button.on{background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;border-style:solid}
+.wzsug button.re{border-style:solid;padding:4px 8px}
+.wzh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}.wzh em{font-style:normal;font-size:12.5px;font-weight:700;color:#7fe0bd}
+.wzseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0b1a2099;border:1px solid #ffffff1f}
+.wzseg button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:#e8f0f2;border-radius:10px;padding:7px 6px;cursor:pointer;font:inherit}
+.wzseg button b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wzseg button span{font-size:11.5px;color:var(--muted)}
+.wzseg button.on{background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;box-shadow:0 2px 0 #a8741d}.wzseg button.on span{color:#4a3305}
+.wzseg button.lock{opacity:.55;cursor:not-allowed}
+.wzseg.sm{padding:3px}.wzseg.sm button{padding:5px 16px;flex:none}
+.wz2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}.wz2 .wzh{margin-bottom:6px}
+.wzstep{display:flex;align-items:center;justify-content:space-between;padding:4px;border-radius:14px;background:#0b1a2099;border:1px solid #ffffff1f}
+.wzstep button{width:40px;height:36px;border-radius:10px;border:1px solid #f0c46c88;background:none;color:#f0c46c;font-size:20px;cursor:pointer}.wzstep button:disabled{opacity:.35;cursor:default}
+.wzstep div{display:flex;align-items:baseline;gap:5px}.wzstep b{font-size:22px}.wzstep span{color:var(--muted);font-size:12.5px}
+.wzsum{display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;background:#0b1a2099;border:1px solid #ffffff1f;padding:8px 4px;transition:opacity .2s}
+.wzsum.busy{opacity:.55}.wzsum>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid #ffffff14;min-width:0}.wzsum>div:nth-child(4){border-right:0}
+.wzsum>div span{font-size:11.5px;color:var(--muted)}.wzsum>div b{font-size:16px;white-space:nowrap}.wzsum>div.sel span{color:#f0c46c}
+.wzsum .empty,.wzsum .alertc{grid-column:1/-1}
+.wzwarn{grid-column:1/-1;margin:6px 8px 0;font-size:12px;color:#ffb09f;text-align:center}
+.wzmore summary{cursor:pointer;text-align:center;font-size:12.5px;color:var(--muted);list-style:none}.wzmore summary::after{content:" ▾"}.wzmore[open] summary::after{content:" ▴"}
+.wzhint{font-size:11.5px;color:var(--dim);text-align:center}
+@media (max-width:560px){.wzsug{padding-left:0}.wz2{grid-template-columns:1fr}.wzsum{grid-template-columns:1fr 1fr;row-gap:8px}.wzsum>div:nth-child(2){border-right:0}}
 </style>
 </head>
 <body>
@@ -1835,7 +1867,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.54.1'
+  version: '2.55.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3504,53 +3536,56 @@ function projectWizard(c, plot) {
     standart: ['Standart', '×1,00 maliyet', 'Kalite 60', 'Dengeli kâr', 'Denetimde orta risk', ''],
     luks: ['Lüks', '×1,30 maliyet', 'Kalite 85', 'Kira geliri yüksek', 'Süre %20 uzun · risk düşük', 'green'] };
   const STAGES = [['Hafriyat', 0.10, 4], ['Temel', 0.20, 8], ['Kaba inşaat', 0.35, 14], ['İnce işler', 0.25, 10], ['Peyzaj ve teslim', 0.10, 4]];
-  const step = (n, t, sub) => `<div class="wstep"><span>${n}</span><b>${t}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const QS = { ekonomik: ['Ekonomik', '×0,85'], standart: ['Standart', '×1,00'], luks: ['Lüks', '×1,30'] };
   sheet({
     title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
-    body: `${G.companies.length > 1 ? `<label>Şirket<select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
-      <div class="wizgrid"><div class="wcol">${step(1, 'Proje adı', 'Projene kendi adını ver (isteğe bağlı)')}<input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Boş bırakırsan otomatik ad verilir">
-      ${step(2, 'Arsanı seç', plots.length + ' boş arsa')}<div class="wplots" id="wPlots"></div>
-      ${step(3, 'Proje tipi', 'İmara uygun türler')}<div class="wtypes" id="wTypes"></div>
-      </div><div class="wcol">${step(4, 'Kat sayısı', '')}<div class="wfloor card2"><div class="wbld" id="wBld"></div><div class="grow"><div class="row"><button type="button" class="btn sm" id="wMinus">−</button><div class="wfn"><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" class="btn sm" id="wPlus">+</button></div>
-        <input type="range" name="floors" min="1" max="8" value="1" id="wFloors"><div class="dim small" id="wFhint"></div></div></div>
-      ${step(5, 'Kalite', 'Maliyet, kâr ve risk dengesi')}<div class="wq" id="wQ">${Object.entries(QINFO).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span><span>${q[2]}</span><span>${q[3]}</span><small class="${q[5]}">${q[4]}</small></button>`).join('')}</div>
-      ${step(6, 'Bitince ne olacak?', '')}<div class="wm" id="wM"><button type="button" data-m="satis" class="on">${lic('satis')}<b>Sat</b><span id="wMs">Satış geliri hesaplanıyor…</span></button><button type="button" data-m="kira">${lic('bakiye')}<b>Kiraya ver</b><span id="wMk">Günlük kira hesaplanıyor…</span></button></div>
-      ${step(7, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div></div></div>`,
+    body: `<div class="wz">${G.companies.length > 1 ? `<div class="wzrow"><span class="wzl">Şirket</span><select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
+      <div class="wzrow"><span class="wzl">Proje adı</span><input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Kendi adını yaz ya da aşağıdan seç"></div>
+      <div class="wzsug" id="wSug"></div>
+      <div class="wzrow"><span class="wzl">Arsa</span><select id="wPlot">${plots.map((x) => `<option value="${esc(x.id)}" ${x.id === W.plot ? 'selected' : ''}>${esc(districtOf(x.district_id).name || '')} · ${esc(cityOf(districtOf(x.district_id).city_id).name || '')} · ${esc(nf0.format(x.area_m2))} m² · en fazla ${esc(x.max_floors)} kat</option>`).join('')}</select></div>
+      <div class="wzh"><span class="wzl">Proje tipi</span><em id="wTinfo"></em></div>
+      <div class="wzseg" id="wTypes"></div>
+      <div class="wz2"><div><div class="wzh"><span class="wzl">Kat sayısı</span></div><div class="wzstep"><button type="button" id="wMinus">−</button><div><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" id="wPlus">+</button></div></div>
+        <div><div class="wzh"><span class="wzl">Kalite</span></div><div class="wzseg">${Object.entries(QS).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span></button>`).join('')}</div></div></div>
+      <div class="wzh"><span class="wzl">Bitince</span><div class="wzseg sm"><button type="button" data-m="satis" class="on"><b>Sat</b></button><button type="button" data-m="kira"><b>Kiraya ver</b></button></div></div>
+      <div id="wQuote" class="wzsum"><div class="empty">Proje tipi seç</div></div>
+      <details class="wzmore"><summary>Ayrıntılar</summary><div id="wMore"></div></details>
+      <div class="wzhint" id="wFhint"></div></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const pl = () => G.plots.find((x) => x.id === W.plot);
-      const drawPlots = () => {
-        $('#wPlots', form).innerHTML = plots.map((x) => {
-          const fx = plotFacts(x), k = plotKind(x);
-          return `<button type="button" class="wplot ${x.id === W.plot ? 'on' : ''}" data-pl="${esc(x.id)}"><div class="pa">${plotArt(x, fx, 'senin')}</div>
-            <b>${esc(districtOf(x.district_id).name || '')}</b><span>${esc(cityOf(districtOf(x.district_id).city_id).name || '')} · ${esc(PKINDS[k][0])}</span>
-            <span>${esc(nf0.format(x.area_m2))} m² · en fazla ${esc(x.max_floors)} kat</span></button>`;
-        }).join('');
-        $$('[data-pl]', form).forEach((b) => b.addEventListener('click', () => { W.plot = b.dataset.pl; drawPlots(); drawTypes(); requote(); }));
+      const nameIn = $('#wName', form);
+      const drawSug = () => {
+        const p = pl(), d = districtOf(p.district_id), place = d.name && d.name !== 'Merkez' ? d.name : (cityOf(d.city_id).name || '');
+        const list = (W.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[W.type] || NAME_SUFFIX.diger).slice();
+        const extra = ['Vadi', 'Panorama', 'Yıldız', 'Gökkuşağı', 'Mavi', 'Kuzey', 'Güneş', 'Çınar', 'Lale', 'Defne', 'Bahar', 'Zirve'];
+        const pick = (a) => a.splice(Math.floor(Math.random() * a.length), 1)[0];
+        const s1 = place + ' ' + pick(list.slice()), s2 = pick(extra.slice()) + ' ' + (list[Math.floor(Math.random() * list.length)] || 'Projesi');
+        const s3 = place + ' ' + pick(extra.slice()) + ' ' + (list[Math.floor(Math.random() * list.length)] || 'Projesi');
+        const sugs = [...new Set([s1, s2, s3].map((x) => x.trim().slice(0, 32)))];
+        $('#wSug', form).innerHTML = sugs.map((x) => `<button type="button" data-sug="${esc(x)}" class="${nameIn.value === x ? 'on' : ''}">${esc(x)}</button>`).join('') + '<button type="button" class="re" id="wSugRe" aria-label="Yeni öneriler">🎲</button>';
+        $$('[data-sug]', form).forEach((b) => b.addEventListener('click', () => { nameIn.value = b.dataset.sug; $$('[data-sug]', form).forEach((x) => x.classList.toggle('on', x === b)); }));
+        $('#wSugRe', form).addEventListener('click', drawSug);
       };
       const drawFloors = () => {
         const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number((pl() || {}).max_floors || 1)));
-        const r = $('#wFloors', form);
-        r.max = mx;
+        W.mx = mx;
         if (W.floors > mx) W.floors = mx;
-        r.value = W.floors;
         $('#wFl', form).textContent = W.floors;
         $('#wFmx', form).textContent = '/ ' + mx + ' kat';
-        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
-        $('#wBld', form).innerHTML = Array.from({ length: mx }, (_, i) => `<i class="${mx - i <= W.floors ? 'on' : ''}"></i>`).join('');
+        $('#wMinus', form).disabled = W.floors <= 1; $('#wPlus', form).disabled = W.floors >= mx;
+        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat ve kalite arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
       };
       const drawTypes = () => {
         const list = typesFor(pl());
         if (!list.some((t) => t.id === W.type) || myTier() < Number((ptOf(W.type) || {}).min_tier || 1)) W.type = (list.find((t) => myTier() >= Number(t.min_tier || 1)) || {}).id || null;
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
           const lk = myTier() < Number(t.min_tier || 1);
-          return `<button type="button" class="wtype ${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><span class="wti">${typeIco(t.id)}</span><b>${esc(t.name)}</b>
-            <span>en fazla ${esc(t.max_floors)} kat${isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? ' · ' + esc(nf0.format(t.cost_m2)) + ' ₺/m² maliyet' : ''}</span>
-            ${t.minutes_base != null ? `<span>Süre ~${esc(Math.round(Number(t.minutes_base)))} dk + kat başı ${esc(t.minutes_per_floor)} dk</span>` : ''}
-            ${t.sale_margin != null ? `<span class="green">satış kârı %${esc(Math.round(Number(t.sale_margin) * 100))} · kira %${esc(nf1.format(Number(t.rent_daily_rate) * 100))}/gün</span>` : ''}
-            ${lk ? `<em>🔒 Holding Sv.${esc(t.min_tier)} gerekli</em>` : ''}</button>`;
+          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><b>${esc(t.name)}</b><span>${lk ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
-        $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); requote(); }));
+        const t = ptOf(W.type);
+        $('#wTinfo', form).textContent = t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)} · Kira %${nf1.format(Number(t.rent_daily_rate) * 100)}/gün` : '';
+        $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); drawSug(); requote(); }));
         drawFloors();
       };
       let timer = null;
@@ -3565,25 +3600,20 @@ function projectWizard(c, plot) {
             const qd = await call('quote_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality });
             if (seq !== W.seq) return;
             W.quote = qd;
-            const kira = W.mode === 'kira', pay = Number(qd.cost), left = G.profile.cash - pay;
-            $('#wMs', form).textContent = 'Tek seferde ' + money(qd.sale_revenue) + ' · kâr ' + money(qd.sale_profit);
-            $('#wMk', form).textContent = 'Her gün ' + money(qd.rent_daily) + ' · ' + nf1.format(qd.payback_days) + ' günde geri döner';
-            const mins = Number(qd.minutes);
-            $('#wQuote', form).innerHTML = `<div class="wsum">
-                <div><span>Maliyet</span><b>${esc(money(qd.cost))}</b></div><div><span>Süre</span><b>${esc(minsText(qd.minutes))}</b></div>
-                <div><span>${kira ? 'Kira / gün' : 'Satış geliri'}</span><b class="green">${esc(money(kira ? qd.rent_daily : qd.sale_revenue))}</b></div>
-                <div><span>${kira ? 'Geri dönüş' : 'İnşaat kârı'}</span><b class="${kira || qd.sale_profit >= 0 ? 'green' : 'red'}">${kira ? esc(nf1.format(qd.payback_days)) + ' gün' : esc(money(qd.sale_profit)) + ' · ' + esc(pct(Number(qd.margin), 1))}</b></div></div>
-              <div class="wstages">${STAGES.map(([n, sh, w]) => `<div style="flex:${sh}"><i></i><b>${n}</b><span>${esc(minsText(Math.max(1, Math.ceil(mins * sh))))} · ${w} işçi</span></div>`).join('')}</div>
-              <div class="kv" style="margin-top:10px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m² (${esc(qd.floors)} kat)</span>
+            const kira = W.mode === 'kira', pay = Number(qd.cost), left = G.profile.cash - pay, mins = Number(qd.minutes);
+            $('#wQuote', form).innerHTML = `<div><span>Maliyet</span><b>${esc(money(qd.cost))}</b></div><div><span>Süre</span><b>${esc(minsText(qd.minutes))}</b></div>
+              <div class="${kira ? '' : 'sel'}"><span>Satış kârı</span><b class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(money(qd.sale_profit))}</b></div><div class="${kira ? 'sel' : ''}"><span>Kira / gün</span><b class="green">${esc(money(qd.rent_daily))}</b></div>
+              ${left < 0 ? `<p class="wzwarn">Kasan yetmiyor: ${esc(money(-left))} eksik. Katı ya da kaliteyi düşür.</p>` : qd.risk ? `<p class="wzwarn">${esc(qd.risk)}</p>` : ''}`;
+            $('#wMore', form).innerHTML = `<div class="wstages">${STAGES.map(([n, sh, w]) => `<div style="flex:${sh}"><i></i><b>${n}</b><span>${esc(minsText(Math.max(1, Math.ceil(mins * sh))))} · ${w} işçi</span></div>`).join('')}</div>
+              <div class="kv" style="margin-top:8px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m² (${esc(qd.floors)} kat)</span>
               <span>Kalite puanı</span><span>${esc(qd.quality_score)} / 100</span>
-              ${kira ? '' : `<span>Bina satışı</span><span>${esc(full(qd.building_sale))}</span><span>Arsa (binayla satılır)</span><span>${esc(full(qd.land_value))}</span>`}
+              <span>Satış geliri (arsa dahil)</span><span>${esc(full(qd.sale_revenue))}</span>
+              <span>Kira geri dönüşü</span><span>${esc(nf1.format(qd.payback_days))} gün</span>
               ${Number(qd.region_index) !== 1 ? `<span>Bölge değeri</span><span class="${Number(qd.region_index) > 1 ? 'green' : 'red'}">×${esc(nf2.format(qd.region_index))}</span>` : ''}
               ${Number(qd.renewal_share) > 0 ? `<span>Kat maliklerinin payı</span><span>%${esc(Math.round(Number(qd.renewal_share) * 100))}</span>` : ''}
               <span>Deprem dayanımı</span><span class="${qd.quake_risk === 'düşük' ? 'green' : qd.quake_risk === 'yüksek' ? 'red' : ''}">Hasar riski ${esc(qd.quake_risk)}</span>
               <span>Belediye denetimi</span>${inspectHint(qd.quality_score)}
-              <span>İnşaattan sonra kasa</span><span class="${left < 0 ? 'red' : ''}">${esc(full(left))}</span></div>
-              ${qd.risk ? alertCard({ tone: 'warn', icon: 'uyari', title: 'Kalite uyarısı', text: qd.risk }) : ''}
-              ${left < 0 ? alertCard({ tone: 'red', icon: 'bakiye', title: 'Kasan yetmiyor', text: `Bu proje için ${money(-left)} eksik. Katı ya da kaliteyi düşür, ya da bankadan kredi çek.` }) : ''}`;
+              <span>İnşaattan sonra kasa</span><span class="${left < 0 ? 'red' : ''}">${esc(full(left))}</span></div>`;
             submit.disabled = left < 0;
             submit.textContent = left < 0 ? 'Bütçe yetmiyor' : `İnşaatı başlat · ${money(pay)}`;
           } catch (err) {
@@ -3592,14 +3622,14 @@ function projectWizard(c, plot) {
         }, 250);
       };
       if (form.co.tagName === 'SELECT') form.co.addEventListener('change', () => { W.co = form.co.value; requote(); });
-      const setFloors = (n) => { const r = $('#wFloors', form); W.floors = Math.max(1, Math.min(Number(r.max), n)); drawFloors(); requote(); };
-      $('#wFloors', form).addEventListener('input', (e) => setFloors(Number(e.target.value)));
+      $('#wPlot', form).addEventListener('change', (e) => { W.plot = e.target.value; drawTypes(); drawSug(); requote(); });
+      const setFloors = (n) => { W.floors = Math.max(1, Math.min(W.mx || 1, n)); drawFloors(); requote(); };
       $('#wMinus', form).addEventListener('click', () => setFloors(W.floors - 1));
       $('#wPlus', form).addEventListener('click', () => setFloors(W.floors + 1));
       $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
       $$('[data-m]', form).forEach((b) => b.addEventListener('click', () => { W.mode = b.dataset.m; $$('[data-m]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
-      drawPlots();
       drawTypes();
+      drawSug();
       requote();
     },
     onSubmit: async () => {
@@ -6541,7 +6571,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.54.1', d: '21 Aralık 2026', items: ['Proje sihirbazı tam ekran ve iki sütun: solda ad, arsa ve tür; sağda kat, kalite, değerlendirme ve özet', 'Proje adı artık sihirbazın ilk adımı (arsa alınca açılan sihirbazda da)'] },
+  { v: '2.55.0', d: '21 Aralık 2026', items: ['Yeni kompakt proje sihirbazı: tek pencerede ad, arsa, tür, kat, kalite, sat/kirala ve özet', 'Proje adı için 3 hazır öneri; 🎲 ile yenilerini görebilirsin'] },
   { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin'] },
   { v: '2.53.2', d: '21 Aralık 2026', items: ['Arsa portföyü ekranı tam dolduruyor; boşluk kalmıyor, sayfa yukarı aşağı kaymıyor'] },
   { v: '2.53.1', d: '21 Aralık 2026', items: ['Arsa kartları kısaldı: telefon ekranına tek seferde sığıyor'] },
