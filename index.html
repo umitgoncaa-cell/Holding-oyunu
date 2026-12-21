@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.56.0"></script>
+<script src="i18n.js?v=2.56.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1910,7 +1910,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.56.0'
+  version: '2.56.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2332,6 +2332,24 @@ const districtOf = (id) => G.districts.find((d) => d.id === id) || {};
 const cityOf = (id) => G.cities.find((c) => c.id === id) || {};
 const plotPlace = (pl) => { const d = districtOf(pl.district_id); return (cityOf(d.city_id).name || '') + ' / ' + (d.name || ''); };
 const ptOf = (id) => G.types.find((t) => t.id === id) || { name: id };
+// Kat sayısına göre yapı adı (Türkiye'deki yaygın kullanım): az katlı → büyük ölçekli
+const PT_TIERS = {
+  villa: [[1, 'Müstakil ev'], [2, 'Müstakil villa'], [99, 'Villa sitesi']],
+  apartman: [[3, 'Az katlı apartman'], [6, 'Apartman'], [99, 'Çok katlı apartman']],
+  site: [[5, 'Bahçeli site'], [12, 'Konut sitesi'], [99, 'Rezidans']],
+  dukkan: [[1, 'Dükkan'], [3, 'Dükkan ve ofis'], [99, 'İş merkezi']],
+  avm: [[2, 'Çarşı'], [6, 'Alışveriş merkezi'], [99, 'Mega AVM']],
+  plaza: [[8, 'Ofis binası'], [20, 'Plaza'], [99, 'Gökdelen']],
+  fabrika: [[1, 'Atölye'], [3, 'Fabrika'], [99, 'Sanayi kompleksi']],
+  hastane: [[4, 'Sağlık merkezi'], [8, 'Hastane'], [99, 'Şehir hastanesi']],
+  okul: [[2, 'Anaokulu'], [99, 'Okul']]
+};
+function ptName(type, floors) {
+  const tr = PT_TIERS[type], f = Number(floors) || 0;
+  if (!tr || !f) return ptOf(type).name;
+  return (tr.find(([m]) => f <= m) || tr[tr.length - 1])[1];
+}
+const ptV = (p) => Object.assign({}, ptOf(p.type), { name: ptName(p.type, p.floors) });
 const FX = { cash: null, dia: null, kcash: null, enter: false };
 const fxReduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 const cfg = (k, d = 0) => (G.config[k] === undefined || G.config[k] === null ? d : G.config[k]);
@@ -2895,7 +2913,7 @@ function kasaCardHtml() {
       <div><span>Net / gün</span><b class="${net < 0 ? 'red' : 'green'}">${net ? (net < 0 ? '−' : '+') + esc(money(Math.abs(net))) : '—'}</b></div></div></div>`;
 }
 function stripCard(p) {
-  const t = ptOf(p.type) || {}, pl = plotOf(p.plot_id), due = isDue(p), pct = due ? 100 : projPct(p);
+  const t = ptV(p), pl = plotOf(p.plot_id), due = isDue(p), pct = due ? 100 : projPct(p);
   const left = Math.max(0, new Date(p.finish_at) - Date.now());
   return `<button type="button" class="card scard" data-proj="${esc(p.id)}"><div class="pimg" style="background-image:url(${sitePhase(pct, false)})"${b3dAttr(p, 's')}><span class="tag">${due ? 'TESLİM' : 'ŞANTİYE'}</span></div>
     <div class="pb"><div class="pn">${esc(t.name || 'Proje')}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}</div><div class="pd">${esc(pl.district_id ? plotPlace(pl) : '')}</div>
@@ -3008,7 +3026,7 @@ const wxLine = (p) => { const w = weatherOf(cityOfProject(p)); return w && Numbe
 // Şantiye çizimi: ilerlemeye göre 1 temel, 2 kaba inşaat, 3 ince işçilik, 4 teslim
 const sitePhase = (pct, done) => 'santiye-' + (done ? 4 : pct < 20 ? 1 : pct < 60 ? 2 : 3) + '.svg';
 function projCard(p) {
-  const t = ptOf(p.type), pl = plotOf(p.plot_id), cur = currentStage(p), pc = projPct(p);
+  const t = ptV(p), pl = plotOf(p.plot_id), cur = currentStage(p), pc = projPct(p);
   return `<div class="pcard" data-proj="${esc(p.id)}"><div class="bld art"><img src="${sitePhase(pc, false)}" alt="" loading="lazy"></div><div class="grow">
     <div class="row" style="align-items:flex-start"><div class="grow"><div class="t" style="font-weight:800">${esc(t.name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}</div>
       <div class="s muted small">${pl.district_id ? esc(plotPlace(pl)) : p.tender_id ? 'Kamu ihalesi' : ''}</div></div>
@@ -3033,7 +3051,7 @@ function currentStage(p) {
   return st.find((s) => new Date(s.finish_at).getTime() > now) || st[st.length - 1];
 }
 function projItem(p) {
-  const c = companyOf(p.company_id), t = ptOf(p.type), pl = plotOf(p.plot_id);
+  const c = companyOf(p.company_id), t = ptV(p), pl = plotOf(p.plot_id);
   const cur = p.status === 'insaat' ? currentStage(p) : null;
   const due = isDue(p);
   let line;
@@ -3114,7 +3132,7 @@ function projectSheet(p) {
 }
 function projectSheetOld(p) {
   if (!p) return;
-  const t = ptOf(p.type), pl = plotOf(p.plot_id), st = G.stages.filter((s) => s.project_id === p.id), now = Date.now();
+  const t = ptV(p), pl = plotOf(p.plot_id), st = G.stages.filter((s) => s.project_id === p.id), now = Date.now();
   sheet({
     title: t.name + (p.floors ? ' · ' + p.floors + ' kat' : ''),
     body: `<div class="kv"><span>Şirket</span><span>${esc(companyOf(p.company_id).name || '')}</span>
@@ -3236,7 +3254,7 @@ function viewProjects(v) {
           <div class="infobar">${vipOn ? '👑 VIP bonusun aktif: kira geliri +%' + nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100) : '🏗️ ' + esc(cnt.build) + ' inşaat sürüyor · ' + esc(cnt.rent) + ' bina kirada'}<span class="ib-btns">${cnt.done ? '<button id="pClrDone">🧹 Bitenleri kaldır</button>' : ''}${all.some(canDemolish) ? '<button id="pDemAll" class="ib-dem">🧨 Toplu yık</button>' : ''}<button id="pNew2">+ Yeni proje</button></span></div>
           <div class="pcs">${list.slice(0, G.projShow || 30).map((p) => `<button class="pc ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><div class="art"${b3dAttr(p, 's')}>${buildingArt(p, 200, 92)}</div>
             <div class="pb"><div class="st ${projState(p)}">${STATE_TXT[projState(p)]}${projState(p) === 'build' ? ' · %' + Math.floor(projPct(p)) : ''}</div>
-            <div class="nm">${esc(projectName(p))}</div><div class="mini">${esc(ptOf(p.type).name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''} · ${esc(money(p.total_cost))}</div>
+            <div class="nm">${esc(projectName(p))}</div><div class="mini">${esc(ptName(p.type, p.floors))}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''} · ${esc(money(p.total_cost))}</div>
             ${projState(p) === 'build' ? `<div class="mbar"><i style="width:${projPct(p)}%"></i></div>` : ''}</div></button>`).join('')}</div>${list.length > (G.projShow || 30) ? `<button type="button" class="btn block" id="pMore" style="margin-top:10px">Daha fazla göster · ${esc(list.length - (G.projShow || 30))} proje daha</button>` : ''}</div></div>`}`;
   $$('[data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; G.projShow = 30; viewProjects(v); }));
   { const pm = $('#pMore', v); if (pm) pm.addEventListener('click', () => { G.projShow = (G.projShow || 30) + 30; viewProjects(v); }); }
@@ -3282,7 +3300,7 @@ function projUnits(p) {
 }
 const PD_EYE = { build: 'ŞANTİYE AKTİF', due: 'TESLİME HAZIR', rent: 'KİRADA · GELİR GETİRİYOR', done: 'TESLİM EDİLDİ', dmg: 'HASARLI · KİRA DURDU' };
 function viewProjectDetail(v, p) {
-  const st = projState(p), pl = plotOf(p.plot_id), fx = pl.id ? plotFacts(pl) : null, d = districtOf(pl.district_id), t = ptOf(p.type);
+  const st = projState(p), pl = plotOf(p.plot_id), fx = pl.id ? plotFacts(pl) : null, d = districtOf(pl.district_id), t = ptV(p);
   const pc = st === 'build' ? projPct(p) : 100, sn = projStageNow(p), un = projUnits(p), co = companyOf(p.company_id);
   const now = Date.now(), stages = G.stages.filter((s) => s.project_id === p.id).sort((a, b) => a.stage - b.stage);
   const tile = (k, val, c = '') => `<div class="pd-tile"><span>${k}</span><b class="${c}">${val}</b></div>`;
@@ -3342,7 +3360,7 @@ function featHtml(p) {
   const st = projState(p), pl = plotOf(p.plot_id), pc = st === 'build' ? projPct(p) : 100;
   return `<div class="feat"><div class="art"${b3dAttr(p, 'l')}>${buildingArt(p, 420, 190)}<span class="sbadge ${st}">● ${STATE_TXT[st]}</span></div>
     <div class="fb"><h2>${esc(projectName(p))}</h2>
-      <div class="sub">${pl.district_id ? esc(plotPlace(pl)) + ' · ' : ''}${esc(ptOf(p.type).name)}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}${p.quality_tier ? ' · ' + esc(QUALITY[p.quality_tier]) : ''}</div>
+      <div class="sub">${pl.district_id ? esc(plotPlace(pl)) + ' · ' : ''}${esc(ptName(p.type, p.floors))}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}${p.quality_tier ? ' · ' + esc(QUALITY[p.quality_tier]) : ''}</div>
       <div class="bar"><i style="width:${pc}%" ${st === 'build' ? `data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"` : ''}></i></div>
       <div class="fstats">${projStats(p).map(([k, val, c]) => `<div><span>${k}</span><b class="${c}">${esc(val)}</b></div>`).join('')}</div>
       ${st === 'build' ? `<div class="muted small" style="margin-top:8px"><span data-left="${esc(p.finish_at)}">Kalan: ${esc(dur(new Date(p.finish_at) - Date.now()))}</span></div>` : ''}
@@ -3557,6 +3575,14 @@ function machineSellSheet(c, veh) {
 
 /* ---------- Proje sihirbazı ---------- */
 const freePlots = () => G.plots.filter((pl) => !G.projects.some((p) => p.plot_id === pl.id) && !inAuction(pl.id) && pl.renewal_state !== 'bekliyor' && !(G.myListings || []).some((l) => l.plot_id === pl.id));
+// Arsa büyüklüğüne göre proje türü ve kat sınırı (sunucudaki quote_project ile aynı kurallar)
+const areaFloorCap = (a) => (a < 300 ? 4 : a < 600 ? 6 : a < 1500 ? 10 : a < 4000 ? 16 : 99);
+function areaBlock(t, pl) {
+  const a = Number(pl.area_m2) || 0;
+  if (t.min_area != null && a < Number(t.min_area)) return 'En az ' + nf0.format(t.min_area) + ' m²';
+  if (t.max_area != null && a > Number(t.max_area)) return 'En fazla ' + nf0.format(t.max_area) + ' m²';
+  return '';
+}
 function projectWizard(c, plot) {
   if (!G.companies.length) return createCompanySheet();
   const co = c && c.id ? c : G.companies[0];
@@ -3608,6 +3634,7 @@ function projectWizard(c, plot) {
         const list = (W.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[W.type] || NAME_SUFFIX.diger).slice();
         const extra = ['Vadi', 'Panorama', 'Yıldız', 'Gökkuşağı', 'Mavi', 'Kuzey', 'Güneş', 'Çınar', 'Lale', 'Defne', 'Bahar', 'Zirve'];
         const pick = (a) => a.splice(Math.floor(Math.random() * a.length), 1)[0];
+        const tn = ptName(W.type, W.floors); if (PT_TIERS[W.type]) list.unshift(tn.replace(/^(Müstakil|Az katlı|Çok katlı) /, '').replace(/^./, (c) => c.toLocaleUpperCase('tr')));
         const s1 = place + ' ' + pick(list.slice()), s2 = pick(extra.slice()) + ' ' + (list[Math.floor(Math.random() * list.length)] || 'Projesi');
         const s3 = place + ' ' + pick(extra.slice()) + ' ' + (list[Math.floor(Math.random() * list.length)] || 'Projesi');
         const sugs = [...new Set([s1, s2, s3].map((x) => x.trim().slice(0, 32)))];
@@ -3616,31 +3643,32 @@ function projectWizard(c, plot) {
         $('#wSugRe', form).addEventListener('click', drawSug);
       };
       const drawFloors = () => {
-        const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number((pl() || {}).max_floors || 1)));
+        const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number((pl() || {}).max_floors || 1), areaFloorCap(Number((pl() || {}).area_m2) || 0)));
         W.mx = mx;
         if (W.floors > mx) W.floors = mx;
         $('#wFl', form).textContent = W.floors;
         $('#wFmx', form).textContent = '/ ' + mx + ' kat';
         $('#wMinus', form).disabled = W.floors <= 1; $('#wPlus', form).disabled = W.floors >= mx;
-        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat ve kalite arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
+        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat${areaFloorCap(Number((pl() || {}).area_m2) || 0) < 99 ? ', arsa büyüklüğü ' + areaFloorCap(Number((pl() || {}).area_m2) || 0) + ' kat' : ''}. Büyük arsalarda daha büyük projeler açılır.`;
       };
       const drawArt = () => {
         const box = $('#wArt', form); if (!box || !W.type) return;
         const p = pl(), spec = { type: W.type, floors: W.floors, q: W.quality, st: 'done', pct: 100, seed: Math.floor(seeded(String(p.id))() * 6), hour: 18.3 };
         const t = ptOf(W.type) || {};
         box.innerHTML = `<div class="wzimg"${b3dOn() ? ` data-b3d="${esc(JSON.stringify(spec))}" data-b3s="l" data-b3i="${esc('wiz' + JSON.stringify(spec))}"` : ''}><i>${PT_ICON[W.type] || '🏗️'}</i></div>
-          <div class="wzart-tag"><b>${esc(($('#wName', form) || {}).value || t.name || '')}</b><span>${esc(districtOf(p.district_id).name || '')} · ${esc(W.floors)} kat · ${esc(QS[W.quality][0])}</span></div>
+          <div class="wzart-tag"><b>${esc(($('#wName', form) || {}).value || ptName(W.type, W.floors))}</b><span>${esc(ptName(W.type, W.floors))} · ${esc(districtOf(p.district_id).name || '')} · ${esc(W.floors)} kat · ${esc(QS[W.quality][0])}</span></div>
           <div class="wzring" id="wRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" stroke-dasharray="0 100"/></svg><b>–</b><span>kalite</span></div>`;
       };
       const drawTypes = () => {
         const list = typesFor(pl());
-        if (!list.some((t) => t.id === W.type) || myTier() < Number((ptOf(W.type) || {}).min_tier || 1)) W.type = (list.find((t) => myTier() >= Number(t.min_tier || 1)) || {}).id || null;
+        const okT = (t) => t && myTier() >= Number(t.min_tier || 1) && !areaBlock(t, pl());
+        if (!okT(list.find((t) => t.id === W.type))) { const ok = list.filter(okT); W.type = (ok[ok.length - 1] || {}).id || null; }
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
-          const lk = myTier() < Number(t.min_tier || 1);
-          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><i class="wzti">${typeIco(t.id)}</i><b>${esc(t.name)}</b><span>${lk ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
+          const ab = areaBlock(t, pl()), lk = myTier() < Number(t.min_tier || 1) || !!ab;
+          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><i class="wzti">${typeIco(t.id)}</i><b>${esc(t.name)}</b><span>${ab ? '📐 ' + esc(ab) : myTier() < Number(t.min_tier || 1) ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
         const t = ptOf(W.type);
-        $('#wTinfo', form).textContent = t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)} · Kira %${nf1.format(Number(t.rent_daily_rate) * 100)}/gün` : '';
+        $('#wTinfo', form).textContent = [PT_TIERS[W.type] ? PT_TIERS[W.type].map((x) => x[1]).join(' → ') : '', t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)}` : ''].filter(Boolean).join(' · ');
         $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); drawSug(); requote(); }));
         drawFloors(); drawArt();
       };
@@ -3691,12 +3719,12 @@ function projectWizard(c, plot) {
       };
       if (form.co.tagName === 'SELECT') form.co.addEventListener('change', () => { W.co = form.co.value; requote(); });
       $('#wPlot', form).addEventListener('change', (e) => { W.plot = e.target.value; drawTypes(); drawSug(); requote(); });
-      const setFloors = (n) => { W.floors = Math.max(1, Math.min(W.mx || 1, n)); drawFloors(); drawArt(); requote(); };
+      const setFloors = (n) => { const before = ptName(W.type, W.floors); W.floors = Math.max(1, Math.min(W.mx || 1, n)); drawFloors(); drawArt(); if (ptName(W.type, W.floors) !== before) drawSug(); requote(); };
       $('#wMinus', form).addEventListener('click', () => setFloors(W.floors - 1));
       $('#wPlus', form).addEventListener('click', () => setFloors(W.floors + 1));
       $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); drawArt(); requote(); }));
       $$('[data-m]', form).forEach((b) => b.addEventListener('click', () => { W.mode = b.dataset.m; $$('[data-m]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
-      nameIn.addEventListener('input', () => { const tg = $('.wzart-tag b', form); if (tg) tg.textContent = nameIn.value || (ptOf(W.type) || {}).name || ''; });
+      nameIn.addEventListener('input', () => { const tg = $('.wzart-tag b', form); if (tg) tg.textContent = nameIn.value || ptName(W.type, W.floors); });
       form.addEventListener('click', (e) => { if (e.target.closest('[data-sug]')) setTimeout(() => nameIn.dispatchEvent(new Event('input')), 0); });
       drawTypes();
       drawSug();
@@ -4337,7 +4365,7 @@ function plotPortfolio(did) {
     const renew = pl.renewal_state === 'bekliyor';
     const pk = plotKind(pl), lvl = myTier(), tooBig = Number(pl.area_m2) > maxPlot();
     const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
-    const fitHtml = fits.length ? fits.map((t) => `<span class="fit ${lvl >= Number(t.min_tier || 1) ? '' : 'lock'}">${esc(t.name)}${lvl >= Number(t.min_tier || 1) ? '' : ' · Holding Sv.' + esc(t.min_tier)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
+    const fitHtml = fits.length ? fits.filter((t) => !areaBlock(t, pl)).map((t) => `<span class="fit ${lvl >= Number(t.min_tier || 1) ? '' : 'lock'}">${esc(t.name)}${lvl >= Number(t.min_tier || 1) ? '' : ' · Holding Sv.' + esc(t.min_tier)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
     const floorArea = Math.round(Number(pl.area_m2) * fx.emsal);
     const ok = open && G.profile.cash >= price;
     return `<div class="card plotcard${renew ? ' renew' : ''}${kind === 'mine' ? ' own' : ''}"><div class="pa">${plotArt(pl, fx, status)}
@@ -4352,7 +4380,7 @@ function plotPortfolio(did) {
           <div><span>Kat sınırı</span><b>${esc(pl.max_floors)} kat</b></div><div><span>Cephe</span><b>${esc(fx.front)} m${fx.corner ? ' · köşe' : ''}</b></div></div>
         <div class="pfits"><span class="eyebrow">Yapılabilir</span>${fitHtml}</div>
         <div class="pmeta">Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</div>
-        <div class="pfoot"><span>${pr ? esc((ptOf(pr.type) || {}).name || 'Proje') + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</span>
+        <div class="pfoot"><span>${pr ? esc(ptName(pr.type, pr.floors) || 'Proje') + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</span>
           ${kind === 'market' ? (tooBig ? `<button class="btn sm" data-tier="1">🔒 Holding Sv.${esc(tierFor(pl.area_m2))}</button>` : `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`)
             : pr ? `<button class="btn sm" data-proj="${esc(pr.id)}">Projeye git ›</button>` : renew ? `<button class="btn sm primary" data-renew="${esc(pl.id)}">Görüşmeye devam et</button>` : `<button class="btn sm primary" data-build="${esc(pl.id)}">Proje başlat</button>`}</div></div></div>`;
   };
@@ -4543,7 +4571,7 @@ function landMine() {
     const renew = pl.renewal_state === 'bekliyor';
     return `<div class="item"><div class="ico">📍</div><div class="grow"><div class="t">${esc(plotPlace(pl))}</div>
       <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · en fazla ${esc(pl.max_floors)} kat</div>
-      <div class="s">${pr ? (PT_ICON[pr.type] || '🏗️') + ' ' + esc(ptOf(pr.type).name) + ' · ' + esc(pr.status === 'insaat' ? 'inşaatta' : pr.status === 'kirada' ? 'kirada' : pr.status === 'hasarli' ? 'hasarlı' : 'teslim edildi') : auc ? '🔨 Açık artırmada' : lst ? '🏷️ Pazarda ' + esc(money(lst.price)) : 'Boş · satış değeri ' + esc(money(sell))}${pg ? ' · 🏦 teminatta' : ''}</div>
+      <div class="s">${pr ? (PT_ICON[pr.type] || '🏗️') + ' ' + esc(ptName(pr.type, pr.floors)) + ' · ' + esc(pr.status === 'insaat' ? 'inşaatta' : pr.status === 'kirada' ? 'kirada' : pr.status === 'hasarli' ? 'hasarlı' : 'teslim edildi') : auc ? '🔨 Açık artırmada' : lst ? '🏷️ Pazarda ' + esc(money(lst.price)) : 'Boş · satış değeri ' + esc(money(sell))}${pg ? ' · 🏦 teminatta' : ''}</div>
       ${renew ? '<div class="s"><span class="chip acc">🏚️ Eski bina · kentsel dönüşüm</span></div>' : pl.renewal_state === 'anlasildi' ? `<div class="s green">✓ Kat malikleriyle anlaşıldı · malik payı %${esc(Math.round(Number(pl.renewal_share) * 100))}</div>` : ''}</div>
       ${lst ? `<button class="btn sm" data-unlist="${esc(lst.id)}">İlanı kaldır</button>` : busy ? '' : `<div class="stack" style="gap:6px">${renew ? `<button class="btn sm primary" data-renew="${esc(pl.id)}">Anlaş</button>` : `<button class="btn sm primary" data-build="${esc(pl.id)}">Proje</button>`}${pg ? '' : `<button class="btn sm" data-mkt="${esc(pl.id)}">🏷️</button><button class="btn sm" data-list="${esc(pl.id)}">🔨</button><button class="btn sm danger" data-sell="${esc(pl.id)}">Sat</button>`}</div>`}</div>`;
   }).join('')}</div>`;
@@ -5391,7 +5419,7 @@ function speedSheet(p) {
   const a = G.ad, has = (G.profile.diamonds || 0) >= dia, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
   sheet({
     title: 'İnşaatı hızlandır',
-    body: `<p class="muted" style="margin:0">${esc(ptOf(p.type).name)} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
+    body: `<p class="muted" style="margin:0">${esc(ptName(p.type, p.floors))} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
       <button type="button" class="btn block primary" id="spDia">💎 ${esc(dia)} elmasla hemen bitir${has ? '' : ' · elmas al'}</button>
       <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Günlük bonus: ${esc((a && a.speedup_min) || 10)} dk kısalt${adOk ? '' : ' (bugünkü hak bitti)'}</button>
       <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))} · 1 elmas ${esc(cfg('economy.speedup_min_per_diamond', 2))} dakika kısaltır. İnşaat oyun parasıyla hızlandırılamaz; elmas mağazadan ve VIP günlük ödülünden gelir.</p>`,
@@ -6641,6 +6669,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.56.1', d: '21 Aralık 2026', items: ['Arsa büyüklüğüne göre projeler: büyük arsalarda AVM, plaza, site; küçük arsalarda villa, apartman, dükkan', 'Küçük arsalarda kat sınırı alana göre düşer (300 m² altı 4 kat, 600 m² altı 6 kat, 1.500 m² altı 10 kat, 4.000 m² altı 16 kat)', 'Kat sayısına göre yapı adı: Müstakil ev → Müstakil villa → Villa sitesi; Atölye → Fabrika → Sanayi kompleksi; Çarşı → Alışveriş merkezi → Mega AVM; Ofis binası → Plaza → Gökdelen'] },
   { v: '2.56.0', d: '21 Aralık 2026', items: ['Gelişmiş proje sihirbazı: canlı 3D bina görseli, kalite halkası, maliyet ve kâr çubuğu, risk etiketleri; cam görünüm', 'Büyük projelerde daha çok kat: Site 20, AVM 12, Dükkan ve ofis 8, Fabrika 6, Hastane 12; büyük arsaların kat sınırı yükseldi'] },
   { v: '2.55.0', d: '21 Aralık 2026', items: ['Yeni kompakt proje sihirbazı: tek pencerede ad, arsa, tür, kat, kalite, sat/kirala ve özet', 'Proje adı için 3 hazır öneri; 🎲 ile yenilerini görebilirsin'] },
   { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin'] },
