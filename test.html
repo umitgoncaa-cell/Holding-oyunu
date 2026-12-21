@@ -2741,6 +2741,7 @@ $('#profileChip').addEventListener('click', () => setTab('profile'));
 
 /* ---------------- Sekmeler ---------------- */
 function setTab(t) {
+  if (t !== 'land' && PF && PF.s) { PF.s = null; clearInterval(PF.tm); }
   if (t === 'tenders') t = 'tpub';
   if (navLocked(t)) { lockSheet(t); return; }
   if (G.tab !== t) FX.enter = true;
@@ -3696,6 +3697,8 @@ function projectWizard(c, plot) {
         tip: Number(G.profile.cash) < (minP || 0) ? 'Bütçen şu an arsaya yetmiyor: kamu ihalelerine girerek ya da süren projelerini teslim ederek para biriktir.' : null })
     }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
   }
+  /* 2.61: bütün proje başlatmaları adım adım akıştan geçer */
+  if (!window.__oldWizard) return pflowStart(plot || plots[0]);
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
   const typesFor = (pl) => G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
   const QINFO = { ekonomik: ['Ekonomik', '×0,85 maliyet', 'Kalite 40', 'Satış kârı +%5', 'Ceza ve hasar riski yüksek', 'red'],
@@ -4441,6 +4444,7 @@ function plotArt(pl, fx, status) {
   </svg>`;
 }
 function plotPortfolio(did) {
+  if (PF && PF.s && Number(PF.s.did) === Number(did)) return pflowDraw();
   const f = G.landFilter, box = $('#landBody') || $('#landView'), d = districtOf(did), c = cityOf(d.city_id), tier = pm2Tier(d.base_price_m2);
   const distLoading = !(G.plotLoaded || {})['d' + did];
   if (distLoading) {
@@ -7049,7 +7053,7 @@ const AMEN = [
   ['spor', 'Spor salonu', 'Fitness ve pilates stüdyosu', 0.03, 0.025, '🏋️'], ['park', 'Çocuk parkı', 'Aileler için güvenli oyun alanı', 0.015, 0.015, '🛝'],
   ['guvenlik', '7/24 güvenlik', 'Güvenlik kulübesi ve kamera sistemi', 0.02, 0.031, '🛡️'], ['sosyal', 'Sosyal tesis ve kafe', 'Site sakinlerine özel lounge', 0.03, 0.025, '☕']];
 const PFQ = [['ekonomik', 'Ekonomik'], ['standart', 'Standart'], ['luks', 'Lüks']];
-const PF = { s: null };
+var PF = { s: null };
 const pfBox = () => $('#landBody') || $('#landView');
 function pflowStart(pl) {
   if (!G.companies.length) return createCompanySheet();
@@ -7057,12 +7061,21 @@ function pflowStart(pl) {
   const ok = fits.find((t) => !areaBlock(t, pl) && myTier() >= Number(t.min_tier || 1));
   if (!ok) return toast('Bu arsaya holding seviyene uygun proje türü yok', 'err');
   PF.s = { did: pl.district_id, plot: pl.id, step: 'design', type: ok.id, floors: 1, quality: 'standart', mode: 'satis', amen: new Set(), q: null, seq: 0, name: '' };
-  pflowDraw();
+  pflowGo();
+}
+/* Akış arsa portföyü sayfasında çizilir: başka sekmedeysek oraya geçip çiz */
+function pflowGo() {
+  const S = PF.s; if (!S) return;
+  document.querySelectorAll('.sheet-back').forEach((b) => { b.dataset.closing = '1'; b.remove(); });
+  if (G.tab === 'land' && pfBox()) { G.landFilter.portfolio = S.did; return pflowDraw(); }
+  const d = districtOf(S.did), c = cityOf(d.city_id);
+  G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, plate: c.plate ? String(c.plate) : null, portfolio: S.did });
+  setTab('land');
 }
 function pflowOpenSite(pr) {
   const pl = plotOf(pr.plot_id);
   PF.s = { did: pl.district_id, plot: pl.id, step: 'site', pid: pr.id };
-  pflowDraw();
+  pflowGo();
 }
 function pflowBack() { const did = PF.s && PF.s.did; PF.s = null; clearInterval(PF.tm); if (did) { G.landFilter.portfolio = did; plotPortfolio(did); } else landMarket(); }
 function pfMax(S) {
