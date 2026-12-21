@@ -720,7 +720,7 @@ async function renderBots(c) {
         <div class="kpi"><div class="kpi-label">Açık hata</div><div class="kpi-value">${esc(num(sel.errors))}</div></div>
       </div>
       <h4 style="margin:14px 0 6px">Şirket değeri gelişimi (son 7 gün, ${esc(num(pr.length))} kayıt)</h4>
-      ${vals.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:140px;background:#0f1f25;border-radius:10px"><polyline fill="none" stroke="#e8c46a" stroke-width="2.5" points="${pts}"/></svg>` : '<div class="empty">Henüz yeterli kayıt yok; her 10 dakikada bir eklenir.</div>'}
+      ${vals.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:140px;background:#0f1f25;border-radius:10px"><polyline fill="none" stroke="#e8c46a" stroke-width="2.5" points="${pts}"/></svg>` : '<div class="empty">Henüz yeterli kayıt yok; her 10 dakikada bir eklenir.</div>'}
       <p class="muted small">Seviye atlamaları: ${tierUps.length ? tierUps.map(esc).join(' · ') : 'henüz yok'}</p>
     </section>
     <section class="card"><h3>Bütün botlar</h3>
