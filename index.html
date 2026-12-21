@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.57.0"></script>
+<script src="i18n.js?v=2.57.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1633,10 +1633,15 @@ html.narrowui .intro-act{margin-top:8px}
 .infobar.pinfo-bar .ib-btns{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px;margin-left:auto}
 .infobar.pinfo-bar .ib-btns button{white-space:nowrap}
 .tb-theme .tb-sep{width:1px;align-self:stretch;background:#ffffff2e;margin:3px 4px}.tb-theme .usz i{font-style:normal;font-weight:800;font-size:12px;width:16px;text-align:center}
-/* 2.57 tema ve boyut ana ekranda ayrı satırda (üst bar sade) */
-.topbar .tb-theme{display:none!important}
-.theme-row{display:flex!important;justify-content:center;margin:0 0 10px}
-.theme-row .tb-theme button span{display:inline!important}
+/* 2.57.1 tema ve boyut: küçük, üst barda */
+.theme-row{display:none!important}
+.topbar .tb-theme{display:flex!important;padding:2px;gap:0;margin-left:8px}
+.topbar .tb-theme em{font-size:9px;padding:0 3px 0 6px;letter-spacing:.1em}
+.topbar .tb-theme button{padding:3px 5px!important;font-size:11px}
+.topbar .tb-theme button span{display:none!important}
+.topbar .tb-theme button i{font-size:12px!important}
+.topbar .tb-theme .usz i{font-size:10.5px!important;width:13px}
+.topbar .tb-theme .tb-sep{margin:2px 3px}
 </style>
 </head>
 <body>
@@ -1918,7 +1923,7 @@ html.narrowui .intro-act{margin-top:8px}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.57.0'
+  version: '2.57.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5640,8 +5645,9 @@ function uiAuto() {
   const r = document.documentElement, forced = r.classList.contains('force-land');
   const w = forced ? window.innerHeight : window.innerWidth, h = forced ? window.innerWidth : window.innerHeight;
   const land = w >= h;
-  const s = land ? Math.min(w / 1200, h / 540) : Math.min(w / 600, h / 1000);
-  return Math.max(0.6, Math.min(1, Math.round(s * 100) / 100));
+  // Tasarım alanı ~1540×692: 1200×540 ekranlı telefonda eski kompakt görünüm (×0,78) ile birebir aynı
+  const s = land ? Math.min(w / 1540, h / 692) : Math.min(w / 640, h / 1100);
+  return Math.max(0.5, Math.min(1, Math.round(s * 100) / 100));
 }
 const uiScale = () => Math.min(1, Math.round(uiAuto() * (UI_GROW[uiKey()] || 1) * 100) / 100);
 function applyUiScale() {
@@ -6691,6 +6697,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.57.1', d: '21 Aralık 2026', items: ['Küçük görünüm yeniden eski kompakt arayüz', 'Tema ve boyut seçimi küçültüldü, üst barda'] },
   { v: '2.57.0', d: '21 Aralık 2026', items: ['Oyun her Android ve iPhone ekranına aynı yerleşimle sığar; en küçük görünüm ekranın tamamını kullanır', 'Arayüz boyutu (Küçük / Orta / Büyük) Ana ekranda, temaların yanında', 'Dar ekranlarda Projeler bilgi çubuğu düzeldi'] },
   { v: '2.56.1', d: '21 Aralık 2026', items: ['Arsa büyüklüğüne göre projeler: büyük arsalarda AVM, plaza, site; küçük arsalarda villa, apartman, dükkan', 'Küçük arsalarda kat sınırı alana göre düşer (300 m² altı 4 kat, 600 m² altı 6 kat, 1.500 m² altı 10 kat, 4.000 m² altı 16 kat)', 'Kat sayısına göre yapı adı: Müstakil ev → Müstakil villa → Villa sitesi; Atölye → Fabrika → Sanayi kompleksi; Çarşı → Alışveriş merkezi → Mega AVM; Ofis binası → Plaza → Gökdelen'] },
   { v: '2.56.0', d: '21 Aralık 2026', items: ['Gelişmiş proje sihirbazı: canlı 3D bina görseli, kalite halkası, maliyet ve kâr çubuğu, risk etiketleri; cam görünüm', 'Büyük projelerde daha çok kat: Site 20, AVM 12, Dükkan ve ofis 8, Fabrika 6, Hastane 12; büyük arsaların kat sınırı yükseldi'] },
