@@ -729,7 +729,7 @@ async function renderBots(c) {
   const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)}: <b>${esc(num(v))}</b>`).join(' · ') || '—';
   c.innerHTML = `
     <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><span class="muted small">canlı · son yenileme ${esc(new Date().toLocaleTimeString('tr-TR'))}</span><button class="btn" id="bRefresh">Yenile</button></div>
-    <p class="info">Botlar gerçek oyuncu gibi her 10 dakikada bir oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
+    <p class="info">Telefon botu 2 dakikada bir, diğer botlar 10 dakikada bir gerçek oyuncu gibi oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
     <section class="card"><h3>${esc(sel.name || 'Bot')} ${sel.phone ? '<span class="badge ok">📱 Telefon botu</span>' : ''}</h3>
       <div class="kpis">
         <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">${esc(tierN(sel.tier))}</div></div>
@@ -742,6 +742,15 @@ async function renderBots(c) {
       <h4 style="margin:14px 0 6px">Şirket değeri gelişimi (son 7 gün, ${esc(num(pr.length))} kayıt)</h4>
       ${vals.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:140px;background:#0f1f25;border-radius:10px"><polyline fill="none" stroke="#e8c46a" stroke-width="2.5" points="${pts}"/></svg>` : '<div class="empty">Henüz yeterli kayıt yok; her 10 dakikada bir eklenir.</div>'}
       <p class="muted small">Seviye atlamaları: ${tierUps.length ? tierUps.map(esc).join(' · ') : 'henüz yok'}</p>
+    </section>
+    <section class="card"><h3>📋 Oyun raporu <span class="muted small">telefon botu saatte bir bütün oyunu kontrol eder</span></h3>
+      ${(() => { const g = (d.game_reports || [])[0]; if (!g) return '<div class="empty">İlk rapor bekleniyor (her saat :55).</div>';
+        const sm = g.summary || {}, ph = sm.phone || {}, LV = { hata: 'danger', uyari: 'warn', bilgi: '' };
+        return `<p class="muted small" style="margin-top:0">Son rapor: ${esc(dt(g.at))} · ${esc(num(sm.players))} oyuncu · son 24 saatte aktif ${esc(num(sm.active_24h))} · açık canlı ihale ${esc(num(sm.live_open))} · takılan proje ${esc(num(sm.stuck_projects))} · son 1 saatte bot hatası ${esc(num(sm.bot_errors_1h))}</p>
+          <p class="muted small">Telefon botu: ${esc(tierN(ph.tier))} · şirket değeri ${esc(tl(ph.company_value))}${ph.cv_1h_ago ? ' (1 saat önce ' + esc(tl(ph.cv_1h_ago)) + ')' : ''} · ${esc(num(ph.projects))} proje · ${esc(num(ph.plots))} arsa · ${esc(num(ph.runs))} tur</p>
+          ${(g.findings || []).length ? tbl([{ label: 'Düzey', html: (r) => `<span class="badge ${LV[r.lv] || ''}">${esc(r.lv)}</span>` }, { label: 'Alan', key: 'alan' }, { label: 'Bulgu', key: 'mesaj' }], g.findings) : '<div class="empty">Bu turda bulgu yok ✓</div>'}
+          <details style="margin-top:10px"><summary class="muted small">Önceki raporlar (${esc(num((d.game_reports || []).length))})</summary>
+          ${tbl([{ label: 'Zaman', get: (r) => dt(r.at) }, { label: 'Bulgu', get: (r) => num((r.findings || []).length) }, { label: 'Hata', get: (r) => num((r.findings || []).filter((x) => x.lv === 'hata').length) }, { label: 'Özet', get: (r) => (r.findings || []).map((x) => x.alan).join(', ') || '—' }], d.game_reports || [])}</details>`; })()}
     </section>
     <section class="card"><h3>Bütün botlar</h3>
       ${tbl([{ label: 'Bot', html: (b) => `<a href="#" data-bot="${esc(b.id)}">${esc(b.name)}</a>${b.phone ? ' 📱' : ''}` }, { label: 'Strateji', key: 'strategy' }, { label: 'Seviye', get: (b) => tierN(b.tier) },
