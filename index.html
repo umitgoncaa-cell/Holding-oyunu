@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.59.1"></script>
+<script src="i18n.js?v=2.59.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1659,8 +1659,11 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .liveside{display:flex;flex-direction:column;gap:8px}.liveit{display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#182d34,#0f1f25);border:1px solid #2a4852;border-radius:16px;overflow:hidden;padding-right:12px;cursor:pointer}
 .liveit.done{opacity:.75;cursor:default}.livepic{flex:0 0 92px;height:68px}.liver{text-align:right;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}.liver span{font-size:12.5px;color:var(--muted)}.liver span.hot{color:#ff7a72}
 @media (max-width:700px){.live{grid-template-columns:1fr}.fs2{flex-direction:column}.fs2pic{flex-basis:150px}.invrow{flex-wrap:wrap}.invrow .invpic{flex-basis:100%}.invcta{width:100%}.invcta .btn{width:100%}}
-@media (min-width:720px) and (max-height:760px),(orientation:landscape) and (max-height:760px){.sidenav{gap:0!important;padding-top:calc(4px + var(--safe-t))!important;padding-bottom:4px!important}.sidenav button{padding:2px 2px!important;gap:0!important;font-size:10px!important;line-height:1.1}.sidenav button .ni{width:23px!important;height:23px!important}}
-.livemain>.invart{height:104px}
+@media (min-width:720px),(orientation:landscape) and (min-width:560px){.sidenav{gap:2px!important;padding:calc(4px + var(--safe-t)) 6px 6px!important}
+.sidenav button{flex:1 1 0!important;min-height:0!important;max-height:86px;padding:1px 2px!important;gap:2px!important;justify-content:center!important;font-size:clamp(10px,calc(var(--appH,100vh)*.017),13.5px)!important;font-weight:700!important;line-height:1.1;color:#c6d3d7!important}
+.sidenav button .ni{width:clamp(20px,calc(var(--appH,100vh)*.041),34px)!important;height:clamp(20px,calc(var(--appH,100vh)*.041),34px)!important;color:#bccbd0;flex:0 0 auto}
+.sidenav button.on .ni{color:var(--acc)}html.game .sidenav button.on .ni{color:#3a2400}}
+.livemain>.invart{height:190px}.livebody h2{font-size:30px!important}.livekpi b{font-size:24px!important}.livemain .btn{min-height:52px;font-size:17px}.liveclock{font-size:34px!important}.live{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important}
 </style>
 </head>
 <body>
@@ -1942,7 +1945,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.59.1'
+  version: '2.59.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6717,6 +6720,8 @@ const INV_PAL = {
   akaryakit: ['#15142e', '#33305f', '#8f8ad0', '#3c3a55'], giyim: ['#3a2340', '#8d5a86', '#f0d6ea', '#7d6a80'],
   kopru: ['#3b2a52', '#c0605a', '#f2b27a', '#394a6b'], tunel: ['#2a4a6a', '#6fa5cf', '#cfe6f5', '#4f7a4a'], metro: ['#27384f', '#6b8fb5', '#d6e4f2', '#59606b'],
   konut: ['#2c4f7a', '#77aee0', '#d9ecfb', '#5d8f52'], havalimani: ['#263a5c', '#6c93c4', '#dbe8f6', '#6c7480'], liman: ['#1f3f5a', '#4c8fb5', '#c8e6f2', '#2f6f8f'],
+  baraj: ['#234a66', '#5fa3c9', '#d2ecf7', '#3f6b4a'], ruzgar: ['#2b5d8a', '#7fc0e8', '#e6f5fd', '#5f9a4f'], gunes: ['#3a4f8a', '#e0965a', '#ffd98a', '#8a7a4a'], hastane: ['#24506a', '#6fb3c9', '#dff2f7', '#5f8f6a'],
+  kampus: ['#35426e', '#8a9ad6', '#e2e7fa', '#5a8f58'], tramvay: ['#3f3558', '#9a7fc0', '#eadff7', '#55505f'], fuar: ['#4a2f52', '#b56f9f', '#f5d5ea', '#5a5560'], osb: ['#2a3f4a', '#6f95a6', '#d5e6ee', '#6a6f60'],
   otoyol: ['#2f4a35', '#77a86a', '#e0efcf', '#4a5058'], stadyum: ['#2a2f52', '#5f6fb5', '#d5daf5', '#4f8f5a']
 };
 const INV_KIND = { petrol: ['Petrol', '🛢️'], gaz: ['Doğal gaz', '🔥'], altin: ['Altın', '🥇'], bakir: ['Bakır', '🟠'], krom: ['Krom', '⚙️'], bor: ['Bor', '💠'], komur: ['Kömür', '⬛'], mermer: ['Mermer', '⬜'] };
@@ -6738,9 +6743,13 @@ function invArt(kind, id) {
     plane: '<rect x="30" y="104" width="150" height="46" rx="6" fill="#e9edf3"/><path d="M30 104q75-26 150 0z" fill="#cfd8e3"/><rect x="42" y="118" width="126" height="14" fill="#6fa8d6"/><path d="M206 150V76h14v74z" fill="#cfd8e3"/><rect x="198" y="62" width="30" height="16" rx="3" fill="#6fa8d6"/><path d="M200 40l52-10 10 6-40 12 8 12-8 2-14-12z" fill="#fff"/>',
     port: '<path d="M0 132h300v18H0z" fill="#1f5876"/><g stroke="#e2533f" stroke-width="5" fill="none"><path d="M70 132V56M70 62h80M150 62v18"/></g><g><rect x="174" y="104" width="30" height="14" fill="#e2a23f"/><rect x="206" y="104" width="30" height="14" fill="#3f8fe2"/><rect x="190" y="90" width="30" height="14" fill="#e2533f"/></g><path d="M160 118h100l-12 18H172z" fill="#e9edf3"/>',
     road: '<path d="M96 150 138 70h24l42 80z" fill="#3b424d"/><path d="M150 76v12M150 98v14M150 122v18" stroke="#f4d35e" stroke-width="3"/><g fill="#2f6a3a"><path d="M40 150l22-50 22 50zM214 150l22-58 22 58z"/></g><rect x="118" y="52" width="64" height="18" rx="3" fill="#2f7d4a"/><path d="M122 70v10M178 70v10" stroke="#aab4c2" stroke-width="3"/>',
+    dam: '<path d="M0 150V70l60-30 40 26V150z" fill="#3f6b4a"/><path d="M300 150V64l-54-28-46 30V150z" fill="#355e42"/><path d="M96 62h108l14 88H82z" fill="#d9dee5"/><g fill="#9fd4ee"><rect x="112" y="84" width="12" height="66"/><rect x="144" y="84" width="12" height="66"/><rect x="176" y="84" width="12" height="66"/></g><rect x="92" y="56" width="116" height="8" fill="#aab4c2"/><path d="M70 150q80-14 160 0z" fill="#cfeaf7"/>',
+    wind: '<path d="M0 150q70-40 150-14t150-10v24z" fill="#5f9a4f"/><g stroke="#f4f6f9" stroke-width="4" stroke-linecap="round"><path d="M80 140V70M170 132V52M246 138V82"/></g><g fill="#f4f6f9"><path d="M80 70l-6-36 10 0zM80 70l32 16-5 8zM80 70l-30 20-5-8z"/><path d="M170 52l-7-40 12 0zM170 52l36 18-6 9zM170 52l-34 22-5-9z"/><path d="M246 82l-5-30 9 0zM246 82l27 14-4 7zM246 82l-26 17-4-7z"/></g>',
+    solar: '<g fill="#22407a" stroke="#9fc0ee" stroke-width="1.5"><path d="M30 140l16-34h60l-16 34zM112 140l16-34h60l-16 34zM194 140l16-34h60l-16 34z"/><path d="M60 100l12-26h50l-12 26zM134 100l12-26h50l-12 26z"/></g><g stroke="#9fc0ee" stroke-width="1"><path d="M38 123h60M120 123h60M202 123h60M61 106l-16 34M76 106l-16 34M143 106l-16 34M158 106l-16 34M225 106l-16 34M240 106l-16 34"/></g><circle cx="246" cy="58" r="20" fill="#ffd98a"/>',
+    hospital: '<rect x="56" y="66" width="188" height="84" rx="4" fill="#f1f5f8"/><rect x="120" y="44" width="60" height="106" rx="4" fill="#e3ebf0"/><path d="M143 56h14v10h10v14h-10v10h-14V80h-10V66h10z" fill="#e2533f"/><g fill="#7fc0dd"><path d="M66 78h44v8H66zM66 96h44v8H66zM66 114h44v8H66zM190 78h44v8h-44zM190 96h44v8h-44zM190 114h44v8h-44z"/></g><rect x="138" y="118" width="24" height="32" fill="#5a8fb0"/>',
     stadium: '<ellipse cx="150" cy="118" rx="118" ry="36" fill="#e9edf3"/><ellipse cx="150" cy="116" rx="92" ry="24" fill="#3f8f52"/><ellipse cx="150" cy="116" rx="92" ry="24" fill="none" stroke="#c9d3de" stroke-width="6"/><path d="M150 94v44" stroke="#fff" stroke-width="1.5"/><circle cx="150" cy="116" r="8" fill="none" stroke="#fff" stroke-width="1.5"/><g stroke="#aab4c2" stroke-width="3"><path d="M40 96V52M260 96V52"/></g><rect x="30" y="42" width="20" height="12" fill="#fff7c2"/><rect x="250" y="42" width="20" height="12" fill="#fff7c2"/>'
   };
-  const pick = { petrol: 'pump', gaz: 'tower', fabrika: 'factory', kafe: 'shop', spor: 'gym', akaryakit: 'fuel', giyim: 'fashion', kopru: 'bridge', tunel: 'tunnel', metro: 'metro', konut: 'blocks', havalimani: 'plane', liman: 'port', otoyol: 'road', stadyum: 'stadium' }[kind] || 'mine';
+  const pick = { petrol: 'pump', gaz: 'tower', fabrika: 'factory', kafe: 'shop', spor: 'gym', akaryakit: 'fuel', giyim: 'fashion', kopru: 'bridge', tunel: 'tunnel', metro: 'metro', konut: 'blocks', havalimani: 'plane', liman: 'port', otoyol: 'road', stadyum: 'stadium', baraj: 'dam', ruzgar: 'wind', gunes: 'solar', hastane: 'hospital', kampus: 'blocks', tramvay: 'metro', fuar: 'stadium', osb: 'factory' }[kind] || 'mine';
   return `<svg class="invart" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".72" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient></defs>
     <rect width="300" height="170" fill="url(#${u})"/><circle cx="246" cy="58" r="15" fill="${c3}" opacity=".7"/><g fill="#fff" opacity=".13"><ellipse cx="80" cy="36" rx="52" ry="9"/><ellipse cx="200" cy="24" rx="40" ry="7"/></g>
     ${S[pick]}<rect y="150" width="300" height="20" fill="${g}"/><rect y="150" width="300" height="3" fill="#0003"/></svg>`;
@@ -6872,7 +6881,7 @@ async function liveTenders() {
     const need = f ? (f.top_bid == null ? Number(f.start_bid) : Number(f.top_bid) + Number(f.step)) : 0;
     const capped = f && need > Number(f.max_bid), lock = f && tier < Number(f.min_tier);
     body.innerHTML = `<p class="muted small" style="margin:0 0 8px">Herkes aynı anda teklif verir; geçilirsen paran hemen iade edilir. Kazanırsan projeyi işletir, her gün gelir alırsın. Aynı anda en fazla ${esc(d.max_contracts)} iş.</p>
-      <div class="live">${f ? `<div class="livemain">${invArt(f.kind, 'L' + f.id)}<span class="livetag"><i></i>CANLI · YAP-İŞLET-DEVRET</span><span class="liveclock" data-lclose="${esc(f.closes_at)}">${mmss(new Date(f.closes_at) - Date.now())}</span>
+      <div class="live">${f ? `<div class="livemain">${invArt(f.kind, 'L' + f.id)}<span class="livetag"><i></i>CANLI · YAP-İŞLET-DEVRET · ${Number(f.min_tier) >= 5 ? 'DEV İŞ' : Number(f.min_tier) >= 3 ? 'BÜYÜK İŞ' : 'UFAK İŞ'}</span><span class="liveclock" data-lclose="${esc(f.closes_at)}">${mmss(new Date(f.closes_at) - Date.now())}</span>
           <div class="livebody"><h2>${esc(f.title)} · ${esc(f.city)}</h2><div class="muted small">${esc(f.days)} gün işletme · günde ~${esc(money(f.daily))} · toplam ${esc(money(f.value))}</div>
           <div class="livekpi"><div><span>EN YÜKSEK TEKLİF</span><b class="acc">${f.top_bid == null ? '—' : esc(money(f.top_bid))}</b></div><div><span>LİDER</span><b class="${f.i_lead ? 'green' : 'acc'}">${f.i_lead ? 'Sen' : esc(f.leader || 'Teklif yok')}</b></div>
             <div><span>KÂR (SONRAKİ TEKLİFLE)</span><b class="green">+${esc(money(Math.max(0, Number(f.value) - Math.min(need, Number(f.max_bid)))))}</b></div></div>
@@ -6910,7 +6919,7 @@ async function liveTenders() {
 }
 
 const CHANGELOG = [
-  { v: '2.59.1', d: '21 Aralık 2026', items: ['Sol menüde İhaleler yerine üç ayrı sekme: Canlı ihale, Kamu ihalesi ve Dünya ihaleleri', 'Dünya projeleri Holding sayfasından kendi sekmesine taşındı', 'Ana ekrandaki İhaleler kısayolu kaldırıldı'] },
+  { v: '2.59.2', d: '21 Aralık 2026', items: ['Canlı ihale sekmesi büyüdü: daha büyük canlı kart, aynı anda 8 ihale ve 16 farklı proje türü (baraj, rüzgâr ve güneş santrali, şehir hastanesi, kampüs, tramvay, fuar merkezi, sanayi bölgesi)', 'Sol menü ekran yüksekliğini doldurur, simge ve yazılar daha belirgin', 'Sol menüde İhaleler yerine üç ayrı sekme: Canlı ihale, Kamu ihalesi ve Dünya ihaleleri', 'Dünya projeleri Holding sayfasından kendi sekmesine taşındı', 'Ana ekrandaki İhaleler kısayolu kaldırıldı'] },
   { v: '2.59.0', d: '21 Aralık 2026', items: ['Yeni Yatırımlar sekmesi: malzeme fabrikaları, petrol ve maden arama, marka zincirleri', '6 yeni fabrika: demir-çelik, kablo, cam ve alüminyum, boya ve yalıtım, kereste, mobilya', 'Petrol ve maden: 22 gerçek sahada ruhsat al, sondaj yap; bulursan her gün gelir', 'Marka zincirleri: kafe, spor salonu, akaryakıt ve giyim markanı kur, illerine şube aç', 'İhaleler sekmesinde canlı ihale: geri sayımlı, herkesin aynı anda teklif verdiği yap-işlet-devret projeleri'] },
   { v: '2.57.4', d: '21 Aralık 2026', items: ['2.56.1 görünümüne geri dönüldü'] },
   { v: '2.56.1', d: '21 Aralık 2026', items: ['Arsa büyüklüğüne göre projeler: büyük arsalarda AVM, plaza, site; küçük arsalarda villa, apartman, dükkan', 'Küçük arsalarda kat sınırı alana göre düşer (300 m² altı 4 kat, 600 m² altı 6 kat, 1.500 m² altı 10 kat, 4.000 m² altı 16 kat)', 'Kat sayısına göre yapı adı: Müstakil ev → Müstakil villa → Villa sitesi; Atölye → Fabrika → Sanayi kompleksi; Çarşı → Alışveriş merkezi → Mega AVM; Ofis binası → Plaza → Gökdelen'] },
