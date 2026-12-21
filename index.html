@@ -916,36 +916,6 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .wstep b{font-size:15.5px;font-weight:700}.wstep em{font-style:normal;color:var(--dim);font-size:12.5px;margin-left:auto}
 .sheet-body > *{flex-shrink:0}
 @media (min-width:720px){.sheet:has(.wtypes){max-width:820px;width:min(820px,94vw)}}
-@media (min-width:720px){.sheet:has(.wiz){max-width:640px;width:min(640px,94vw)}}
-.wiz{display:flex;flex-direction:column;gap:10px}
-.wiz .wsel{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
-.wiz .wsel select{flex:1;min-width:0;margin:0;text-transform:none;letter-spacing:0;font-weight:600}
-.wlbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:-4px}
-.wlbl b{letter-spacing:0;text-transform:none;font-size:12.5px;color:#7fe0bd;font-weight:600}
-.wseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0c171c;border:1px solid #223c45;border-radius:13px;padding:4px}
-.wtseg{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
-.wseg button{background:none;border:0;border-radius:10px;padding:8px 4px;color:var(--text);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;line-height:1.2;text-align:center;min-width:0}
-.wseg button small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wseg button.on{background:var(--gold);color:#2b1c00;box-shadow:0 2px 10px #e5a94a33}.wseg button.on small{color:#5a4410}
-.wseg button.lock{opacity:.5;cursor:not-allowed}
-.wmode{padding:3px;border-radius:11px;letter-spacing:0;text-transform:none}.wmode button{padding:5px 14px;font-size:12.5px}
-.wrow{display:flex;gap:10px}.wrow > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.wrow > .wq2{flex:1.5}
-.wstp{display:flex;align-items:center;background:#0c171c;border:1px solid #223c45;border-radius:13px;padding:4px;height:100%;min-height:48px}
-.wstp button{width:40px;height:38px;border-radius:10px;border:1.5px solid var(--acc);background:none;color:var(--acc);font-size:20px;font-weight:700;cursor:pointer;flex:none}
-.wstp button:disabled{opacity:.3;cursor:default}
-.wstp div{flex:1;text-align:center;white-space:nowrap}.wstp b{font-size:21px}.wstp span{font-size:12px;color:var(--muted);margin-left:4px}
-.wsum2{transition:opacity .2s}.wsum2.busy{opacity:.5}
-.wcells{display:grid;grid-template-columns:repeat(4,1fr);background:#0f1c22;border:1px solid #223c45;border-radius:13px;padding:10px 4px}
-.wcells div{text-align:center;min-width:0;padding:0 4px;border-right:1px solid #223c45}.wcells div:last-child{border-right:0}
-.wcells span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
-.wcells b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wcells div:nth-child(3):not(.on) b,.wcells div:nth-child(4):not(.on) b{opacity:.55}
-.wwarn{margin-top:8px;font-size:12.5px;color:#ffcf7a;text-align:center}.wwarn.red{color:#ff9a8a;font-weight:600}
-.wmore{margin-top:8px}.wmore summary{cursor:pointer;font-size:12.5px;color:var(--muted);text-align:center;list-style:none}.wmore summary::-webkit-details-marker{display:none}
-.wmore summary::after{content:' ▾'}.wmore[open] summary::after{content:' ▴'}
-.whint{font-size:11.5px;color:var(--dim);text-align:center;margin-top:-2px}
-@media (max-height:520px){.wiz{gap:6px}.wseg button{padding:4px}.wseg button small{margin-top:0}.wstp{min-height:38px}.wstp button{height:30px;width:34px}.wstp b{font-size:18px}.wcells{padding:6px 2px}.wcells b{font-size:14px}.whint{display:none}.wlbl{margin-bottom:-2px}.sheet:has(.wiz) .sheet-head{padding:8px 14px}.sheet:has(.wiz) .sheet-body{padding:10px 14px}.sheet:has(.wiz) .sheet-foot{padding-top:8px;padding-bottom:calc(8px + var(--safe-b))}}
-@media (max-width:560px){.wrow{flex-direction:column}.wcells{grid-template-columns:1fr 1fr;row-gap:10px}.wcells div:nth-child(2){border-right:0}}
 .wplots{flex:none;display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .wplot{flex:0 0 190px;text-align:left;background:#16292f;border:1.5px solid #2a454e;border-radius:16px;padding:8px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .wplot .pa{border-radius:10px;overflow:hidden;line-height:0;margin-bottom:6px}.wplot b{font-size:14.5px}.wplot span{font-size:12px;color:var(--muted)}
@@ -1530,6 +1500,25 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
   .intro-steps b{font-size:13px}.intro-steps span{font-size:11.5px;line-height:1.35}
   .intro-road>div{padding:6px 10px}.intro-road span{font-size:12px}
   .intro-act{margin-top:8px}
+}
+/* 2.53.1 arsa kartları ekrana sığsın (alttan yukarı kısaltma) */
+@media (max-height:720px){
+  .plotcard{padding:7px}
+  .plotcard .pa{height:74px}.plotcard .pa svg.plotart{width:100%;height:100%;display:block}
+  .plotcard .ptag{font-size:9px;padding:2px 6px}
+  .plotcard .pc .row .eyebrow{font-size:9.5px}.plotcard .pst{font-size:10px;padding:2px 8px}
+  .plotcard .pm2{font-size:19px;margin-top:2px}
+  .plotcard .pprice{font-size:15px;margin:1px 0 0}
+  .plotcard .dim,.plotcard .pmeta,.plotcard .pfits{display:none}
+  .plotcard .pinfo{margin-top:5px;padding-top:5px;gap:2px 8px}
+  .plotcard .pinfo div:nth-child(n+5){display:none}
+  .plotcard .pinfo span{font-size:9px}.plotcard .pinfo b{font-size:12px}
+  .plotcard .pfoot{margin-top:5px;padding-top:5px;font-size:11.5px}.plotcard .pfoot .btn{padding:5px 10px;font-size:12px}
+  .pfhead{margin-bottom:4px;gap:10px}.pfhead h2{font-size:18px}.pfhead .eyebrow{font-size:9.5px}
+  .pfhint,.pfchips .dim.small{display:none}
+  .pfchips{margin-bottom:5px;gap:5px}.pfchips .chip{font-size:11px;padding:2px 8px}
+  .pfkinds{margin-bottom:6px!important}.pfkinds button{font-size:12px!important;padding:4px 10px!important}
+}
 }
 </style>
 </head>
@@ -3476,42 +3465,55 @@ function projectWizard(c, plot) {
   }
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
   const typesFor = (pl) => G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
+  const QINFO = { ekonomik: ['Ekonomik', '×0,85 maliyet', 'Kalite 40', 'Satış kârı +%5', 'Ceza ve hasar riski yüksek', 'red'],
+    standart: ['Standart', '×1,00 maliyet', 'Kalite 60', 'Dengeli kâr', 'Denetimde orta risk', ''],
+    luks: ['Lüks', '×1,30 maliyet', 'Kalite 85', 'Kira geliri yüksek', 'Süre %20 uzun · risk düşük', 'green'] };
   const STAGES = [['Hafriyat', 0.10, 4], ['Temel', 0.20, 8], ['Kaba inşaat', 0.35, 14], ['İnce işler', 0.25, 10], ['Peyzaj ve teslim', 0.10, 4]];
-  const QMUL = { ekonomik: ['Ekonomik', '×0,85'], standart: ['Standart', '×1,00'], luks: ['Lüks', '×1,30'] };
+  const step = (n, t, sub) => `<div class="wstep"><span>${n}</span><b>${t}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
   sheet({
     title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
-    body: `<div class="wiz">${G.companies.length > 1 ? `<label class="wsel">Şirket<select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
-      <label class="wsel">Arsa<select name="wplot" id="wPlot">${plots.map((x) => `<option value="${esc(x.id)}" ${x.id === W.plot ? 'selected' : ''}>${esc(districtOf(x.district_id).name || '')} · ${esc(cityOf(districtOf(x.district_id).city_id).name || '')} · ${esc(nf0.format(x.area_m2))} m² · en fazla ${esc(x.max_floors)} kat</option>`).join('')}</select></label>
-      <div class="wlbl"><span>Proje tipi</span><b id="wTi"></b></div><div class="wseg wtseg" id="wTypes"></div>
-      <div class="wrow">
-        <div><div class="wlbl"><span>Kat sayısı</span></div><div class="wstp"><button type="button" id="wMinus" aria-label="Kat azalt">−</button><div><b id="wFl">1</b><span id="wFmx">/ 1</span></div><button type="button" id="wPlus" aria-label="Kat artır">+</button></div></div>
-        <div class="wq2"><div class="wlbl"><span>Kalite</span></div><div class="wseg" id="wQ">${Object.entries(QMUL).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}">${q[0]}<small>${q[1]}</small></button>`).join('')}</div></div>
-      </div>
-      <div class="wlbl"><span>Bitince</span><div class="wseg wmode" id="wM"><button type="button" data-m="satis" class="on">Sat</button><button type="button" data-m="kira">Kiraya ver</button></div></div>
-      <div id="wQuote" class="wsum2"><div class="empty">Proje tipi seç</div></div>
-      <div class="whint" id="wFhint"></div></div>`,
+    body: `${G.companies.length > 1 ? `<label>Şirket<select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
+      ${step(1, 'Arsanı seç', plots.length + ' boş arsa')}<div class="wplots" id="wPlots"></div>
+      ${step(2, 'Proje tipi', 'İmara uygun türler')}<div class="wtypes" id="wTypes"></div>
+      ${step(3, 'Kat sayısı', '')}<div class="wfloor card2"><div class="wbld" id="wBld"></div><div class="grow"><div class="row"><button type="button" class="btn sm" id="wMinus">−</button><div class="wfn"><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" class="btn sm" id="wPlus">+</button></div>
+        <input type="range" name="floors" min="1" max="8" value="1" id="wFloors"><div class="dim small" id="wFhint"></div></div></div>
+      ${step(4, 'Kalite', 'Maliyet, kâr ve risk dengesi')}<div class="wq" id="wQ">${Object.entries(QINFO).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span><span>${q[2]}</span><span>${q[3]}</span><small class="${q[5]}">${q[4]}</small></button>`).join('')}</div>
+      ${step(5, 'Bitince ne olacak?', '')}<div class="wm" id="wM"><button type="button" data-m="satis" class="on">${lic('satis')}<b>Sat</b><span id="wMs">Satış geliri hesaplanıyor…</span></button><button type="button" data-m="kira">${lic('bakiye')}<b>Kiraya ver</b><span id="wMk">Günlük kira hesaplanıyor…</span></button></div>
+      ${step(6, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const pl = () => G.plots.find((x) => x.id === W.plot);
+      const drawPlots = () => {
+        $('#wPlots', form).innerHTML = plots.map((x) => {
+          const fx = plotFacts(x), k = plotKind(x);
+          return `<button type="button" class="wplot ${x.id === W.plot ? 'on' : ''}" data-pl="${esc(x.id)}"><div class="pa">${plotArt(x, fx, 'senin')}</div>
+            <b>${esc(districtOf(x.district_id).name || '')}</b><span>${esc(cityOf(districtOf(x.district_id).city_id).name || '')} · ${esc(PKINDS[k][0])}</span>
+            <span>${esc(nf0.format(x.area_m2))} m² · en fazla ${esc(x.max_floors)} kat</span></button>`;
+        }).join('');
+        $$('[data-pl]', form).forEach((b) => b.addEventListener('click', () => { W.plot = b.dataset.pl; drawPlots(); drawTypes(); requote(); }));
+      };
       const drawFloors = () => {
-        const t = ptOf(W.type) || {}, mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number((pl() || {}).max_floors || 1)));
+        const t = ptOf(W.type), mx = Math.max(1, Math.min(Number(t.max_floors || 1), Number((pl() || {}).max_floors || 1)));
+        const r = $('#wFloors', form);
+        r.max = mx;
         if (W.floors > mx) W.floors = mx;
-        W.fmax = mx;
+        r.value = W.floors;
         $('#wFl', form).textContent = W.floors;
         $('#wFmx', form).textContent = '/ ' + mx + ' kat';
-        $('#wMinus', form).disabled = W.floors <= 1;
-        $('#wPlus', form).disabled = W.floors >= mx;
-        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat ve kalite arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
+        $('#wFhint', form).textContent = `Sınır: proje tipi ${t.max_floors || '—'} kat, arsa ${(pl() || {}).max_floors || '—'} kat. Kat arttıkça maliyet ve süre artar, satış ve kira da büyür.`;
+        $('#wBld', form).innerHTML = Array.from({ length: mx }, (_, i) => `<i class="${mx - i <= W.floors ? 'on' : ''}"></i>`).join('');
       };
       const drawTypes = () => {
         const list = typesFor(pl());
         if (!list.some((t) => t.id === W.type) || myTier() < Number((ptOf(W.type) || {}).min_tier || 1)) W.type = (list.find((t) => myTier() >= Number(t.min_tier || 1)) || {}).id || null;
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
           const lk = myTier() < Number(t.min_tier || 1);
-          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}>${esc(t.name)}<small>${lk ? '🔒 Holding Sv.' + esc(t.min_tier) : t.cost_m2 != null && isFinite(Number(t.cost_m2)) ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : ''}</small></button>`;
+          return `<button type="button" class="wtype ${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><span class="wti">${typeIco(t.id)}</span><b>${esc(t.name)}</b>
+            <span>en fazla ${esc(t.max_floors)} kat${isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? ' · ' + esc(nf0.format(t.cost_m2)) + ' ₺/m² maliyet' : ''}</span>
+            ${t.minutes_base != null ? `<span>Süre ~${esc(Math.round(Number(t.minutes_base)))} dk + kat başı ${esc(t.minutes_per_floor)} dk</span>` : ''}
+            ${t.sale_margin != null ? `<span class="green">satış kârı %${esc(Math.round(Number(t.sale_margin) * 100))} · kira %${esc(nf1.format(Number(t.rent_daily_rate) * 100))}/gün</span>` : ''}
+            ${lk ? `<em>🔒 Holding Sv.${esc(t.min_tier)} gerekli</em>` : ''}</button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
-        const ct = ptOf(W.type);
-        $('#wTi', form).textContent = ct && ct.sale_margin != null ? `Satış kârı %${Math.round(Number(ct.sale_margin) * 100)} · Kira %${nf1.format(Number(ct.rent_daily_rate) * 100)}/gün` : '';
         $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); requote(); }));
         drawFloors();
       };
@@ -3527,22 +3529,25 @@ function projectWizard(c, plot) {
             const qd = await call('quote_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality });
             if (seq !== W.seq) return;
             W.quote = qd;
-            const kira = W.mode === 'kira', pay = Number(qd.cost), left = G.profile.cash - pay, mins = Number(qd.minutes);
-            $('#wQuote', form).innerHTML = `<div class="wcells">
+            const kira = W.mode === 'kira', pay = Number(qd.cost), left = G.profile.cash - pay;
+            $('#wMs', form).textContent = 'Tek seferde ' + money(qd.sale_revenue) + ' · kâr ' + money(qd.sale_profit);
+            $('#wMk', form).textContent = 'Her gün ' + money(qd.rent_daily) + ' · ' + nf1.format(qd.payback_days) + ' günde geri döner';
+            const mins = Number(qd.minutes);
+            $('#wQuote', form).innerHTML = `<div class="wsum">
                 <div><span>Maliyet</span><b>${esc(money(qd.cost))}</b></div><div><span>Süre</span><b>${esc(minsText(qd.minutes))}</b></div>
-                <div class="${kira ? '' : 'on'}"><span>Satış kârı</span><b class="${qd.sale_profit >= 0 ? 'green' : 'red'}">${esc(money(qd.sale_profit))}</b></div>
-                <div class="${kira ? 'on' : ''}"><span>Kira / gün</span><b class="green">${esc(money(qd.rent_daily))}</b></div></div>
-              ${left < 0 ? `<div class="wwarn red">Kasan yetmiyor: ${esc(money(-left))} eksik. Katı ya da kaliteyi düşür, ya da bankadan kredi çek.</div>` : qd.risk ? `<div class="wwarn">${esc(qd.risk)}</div>` : ''}
-              <details class="wmore"><summary>Ayrıntılar</summary>
+                <div><span>${kira ? 'Kira / gün' : 'Satış geliri'}</span><b class="green">${esc(money(kira ? qd.rent_daily : qd.sale_revenue))}</b></div>
+                <div><span>${kira ? 'Geri dönüş' : 'İnşaat kârı'}</span><b class="${kira || qd.sale_profit >= 0 ? 'green' : 'red'}">${kira ? esc(nf1.format(qd.payback_days)) + ' gün' : esc(money(qd.sale_profit)) + ' · ' + esc(pct(Number(qd.margin), 1))}</b></div></div>
               <div class="wstages">${STAGES.map(([n, sh, w]) => `<div style="flex:${sh}"><i></i><b>${n}</b><span>${esc(minsText(Math.max(1, Math.ceil(mins * sh))))} · ${w} işçi</span></div>`).join('')}</div>
               <div class="kv" style="margin-top:10px"><span>İnşaat alanı</span><span>${esc(nf0.format(qd.built_m2))} m² (${esc(qd.floors)} kat)</span>
               <span>Kalite puanı</span><span>${esc(qd.quality_score)} / 100</span>
-              ${kira ? `<span>Geri dönüş</span><span>${esc(nf1.format(qd.payback_days))} gün</span>` : `<span>Satış geliri</span><span>${esc(full(qd.sale_revenue))}</span><span>Bina satışı</span><span>${esc(full(qd.building_sale))}</span><span>Arsa (binayla satılır)</span><span>${esc(full(qd.land_value))}</span>`}
+              ${kira ? '' : `<span>Bina satışı</span><span>${esc(full(qd.building_sale))}</span><span>Arsa (binayla satılır)</span><span>${esc(full(qd.land_value))}</span>`}
               ${Number(qd.region_index) !== 1 ? `<span>Bölge değeri</span><span class="${Number(qd.region_index) > 1 ? 'green' : 'red'}">×${esc(nf2.format(qd.region_index))}</span>` : ''}
               ${Number(qd.renewal_share) > 0 ? `<span>Kat maliklerinin payı</span><span>%${esc(Math.round(Number(qd.renewal_share) * 100))}</span>` : ''}
               <span>Deprem dayanımı</span><span class="${qd.quake_risk === 'düşük' ? 'green' : qd.quake_risk === 'yüksek' ? 'red' : ''}">Hasar riski ${esc(qd.quake_risk)}</span>
               <span>Belediye denetimi</span>${inspectHint(qd.quality_score)}
-              <span>İnşaattan sonra kasa</span><span class="${left < 0 ? 'red' : ''}">${esc(full(left))}</span></div></details>`;
+              <span>İnşaattan sonra kasa</span><span class="${left < 0 ? 'red' : ''}">${esc(full(left))}</span></div>
+              ${qd.risk ? alertCard({ tone: 'warn', icon: 'uyari', title: 'Kalite uyarısı', text: qd.risk }) : ''}
+              ${left < 0 ? alertCard({ tone: 'red', icon: 'bakiye', title: 'Kasan yetmiyor', text: `Bu proje için ${money(-left)} eksik. Katı ya da kaliteyi düşür, ya da bankadan kredi çek.` }) : ''}`;
             submit.disabled = left < 0;
             submit.textContent = left < 0 ? 'Bütçe yetmiyor' : `İnşaatı başlat · ${money(pay)}`;
           } catch (err) {
@@ -3551,12 +3556,13 @@ function projectWizard(c, plot) {
         }, 250);
       };
       if (form.co.tagName === 'SELECT') form.co.addEventListener('change', () => { W.co = form.co.value; requote(); });
-      $('#wPlot', form).addEventListener('change', (e) => { W.plot = e.target.value; drawTypes(); requote(); });
-      const setFloors = (n) => { W.floors = Math.max(1, Math.min(W.fmax || 1, n)); drawFloors(); requote(); };
+      const setFloors = (n) => { const r = $('#wFloors', form); W.floors = Math.max(1, Math.min(Number(r.max), n)); drawFloors(); requote(); };
+      $('#wFloors', form).addEventListener('input', (e) => setFloors(Number(e.target.value)));
       $('#wMinus', form).addEventListener('click', () => setFloors(W.floors - 1));
       $('#wPlus', form).addEventListener('click', () => setFloors(W.floors + 1));
       $$('[data-q]', form).forEach((b) => b.addEventListener('click', () => { W.quality = b.dataset.q; $$('[data-q]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
       $$('[data-m]', form).forEach((b) => b.addEventListener('click', () => { W.mode = b.dataset.m; $$('[data-m]', form).forEach((x) => x.classList.toggle('on', x === b)); requote(); }));
+      drawPlots();
       drawTypes();
       requote();
     },
@@ -4152,12 +4158,12 @@ function plotArt(pl, fx, status) {
   } else {
     inner = Array.from({ length: 6 }, (_, i) => { const hh = hashOf(pl.id + i); return tree(x0 + 14 + (hh % Math.max(1, Math.floor(w - 28))), y0 + 14 + ((hh >>> 8) % 74), 3 + (hh % 4)); }).join('');
   }
-  return `<svg viewBox="0 0 300 170" class="plotart" aria-hidden="true">
+  return `<svg viewBox="0 0 300 170" class="plotart" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="300" height="170" fill="#c9cdc4"/>
     <rect x="0" y="134" width="300" height="36" fill="#4a5258"/><path d="M0,152H300" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="14 10"/>
     <rect x="0" y="128" width="300" height="6" fill="#d8d8cf"/>
     ${fx.corner ? '<rect x="0" y="0" width="30" height="134" fill="#4a5258"/><path d="M15,0V128" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="10 8"/><path d="M4,136h22M4,141h22M4,146h22M4,151h22" stroke="#e8e2c8" stroke-width="2.5"/>' : `<rect x="4" y="12" width="${x0 - 14}" height="110" fill="#a9a59b"/><rect x="8" y="16" width="${x0 - 22}" height="102" fill="#b9b5ab"/>`}
-    <path d="M${x0 + w + 10},12h${290 - x0 - w - 10}v110h-${290 - x0 - w - 10}z" fill="#9b4f3b"/><path d="M${x0 + w + 10},12l${(290 - x0 - w - 10) / 2},55l${(290 - x0 - w - 10) / 2},-55M${x0 + w + 10},122l${(290 - x0 - w - 10) / 2},-55l${(290 - x0 - w - 10) / 2},55" stroke="#7d3c2c" stroke-width="1.5" fill="none"/>
+    <path d="M${x0 + w + 10},12h${290 - x0 - w - 10}v110h${-(290 - x0 - w - 10)}z" fill="#9b4f3b"/><path d="M${x0 + w + 10},12l${(290 - x0 - w - 10) / 2},55l${(290 - x0 - w - 10) / 2},-55M${x0 + w + 10},122l${(290 - x0 - w - 10) / 2},-55l${(290 - x0 - w - 10) / 2},55" stroke="#7d3c2c" stroke-width="1.5" fill="none"/>
     <rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="${renew ? '#9a8c7a' : built ? '#c4cbb8' : z[0]}"/>${renew || built ? '' : `<rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="#ffffff" opacity=".06"/>`}
     ${inner}
     <rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
@@ -4216,8 +4222,8 @@ function plotPortfolio(did) {
       <span class="chip acc">${esc(market.length)} satılık · ${esc(mine.length)} senin</span><span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>
       <span class="dim small" style="margin-left:auto">Ada, parsel ve konum bilgileri oyun içi temsili değerlerdir.</span></div>
     ${open ? '' : regionLockHtml(c)}${budgetHtml()}
-    <div class="muted small" style="margin-bottom:8px">Holding Sv.${esc(myTier())}: en fazla ${esc(maxPlot() >= 1e6 ? 'sınırsız' : nf0.format(maxPlot()) + ' m²')} arsa alabilirsin. <a href="#" data-tier="1" style="color:var(--acc)">Holding’i yükselt ›</a></div>
-    <div class="chips" style="margin-bottom:10px">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
+    <div class="muted small pfhint" style="margin-bottom:8px">Holding Sv.${esc(myTier())}: en fazla ${esc(maxPlot() >= 1e6 ? 'sınırsız' : nf0.format(maxPlot()) + ' m²')} arsa alabilirsin. <a href="#" data-tier="1" style="color:var(--acc)">Holding’i yükselt ›</a></div>
+    <div class="chips pfkinds" style="margin-bottom:10px">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
     ${cards.length ? `<div class="pfstrip">${cards.map(card).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
   $('#pfBack', box).addEventListener('click', () => { f.portfolio = null; landMarket(); });
   $$('[data-kf]', box).forEach((b) => b.addEventListener('click', () => { f.kindFilter = b.dataset.kf; plotPortfolio(did); }));
@@ -6483,7 +6489,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.53.1', d: '21 Aralık 2026', items: ['Proje sihirbazı sadeleşti: arsa, tip, kat, kalite ve sat/kirala tek ekranda; aşamalar ve riskler Ayrıntılar bölümünde'] },
+  { v: '2.53.1', d: '21 Aralık 2026', items: ['Arsa kartları kısaldı: telefon ekranına tek seferde sığıyor'] },
   { v: '2.53.0', d: '21 Aralık 2026', items: ['Akıcılık: ekran artık kaydırırken baştan çizilmiyor, kasa değişince sadece üst bar güncelleniyor', 'Biten projeler toplu teslim ediliyor; 3D şantiye görünümü daha hafif'] },
   { v: '2.52.1', d: '21 Aralık 2026', items: ['Küçük ekranlar için üst bar sadeleşti; tema seçimi telefonda Ana ekranın en üstünde', 'Proje finansı: maliyet arsa dahil gösteriliyor, satış geliri − maliyet = kâr', 'Denge: bina satış geliri, maliyetin en fazla 3 katı (pahalı ilçe ve dev projelerdeki aşırı kâr kırpıldı)'] },
   { v: '2.52.0', d: '21 Aralık 2026', items: ['Yeni başlayanlara tanıtım kartları: her ekranda ne yapacağın ve nasıl büyüyeceğin', 'Seviye sınırları: Müdürler, İl Arenası, Ortaklık ve Rakipler Holding Sv.3, Liderler Sv.4 ile açılır (kullanmaya başladıkların açık kalır)'] },
