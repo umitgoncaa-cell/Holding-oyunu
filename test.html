@@ -1741,6 +1741,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 #view .list.ranklist,body[data-tab=rank] #view .list,body[data-tab=leaders] #view .list,body[data-tab=arena] #view .list,body[data-tab=tresults] #view .list,body[data-tab=rivals] #view .list{display:flex!important;flex-direction:column;gap:0!important;background:linear-gradient(180deg,#182d34,#0f1f25);border:1px solid #2a4852;border-radius:18px;overflow:hidden;padding:4px 0}
 body[data-tab=rank] #view .list>.item,body[data-tab=leaders] #view .list>.item,body[data-tab=arena] #view .list>.item,body[data-tab=tresults] #view .list>.item,body[data-tab=rivals] #view .list>.item{border-radius:0!important;border:0!important;border-bottom:1px solid #ffffff12!important;background:none!important;box-shadow:none!important;margin:0!important}
 body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
+#view .item .s.rktier,.rktier{color:#e8c46a!important;font-weight:700;font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -5066,11 +5067,11 @@ async function viewRank(v) {
   const r = await call('get_leaderboard', { p_period: per });
   if (G.tab !== 'rank' || (G.rankPeriod || 'weekly') !== per) return;
   const rows = r.top || [], me = r.me;
-  $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.founder ? ' ' + founderBadge(true) : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
+  $('#rankBody').innerHTML = `${me ? `<div class="card me ${me.founder ? 'founder' : ''}"><div class="row"><div class="grow"><div class="muted small">Senin sıran${me.tier ? ' · ' + esc(TIER[Number(me.tier) - 1] || '') : ''}</div><div style="font-size:22px;font-weight:850">${esc(me.rank)}.</div></div>
       <div style="text-align:right"><div class="muted small">Şirket değeri</div><div style="font-weight:800">${esc(money(me.company_value || ((rows.find((x) => x.is_me) || {}).company_value) || 0))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Şirket değeri: binalar, arsalar, kira gelirleri, yan şirketler, holding binası ve itibar. Kasa bakiyesi gösterilmez. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Sıralama birkaç dakikada bir güncellenir.</p>
-    <div class="list ranklist">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''} ${x.founder ? 'founder' : ''} ${x.badge ? 'bdg-' + esc(x.badge) : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge(true) : ''}${x.tester && !x.founder ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}${x.badge === 'admin' ? ' <span class="rolebadge admin">🛡️ ADMİN</span>' : x.badge === 'moderator' ? ' <span class="rolebadge mod">🔷 MODERATÖR</span>' : ''}${x.tier ? ` <span class="chip ${Number(x.tier) >= 6 ? 'acc' : ''} tchip" style="margin-left:6px">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍', '🌐', '👑'][Number(x.tier) - 1] || '')} Sv.${esc(x.tier)} ${esc(TIER[Number(x.tier) - 1] || '')}</span>` : x.title ? ` <span class="chip acc" style="margin-left:6px">${esc(x.title)}</span>` : ''}</div>${x.company_value !== undefined ? `<div class="s dim">Şirket değeri ${esc(money(x.company_value))}${Number(x.hq) ? ' · holding binası Sv.' + esc(x.hq) : ''}${Number(x.world) ? ' · ' + esc(x.world) + ' dünya projesi' : ''}</div>` : ''}</div>
+    <div class="list ranklist">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div><div class="s rktier">${esc(TIER[Number(x.tier) - 1] || x.title || '')}</div></div>
       <div style="font-weight:800">${esc(money(x.company_value || 0))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
@@ -5444,7 +5445,7 @@ async function viewSeason() {
   box.innerHTML = `<div class="card me"><div class="row"><div class="grow"><div class="muted small">${esc(s.season.name)}</div><div style="font-size:22px;font-weight:850">⭐ ${esc(nf0.format(s.my_points || 0))} puan</div></div>
       <div style="text-align:right"><div class="muted small">Bitişe</div><div style="font-weight:800" data-left="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))}</div></div></div></div>
     <p class="muted small" style="margin:0">Sezon puanı, sezon boyunca kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Sezon sonunda ilk 100 kalıcı rozet kazanır; para ödülü yoktur.</p>
-    <div class="list">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''} ${x.founder ? 'founder' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}${x.founder ? ' ' + founderBadge(true) : ''}${x.tester && !x.founder ? ' <span class="testerbadge">🧪 TEST KULLANICISI</span>' : ''}</div></div>
+    <div class="list ranklist">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}</div>${x.tier ? `<div class="s rktier">${esc(TIER[Number(x.tier) - 1] || '')}</div>` : ''}</div>
       <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`).join('') || '<div class="empty">Bu sezon henüz puan alan yok. İlk sen ol!</div>'}</div>
     ${s.badges.length ? `<div class="card"><h3>🎖️ Sezon rozetlerin</h3><div class="badges">${s.badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div></div>` : ''}`;
 }
@@ -5452,7 +5453,7 @@ async function viewGuildRank() {
   const list = await call('list_guilds', {});
   if (G.tab !== 'rank' || G.rankPeriod !== 'guilds') return;
   $('#rankBody').innerHTML = `<p class="muted small" style="margin:0">Ortaklıklar, üyelerinin bu hafta kazandığı itibarla sıralanır. Pazartesi gecesi ilk 3 ortaklığın her üyesi ${esc(cfg('guild.weekly_rewards', [50, 30, 15]).join(' / '))} elmas kazanır.</p>
-    <div class="list">${list.map((x, i) => `<div class="item ${G.guild && G.guild.id === x.id ? 'me' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="gtag">${esc(x.tag)}</div>
+    <div class="list ranklist">${list.map((x, i) => `<div class="item ${G.guild && G.guild.id === x.id ? 'me' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="gtag">${esc(x.tag)}</div>
       <div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.members)} üye</div></div><div style="font-weight:800">⭐ ${esc(nf0.format(x.week_score))}</div></div>`).join('') || '<div class="empty">Henüz ortaklık yok.</div>'}</div>`;
 }
 
@@ -7270,7 +7271,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.62.0', d: '21 Aralık 2026', items: ['Holding binası ve holding seviyesi tek göstergede: bina holdingle birlikte Sv.8 Sanayi devi kampüsüne kadar büyür', 'Sv.8’de Ekonomi Merkezi holding binasından açılır', 'Sıralamada kasa gösterilmez, şirket değeri gösterilir; bütün sıralamalar tek kartta yukarıdan aşağı'] },
+  { v: '2.62.0', d: '21 Aralık 2026', items: ['Holding binası ve holding seviyesi tek göstergede: bina holdingle birlikte Sv.8 Sanayi devi kampüsüne kadar büyür', 'Sv.8’de Ekonomi Merkezi holding binasından açılır', 'Sıralamada kasa gösterilmez, şirket değeri gösterilir; bütün sıralamalar tek kartta yukarıdan aşağı', 'Sıralamada rozetler kaldırıldı; yalnızca holding seviyesi adı görünür'] },
   { v: '2.61.2', d: '21 Aralık 2026', items: ['İnşaatı süren, kirada, satışta, ilanda ya da açık artırmada olan arsalarda proje başlatma ve satın alma düğmeleri gösterilmez', 'Proje hesabı arsa değeriyle birlikte: toplam maliyet (arsa dahil), satış geliri (arsa dahil) ve net kâr; kirada arsa sende kalır'] },
   { v: '2.61.1', d: '21 Aralık 2026', items: ['7 yeni proje türü: Öğrenci yurdu, Butik otel, Lojistik deposu, Otel, Rezidans, Teknopark, Tatil köyü', 'Turizm arsalarına otel ve tatil köyü, sanayi arsalarına lojistik ve teknopark', 'Proje akışı ekrana tam sığar, gerçek 3D bina ve şantiye görselleri', 'Sosyal donatılar ödediğin bedel kadar ek kâr getirir', 'Menü dokunur dokunmaz geçer, geçiş animasyonları kaldırıldı'] },
   { v: '2.61.0', d: '21 Aralık 2026', items: ['Arsa portföyünden adım adım proje: tasarla, sosyal donatıları seç, yatırımı incele, isim ver, şantiyeyi izle ve portföye dön', 'Sosyal donatılar: havuz, otopark, spor salonu, çocuk parkı, güvenlik, sosyal tesis; maliyeti artırır, satış ve kira gelirini yükseltir', 'Arsa kartları sadeleşti; kaydırma oku ve sayfa noktaları eklendi'] },
