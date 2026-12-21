@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.60.0"></script>
+<script src="i18n.js?v=2.60.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1978,7 +1978,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.60.0'
+  version: '2.60.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6099,13 +6099,13 @@ async function balanceSync() {
   if (!G.profile || document.hidden || BAL.busy) return;
   BAL.busy = true;
   try {
-    const [r, nn] = await Promise.all([q(sb.from('profiles').select('cash,diamonds,reputation,tier,premium_until,holding_renames').eq('id', G.uid).single()),
+    const [r, nn] = await Promise.all([q(sb.from('profiles').select('cash,diamonds,reputation,tier,vip_until,holding_renames').eq('id', G.uid).single()),
       q(sb.schema('public').from('notifications').select('id').order('id', { ascending: false }).limit(1)).catch(() => [])]);
     const p = G.profile, newN = (nn[0] || {}).id > Math.max(0, ...(G.notifications || []).map((n) => n.id));
-    const ch = newN || ['cash', 'diamonds', 'reputation', 'tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    const ch = newN || ['cash', 'diamonds', 'reputation', 'tier', 'vip_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
     if (!ch) return;
     const lastN = Math.max(0, ...(G.notifications || []).map((n) => n.id));
-    const big = newN || ['tier', 'premium_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    const big = newN || ['tier', 'vip_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
     if ($('.sheet-back') || !big) { Object.assign(G.profile, r); renderHud(); return; }
     await loadAll();
     softRender();
@@ -7015,6 +7015,7 @@ async function econDraw(load) {
 }
 
 const CHANGELOG = [
+  { v: '2.60.1', d: '21 Aralık 2026', items: ['Kasa, elmas ve itibar yeniden anında güncelleniyor (arka plan eşitlemesi düzeltildi)'] },
   { v: '2.60.0', d: '21 Aralık 2026', items: ['Ekonomi Merkezi (Sanayi devi olunca açılır): Genel Merkez prestiji, Ar-Ge araştırmaları, rakip holding satın alma, reklam kampanyaları', 'Yatırımlar ekonomiye göre seviyelendi: madenler Sv.4, bor ve krom Sv.5, bakır ve gaz Sv.6, petrol ve altın Sv.7, dev sahalar Sv.8', 'Holding geliştirme fiyatları 2 katına çıktı', 'Düğmeler daha hızlı tepki verir: geçiş animasyonları kısaldı', 'Yeni uygulama simgesi ve yenilenen giriş ekranı', 'Uzun kartlar iki sütuna alındı: markalar, ihale listeleri ve Holding bağlantıları', 'Oyun ilk dokunuşta sormadan tam ekran ve yatay açılır'] },
   { v: '2.59.3', d: '21 Aralık 2026', items: ['Şube yükseltme fiyatları 3 katına çıktı', 'Maden ve petrol ruhsatları 250 Mn ₺’den başlıyor; gelirleri de aynı oranda arttı'] },
   { v: '2.59.2', d: '21 Aralık 2026', items: ['Canlı ihale sekmesi büyüdü: daha büyük canlı kart, aynı anda 8 ihale ve 16 farklı proje türü (baraj, rüzgâr ve güneş santrali, şehir hastanesi, kampüs, tramvay, fuar merkezi, sanayi bölgesi)', 'Sol menü ekran yüksekliğini doldurur, simge ve yazılar daha belirgin', 'Sol menüde İhaleler yerine üç ayrı sekme: Canlı ihale, Kamu ihalesi ve Dünya ihaleleri', 'Dünya projeleri Holding sayfasından kendi sekmesine taşındı', 'Ana ekrandaki İhaleler kısayolu kaldırıldı'] },
