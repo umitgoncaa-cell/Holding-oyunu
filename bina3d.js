@@ -421,7 +421,7 @@ function crane(S, x, z, H, jib, a0) {
 
 /* ---------- Bina planları ---------- */
 function plan(spec, S) {
-  const R = S.R, t = spec.type, q = S.q, fl = (def, max) => clamp(Number(spec.floors) || def, 1, max);
+  const R = S.R, t = ({ rezidans: 'plaza', otel: 'plaza', butikotel: 'villa', tatilkoyu: 'site', yurt: 'apartman', lojistik: 'fabrika', teknopark: 'plaza' }[spec.type] || spec.type), q = S.q, fl = (def, max) => clamp(Number(spec.floors) || def, 1, max);
   const aptPal = q === 'luks' ? pick(R, PAL.lux) : q === 'ekonomik' ? pick(R, PAL.eco) : pick(R, PAL.apt);
   const P = { vols: [], deco: null, crane: true };
   if (t === 'villa') {
