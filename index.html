@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.53.2"></script>
+<script src="i18n.js?v=2.54.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1530,6 +1530,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .pfstrip.pffit.roomy .plotcard .dim,.pfstrip.pffit.roomy .plotcard .pfits{display:flex!important}
 .pfstrip.pffit.roomy .plotcard .dim{display:block!important}
 .pfstrip.pffit.roomy .plotcard .pinfo div:nth-child(n+5){display:flex!important}
+.wname{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;border:1px solid #ffffff2e;background:#0b1a20aa;color:#fff;font:600 15px Inter,sans-serif;margin:4px 0 12px}.wname:focus{outline:2px solid #f0c46c88}
 </style>
 </head>
 <body>
@@ -1811,7 +1812,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.53.2'
+  version: '2.54.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3055,6 +3056,7 @@ const NAME_SUFFIX_FAB = ['Sanayi Tesisi', 'Lojistik Merkezi', 'Fabrikası', 'Dep
 const NAME_SUFFIX = { apartman: ['Konutları', 'Apartmanı', 'Evleri', 'Park'], villa: ['Villaları', 'Bahçe Evleri', 'Koru Evleri'], site: ['Sitesi', 'Park Evleri', 'Rezidans', 'Panorama'],
   avm: ['AVM', 'Çarşı', 'Alışveriş Merkezi'], dukkan: ['İş Hanı', 'Çarşısı', 'Ticaret Merkezi', 'Dükkanları'], plaza: ['Plaza', 'Kule', 'İş Merkezi'], okul: ['Okulu'], hastane: ['Devlet Hastanesi'], yol: ['Çevre Yolu'], diger: ['Projesi'] };
 function projectName(p) {
+  if (p.custom_name) return p.custom_name;
   const pl = plotOf(p.plot_id), d = districtOf(pl.district_id);
   const r = seeded(p.id), list = p.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[p.type] || NAME_SUFFIX.diger;
   const place = d.name && d.name !== 'Merkez' ? d.name : (cityOf(d.city_id).name || (p.tender_id ? 'Kamu' : ''));
@@ -3489,7 +3491,8 @@ function projectWizard(c, plot) {
         <input type="range" name="floors" min="1" max="8" value="1" id="wFloors"><div class="dim small" id="wFhint"></div></div></div>
       ${step(4, 'Kalite', 'Maliyet, kâr ve risk dengesi')}<div class="wq" id="wQ">${Object.entries(QINFO).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span><span>${q[2]}</span><span>${q[3]}</span><small class="${q[5]}">${q[4]}</small></button>`).join('')}</div>
       ${step(5, 'Bitince ne olacak?', '')}<div class="wm" id="wM"><button type="button" data-m="satis" class="on">${lic('satis')}<b>Sat</b><span id="wMs">Satış geliri hesaplanıyor…</span></button><button type="button" data-m="kira">${lic('bakiye')}<b>Kiraya ver</b><span id="wMk">Günlük kira hesaplanıyor…</span></button></div>
-      ${step(6, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div>`,
+      ${step(6, 'Proje adı', 'İstersen projene kendi adını ver')}<input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Boş bırakırsan otomatik ad verilir">
+      ${step(7, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const pl = () => G.plots.find((x) => x.id === W.plot);
@@ -3578,7 +3581,10 @@ function projectWizard(c, plot) {
     },
     onSubmit: async () => {
       if (!W.type) throw new Error('Proje tipi seç');
-      await call('start_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality, p_mode: W.mode });
+      const nm = (($('#wName') || {}).value || '').trim().replace(/\s+/g, ' ');
+      if (nm && (nm.length < 2 || !/^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû0-9 .&'-]+$/.test(nm))) throw new Error('Proje adında 2–32 karakter; yalnızca harf, rakam, boşluk ve . & \' - kullanılabilir');
+      const pid = await call('start_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality, p_mode: W.mode });
+      if (nm && pid) { try { await call('rename_project', { p_project: pid, p_name: nm }); } catch (e) { toast(errText(e), 'err'); } }
       await loadAll();
       return W.co;
     }
@@ -6512,6 +6518,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin (Yeni proje → Proje adı)'] },
   { v: '2.53.2', d: '21 Aralık 2026', items: ['Arsa portföyü ekranı tam dolduruyor; boşluk kalmıyor, sayfa yukarı aşağı kaymıyor'] },
   { v: '2.53.1', d: '21 Aralık 2026', items: ['Arsa kartları kısaldı: telefon ekranına tek seferde sığıyor'] },
   { v: '2.53.0', d: '21 Aralık 2026', items: ['Akıcılık: ekran artık kaydırırken baştan çizilmiyor, kasa değişince sadece üst bar güncelleniyor', 'Biten projeler toplu teslim ediliyor; 3D şantiye görünümü daha hafif'] },
