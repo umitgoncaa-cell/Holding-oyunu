@@ -164,6 +164,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
 .badge-row .sw{position:relative;width:46px;height:26px;flex:none}.badge-row .sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .badge-row .sw i{position:absolute;inset:0;border-radius:999px;background:#3a4656;transition:background .15s}.badge-row .sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .badge-row .sw input:checked+i{background:#2fbf71}.badge-row .sw input:checked+i::after{transform:translateX(20px)}
+.livedot{font:700 12px system-ui;color:#5fe3a1;padding:4px 10px;border-radius:999px;background:#5fe3a11a;border:1px solid #5fe3a14d;margin-right:8px}.livedot.blink{animation:lvb .9s}@keyframes lvb{0%{background:#5fe3a166}100%{background:#5fe3a11a}}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
     <div class="brand"><img class="brand-logo" src="../app-icon.png" alt=""><span>Yönetici girişi</span></div>
     <div class="top-right">
       <span id="idleTimer" class="muted small hide-sm"></span>
-      <span id="roleBadge" class="badge"></span>
+      <span id="liveDot" class="livedot" title="Veriler sunucudan canlı yenileniyor" style="display:none">● Canlı</span><span id="roleBadge" class="badge"></span>
       <span id="userEmail" class="muted small hide-sm"></span>
       <button id="logoutBtn" class="btn ghost sm">Çıkış</button>
     </div>
@@ -617,6 +618,23 @@ function buildNav(unseen) {
   $$('#nav a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.page); }));
 }
 
+/* Canlı veri: salt okunur sayfalar sunucudan kendiliğinden yenilenir (form doluyken, pencere açıkken ya da sekme gizliyken beklenir) */
+const LIVE_PAGES = { bots: 8, versions: 20, finance: 20, feedback: 20, purchases: 30, reports: 20, audit: 30, security: 30, land: 30, world: 30, player: 15 };
+function liveBusy() {
+  const a = document.activeElement;
+  return document.hidden || ($('#modalRoot') && $('#modalRoot').children.length) || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
+}
+function startLive(id, page, c, arg) {
+  const sec = LIVE_PAGES[id], dot = $('#liveDot');
+  if (dot) dot.style.display = sec || id === 'dashboard' ? '' : 'none';
+  if (!sec) return;
+  S.timers.push(setInterval(async () => {
+    if (S.page !== id || liveBusy() || S.liveBusy) return;
+    S.liveBusy = true; const y = window.scrollY;
+    try { await page.render(c, arg); window.scrollTo(0, y); if (dot) { dot.classList.remove('blink'); void dot.offsetWidth; dot.classList.add('blink'); } } catch (_) { /* sonraki turda yeniden dener */ } finally { S.liveBusy = false; }
+  }, sec * 1000));
+}
+
 async function navigate(id, arg) {
   clearPageTimers();
   S.page = id;
@@ -630,6 +648,7 @@ async function navigate(id, arg) {
   try {
     if (!page) throw new Error('Sayfa bulunamadı');
     await page.render(c, arg);
+    startLive(id, page, c, arg);
   } catch (err) {
     if (S.page === id) c.innerHTML = `<div class="error-box">${esc(err.message || String(err))}</div>`;
   }
@@ -699,6 +718,7 @@ async function renderBots(c) {
   if (S.page !== 'bots') return;
   const bots = d.bots || [], pr = d.progress || [], rep = d.reports || [], f = d.features || {};
   const sel = bots.find((b) => b.id === (S.botSel || d.phone)) || bots.find((b) => b.phone) || bots[0] || {};
+  if (sel.id) pr.push({ at: new Date().toISOString(), tier: sel.tier, cash: sel.cash, cv: sel.company_value, projects: (pr[pr.length - 1] || {}).projects, plots: (pr[pr.length - 1] || {}).plots });
   const first = pr[0] || {}, last = pr[pr.length - 1] || {};
   const tierN = (t) => (t ? 'Sv.' + t + ' ' + (TIER[t - 1] || '') : '—');
   const ago = (v) => { if (!v) return '—'; const m = Math.round((Date.now() - new Date(v)) / 60000); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
@@ -708,7 +728,7 @@ async function renderBots(c) {
   const tierUps = pr.filter((x, i) => i && x.tier > pr[i - 1].tier).map((x) => `${tierN(x.tier)} · ${dt(x.at)}`);
   const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)}: <b>${esc(num(v))}</b>`).join(' · ') || '—';
   c.innerHTML = `
-    <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><button class="btn" id="bRefresh">Yenile</button></div>
+    <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><span class="muted small">canlı · son yenileme ${esc(new Date().toLocaleTimeString('tr-TR'))}</span><button class="btn" id="bRefresh">Yenile</button></div>
     <p class="info">Botlar gerçek oyuncu gibi her 10 dakikada bir oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
     <section class="card"><h3>${esc(sel.name || 'Bot')} ${sel.phone ? '<span class="badge ok">📱 Telefon botu</span>' : ''}</h3>
       <div class="kpis">
