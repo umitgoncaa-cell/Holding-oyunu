@@ -695,7 +695,7 @@ const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
 const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 /* ---------------- Botlar ve yeni özellikler (2.62) ---------------- */
 async function renderBots(c) {
-  const d = (await rpc('admin_bots_overview', S.botSel ? { p_bot: S.botSel } : {})).data || {};
+  const r0 = await rpc('admin_bots_overview', S.botSel ? { p_bot: S.botSel } : {}); const d = r0.data || r0 || {};
   if (S.page !== 'bots') return;
   const bots = d.bots || [], pr = d.progress || [], rep = d.reports || [], f = d.features || {};
   const sel = bots.find((b) => b.id === (S.botSel || d.phone)) || bots.find((b) => b.phone) || bots[0] || {};
