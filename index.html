@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.50.6"></script>
+<script src="i18n.js?v=2.51.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1462,6 +1462,15 @@ html.glass .pcs .pc,html.glass .item,html.glass .scard{background:linear-gradien
 /* 2.50.5: kaydırırken içerik kaybolmasın: kaydırılan alanda bulanıklık yok */
 html.glass #view *,html.glass main *,html.glass .app .card,html.glass .chip,html.glass .btn,html.glass .pchip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass .pcs .pc{background:linear-gradient(150deg,#2a4a55b8,#16303ac4 55%,#1d3a44bd)!important}
+.tb-left .tb-title{flex:none!important;overflow:visible!important;text-overflow:clip!important}.tb-left .tb-co{min-width:0;flex:0 1 auto;overflow:hidden}
+.tb-theme{display:flex;align-items:center;gap:3px;padding:3px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff24;margin-left:10px;flex:none}
+.tb-theme em{font-style:normal;font:800 10.5px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0c46c;align-self:center;padding:0 4px 0 8px}
+#fsBtn{display:none!important}
+.tb-theme button{display:flex;align-items:center;gap:5px;border:0;background:none;color:#d7e4e8;font:700 12.5px/1 Inter,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.tb-theme button i{font-style:normal;font-size:14px}
+.tb-theme button.on{background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;box-shadow:0 2px 0 #a8741d}
+@media (max-width:1500px){.tb-theme button span{display:none}.tb-theme button{padding:4px 5px}.tb-theme button i{font-size:13px}.tb-theme{margin-left:6px;gap:1px}}
+@media (max-width:560px){.tb-theme{display:none}}
 </style>
 </head>
 <body>
@@ -1574,7 +1583,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
   <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="tenders" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg><span>Daha fazla</span><i class="mbadge hidden"></i></button></aside>
   <div class="main">
     <header class="topbar">
-      <div class="tb-left"><h1 class="tb-title" id="tbTitle">Ana ekran</h1><div class="tb-co" id="tbCo">ŞİRKET</div></div>
+      <div class="tb-left"><h1 class="tb-title" id="tbTitle">Ana ekran</h1><div class="tb-co" id="tbCo">ŞİRKET</div><div class="tb-theme" id="tbTheme"></div></div>
       <div class="tb-right">
         <div class="tb-cash"><span>KASA</span><b id="hudBalance">0 ₺</b></div>
         <button class="tb-chip" id="repBtn" type="button" aria-label="İtibar ve kademe"><svg class="ni"><use href="#f-trophy"/></svg><span id="hudRep">0</span></button>
@@ -1743,7 +1752,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.50.6'
+  version: '2.51.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2364,6 +2373,7 @@ function renderHud() {
   const sal = monthlySalaries() / 30;
   updateGauge();
   const co = G.companies[0];
+  themeBar();
   $('#tbCo').innerHTML = `<b>${esc(p.company_name || (co && co.name) || p.username || '')}</b><span>${esc(nf0.format(G.projects.length))} ${esc(T('proje'))}</span>`;
   const po = G.tab === 'projects' && G.projOpen && G.projects.find((x) => x.id === G.projOpen);
   if (po) { const pl = plotOf(po.plot_id), fx = pl.id ? plotFacts(pl) : null, d = districtOf(pl.district_id); $('#tbCo').textContent = (d.name || 'Kamu') + (fx ? ' · ADA ' + fx.ada + ' / PARSEL ' + fx.parsel : ''); }
@@ -3652,6 +3662,19 @@ function landMarket() {
   if (f.view === 'map' && window.TR_MAP) return drawMap(byCity, mine);
   drawList();
 }
+/* Tema seçici: üst bar */
+const THEMES = [['glass', '💎', 'Cam'], ['game', '🎮', 'Oyun'], ['lux', '👑', 'Lüks'], ['klasik', '▦', 'Klasik']];
+function themeBar() {
+  const box = $('#tbTheme'); if (!box) return;
+  const cur = lsGet('hs_theme') || 'glass';
+  box.innerHTML = `<em>${esc(T('Tema'))}</em>` + THEMES.map(([k, i, t]) => `<button type="button" data-theme="${k}" class="${cur === k ? 'on' : ''}" title="${esc(T(t))}" aria-label="${esc(T(t))}"><i>${i}</i><span>${esc(T(t))}</span></button>`).join('');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#tbTheme [data-theme]'); if (!b) return;
+  const k = b.dataset.theme; lsSet('hs_theme', k);
+  document.documentElement.classList.remove('glass', 'game', 'lux'); if (k !== 'klasik') document.documentElement.classList.add(k);
+  themeBar(); toast(T('Tema') + ': ' + b.title, 'ok');
+});
 /* Arsa pazarı araçları: harita satırına sığan kısa düğmeler */
 function landTools() {
   const f = G.landFilter;
@@ -6380,6 +6403,7 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
+  { v: '2.51.0', d: '21 Aralık 2026', items: ['Tema seçimi üst bara taşındı: Cam, Oyun, Lüks, Klasik tek dokunuşla', 'Tam ekran düğmesi kaldırıldı; oyun zaten tam ekran açılıyor', 'Küçük mahalle ihaleleri: çocuk parkı ve muhtarlık binası; Sv.1–2 ihalelerinde teminat %1'] },
   { v: '2.50.6', d: '21 Aralık 2026', items: ['İhaleler: şartını karşılamadığın ihaleler “🔒 Kilitli” olarak gösterilir; dokununca neyin eksik olduğu yazar'] },
   { v: '2.50.5', d: '21 Aralık 2026', items: ['Kaydırırken kartların içi kaybolma sorunu düzeltildi'] },
   { v: '2.50.4', d: '21 Aralık 2026', items: ['Projeler: “Bitenleri kaldır” düğmesi; satılan projeler tek dokunuşla listeden kalkar'] },
@@ -6781,7 +6805,7 @@ function optionsSheet() {
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
       <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
-      <div class="opt-sec"><h4>Tema</h4><div class="opt-seg">${[['glass', '🫧 Cam'], ['game', '🎮 Oyun'], ['lux', '👑 Lüks'], ['klasik', 'Klasik']].map(([k, t]) => `<button type="button" data-opttheme="${k}" class="${(lsGet('hs_theme') || 'glass') === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      
       <div class="opt-sec"><h4>Ekran</h4>${row('g3d', '3D bina görselleri', true)}<span class="muted small">Binalar ışık ve gölgeyle 3D çizilir. Telefonun zorlanırsa kapat.</span>${row('awake', 'Oyundayken ekran açık kalsın', true)}<span class="muted small">Ekrana dokunmasan da telefon ışığı kısmaz ve kilitlenmez.</span></div>
       <div class="opt-sec"><h4>Destek</h4><button type="button" class="btn sm block" data-feedback="hata">💬 Geri bildirim gönder</button><span class="muted small">Hata ya da önerini doğrudan ekibe ilet.</span></div>
       <div class="opt-sec"><h4>Tam ekran ve güncelleme</h4><div class="row" style="gap:8px;flex-wrap:wrap">
@@ -6795,7 +6819,6 @@ function optionsSheet() {
     </div>`,
     onOpen: (form) => {
       $$('[data-optlang]', form).forEach((b) => b.addEventListener('click', () => setLang(b.dataset.optlang)));
-      $$('[data-opttheme]', form).forEach((b) => b.addEventListener('click', () => { const k = b.dataset.opttheme; lsSet('hs_theme', k); document.documentElement.classList.remove('glass', 'game', 'lux'); if (k !== 'klasik') document.documentElement.classList.add(k); $$('[data-opttheme]', form).forEach((x) => x.classList.toggle('on', x === b)); }));
       $$('[data-optui]', form).forEach((b) => b.addEventListener('click', () => {
         OPT.ui = b.dataset.optui; saveOpts();
         $$('[data-optui]', form).forEach((x) => x.classList.toggle('on', x === b));
