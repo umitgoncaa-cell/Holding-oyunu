@@ -255,7 +255,7 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
 const CURRENCY = { cash: 'TL', diamond: 'elmas', reputation: 'itibar' };
 const amt = (r) => (r.currency && r.currency !== 'cash' ? num(r.amount) + ' ' + CURRENCY[r.currency] : tl(r.amount));
 const PROJ = { insaat: 'İnşaatta', kirada: 'Kirada', teslim: 'Teslim edildi', hasarli: 'Hasarlı (onarım bekliyor)', iptal: 'İptal' };
-const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası'];
+const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası', 'Küresel holding', 'Sanayi devi'];
 const LOAN_ST = { aktif: 'Aktif', gecikmede: 'Gecikmede', temerrut: 'Temerrüt', odendi: 'Kapandı' };
 const REPORT = { open: 'Açık', resolved: 'Çözüldü', dismissed: 'Reddedildi' };
 const PURCHASE = { pending: 'Bekliyor', verified: 'Doğrulandı', refunded: 'İade edildi', failed: 'Başarısız' };
@@ -389,7 +389,7 @@ const V2_FNS = new Set(['admin_announce_version', 'admin_client_versions', 'admi
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -597,6 +597,7 @@ const PAGES = [
   { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
   { id: 'world', label: 'Dünya ve Topluluk', icon: '◍', show: () => can('economy.settings') || can('content.events'), render: renderWorld },
   { id: 'feedback', label: 'Geri Bildirimler', icon: '✉', show: () => can('player.view'), render: renderFeedback },
+  { id: 'bots', label: 'Botlar ve Yeni Özellikler', icon: '🤖', show: () => can('dashboard.view'), render: renderBots },
   { id: 'versions', label: 'Oyun Sürümleri', icon: '⟳', show: () => can('player.view'), render: renderVersions },
   { id: 'land', label: 'Arsa ve İller', icon: '▤', show: () => can('economy.settings'), render: renderLand },
   { id: 'finance', label: 'Finans ve İhaleler', icon: '⚖', show: () => can('dashboard.view'), render: renderFinance },
@@ -692,6 +693,64 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
 const PLAT = { 'android-play': '▶️ Google Play uygulaması', 'ios-app': '📱 iPhone · ana ekran', 'ios-safari': '🧭 iPhone · Safari', 'android-app': '🤖 Android · ana ekran', 'android-browser': '🌐 Android · tarayıcı', desktop: '💻 Bilgisayar' };
 const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
 const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+/* ---------------- Botlar ve yeni özellikler (2.62) ---------------- */
+async function renderBots(c) {
+  const d = (await rpc('admin_bots_overview', S.botSel ? { p_bot: S.botSel } : {})).data || {};
+  if (S.page !== 'bots') return;
+  const bots = d.bots || [], pr = d.progress || [], rep = d.reports || [], f = d.features || {};
+  const sel = bots.find((b) => b.id === (S.botSel || d.phone)) || bots.find((b) => b.phone) || bots[0] || {};
+  const first = pr[0] || {}, last = pr[pr.length - 1] || {};
+  const tierN = (t) => (t ? 'Sv.' + t + ' ' + (TIER[t - 1] || '') : '—');
+  const ago = (v) => { if (!v) return '—'; const m = Math.round((Date.now() - new Date(v)) / 60000); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
+  /* basit çizgi grafik: şirket değeri */
+  const W = 640, H = 120, vals = pr.map((x) => Number(x.cv || 0)), mx = Math.max(1, ...vals), mn = Math.min(...vals, 0);
+  const pts = vals.map((v, i) => `${(i / Math.max(1, vals.length - 1)) * W},${H - ((v - mn) / Math.max(1, mx - mn)) * (H - 10) - 5}`).join(' ');
+  const tierUps = pr.filter((x, i) => i && x.tier > pr[i - 1].tier).map((x) => `${tierN(x.tier)} · ${dt(x.at)}`);
+  const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)}: <b>${esc(num(v))}</b>`).join(' · ') || '—';
+  c.innerHTML = `
+    <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><button class="btn" id="bRefresh">Yenile</button></div>
+    <p class="info">Botlar gerçek oyuncu gibi her 10 dakikada bir oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
+    <section class="card"><h3>${esc(sel.name || 'Bot')} ${sel.phone ? '<span class="badge ok">📱 Telefon botu</span>' : ''}</h3>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">${esc(tierN(sel.tier))}</div></div>
+        <div class="kpi"><div class="kpi-label">Şirket değeri</div><div class="kpi-value">${esc(tl(sel.company_value))}</div><div class="kpi-sub">başlangıç ${esc(tl(first.cv))}</div></div>
+        <div class="kpi"><div class="kpi-label">Kasa</div><div class="kpi-value">${esc(tl(sel.cash))}</div></div>
+        <div class="kpi"><div class="kpi-label">Proje / arsa</div><div class="kpi-value">${esc(num(last.projects))} / ${esc(num(last.plots))}</div><div class="kpi-sub">${esc(num(sel.building))} inşaatta</div></div>
+        <div class="kpi"><div class="kpi-label">Oynadığı tur</div><div class="kpi-value">${esc(num(sel.runs))}</div><div class="kpi-sub">son tur ${esc(ago(sel.last_run_at))}</div></div>
+        <div class="kpi"><div class="kpi-label">Açık hata</div><div class="kpi-value">${esc(num(sel.errors))}</div></div>
+      </div>
+      <h4 style="margin:14px 0 6px">Şirket değeri gelişimi (son 7 gün, ${esc(num(pr.length))} kayıt)</h4>
+      ${vals.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:140px;background:#0f1f25;border-radius:10px"><polyline fill="none" stroke="#e8c46a" stroke-width="2.5" points="${pts}"/></svg>` : '<div class="empty">Henüz yeterli kayıt yok; her 10 dakikada bir eklenir.</div>'}
+      <p class="muted small">Seviye atlamaları: ${tierUps.length ? tierUps.map(esc).join(' · ') : 'henüz yok'}</p>
+    </section>
+    <section class="card"><h3>Bütün botlar</h3>
+      ${tbl([{ label: 'Bot', html: (b) => `<a href="#" data-bot="${esc(b.id)}">${esc(b.name)}</a>${b.phone ? ' 📱' : ''}` }, { label: 'Strateji', key: 'strategy' }, { label: 'Seviye', get: (b) => tierN(b.tier) },
+        { label: 'Şirket değeri', get: (b) => tl(b.company_value), cls: 'num' }, { label: 'Kasa', get: (b) => tl(b.cash), cls: 'num' }, { label: 'İnşaatta', get: (b) => num(b.building), cls: 'num' },
+        { label: 'Tur', get: (b) => num(b.runs), cls: 'num' }, { label: 'Açık hata', get: (b) => num(b.errors), cls: 'num' }, { label: 'Son tur', get: (b) => ago(b.last_run_at) }], bots)}
+    </section>
+    <section class="card"><h3>Bot raporları ve hatalar</h3>
+      ${tbl([{ label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'error' ? 'danger' : r.kind === 'stat' ? '' : 'warn'}">${esc(r.kind)}</span>` }, { label: 'İşlem', key: 'action' }, { label: 'Mesaj', key: 'message' },
+        { label: 'Tekrar', get: (r) => num(r.hits), cls: 'num' }, { label: 'Son', get: (r) => dt(r.last_at) }, { label: '', html: (r) => r.reviewed ? '<span class="muted small">incelendi</span>' : `<button class="btn small" data-rev="${esc(r.id)}">İncelendi</button>` }], rep, { empty: 'Rapor yok' })}
+    </section>
+    <section class="card"><h3>Yeni özelliklerin kullanımı</h3>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Fabrikalar</div><div class="kpi-value">${esc(num(f.factories))}</div></div>
+        <div class="kpi"><div class="kpi-label">Petrol ve maden sahaları</div><div class="kpi-value">${esc(num(f.fields))}</div></div>
+        <div class="kpi"><div class="kpi-label">Markalar / şubeler</div><div class="kpi-value">${esc(num(f.brands))} / ${esc(num(f.branches))}</div></div>
+        <div class="kpi"><div class="kpi-label">Canlı ihale (açık)</div><div class="kpi-value">${esc(num(f.live_open))}</div><div class="kpi-sub">${esc(num(f.live_contracts))} sözleşme</div></div>
+        <div class="kpi"><div class="kpi-label">Ekonomi Merkezi</div><div class="kpi-value">${esc(num(f.econ_players))}</div><div class="kpi-sub">${esc(num(f.research))} araştırma</div></div>
+        <div class="kpi"><div class="kpi-label">Donatılı projeler</div><div class="kpi-value">${esc(num(f.amenity_projects))}</div></div>
+      </div>
+      <p class="muted small">Yeni proje tipleri: ${kv(f.new_types)}</p>
+      <p class="muted small">Holding seviyesi dağılımı: ${kv(f.tiers)}</p>
+      <p class="muted small">Holding binası dağılımı: ${kv(f.hq)}</p>
+      <p class="muted small">Sürüm notlarının tamamı “Oyun Sürümleri” sayfasında.</p>
+    </section>`;
+  $('#bRefresh').addEventListener('click', () => renderBots(c));
+  $$('[data-bot]', c).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.botSel = a.dataset.bot; renderBots(c); }));
+  $$('[data-rev]', c).forEach((b) => b.addEventListener('click', async () => { try { await rpc('admin_bot_report_review', { p_id: Number(b.dataset.rev) }); renderBots(c); } catch (e) { toast(e.message, 'error'); } }));
+}
+
 async function renderVersions(c) {
   let live = null, liveItems = [];
   try {
