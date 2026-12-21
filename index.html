@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.54.0"></script>
+<script src="i18n.js?v=2.54.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1531,6 +1531,29 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 .pfstrip.pffit.roomy .plotcard .dim{display:block!important}
 .pfstrip.pffit.roomy .plotcard .pinfo div:nth-child(n+5){display:flex!important}
 .wname{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;border:1px solid #ffffff2e;background:#0b1a20aa;color:#fff;font:600 15px Inter,sans-serif;margin:4px 0 12px}.wname:focus{outline:2px solid #f0c46c88}
+/* 2.54.0 proje sihirbazı: tam ekran, iki sütun */
+.sheet-back:has(.wizgrid){align-items:center}
+.sheet:has(.wizgrid){max-width:none!important;width:calc(var(--appW, 100vw) - 16px)!important;height:calc(var(--appH, 100dvh) - 16px);max-height:none!important;display:flex;flex-direction:column;border-radius:20px!important;border-bottom:1px solid var(--line2)}
+.sheet:has(.wizgrid) .sheet-head{padding-top:8px;padding-bottom:8px}.sheet:has(.wizgrid) .sheet-foot{padding-top:8px;padding-bottom:8px}
+.sheet:has(.wizgrid) .sheet-body{padding:10px 14px}
+.wizgrid .wplot{flex-basis:150px;padding:6px}.wizgrid .wplot .pa{max-height:70px;margin-bottom:4px}.wizgrid .wplot .pa svg{height:70px;width:100%}
+.wizgrid .wtype{padding:8px 10px}.wizgrid .wtype .wti{font-size:22px}.wizgrid .wtype b{font-size:14px}.wizgrid .wtype span{font-size:11px}
+.wizgrid .wq button,.wizgrid .wm button{padding:7px 10px}.wizgrid .wq b,.wizgrid .wm b{font-size:14px}.wizgrid .wq span,.wizgrid .wm span{font-size:11px}
+.wizgrid .wfloor{padding:8px 10px}.wizgrid .wbld{max-height:80px}.wizgrid .wfn b{font-size:24px}
+.wizgrid .wsum b{font-size:15px}.wizgrid .wsum div{padding:7px 9px}
+.sheet:has(.wizgrid) .sheet-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden!important;max-height:none!important}
+.wizgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;flex:1;min-height:0}
+.wizgrid .wcol{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+.wizgrid .wstep{margin:8px 0 6px}.wizgrid .wstep:first-child{margin-top:0}
+.wizgrid .wtypes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wizgrid .wq button,.wizgrid .wm button{padding:8px 10px}
+@media (max-width:700px) and (orientation:portrait){.wizgrid{grid-template-columns:1fr}.wizgrid .wcol{overflow:visible}}
+@media (max-height:520px){
+  .wizgrid .wplots>*{flex-basis:170px!important}
+  .wizgrid .wtypes{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .wizgrid .wname{padding:8px 12px;margin:2px 0 6px;font-size:14px}
+  .wizgrid .wstep b{font-size:14px}.wizgrid .wstep em{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -1812,7 +1835,7 @@ html.glass .card,html.glass .feat,html.glass .item,html.glass .scard,html.glass 
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.54.0'
+  version: '2.54.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3485,14 +3508,14 @@ function projectWizard(c, plot) {
   sheet({
     title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
     body: `${G.companies.length > 1 ? `<label>Şirket<select name="co">${G.companies.map((x) => `<option value="${esc(x.id)}" ${x.id === W.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc(W.co)}">`}
-      ${step(1, 'Arsanı seç', plots.length + ' boş arsa')}<div class="wplots" id="wPlots"></div>
-      ${step(2, 'Proje tipi', 'İmara uygun türler')}<div class="wtypes" id="wTypes"></div>
-      ${step(3, 'Kat sayısı', '')}<div class="wfloor card2"><div class="wbld" id="wBld"></div><div class="grow"><div class="row"><button type="button" class="btn sm" id="wMinus">−</button><div class="wfn"><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" class="btn sm" id="wPlus">+</button></div>
+      <div class="wizgrid"><div class="wcol">${step(1, 'Proje adı', 'Projene kendi adını ver (isteğe bağlı)')}<input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Boş bırakırsan otomatik ad verilir">
+      ${step(2, 'Arsanı seç', plots.length + ' boş arsa')}<div class="wplots" id="wPlots"></div>
+      ${step(3, 'Proje tipi', 'İmara uygun türler')}<div class="wtypes" id="wTypes"></div>
+      </div><div class="wcol">${step(4, 'Kat sayısı', '')}<div class="wfloor card2"><div class="wbld" id="wBld"></div><div class="grow"><div class="row"><button type="button" class="btn sm" id="wMinus">−</button><div class="wfn"><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" class="btn sm" id="wPlus">+</button></div>
         <input type="range" name="floors" min="1" max="8" value="1" id="wFloors"><div class="dim small" id="wFhint"></div></div></div>
-      ${step(4, 'Kalite', 'Maliyet, kâr ve risk dengesi')}<div class="wq" id="wQ">${Object.entries(QINFO).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span><span>${q[2]}</span><span>${q[3]}</span><small class="${q[5]}">${q[4]}</small></button>`).join('')}</div>
-      ${step(5, 'Bitince ne olacak?', '')}<div class="wm" id="wM"><button type="button" data-m="satis" class="on">${lic('satis')}<b>Sat</b><span id="wMs">Satış geliri hesaplanıyor…</span></button><button type="button" data-m="kira">${lic('bakiye')}<b>Kiraya ver</b><span id="wMk">Günlük kira hesaplanıyor…</span></button></div>
-      ${step(6, 'Proje adı', 'İstersen projene kendi adını ver')}<input type="text" id="wName" class="wname" maxlength="32" autocomplete="off" placeholder="Boş bırakırsan otomatik ad verilir">
-      ${step(7, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div>`,
+      ${step(5, 'Kalite', 'Maliyet, kâr ve risk dengesi')}<div class="wq" id="wQ">${Object.entries(QINFO).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span><span>${q[2]}</span><span>${q[3]}</span><small class="${q[5]}">${q[4]}</small></button>`).join('')}</div>
+      ${step(6, 'Bitince ne olacak?', '')}<div class="wm" id="wM"><button type="button" data-m="satis" class="on">${lic('satis')}<b>Sat</b><span id="wMs">Satış geliri hesaplanıyor…</span></button><button type="button" data-m="kira">${lic('bakiye')}<b>Kiraya ver</b><span id="wMk">Günlük kira hesaplanıyor…</span></button></div>
+      ${step(7, 'Özet', 'Sunucunun hesapladığı teklif')}<div id="wQuote" class="quote"><div class="empty">Proje tipi seç</div></div></div></div>`,
     onOpen: (form) => {
       const submit = $('button[type=submit]', form);
       const pl = () => G.plots.find((x) => x.id === W.plot);
@@ -5481,7 +5504,7 @@ function applyUiScale() {
   const w = forced ? window.innerHeight : window.innerWidth, h = forced ? window.innerWidth : window.innerHeight;
   /* Klavye açılınca yükseklik geçici olarak küçülür; genişlik aynıysa ekranı yeniden boyutlandırma (titremeyi önler) */
   const kb = applyUiScale.w === w && applyUiScale.h && h < applyUiScale.h * 0.8 && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if (!kb) { applyUiScale.w = w; applyUiScale.h = h; r.style.setProperty('--appH', (h / s) + 'px'); }
+  if (!kb) { applyUiScale.w = w; applyUiScale.h = h; r.style.setProperty('--appH', (h / s) + 'px'); r.style.setProperty('--appW', (w / s) + 'px'); }
 }
 const FL = (() => {
   const root = document.documentElement, orig = new WeakMap();
@@ -6518,7 +6541,8 @@ document.addEventListener('click', async (e) => {
    Güncellemeler: giriş ekranında sürüm notları, denetle ve güncelleştir
    ===================================================================== */
 const CHANGELOG = [
-  { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin (Yeni proje → Proje adı)'] },
+  { v: '2.54.1', d: '21 Aralık 2026', items: ['Proje sihirbazı tam ekran ve iki sütun: solda ad, arsa ve tür; sağda kat, kalite, değerlendirme ve özet', 'Proje adı artık sihirbazın ilk adımı (arsa alınca açılan sihirbazda da)'] },
+  { v: '2.54.0', d: '21 Aralık 2026', items: ['Projelere başlamadan önce kendi adını verebilirsin'] },
   { v: '2.53.2', d: '21 Aralık 2026', items: ['Arsa portföyü ekranı tam dolduruyor; boşluk kalmıyor, sayfa yukarı aşağı kaymıyor'] },
   { v: '2.53.1', d: '21 Aralık 2026', items: ['Arsa kartları kısaldı: telefon ekranına tek seferde sığıyor'] },
   { v: '2.53.0', d: '21 Aralık 2026', items: ['Akıcılık: ekran artık kaydırırken baştan çizilmiyor, kasa değişince sadece üst bar güncelleniyor', 'Biten projeler toplu teslim ediliyor; 3D şantiye görünümü daha hafif'] },
