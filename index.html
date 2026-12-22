@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.1"></script>
+<script src="i18n.js?v=2.72.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2082,7 +2082,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.1'
+  version: '2.72.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5662,6 +5662,8 @@ function speedSheet(p) {
 /* ---------------- Mağaza ---------------- */
 /* Google Play Faturalandırma: yalnızca Play'den kurulan uygulamada çalışır; satın alma sunucuda Google'a sorularak doğrulanır */
 const PLAY = { svc: null, ready: null, prices: {} };
+/* 2.72.2: Google Play cevap vermezse beklemeyi bırak */
+const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(what + ' zaman aşımı')), ms))]);
 function inPlayApp() { return typeof window.getDigitalGoodsService === 'function'; }
 function playInit() {
   /* 2.71.1: başarısız deneme saklanmaz; mağaza her açıldığında yeniden denenir, neden kaydedilir */
@@ -5670,7 +5672,7 @@ function playInit() {
     if (!inPlayApp()) { PLAY.err = 'servis yok'; return null; }
     for (let i = 0; i < 3 && !PLAY.svc; i++) {
       if (i) await new Promise((r) => setTimeout(r, 700));
-      try { PLAY.svc = await window.getDigitalGoodsService('https://play.google.com/billing'); PLAY.err = ''; }
+      try { PLAY.svc = await within(window.getDigitalGoodsService('https://play.google.com/billing'), 4000, 'servis'); PLAY.err = ''; }
       catch (e) { PLAY.svc = null; PLAY.err = String((e && (e.name + ': ' + e.message)) || e).slice(0, 160); }
     }
     return PLAY.svc;
@@ -5681,10 +5683,11 @@ async function playPrices(ids) {
   const svc = await playInit();
   if (!svc || !ids.length) return {};
   try {
-    for (const d of await svc.getDetails(ids)) {
+    for (const d of await within(svc.getDetails(ids), 6000, 'fiyat')) {
+      PLAY.derr = '';
       PLAY.prices[d.itemId] = new Intl.NumberFormat(LOC || 'tr-TR', { style: 'currency', currency: d.price.currency }).format(Number(d.price.value));
     }
-  } catch (e) { PLAY.derr = String((e && (e.name + ': ' + e.message)) || e).slice(0, 160); /* fiyatlar alınamadı, sunucu fiyatı gösterilir */ }
+  } catch (e) { PLAY.svc = null; PLAY.ready = null; PLAY.derr = String((e && (e.name + ': ' + e.message)) || e).slice(0, 160); /* fiyatlar alınamadı, sunucu fiyatı gösterilir */ }
   return PLAY.prices;
 }
 async function playVerify(productId, purchaseToken) {
@@ -5711,7 +5714,7 @@ async function playRestore() {
   if (!svc) return;
   try {
     let n = 0;
-    for (const p of await svc.listPurchases()) {
+    for (const p of await within(svc.listPurchases(), 8000, 'kayıt')) {
       try { const r = await playVerify(p.itemId, p.purchaseToken); if (r && r.status === 'fulfilled') n++; } catch (_) { /* sonra yeniden denenir */ }
     }
     if (n) { toast(n + ' satın alma hesabına işlendi', 'ok'); await loadAll(); render(); }
@@ -5720,18 +5723,32 @@ async function playRestore() {
 
 $('#diaBtn').addEventListener('click', () => storeSheet());
 async function storeSheet() {
+  if (PLAY.opening) return;
+  PLAY.opening = true;
+  try { await storeOpen(); } finally { PLAY.opening = false; }
+}
+async function storeOpen() {
   let st;
-  try { st = await call('get_store'); } catch (err) { return toast(errText(err), 'err'); }
+  try { st = await within(call('get_store'), 12000, 'Mağaza'); } catch (err) { return toast(errText(err), 'err'); }
   const b = st.benefits || {};
   const prods = st.products || [];
-  const canBuy = st.payments_enabled && !!(await playInit());
-  if (canBuy) await playPrices(prods.map((x) => x.id));
-  const isApp = inPlayApp() || isPlayApp(), miss = canBuy ? prods.filter((x) => !PLAY.prices[x.id]).map((x) => x.id) : [];
-  if (isApp && st.payments_enabled && (!canBuy || miss.length)) {
-    const why = canBuy ? 'fiyat gelmedi: ' + miss.join(',') + (PLAY.derr ? ' · ' + PLAY.derr : '') : PLAY.err || 'bilinmiyor';
+  /* Fiyatlar arkada gelir; pencere en çok 1,5 saniye bekler */
+  const ids = prods.map((x) => x.id);
+  const load = st.payments_enabled && inPlayApp() ? playPrices(ids) : Promise.resolve();
+  const late = await Promise.race([load.then(() => false), new Promise((r) => setTimeout(() => r(true), 1500))]);
+  const canBuy = st.payments_enabled && inPlayApp() && (late || !!PLAY.svc || /zaman aşımı/.test((PLAY.err || '') + (PLAY.derr || '')));
+  const isApp = inPlayApp() || isPlayApp();
+  const report = () => {
+    const miss = canBuy ? prods.filter((x) => !PLAY.prices[x.id]).map((x) => x.id) : [];
+    if (!(isApp && st.payments_enabled && (!canBuy || miss.length))) return;
+    const why = canBuy ? 'fiyat gelmedi: ' + miss.join(',') + (PLAY.derr || PLAY.err ? ' · ' + (PLAY.derr || PLAY.err) : '') : PLAY.err || 'bilinmiyor';
     if (PLAY.sent !== why) { PLAY.sent = why; sb.rpc('client_error', { p_msg: 'Play ödeme: ' + why, p_detail: { v: CONFIG.version, app: playAppVersion(), dgs: inPlayApp(), pr: typeof PaymentRequest, ua: navigator.userAgent.slice(0, 200) } }).then(() => {}, () => {}); }
-  }
-  const price = (x) => PLAY.prices[x.id] || (nf2.format(Number(x.price_try)) + ' ₺');
+  };
+  load.then(() => {
+    report();
+    $$('.sheet-back [data-buy]').forEach((el) => { if (PLAY.prices[el.dataset.buy]) el.textContent = PLAY.prices[el.dataset.buy]; });
+  });
+  const price = (x) => PLAY.prices[x.id] || (canBuy ? 'Satın al' : nf2.format(Number(x.price_try)) + ' ₺');
   const fb = Number(st.first_bonus || 0), fbOn = (x) => fb > 0 && x.kind !== 'vip' && Number(x.diamonds) > 0;
   const fbTot = (x) => nf0.format(Number(x.diamonds) + Math.round(Number(x.diamonds) * fb));
   const row = (x) => fbOn(x) ? `<div class="item prodcard fbon"><div class="ico">💎</div><div class="grow"><div class="t"><s>${esc(nf0.format(x.diamonds))}</s> <b class="fbn">${esc(fbTot(x))} elmas</b> <span class="chip acc">${fb === 1 ? '2 KAT' : '+%' + Math.round(fb * 100)}</span></div>
@@ -7409,6 +7426,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.2', d: '22 Aralık 2026', items: ['Mağaza artık Google Play geç cevap verse de hemen açılır'] },
   { v: '2.72.1', d: '22 Aralık 2026', items: ['Google Play satın alma ekranının açılmasını engelleyen hata giderildi'] },
   { v: '2.72.0', d: '22 Aralık 2026', items: ['Oyunumuzun yeni adı: Holding Arenası. Hesabın, paran, binaların ve sezon puanın aynen devam eder'] },
   { v: '2.71.1', d: '22 Aralık 2026', items: ['Mağaza: Google Play ödeme servisi ilk denemede cevap vermezse yeniden denenir, ulaşılamazsa nedeni gösterilir'] },
