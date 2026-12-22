@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.3"></script>
+<script src="i18n.js?v=2.72.4"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1818,6 +1818,15 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .pf-grid.pffitg>.pf-kv{overflow:auto;align-content:space-around}
 .pf-grid.site.pffitg .pf-scene{height:100%}.pf-grid.site .pf-sitecol{min-height:220px}
 .pf-sum{padding:10px 16px}.pf-total b{font-size:24px}
+/* 2.72.4 kısa ekran: sığmayan sütun kendi içinde kayar, devam düğmesi hep altta görünür */
+.pf-grid.pffitg>.pf-col,.pf-grid.pffitg>.glassy,.pf-grid.pffitg>.pf-amen{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
+.pf-grid.pffitg>.pf-col::-webkit-scrollbar,.pf-grid.pffitg>.pf-amen::-webkit-scrollbar{display:none}
+.pf-grid.pffitg>.pf-col>*{flex-shrink:0}.pf-grid.pffitg>.pf-col>.pf-scene{flex:1 0 auto}
+.pf-grid.pffitg>.pf-col>.pf-next,.pf-grid.pffitg>.pf-col>.row:last-child{position:sticky;bottom:0;z-index:4;box-shadow:0 -10px 18px 4px #0b1a20d9}
+.pf-grid.pftight{gap:8px}.pf-grid.pftight>.pf-col{gap:6px}.pf-grid.pftight .pf-next{min-height:46px;font-size:16px}.pf-grid.pftight .pf-sliders{gap:8px}.pf-grid.pftight .glassy{padding-top:8px;padding-bottom:8px}
+.pf-grid.pftight .pf-scene{min-height:96px}.pf-grid.pftight .pf-qs button{padding:6px 9px;gap:1px}.pf-grid.pftight .pf-am{padding:9px 10px;gap:2px}.pf-grid.pftight .pf-amic{width:32px;height:32px;font-size:17px}
+@media (min-width:560px) and (max-width:760px) and (orientation:landscape){.pf-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.pf-grid.amen{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.pf-name{grid-template-columns:1.4fr 1fr}}
+.pf-grid.pftight .pf-tabs button{padding:6px 10px}.pf-grid.pftight .pf-kv>*{padding:5px 0}.pf-grid.pftight.amen .pf-amen{grid-auto-rows:auto}
 /* 2.61 anında tepki */
 #view.enter > *,#view.enter .dmore > *,#view.enter .dash > .stack > *{animation:none!important}
 .sheet-back,.sheet{animation-duration:.06s!important}
@@ -2082,7 +2091,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.3'
+  version: '2.72.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7325,7 +7334,7 @@ function pfScene(S, st, pctv) {
 async function pfQuote() {
   const S = PF.s, seq = ++S.seq;
   try {
-    const q = await call('quote_project', { p_company: G.companies[0].id, p_plot: S.plot, p_type: S.type, p_floors: S.floors, p_quality: S.quality });
+    const q = await within(call('quote_project', { p_company: G.companies[0].id, p_plot: S.plot, p_type: S.type, p_floors: S.floors, p_quality: S.quality }), 10000, 'Fiyat hesabı');
     if (PF.s !== S || seq !== S.seq) return; S.q = q; S.qerr = null;
   } catch (e) { if (PF.s !== S || seq !== S.seq) return; S.q = null; S.qerr = errText(e); }
   pflowDraw(true);
@@ -7356,13 +7365,13 @@ function pflowDraw(fromQuote) {
         <div class="pf-sl"><div class="row"><span>${trOn() ? 'Yapı standardı' : 'Malzeme kalitesi'}</span><b class="acc">${esc(ql[qi])}</b></div><div class="pf-qs">${PFQ.map(([k], i) => { const o = ((q || S.qo || {}).options || {})[k]; return `<button type="button" data-pq="${k}" class="${S.quality === k ? 'on' : ''} ${k}"><b>${esc(ql[i])}</b><em>${o ? '×' + esc(nf2.format(o.mult)) : '…'} maliyet</em>${o ? `<span>İnşaat <strong>${esc(money(o.cost))}</strong></span>${S.mode === 'kira' ? `<span>Kalite <strong>${[40, 60, 85][i]}</strong></span>` : `<span class="g">Kâr <strong>+${esc(money(o.profit))}</strong></span><small>net %${esc((Math.round(o.rate * 1000) / 10).toLocaleString(LOC))}</small>`}` : ''}</button>`; }).join('')}</div></div>
         <div class="pf-sl"><div class="row"><span>Bitince</span></div><div class="seg pf-mode"><button type="button" data-pm="satis" class="${S.mode === 'satis' ? 'on' : ''}">Satılık</button><button type="button" data-pm="kira" class="${S.mode === 'kira' ? 'on' : ''}">Kiralık</button></div>
           <div class="dim small">${q ? (S.mode === 'kira' ? 'Kira ' + esc(money(q.rent_daily)) + ' / gün · arsa sende kalır · ' + esc(nf1.format(q.payback_days)) + ' günde geri döner' : 'Satış ' + esc(money(q.sale_revenue)) + ' (arsa dahil) · net kâr ' + esc(money(Number(q.sale_revenue) - cost - Number(q.land_value || 0)))) : ''}</div></div></div>
-        <button type="button" class="btn primary block pf-next" id="pfN" ${q ? '' : 'disabled'}>Donatıları seç →</button></div></div>`;
+        <button type="button" class="btn primary block pf-next" id="pfN" ${q || S.qerr ? '' : 'disabled'}>${q ? 'Donatıları seç →' : S.qerr ? 'Yeniden dene' : 'Hesaplanıyor…'}</button></div></div>`;
     $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; S.qo = null; pflowDraw(); }));
     const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('.pf-sl b', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; S.qo = null; pflowDraw(); });
     $$('[data-pq]', box).forEach((b) => b.addEventListener('click', () => { if (S.quality === b.dataset.pq) return; S.quality = b.dataset.pq; S.qo = S.q || S.qo; S.q = null; pflowDraw(); }));
     $$('[data-pm]', box).forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.pm; pflowDraw(true); }));
     $('#pfB', box).addEventListener('click', pflowBack);
-    $('#pfN', box).addEventListener('click', () => { S.step = 'amen'; pflowDraw(); });
+    $('#pfN', box).addEventListener('click', () => { if (!S.q) { S.qerr = null; return pflowDraw(); } S.step = 'amen'; pflowDraw(); });
   } else if (S.step === 'amen') {
     const aml = pfAmens(S), amx = Math.max(0.001, ...aml.map((a) => a[4])), kira = S.mode === 'kira';
     box.innerHTML = head('Tasarıma dön', `PROJE · ADIM 2 · ${esc(ptName(S.type, S.floors))}`, pfAmenTitle(S)) + `<div class="pf-grid amen">
@@ -7421,9 +7430,11 @@ function pfFitFlow() {
   const vh = (window.visualViewport && visualViewport.height) || innerHeight;
   const tb = $('#tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0;
   const rc = el.getBoundingClientRect(), z = el.offsetHeight ? rc.height / el.offsetHeight : 1;
-  const h = Math.floor((vh - rc.top - tbh - 10) / (z || 1));
-  if (h < 260 || innerWidth < 700) { el.classList.remove('pffitg'); el.style.height = ''; return; }
+  const h = Math.floor((vh - rc.top - window.scrollY - tbh - 10) / (z || 1));
+  el.classList.remove('pftight');
+  if (h < 220 || innerWidth < 560) { el.classList.remove('pffitg'); el.style.height = ''; return; }
   el.classList.add('pffitg'); el.style.height = h + 'px';
+  if ([...el.children].some((c) => c.scrollHeight > c.clientHeight + 3)) el.classList.add('pftight');
 }
 window.addEventListener('resize', () => { clearTimeout(G.pfT2); G.pfT2 = setTimeout(pfFitFlow, 150); });
 function pfNameSheet(S, pl, d, tot) {
@@ -7449,6 +7460,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.4', d: '22 Aralık 2026', items: ['Küçük ekranlı telefonlarda proje tasarlarken devam düğmesinin kaybolması düzeltildi'] },
   { v: '2.72.3', d: '22 Aralık 2026', items: ['Satın alma sonrası ekranın aşağı kayması düzeltildi'] },
   { v: '2.72.2', d: '22 Aralık 2026', items: ['Mağaza artık Google Play geç cevap verse de hemen açılır'] },
   { v: '2.72.1', d: '22 Aralık 2026', items: ['Google Play satın alma ekranının açılmasını engelleyen hata giderildi'] },
