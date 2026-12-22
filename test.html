@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.67.5"></script>
+<script src="i18n.js?v=2.67.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2064,7 +2064,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.67.5'
+  version: '2.67.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3205,7 +3205,7 @@ async function autoCollect() {
     G.lastCollect = Date.now();
     await loadAll(); softRender();
     const parts = [];
-    if (Number(r.completed)) parts.push(`${r.completed} proje teslim edildi`);
+    if (Number(r.completed)) { parts.push(`${r.completed} proje teslim edildi`); setTimeout(pushAskNew, 2500); }
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
     if (parts.length) toast(parts.join(' · '), 'ok');
   } catch (_) { /* bir sonraki turda tekrar dener */ }
@@ -5741,7 +5741,7 @@ async function startGame(isNew) {
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
     else if (got) {
       const parts = [];
-      if (Number(got.completed)) parts.push(`${got.completed} proje teslim edildi`);
+      if (Number(got.completed)) { parts.push(`${got.completed} proje teslim edildi`); setTimeout(pushAskNew, 6000); }
       if (Number(got.sold)) parts.push(`satış +${full(got.sold)}`);
       if (Number(got.rent)) parts.push(`kira +${full(got.rent)}`);
       if (parts.length) toast('Sen yokken: ' + parts.join(' · '), 'ok');
@@ -7308,7 +7308,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.67.5', d: '22 Aralık 2026', items: ['Uzun inşaat başlattığında “Bitince haber verelim mi?” diye sorulur; bildirimi ilk açana 50.000 ₺ hediye', 'İnşaat bildirimi artık bina bittiği anda gelir, oyuna girmen gerekmez', 'Günde en çok 3 bildirim; gece 23:00–08:00 arası hiç gönderilmez, gece bitenler sabah tek bildirimde özetlenir'] },
+  { v: '2.67.6', d: '22 Aralık 2026', items: ['Uzun inşaat başlattığında ve ilk binanı teslim aldığında “Bitince haber verelim mi?” diye sorulur; bildirimi ilk açana 50.000 ₺ hediye', 'İnşaat bildirimi artık bina bittiği anda gelir, oyuna girmen gerekmez', 'Günde en çok 3 bildirim; gece 23:00–08:00 arası hiç gönderilmez, gece bitenler sabah tek bildirimde özetlenir'] },
   { v: '2.67.4', d: '22 Aralık 2026', items: ['Kira dengelendi: 10 Mn ₺ altı binalar aynı kaldı, daha büyük yeni projelerde günlük kira yatırımın %6–7’si', 'Mevcut büyük binalarda kira 24 Aralık’tan başlayarak 4 haftada kademeli olarak bu seviyeye iner', 'Biten binayı kiraya verirsen arsa sende kalır; satarsan %10–15 net kâr alırsın'] },
   { v: '2.67.3', d: '22 Aralık 2026', items: ['Başlangıç ili seçiminde “Yeni başlayana önerilir” etiketi; İstanbul, Ankara ve İzmir’de 4 Mn ₺ altı küçük arsalar', 'Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
   { v: '2.67.1', d: '22 Aralık 2026', items: ['Sezon 2’den itibaren daha adil yarış: her gün en iyi 20 işin sayılır, küçük holdingler seviye bonusu alır, dev projelerin puan farkı azalır'] },
@@ -7954,6 +7954,17 @@ function pushAsk(pid) {
   lsSet('hs_push2_at', Date.now()); lsSet('hs_push2_n', n + 1);
   const w = Number(cfg('push.reward', 0)), got = lsGet('hs_push_rew_' + G.uid) === '1';
   askBox('🔔 Bitince haber verelim mi?', `Bu inşaat ${dur(new Date(p.finish_at) - Date.now()).replace(/^Kalan: /, '')} sürecek. Bitince telefonuna bildirim gelir. Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${w > 0 && !got ? ` İlk açışına özel ${money(w)} hediye.` : ''}`, { ok: 'Haber ver' })
+    .then((ok) => { if (ok) pushEnable(false); });
+}
+
+/* 2.67.6: Sv.1-2 oyuncuya ilk teslimden sonra bir kez (kısa inşaatlarda uzun inşaat sorusu hiç çıkmaz) */
+function pushAskNew(tries) {
+  if (!pushSupported() || Notification.permission === 'denied' || pushOn() || myTier() > 2 || lsGet('hs_push2_new') === '1' || Number(lsGet('hs_push2_n', '0')) > 0) return;
+  if (!G.projects.some((p) => (p.status === 'teslim' || p.status === 'kirada') && !p.tender_id)) return;
+  if (!freeUi()) { if ((tries || 0) < 6) setTimeout(() => pushAskNew((tries || 0) + 1), 5000); return; }
+  lsSet('hs_push2_new', '1');
+  const w = Number(cfg('push.reward', 0));
+  askBox('🎉 İlk binan tamam!', `Bundan sonraki inşaatların bitince telefonuna haber verelim mi? Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${w > 0 ? ` İlk açışına özel ${money(w)} hediye.` : ''}`, { ok: 'Haber ver' })
     .then((ok) => { if (ok) pushEnable(false); });
 }
 
