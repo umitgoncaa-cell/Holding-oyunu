@@ -19,7 +19,7 @@
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
 <link rel="preload" as="image" href="yukleme.webp">
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.73.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.73.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2100,7 +2100,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.73.0'
+  version: '2.73.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2145,6 +2145,15 @@ function hideSplash() {
   clearInterval(tipTimer);
   tipTimer = null;
 }
+/* Açılış 14 saniye aynı adımda kalırsa yeniden deneme düğmesi */
+let spLast = '', spAt = Date.now();
+setInterval(() => {
+  const s = document.getElementById('splash'), k = document.getElementById('splashStage').textContent;
+  if (s.classList.contains('hidden') || k !== spLast) { spLast = k; spAt = Date.now(); const o = document.getElementById('splashRetry'); if (o) o.remove(); return; }
+  if (Date.now() - spAt < 14000 || document.getElementById('splashRetry')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'splashRetry'; b.className = 'btn primary sm'; b.textContent = 'Yeniden dene'; b.style.marginTop = '8px';
+  b.addEventListener('click', () => location.reload()); document.querySelector('.sload').appendChild(b);
+}, 1000);
 splash('Bağlanılıyor…', 12);
 
 if (!window.supabase) {
@@ -5858,7 +5867,7 @@ async function storeOpen() {
           if (close) close(); storeSheet();
         } catch (err) {
           if (!(err && (err.name === 'AbortError'))) toast(errText(err), 'err');
-        } finally { btn.disabled = false; FSFIX.n = 0; setTimeout(fsRepair, 900); }
+        } finally { btn.disabled = false; FSFIX.left = 2; setTimeout(fsRepair, 900); setTimeout(() => { FSFIX.left = 0; }, 20000); }
       }));
     }
   });
@@ -5892,10 +5901,19 @@ function startTicker() {
 function stopTicker() { if (G.ticker) clearInterval(G.ticker); G.ticker = null; }
 
 /* ---------------- Başlangıç ---------------- */
+/* 2.73.1: oturum okuması takılırsa (arka planda kalan eski sayfa kilidi tutabilir) sayfa bir kez yenilenir */
+async function sessionSafe() {
+  try { const r = await within(sb.auth.getSession(), 7000, 'Oturum'); try { sessionStorage.removeItem('hs_ses'); } catch (_) { /* yok */ } return r; }
+  catch (e) {
+    let once = false; try { once = sessionStorage.getItem('hs_ses') === '1'; sessionStorage.setItem('hs_ses', '1'); } catch (_) { once = true; }
+    if (!once) { location.reload(); await new Promise(() => {}); }
+    throw new Error('Oturum açılamadı. İnternetini denetleyip yeniden dene.');
+  }
+}
 async function startGame(isNew) {
   try {
     splash('Hesabın açılıyor…', 25);
-    const { data } = await sb.auth.getSession();
+    const { data } = await sessionSafe();
     if (!data.session) return showAuth('login');
     G.uid = data.session.user.id;
     /* Dönen oyuncuda gelir hesabı profil denetimiyle aynı anda yapılır; veriler tek kez yüklenir */
@@ -5944,7 +5962,7 @@ async function startGame(isNew) {
 
 (async function boot() {
   if (/type=recovery/.test(location.hash)) { G.recovering = true; }
-  const { data } = await sb.auth.getSession();
+  const { data } = await sessionSafe();
   if (G.recovering) { showAuth('reset', 'Yeni şifreni belirle.', 'ok'); return; }
   if (!data.session) { showAuth('login'); return; }
   startGame();
@@ -6014,7 +6032,8 @@ async function goLandscape(silent) {
 }
 /* 2.72.3: Google ödeme penceresi kapanınca Android durum çubuğu payı üstte boşluk olarak kalabiliyor.
    Boşluk varsa tam ekran yeniden istenir; tarayıcı dokunuş isterse ilk dokunuşta yapılır. */
-const FSFIX = { n: 0, busy: false };
+/* 2.73.1: yalnızca satın almadan hemen sonra ve en çok iki kez denenir; başka zaman dokunuşlara karışmaz */
+const FSFIX = { left: 0, busy: false };
 function fsGap() {
   if (!IS_ANDROID || !IS_STANDALONE || !IS_TOUCH || !fsOk()) return 0;
   if (window.innerWidth <= window.innerHeight) return 0;
@@ -6023,18 +6042,18 @@ function fsGap() {
   return g > 14 && g < 140 ? g : 0;
 }
 async function fsRepair() {
-  if (FSFIX.busy || FSFIX.n >= 6 || !fsGap()) return;
-  FSFIX.busy = true;
+  if (FSFIX.busy || FSFIX.left <= 0) return;
+  if (!fsGap()) { FSFIX.left = 0; return; }
+  FSFIX.busy = true; FSFIX.left--;
   try {
     const el = document.documentElement;
     if (fsEl()) await document.exitFullscreen();
     await el.requestFullscreen({ navigationUI: 'hide' });
-    FSFIX.n++;
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => null);
     window.dispatchEvent(new Event('resize'));
   } catch (_) { /* dokunuş bekleniyor */ } finally { setTimeout(() => { FSFIX.busy = false; }, 700); }
 }
-document.addEventListener('pointerup', () => { fsRepair(); }, true);
+document.addEventListener('pointerup', () => { if (FSFIX.left > 0) fsRepair(); }, true);
 /* 2.60: ilk dokunuşta sormadan tam ekran ve yatay (tarayıcılar dokunuş olmadan izin vermez) */
 document.addEventListener('pointerup', () => {
   if (!IS_TOUCH || IS_IOS || IS_STANDALONE || !fsOk() || fsEl()) return;
@@ -7535,6 +7554,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.73.1', d: '22 Aralık 2026', items: ['Oyunun açılışta dokunuşlara geç cevap vermesi düzeltildi', 'Açılış takılırsa “Yeniden dene” düğmesi çıkıyor'] },
   { v: '2.73.0', d: '22 Aralık 2026', items: ['Oyun daha hızlı açılıyor ve daha az internet harcıyor', 'Kaydırma ve pencereler Android telefonlarda daha akıcı', 'Sıralama anında geliyor'] },
   { v: '2.72.6', d: '22 Aralık 2026', items: ['Oyun verileri artık tek seferde yükleniyor; zayıf internette daha hızlı'] },
   { v: '2.72.5', d: '22 Aralık 2026', items: ['Oyun açılışı ve işlemlerden sonraki yenilenme hızlandırıldı'] },
