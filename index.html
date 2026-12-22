@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.76.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.77.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1890,6 +1890,7 @@ html.uiz #auth .auth-wrap{min-height:var(--appH)}
 .cb-title{font-size:32px;font-weight:900;line-height:1.1;letter-spacing:.01em;background:linear-gradient(180deg,#fffbe6,#ffe08a 40%,#f2a83a 68%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}.champbox b{display:block;font-size:19px;color:#fff;margin-top:3px}.champbox small{display:block;font-size:13px;color:#e8d9b4}
 @media (max-width:700px){.cb-title{font-size:25px}.cb-crown{font-size:40px}.wlock{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.champtag,.cb-ray,.cb-crown{animation:none!important}}
+.btn.choice .evcost{font-weight:800;opacity:1}
 /* 2.76.0 karakterli pencere ve bildirimler */
 .sheet-back.npcs{align-items:center!important;padding:10px 14px 10px 150px}.sheet-back.npcs .sheet{border-radius:24px!important;border-bottom:1px solid #ffffff2b!important;max-height:calc(var(--appH,100vh) - 20px);position:relative;max-width:580px}
 .sh-npc{position:absolute;left:-132px;bottom:0;width:146px;height:146px;z-index:-1;pointer-events:none}.sheet-back.npcs .sheet{z-index:0}.sh-npc .npc{width:146px!important;height:146px!important;border:4px solid #ffc247!important;box-shadow:0 10px 26px #0009}
@@ -2010,7 +2011,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 
 <!-- Oyun -->
 <div id="app" class="app hidden">
-  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg><span>Yatırımlar</span></button><button data-tab="arena" type="button"><svg class="ni"><use href="#f-arena"/></svg><span>İl Arenası</span></button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>Kamu ihalesi</span></button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg><span>Miras</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg><span>Daha fazla</span><i class="mbadge hidden"></i></button></aside>
+  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>İhaleler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg><span>Yatırımlar</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg><span>Miras</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg><span>Daha fazla</span><i class="mbadge hidden"></i></button></aside>
   <div class="main">
     <header class="topbar">
       <div class="tb-left"><h1 class="tb-title" id="tbTitle">Ana ekran</h1><div class="tb-co" id="tbCo">ŞİRKET</div><button type="button" class="tb-help hidden" id="tbHelp" aria-label="Bu ekran nasıl çalışır?">?</button></div>
@@ -2036,7 +2037,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 <div class="rotate" id="rotateGate" role="dialog" aria-label="Telefonu yan çevir"><div class="ph"></div><h2>Telefonunu yan çevir</h2>
   <p>Holding Arenası yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
   <button type="button" class="btn primary" id="rotateGo">Tam ekran ve yatay</button></div>
-<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg>Yatırımlar</button><button data-tab="arena" type="button"><svg class="ni"><use href="#f-arena"/></svg>İl Arenası</button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg>Kamu ihalesi</button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg>Miras Eserleri</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg>Daha fazla<i class="mbadge hidden"></i></button></div></nav>
+<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg>İhaleler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg>Yatırımlar</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg>Miras Eserleri</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg>Daha fazla<i class="mbadge hidden"></i></button></div></nav>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="f-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></g></symbol>
@@ -2214,7 +2215,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.76.0'
+  version: '2.77.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2941,6 +2942,7 @@ function setTab(t) {
   if (t !== 'land' && PF && PF.s) { PF.s = null; clearInterval(PF.tm); }
   if (t === 'tenders' || t === 'tlive') t = 'tpub';
   if (t === 'tworld') t = 'projects';
+  if (t === 'arena') t = 'rank';
   if (navLocked(t)) { lockSheet(t); return; }
   if (G.tab !== t) FX.enter = true;
   G.tab = t;
@@ -2967,14 +2969,13 @@ const NAV_LOCKS = {
 };
 // Rekabet bölümleri: herkes için holding seviyesiyle açılır
 const COMP = {
-  arena: { name: 'İl Arenası', emo: '👑', need: 3, info: 'Her ilde holdingler yarışır. İldeki binaların ve kazandığın ihaleler puan getirir; ilin 1 numarası İl Lideri olur.' },
   tresults: { name: 'İhale Sonuçları', emo: '📋', need: 2, info: 'Kapanan ihaleleri kimin, kaç liraya kazandığını gör; teklifini rakiplerine göre ayarla.' },
   rivals: { name: 'Rakipler', emo: '⚔️', need: 3, info: 'Seninle ihalelerde yarışan rakip holdingler ve güçleri.' },
   leaders: { name: 'Liderler', emo: '🏆', need: 4, info: 'En çok kira, en çok bina, en çok ihale ve bu haftanın en hızlı teslim edenleri.' }
 };
 const compNeed = (k) => Number(cfg('compete.' + ({ tresults: 'tenders' }[k] || k) + '_tier', 0)) || COMP[k].need;
 const MORE_ITEMS = [
-  ...Object.keys(COMP).filter((k) => k !== 'arena').map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
+  ...Object.keys(COMP).map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
   { tab: 'profile', name: 'Profil ve ayarlar', emo: '👤' },
   { act: 'options', name: 'Seçenekler', emo: '⚙️' },
   { act: 'store', name: 'Mağaza', emo: '💎' },
@@ -2982,7 +2983,7 @@ const MORE_ITEMS = [
   { act: 'updates', name: 'Güncellemeler', emo: '🆕' },
   { act: 'feedback', name: 'Geri bildirim', emo: '💬' }
 ];
-const MORE_TABS = new Set(['profile', ...Object.keys(COMP).filter((k) => k !== 'arena')]);
+const MORE_TABS = new Set(['profile', ...Object.keys(COMP)]);
 function navLocked(t) {
   if (!G.profile) return 0;
   if (COMP[t]) { const n = compNeed(t); return myTier() >= n ? 0 : n; }
@@ -3113,7 +3114,7 @@ function render(arg) {
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, legacy: viewLegacy, land: viewLand,
-    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, arena: viewArena, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
+    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
   Promise.resolve(fn(v, arg)).then(() => { introMount(v); themeRowMount(v); }).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
   FX.enter = false;
   if (FX.enter && !fxReduce()) { FX.enter = false; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(FX.et); FX.et = setTimeout(() => v.classList.remove('enter'), 900); }
@@ -3512,7 +3513,7 @@ function projectSheetOld(p) {
 
 
 /* ---------- Projeler ekranı ---------- */
-const TITLES = { tpub: 'Kamu ihalesi', legacy: 'Miras Eserleri', invest: 'Yatırımlar', arena: 'İl Arenası', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
+const TITLES = { tpub: 'İhaleler', legacy: 'Miras Eserleri', invest: 'Yatırımlar', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
   company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
@@ -5796,6 +5797,8 @@ function notePop() {
   $('.nb-x', el).addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 7000);
 }
 const npcPortrait = (id, big) => `<div class="npc ${big ? 'big' : ''}"><svg viewBox="0 0 120 120"><use href="#npc-${esc(id)}"/></svg></div>`;
+/* 2.77.0: olay seçeneğinin en yüksek bedeli; sunucudaki kasa sınırıyla aynı hesap */
+const evCost = (c) => (Number(c.cost) > 0 ? Math.min(Number(c.cost), Math.floor(Math.max(0, Number(G.profile.cash)) * Number(c.cap || 0.1))) : 0);
 function eventHtml() {
   const e = G.event;
   if (!e) return '';
@@ -5803,10 +5806,12 @@ function eventHtml() {
   return `<div class="card evcard ${npc ? 'hasnpc' : ''}"><div class="row">${npc ? npcPortrait(e.npc) : `<div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>`}
     <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div>${sayBtn('ev:' + e.id)}</div>
     <p style="margin:10px 0 2px">${esc(e.body)}</p>
-    ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</button>`).join('')}
-    <div class="dim small" style="margin-top:8px">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
+    ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}<small class="evcost">${evCost(c) ? 'En fazla −' + esc(full(evCost(c))) : 'Para ödemezsin'}</small></button>`).join('')}
+    <div class="dim small" style="margin-top:8px">Bir olay kasanın en fazla %${esc(nf0.format(Number(((e.choices || [])[0] || {}).cap || 0.1) * 100))} kadarını alabilir. Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
 }
 async function chooseEvent(b) {
+  { const c = ((G.event || {}).choices || [])[Number(b.dataset.choice)] || {}, k = evCost(c);
+    if (k >= Number(G.profile.cash) * 0.05 && k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
   $$('[data-choice]').forEach((x) => { x.disabled = true; });
   try {
     const r = await call('resolve_event', { p_event: G.event.id, p_choice: Number(b.dataset.choice) });
@@ -6936,25 +6941,11 @@ async function wakeSync() {
 }
 document.addEventListener('visibilitychange', () => { wakeSync(); });
 ['pointerdown', 'fullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { if (!WAKE.lock) wakeSync(); }, { passive: true }));
-/* ---------- 2.46 Rekabet: İl Arenası, İhale Sonuçları, Rakipler, Liderler ---------- */
+/* ---------- 2.46 Rekabet: İhale Sonuçları, Rakipler, Liderler ---------- */
 const CP = { city: null };
 const cpRank = (i) => `<span class="cp-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>`;
 function cpHead(k, sub) {
   return `<div class="cp-head"><span style="font-size:34px">${COMP[k].emo}</span><div class="grow"><h2>${esc(COMP[k].name)}</h2><div class="muted small">${esc(sub || COMP[k].info)}</div></div></div>`;
-}
-async function viewArena(v) {
-  v.innerHTML = cpHead('arena') + '<div class="card muted">Yükleniyor…</div>';
-  const d = await call('competition', { p_section: 'arena', p_city: CP.city });
-  CP.city = d.city_id;
-  const mine = d.mine || [], top = d.top || [];
-  v.innerHTML = cpHead('arena') + `<div class="cp-kpis"><div><small>Yarıştığın il</small><b>${esc(mine.length)}</b></div><div><small>Lider olduğun il</small><b class="acc">👑 ${esc(d.leaders || 0)}</b></div><div><small>En iyi sıran</small><b>${mine.length ? esc(Math.min(...mine.map((m) => m.rank))) + '.' : '—'}</b></div></div>
-    <div class="cp-grid"><div class="card"><div class="h-head"><h3>${esc(d.city || 'İl')} sıralaması</h3><select id="cpCity" class="citysel">${G.cities.slice().sort((a, b) => a.name.localeCompare(b.name, 'tr')).map((c) => `<option value="${c.id}" ${c.id === d.city_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
-      ${top.length ? top.map((r, i) => `<div class="cp-row ${r.me ? 'me' : ''}">${cpRank(i)}<div class="grow"><b>${i === 0 ? '👑 ' : ''}${esc(r.name)}${r.me ? ' (sen)' : ''}</b><span>Holding Sv.${esc(r.tier || 1)} · ${esc(r.buildings)} bina · kira ${esc(money(r.rent))}/gün</span></div><div class="cp-score">${esc(nf0.format(r.score))}<small>puan</small></div></div>`).join('')
-        : '<div class="empty">Bu ilde henüz kimse yok. İlk binayı dik, il lideri ol!</div>'}
-      <div class="dim small" style="margin-top:6px">Puan: ildeki kiradaki binalar tam, satılan binalar yarım, süren inşaatlar çeyrek değerle, kazanılan ihaleler yarım değerle sayılır (her 1 Mn ₺ = 1 puan).</div></div>
-    <div class="card"><h3 style="margin:0 0 8px">Senin illerin</h3>${mine.length ? mine.map((m) => `<button type="button" class="cp-city ${m.city_id === d.city_id ? 'on' : ''}" data-cc="${m.city_id}"><span>${m.rank === 1 ? '<span class="crown">👑</span> ' : ''}<b>${esc(m.city)}</b> <span class="muted small">· ${esc(m.count)} holding</span></span><span><b>${esc(m.rank)}.</b> <span class="muted small">${esc(nf0.format(m.score))} puan</span></span></button>`).join('') : '<div class="muted small">Henüz hiçbir ilde puanın yok. Bina dikip kiraya ver ya da ihale kazan.</div>'}</div></div>`;
-  $('#cpCity', v).addEventListener('change', (e) => { CP.city = Number(e.target.value); viewArena(v); });
-  $$('[data-cc]', v).forEach((b) => b.addEventListener('click', () => { CP.city = Number(b.dataset.cc); viewArena(v); }));
 }
 const KIND_TXT = { me: 'SEN', rival: 'RAKİP', player: 'OYUNCU', none: 'TEKLİF YOK' };
 async function viewTResults(v) {
@@ -7717,6 +7708,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.77.0', d: '23 Aralık 2026', items: ['Menü sadeleşti ve yeniden sıralandı; İl Arenası kaldırıldı', 'Olay kartlarında ödenecek tutar yazıyor; bir olay kasanın en fazla %10’unu alabilir'] },
   { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri şimdilik kapandı; süren dünya projelerinin hakedişi Projeler sayfasında'] },
   { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
   { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
