@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.76.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1890,6 +1890,18 @@ html.uiz #auth .auth-wrap{min-height:var(--appH)}
 .cb-title{font-size:32px;font-weight:900;line-height:1.1;letter-spacing:.01em;background:linear-gradient(180deg,#fffbe6,#ffe08a 40%,#f2a83a 68%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}.champbox b{display:block;font-size:19px;color:#fff;margin-top:3px}.champbox small{display:block;font-size:13px;color:#e8d9b4}
 @media (max-width:700px){.cb-title{font-size:25px}.cb-crown{font-size:40px}.wlock{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.champtag,.cb-ray,.cb-crown{animation:none!important}}
+/* 2.76.0 karakterli pencere ve bildirimler */
+.sheet-back.npcs{align-items:center!important;padding:10px 14px 10px 150px}.sheet-back.npcs .sheet{border-radius:24px!important;border-bottom:1px solid #ffffff2b!important;max-height:calc(var(--appH,100vh) - 20px);position:relative;max-width:580px}
+.sh-npc{position:absolute;left:-132px;bottom:0;width:146px;height:146px;z-index:-1;pointer-events:none}.sheet-back.npcs .sheet{z-index:0}.sh-npc .npc{width:146px!important;height:146px!important;border:4px solid #ffc247!important;box-shadow:0 10px 26px #0009}
+.sheet-head .grow{min-width:0}.sh-who{font-size:14px;font-weight:800;color:#ffd27a}.sh-who i{font-style:normal;font-weight:600;color:#b7d0d6}.sh-say{font-size:15px;color:#dfeef0;margin-top:3px}
+.askbox.npcs{position:relative;padding-top:20px}.askbox.npcs>.npc{width:84px;height:84px;margin:-62px auto 10px;border:4px solid #ffc247}
+.toast{display:flex;align-items:center;gap:11px;background:#1d4552;border-radius:18px;padding:8px 16px 8px 8px}.toast .npc{width:42px;height:42px;border-color:#ffc247}.toast.ok{border-color:#4fd1a1}.toast.err{border-color:#ff8a80}
+.nb-list{display:flex;flex-direction:column;gap:12px}.nb{display:flex;align-items:flex-end}.nb>.npc{width:62px;height:62px;border:3px solid #ffc247;margin-right:-10px;z-index:1}.nb.bad>.npc{border-color:#ff8a80}.nb-b{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:#1d4552;border-radius:18px;padding:11px 14px 11px 20px}
+.nb-n{font-size:13px;font-weight:800;color:#ffd27a;display:flex;justify-content:space-between;gap:10px}.nb-n i{font-style:normal;font-weight:600;color:#b7d0d6}.nb b{display:block;font-size:15.500px;color:#fff;margin-top:2px}.nb p{margin:3px 0 0;font-size:14px;line-height:1.4;color:#cfe0e4}.nb .btn{flex:none;width:auto}
+.sheet:has(.nb-list){max-width:700px;max-height:calc(var(--appH,100vh) - 16px)}
+.notepop{position:fixed;z-index:640;top:calc(58px + var(--safe-t));right:calc(12px + var(--safe-r));width:min(430px,calc(100vw - 24px));animation:tipin .3s ease}.notepop .nb-b{box-shadow:0 14px 34px #000a}.notepop p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nb-x{background:none;border:0;color:#cfe0e4;font-size:16px;padding:10px 4px;cursor:pointer}
+.wr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:9px}.wr{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:#0f2028;border:1px solid #2a4852}.wr b{display:block;font-size:15px}.wr small{font-size:13px;color:var(--muted)}.wr .btn{flex:none;width:auto}
+@media (orientation:portrait) and (max-width:700px){.sheet-back.npcs{padding:0;align-items:flex-end!important}.sheet-back.npcs .sheet{border-radius:22px 22px 0 0!important}.sh-npc{left:14px;bottom:auto;top:-74px;width:84px;height:84px}.sh-npc .npc{width:84px!important;height:84px!important}}
 /* 2.73.0 Android: kaydırırken her karede yeniden hesaplanan cam bulanıklığı yerine koyu yarı saydam zemin */
 html.lite .topbar,html.lite .sidenav,html.lite .tabbar,html.lite .sheet,html.lite .sheet-back,html.lite .auth .auth-card,html.lite .wzring,html.lite .wzx .wzrow select,html.lite .wzx .wzrow .wname{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.lite.glass .topbar{background:#0c1c23f2!important}html.lite.glass .sidenav{background:#0c1c23eb!important}html.lite.glass .tabbar{background:#0c1c23f5!important}
@@ -1998,7 +2010,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 
 <!-- Oyun -->
 <div id="app" class="app hidden">
-  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg><span>Yatırımlar</span></button><button data-tab="tlive" type="button"><svg class="ni"><use href="#f-live"/></svg><span>Canlı ihale</span></button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>Kamu ihalesi</span></button><button data-tab="tworld" type="button"><svg class="ni"><use href="#f-world"/></svg><span>Dünya ihale</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg><span>Daha fazla</span><i class="mbadge hidden"></i></button></aside>
+  <aside class="sidenav" id="sidenav"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg><span>Ana ekran</span><i class="tdot hidden" id="homeDot"></i></button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg><span>Arsalar</span></button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg><span>Projeler</span></button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg><span>Holding</span></button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg><span>Yatırımlar</span></button><button data-tab="arena" type="button"><svg class="ni"><use href="#f-arena"/></svg><span>İl Arenası</span></button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg><span>Kamu ihalesi</span></button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg><span>Miras</span></button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg><span>Ekip</span></button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg><span>Müdürler</span></button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg><span>Borsa</span></button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg><span>Ortaklık</span></button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg><span>Sıralama</span></button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg><span>Daha fazla</span><i class="mbadge hidden"></i></button></aside>
   <div class="main">
     <header class="topbar">
       <div class="tb-left"><h1 class="tb-title" id="tbTitle">Ana ekran</h1><div class="tb-co" id="tbCo">ŞİRKET</div><button type="button" class="tb-help hidden" id="tbHelp" aria-label="Bu ekran nasıl çalışır?">?</button></div>
@@ -2024,7 +2036,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 <div class="rotate" id="rotateGate" role="dialog" aria-label="Telefonu yan çevir"><div class="ph"></div><h2>Telefonunu yan çevir</h2>
   <p>Holding Arenası yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
   <button type="button" class="btn primary" id="rotateGo">Tam ekran ve yatay</button></div>
-<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg>Yatırımlar</button><button data-tab="tlive" type="button"><svg class="ni"><use href="#f-live"/></svg>Canlı ihale</button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg>Kamu ihalesi</button><button data-tab="tworld" type="button"><svg class="ni"><use href="#f-world"/></svg>Dünya ihaleleri</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg>Daha fazla<i class="mbadge hidden"></i></button></div></nav>
+<nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg>Yatırımlar</button><button data-tab="arena" type="button"><svg class="ni"><use href="#f-arena"/></svg>İl Arenası</button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg>Kamu ihalesi</button><button data-tab="legacy" type="button"><svg class="ni"><use href="#f-legacy"/></svg>Miras Eserleri</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg>Daha fazla<i class="mbadge hidden"></i></button></div></nav>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="f-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></g></symbol>
@@ -2033,6 +2045,8 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 <symbol id="f-build" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V22H3zM14.2 9h5.3a1.5 1.5 0 0 1 1.5 1.5V22h-6.8z"/><g fill="#0e1a20" fill-opacity=".45"><rect x="5" y="4.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="4.5" width="2.2" height="2.2" rx=".3"/><rect x="5" y="8.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="8.5" width="2.2" height="2.2" rx=".3"/><rect x="5" y="12.5" width="2.2" height="2.2" rx=".3"/><rect x="8.8" y="12.5" width="2.2" height="2.2" rx=".3"/><rect x="6.6" y="17.5" width="2.8" height="4.5" rx=".3"/><rect x="16" y="11.5" width="3.2" height="1.8" rx=".3"/><rect x="16" y="15" width="3.2" height="1.8" rx=".3"/></g></symbol>
 <symbol id="f-gavel" viewBox="0 0 24 24"><g fill="currentColor"><rect x="7.6" y="1.6" width="7" height="4.4" rx="1.1" transform="rotate(45 11.1 3.8)"/><rect x="2.8" y="6.4" width="7" height="4.4" rx="1.1" transform="rotate(45 6.3 8.6)"/><path d="m8.5 8.2 2.8-2.8 2.9 2.9-2.8 2.8z"/><path d="m11.9 11.5 1.6-1.6 8 8a1.6 1.6 0 0 1-1.6 1.6l-.1-.1z"/><rect x="2" y="19.6" width="10.5" height="2.6" rx="1"/></g></symbol>
 <symbol id="f-manager" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="6.5" r="4"/><path d="M4 21c0-4.6 3.2-8 8-8s8 3.4 8 8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm8-6.5-1.3 1.6L12 20.6l1.3-4.5z" fill-rule="evenodd"/></g></symbol><symbol id="f-team" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M1.5 20.5c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><circle cx="17" cy="8" r="3.2" opacity=".75"/><path d="M17.8 13.2c2.8.4 4.7 2.6 4.7 5.6a1 1 0 0 1-1 1h-3.6a8.6 8.6 0 0 0-2.6-6.1z" opacity=".75"/></g></symbol>
+<symbol id="f-arena" viewBox="0 0 24 24"><path d="M3 8l4.500 3.500L12 4l4.500 7.500L21 8l-1.800 9H4.800z" fill="currentColor"/><rect x="4.800" y="18.500" width="14.400" height="2.500" rx="1" fill="currentColor"/></symbol>
+<symbol id="f-legacy" viewBox="0 0 24 24"><path d="M12 2.500 2.500 8v2h19V8z" fill="currentColor"/><path d="M4.500 11.500h3v6h-3zM10.500 11.500h3v6h-3zM16.500 11.500h3v6h-3z" fill="currentColor"/><rect x="2.500" y="19" width="19" height="2.500" rx="1" fill="currentColor"/></symbol>
 <symbol id="f-live" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.2 3.6a12 12 0 0 0 0 16.8M20.8 3.6a12 12 0 0 1 0 16.8"/></g><circle cx="12" cy="12" r="3.4" fill="currentColor"/></symbol><symbol id="f-world" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.7a15 15 0 0 0-1.3-3.5A8 8 0 0 1 18.9 8zM12 4.1c.8 1.1 1.5 2.4 1.9 3.9h-3.8c.4-1.500 1.100-2.800 1.900-3.900zM4.300 14a8 8 0 0 1 0-4h3.200a17 17 0 0 0 0 4zm.800 2h2.700c.3 1.300.8 2.500 1.300 3.500A8 8 0 0 1 5.100 16zm2.700-8H5.100a8 8 0 0 1 4-3.500C8.600 5.500 8.100 6.700 7.800 8zM12 19.900c-.8-1.100-1.500-2.400-1.900-3.900h3.800c-.4 1.500-1.100 2.800-1.900 3.900zm2.300-5.900H9.700a15 15 0 0 1 0-4h4.600a15 15 0 0 1 0 4zm.6 5.500c.5-1 1-2.200 1.300-3.500h2.700a8 8 0 0 1-4 3.500zm1.600-5.500a17 17 0 0 0 0-4h3.200a8 8 0 0 1 0 4z"/></symbol><symbol id="f-invest" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 21V11l5 3v-3l5 3V6h4v15z"/><rect x="18" y="3" width="3.6" height="18" rx="1"/><path d="M4 16.5h2.2v2.2H4zM8.6 16.5h2.2v2.2H8.6zM13.2 16.5h2.2v2.2h-2.2z" fill="#0c171c"/></g></symbol><symbol id="f-chart" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="14" width="4" height="8" rx="1"/><rect x="9.5" y="10" width="4" height="12" rx="1"/><rect x="16" y="12.5" width="4" height="9.5" rx="1"/><path d="M2.4 11.2 8.6 6.6l4 2.7 5.6-5.1-1.8-.1a1 1 0 0 1 .1-2l4.4.3a1 1 0 0 1 .9 1l.3 4.4a1 1 0 0 1-2 .1l-.1-1.8-6.6 6-4-2.7-5.4 4a1 1 0 1 1-1.6-2.2z"/></g></symbol>
 <symbol id="f-guild" viewBox="0 0 24 24"><g fill="currentColor"><path d="M1 8.2 5.6 4l4.4 3.1h1.6l-4.6 4.5a1.6 1.6 0 0 0 2.2 2.3l3.3-3 5.7 5.4a1.4 1.4 0 0 1-2 2l-.6-.6.2.2a1.4 1.4 0 0 1-2 2l-.6-.6a1.4 1.4 0 0 1-2 1.9l-.8-.8a1.4 1.4 0 0 1-2 1.6L1.3 14.9z"/><path d="M23 8.2 18.4 4l-4.6 1.8-5.1 5a.8.8 0 0 0 1.1 1.2l3-2.8a1 1 0 0 1 1.4 0l6.6 6.3 2.2-2z"/></g></symbol>
 <symbol id="f-holding" viewBox="0 0 24 24"><path fill="currentColor" d="M4 21V9l5-3v15H4zm6 0V3h8a2 2 0 0 1 2 2v16h-4v-4h-2v4h-4zm3-14v2h2V7h-2zm0 4v2h2v-2h-2zm-7 0v2h2v-2H6zm0 4v2h2v-2H6zm7 0v2h2v-2h-2z"/></symbol><symbol id="f-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12v2h3.2a.8.8 0 0 1 .8.8v1.8c0 2.6-2 4.6-4.6 4.9a6.1 6.1 0 0 1-4.2 3.6V18h3.3a1 1 0 0 1 1 1v2.5H6.5V19a1 1 0 0 1 1-1h3.3v-2.4a6.1 6.1 0 0 1-4.2-3.6C4 11.7 2 9.7 2 7.1V5.3a.8.8 0 0 1 .8-.8H6zm0 3.8H3.8v.8c0 1.6 1 2.8 2.5 3.1A8.3 8.3 0 0 1 6 8.1zm12 0v1.8c0 .6-.1 1.3-.3 1.9 1.5-.3 2.5-1.5 2.5-3.1v-.6z"/></symbol>
@@ -2119,6 +2133,35 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
   <path d="M60 53v8l-3 1" stroke="#c99671" stroke-width="2" fill="none"/>
   <path d="M51 66c5 4 13 4 18 0" stroke="#a0473a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 </symbol>
+<symbol id="npc-emlak" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#1f5a4c"/><circle cx="60" cy="16" r="11" fill="#6b3f22"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#c4553f"/><path d="M47 84l13 20 13-20" fill="#fff4e6"/>
+  <rect x="51" y="68" width="18" height="18" fill="#dba27a"/><path d="M34 56c-4-26 9-39 26-39s30 13 26 39l-5 6H39z" fill="#6b3f22"/>
+  <ellipse cx="60" cy="53" rx="21.500" ry="25" fill="#efbd97"/><path d="M38 47c2-17 11-23 22-23s20 6 22 23c-9-2-20-6-27-14-4 7-10 12-17 14z" fill="#6b3f22"/>
+  <circle cx="51" cy="54" r="2.600" fill="#22160e"/><circle cx="69" cy="54" r="2.600" fill="#22160e"/><path d="M45 48l9-1M66 47l9 1" stroke="#4d2c17" stroke-width="2.400" stroke-linecap="round"/>
+  <path d="M60 56v6l-3 1" stroke="#c98f68" stroke-width="2" fill="none"/><path d="M51 67c5 6 13 6 18 0" stroke="#a8352c" stroke-width="2.800" fill="none" stroke-linecap="round"/>
+  <circle cx="38" cy="62" r="2.500" fill="#f4c24d"/><circle cx="82" cy="62" r="2.500" fill="#f4c24d"/>
+  <g transform="rotate(12 88 100)"><circle cx="82" cy="98" r="6" fill="none" stroke="#f4c24d" stroke-width="3.500"/><path d="M88 98h16M99 98v6M104 98v5" stroke="#f4c24d" stroke-width="3.500"/></g>
+</symbol>
+<symbol id="npc-mudur" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#33406e"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#2f7d8c"/><path d="M48 84l12 18 12-18" fill="#f4f4f4"/><path d="M57 88h6l2 24h-10z" fill="#24324f"/>
+  <rect x="50" y="68" width="20" height="18" fill="#c98e63"/><ellipse cx="60" cy="52" rx="22.500" ry="26" fill="#dfa67a"/>
+  <path d="M36 48c-2-20 9-30 25-30 15 0 25 9 23 29-3-7-6-10-9-14-10 4-24 3-32-1-3 4-5 9-7 16z" fill="#2b1d14"/>
+  <circle cx="51" cy="53" r="2.600" fill="#22160e"/><circle cx="69" cy="53" r="2.600" fill="#22160e"/><path d="M45 47l10-1M65 46l10 1" stroke="#2b1d14" stroke-width="2.800" stroke-linecap="round"/>
+  <path d="M60 55v7l-3 1" stroke="#b57b52" stroke-width="2" fill="none"/><path d="M51 67c5 5 13 5 18 0" stroke="#8a3f30" stroke-width="2.600" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(-8 88 104)"><rect x="72" y="88" width="30" height="34" rx="4" fill="#e9eef2"/><rect x="80" y="84" width="14" height="7" rx="3" fill="#8794a0"/><path d="M78 99h18M78 106h18M78 113h11" stroke="#8794a0" stroke-width="2.200"/></g>
+</symbol>
+<symbol id="npc-asistan" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="60" fill="#5b3a6b"/>
+  <path d="M33 86c-6-44 6-69 27-69s33 25 27 69z" fill="#20202c"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#e8b84a"/><path d="M49 84l11 14 11-14" fill="#fff"/>
+  <rect x="51" y="68" width="18" height="17" fill="#d79c70"/><ellipse cx="60" cy="53" rx="21" ry="24.500" fill="#ecb68c"/>
+  <path d="M38 52c-1-20 8-29 22-29s23 9 22 29c-3-9-6-13-9-16H47c-4 3-7 8-9 16z" fill="#20202c"/>
+  <circle cx="51" cy="54" r="7.500" fill="none" stroke="#7a2f55" stroke-width="2.400"/><circle cx="69" cy="54" r="7.500" fill="none" stroke="#7a2f55" stroke-width="2.400"/><path d="M58.500 54h3" stroke="#7a2f55" stroke-width="2.400"/>
+  <circle cx="51" cy="54" r="2.500" fill="#22160e"/><circle cx="69" cy="54" r="2.500" fill="#22160e"/>
+  <path d="M52 67c5 5 11 5 16 0" stroke="#b03a4a" stroke-width="2.800" fill="none" stroke-linecap="round"/>
+</symbol>
 <symbol id="npc-muteahhit" viewBox="0 0 120 120">
   <rect width="120" height="120" rx="60" fill="#3a3214"/>
   <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#2a3340"/>
@@ -2171,7 +2214,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.75.3'
+  version: '2.76.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2285,7 +2328,7 @@ function toast(msg, type = '') {
   const el = document.createElement('div');
   el.dataset.msg = msg;
   el.className = 'toast ' + type;
-  el.textContent = msg;
+  { const id = typeof NPC === 'object' ? (/inşaat|bina|proje|şantiye|makine|depo/i.test(msg) ? 'usta' : /arsa|ilan|satıldı/i.test(msg) ? 'emlak' : /kredi|taksit|faiz|para|bakiye|kasa/i.test(msg) ? 'banka' : /müdür/i.test(msg) ? 'mudur' : 'asistan') : ''; if (id) el.innerHTML = npcPortrait(id); const tx = document.createElement('span'); tx.textContent = msg; el.appendChild(tx); }
   $('#toasts').appendChild(el);
   el._tm = setTimeout(() => el.remove(), 4200);
 }
@@ -2335,9 +2378,10 @@ async function q(builder) {
 function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', onSubmit, onOpen }) {
   return new Promise((resolve) => {
     const back = document.createElement('div');
-    back.className = 'sheet-back';
-    back.innerHTML = `<form class="sheet" novalidate>
-      <div class="sheet-head"><h3>${esc(title)}</h3><button type="button" class="x" data-close aria-label="Kapat">✕</button></div>
+    const np = typeof npcFor === 'function' ? npcFor(String(title || '')) : null;
+    back.className = 'sheet-back' + (np ? ' npcs' : '');
+    back.innerHTML = `<form class="sheet" novalidate>${np ? `<div class="sh-npc">${npcPortrait(np[0], true)}</div>` : ''}
+      <div class="sheet-head"><div class="grow">${np ? `<div class="sh-who">${esc(NPC[np[0]].name)} <i>· ${esc(NPC[np[0]].role)}</i></div>` : ''}<h3>${esc(title)}</h3>${np && np[1] ? `<div class="sh-say">“${esc(np[1])}”</div>` : ''}</div><button type="button" class="x" data-close aria-label="Kapat">✕</button></div>
       <div class="sheet-body">${body}<p class="form-err"></p></div>
       <div class="sheet-foot"><button type="button" class="btn ghost" data-close>${esc(cancel)}</button>
         ${submit ? `<button type="submit" class="btn ${danger ? 'danger' : 'primary'}">${esc(submit)}</button>` : ''}</div></form>`;
@@ -2812,7 +2856,7 @@ function renderHud() {
   $('#hudXpText').textContent = tp ? `${tierName(myTier())} · Sv.${tp.next.tier} için ${money(tp.next.cost)}${tp.pct >= 1 ? ' · yükseltebilirsin!' : ''}` : `${tierName(myTier())} · en üst seviye`;
   const seen = Number(localStorage.getItem('seenNotif_' + G.uid) || 0);
   const unread = visibleNotifs().filter((n) => n.id > seen).length;
-  $('#bellDot').textContent = unread;
+  $('#bellDot').textContent = unread; setTimeout(notePop, 400);
   $('#bellDot').classList.toggle('hidden', unread === 0 || (window.OPTS && window.OPTS.badge === false));
 }
 $('#tbDay').addEventListener('click', weatherSheet);
@@ -2840,8 +2884,7 @@ $('#bellBtn').addEventListener('click', () => {
       toast('Bildirimler temizlendi', 'ok');
       return true;
     },
-    body: list.length ? `<div class="list">${list.map((n) => `<div class="card"><div style="font-weight:750">${esc(n.title)}</div>
-      <div class="muted" style="margin-top:4px">${esc(n.body)}</div><div class="dim small" style="margin-top:6px">${esc(dt(n.created_at))}${n.player_id ? '' : ' · herkese'}</div></div>`).join('')}</div>`
+    body: list.length ? `<div class="nb-list">${list.map((n) => noteCard(n)).join('')}</div>`
       : '<div class="empty">Henüz bildirim yok.</div>'
   });
 });
@@ -2896,7 +2939,8 @@ $('#profileChip').addEventListener('click', () => setTab('profile'));
 /* ---------------- Sekmeler ---------------- */
 function setTab(t) {
   if (t !== 'land' && PF && PF.s) { PF.s = null; clearInterval(PF.tm); }
-  if (t === 'tenders') t = 'tpub';
+  if (t === 'tenders' || t === 'tlive') t = 'tpub';
+  if (t === 'tworld') t = 'projects';
   if (navLocked(t)) { lockSheet(t); return; }
   if (G.tab !== t) FX.enter = true;
   G.tab = t;
@@ -2930,7 +2974,7 @@ const COMP = {
 };
 const compNeed = (k) => Number(cfg('compete.' + ({ tresults: 'tenders' }[k] || k) + '_tier', 0)) || COMP[k].need;
 const MORE_ITEMS = [
-  ...Object.keys(COMP).map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
+  ...Object.keys(COMP).filter((k) => k !== 'arena').map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
   { tab: 'profile', name: 'Profil ve ayarlar', emo: '👤' },
   { act: 'options', name: 'Seçenekler', emo: '⚙️' },
   { act: 'store', name: 'Mağaza', emo: '💎' },
@@ -2938,7 +2982,7 @@ const MORE_ITEMS = [
   { act: 'updates', name: 'Güncellemeler', emo: '🆕' },
   { act: 'feedback', name: 'Geri bildirim', emo: '💬' }
 ];
-const MORE_TABS = new Set(['profile', ...Object.keys(COMP)]);
+const MORE_TABS = new Set(['profile', ...Object.keys(COMP).filter((k) => k !== 'arena')]);
 function navLocked(t) {
   if (!G.profile) return 0;
   if (COMP[t]) { const n = compNeed(t); return myTier() >= n ? 0 : n; }
@@ -3059,7 +3103,7 @@ function render(arg) {
   const navTab = { company: 'team', companies: 'team', finance: 'bank' }[G.tab] || G.tab;
   $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
   $$('.morebtn').forEach((b) => b.classList.toggle('on', MORE_TABS.has(G.tab)));
-  $$('#sidenav [data-tab],#tabbar [data-tab]').forEach((b) => { const lk = NAV_LOCKS[b.dataset.tab] && navLocked(b.dataset.tab); b.classList.toggle('navlock', !!lk); let i = $('.nlk', b); if (lk && !i) b.insertAdjacentHTML('beforeend', '<i class="nlk">🔒</i>'); else if (!lk && i) i.remove(); });
+  $$('#sidenav [data-tab],#tabbar [data-tab]').forEach((b) => { const lk = (NAV_LOCKS[b.dataset.tab] || COMP[b.dataset.tab]) && navLocked(b.dataset.tab); b.classList.toggle('navlock', !!lk); let i = $('.nlk', b); if (lk && !i) b.insertAdjacentHTML('beforeend', '<i class="nlk">🔒</i>'); else if (!lk && i) i.remove(); });
   updMoreBadge();
   const tbOn = $('#tabbar .in button.on');
   if (tbOn) { const bar = tbOn.parentNode; if (bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: tbOn.offsetLeft - (bar.clientWidth - tbOn.offsetWidth) / 2, behavior: 'smooth' }); }
@@ -3068,7 +3112,7 @@ function render(arg) {
   if (po) $('#tbTitle').textContent = projectName(po);
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
-  const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, tlive: viewTenders, tworld: viewTenders, land: viewLand,
+  const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, legacy: viewLegacy, land: viewLand,
     bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, arena: viewArena, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
   Promise.resolve(fn(v, arg)).then(() => { introMount(v); themeRowMount(v); }).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
   FX.enter = false;
@@ -3468,7 +3512,7 @@ function projectSheetOld(p) {
 
 
 /* ---------- Projeler ekranı ---------- */
-const TITLES = { tpub: 'Kamu ihalesi', tlive: 'Canlı ihale', tworld: 'Dünya ihaleleri', invest: 'Yatırımlar', arena: 'İl Arenası', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
+const TITLES = { tpub: 'Kamu ihalesi', legacy: 'Miras Eserleri', invest: 'Yatırımlar', arena: 'İl Arenası', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
   company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
@@ -3545,6 +3589,7 @@ function projStats(p) {
 function viewProjects(v) {
   const open = G.projOpen && G.projects.find((p) => p.id === G.projOpen);
   if (open) return viewProjectDetail(v, open);
+  setTimeout(() => { if (G.tab === 'projects') bindWorld(v); }, 0);
   G.projOpen = null;
   const all = G.projects;
   const cnt = { all: all.length, build: 0, due: 0, rent: 0, done: 0, dmg: 0 };
@@ -3554,7 +3599,7 @@ function viewProjects(v) {
   let feat = list.find((p) => p.id === G.projFeat) || list[0];
   const chip = (k, t) => `<button class="${f === k ? 'on' : ''}" data-pf="${k}">${t} <span>· ${cnt[k]}</span></button>`;
   const vipOn = isVip();
-  v.innerHTML = `${banners()}<div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>
+  v.innerHTML = `${banners()}<div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>${worldRunHtml()}
     ${!all.length ? `<div class="card empty"><img class="siteart sm" src="santiye-1.svg" alt="" loading="lazy">Henüz projen yok. ${G.companies.length ? 'Bir arsa alıp ilk projeni başlat.' : 'Önce şirketini kur.'}<br><button class="btn primary" id="pNew" style="margin-top:12px">${G.companies.length ? '+ Yeni proje' : 'Şirket kur'}</button></div>`
       : `<div class="projgrid"><div id="featBox">${feat ? featHtml(feat) : '<div class="card empty">Bu filtrede proje yok.</div>'}</div>
         <div class="stack" style="gap:10px">
@@ -3834,7 +3879,7 @@ function askBox(name, text, o) {
   return new Promise((res) => {
     const el = document.createElement('div');
     el.className = 'askback';
-    el.innerHTML = '<div class="askbox" role="dialog" aria-modal="true"><p><b></b> <span></span></p><div class="askbtns"><button class="btn ghost" data-a="0">İptal</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-a="1"></button></div></div>';
+    el.innerHTML = '<div class="askbox npcs" role="dialog" aria-modal="true">' + npcPortrait(/inşaat|bina/i.test((name || '') + (text || '')) ? 'usta' : 'asistan') + '<p><b></b> <span></span></p><div class="askbtns"><button class="btn ghost" data-a="0">İptal</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-a="1"></button></div></div>';
     el.querySelector('b').textContent = name || '';
     el.querySelector('span').textContent = text || '';
     el.querySelector('[data-a="1"]').textContent = o.ok || 'Tamam';
@@ -4078,12 +4123,10 @@ function projectWizard(c, plot) {
 /* ---------- Kamu ihaleleri ---------- */
 async function viewTenders(v) {
   if (G.tab === 'tenders') G.tab = 'tpub';
-  if (G.tab === 'tlive') G.tenderTab = 'live'; else if (G.tab === 'tworld') G.tenderTab = 'world'; else if (G.tenderTab !== 'auction') G.tenderTab = 'public';
+  if (G.tenderTab !== 'auction') G.tenderTab = 'public';
   const head = `${banners()}${G.tab === 'tpub' ? `<div class="tabs"><button data-tt="public" class="${G.tenderTab === 'public' ? 'on' : ''}">🏛️ Kamu ihaleleri</button><button data-tt="auction" class="${G.tenderTab === 'auction' ? 'on' : ''}">🔨 Açık artırma</button></div>` : ''}`;
   v.innerHTML = head + '<div id="landBody"><div class="empty">Yükleniyor…</div></div>';
   $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
-  if (G.tenderTab === 'world') { $('#landBody').innerHTML = worldCardHtml() || '<div class="card empty">Dünya ihaleleri yüklenemedi.</div>'; bindWorld(v); return; }
-  if (G.tenderTab === 'live') return liveTenders();
   if (G.tenderTab === 'auction') return landAuctions();
   const [open, done, bids] = await Promise.all([
     q(sb.from('tenders').select('*').eq('status', 'acik').gt('closes_at', new Date().toISOString()).order('closes_at')),
@@ -5694,8 +5737,64 @@ const NPC = {
   usta: { name: 'Hüsnü Usta', role: 'Taşeron usta başı' },
   arsa_sahibi: { name: 'Hacı Rıza Bey', role: 'Arsa sahibi' },
   belediye: { name: 'Serkan Bey', role: 'Belediye imar müdürü' },
-  banka: { name: 'Elif Hanım', role: 'Banka şube müdürü' }
+  banka: { name: 'Elif Hanım', role: 'Banka şube müdürü' },
+  emlak: { name: 'Nermin Hanım', role: 'Emlak danışmanın' },
+  mudur: { name: 'Müdürün', role: 'İl müdürü' },
+  asistan: { name: 'Derya', role: 'Asistanın' }
 };
+/* 2.76.0: pencereler, uyarılar ve bildirimler karakterlerin ağzından */
+const NPC_SHEET = [
+  [/^(···|Mağaza|Seçenekler|🆕|🌦️|Ekonomi Merkezi|iPhone|🎉 Duyurular|Proje sihirbazı|Projene bir isim|Holding seviyesi$|Geri bildirim|Hesabımı sil|Bildirimler)/, null],
+  [/Kentsel dönüşüm/, 'arsa_sahibi', 'Malikler seni bekliyor. Konuşalım mı?'],
+  [/^Arsa satın al/, 'emlak', 'Bu arsa hâlâ boşta. Alalım mı?'],
+  [/^Arsayı sat/, 'emlak', 'Alıcı hazır. Satalım mı?'],
+  [/^Arsayı pazara|Açık artır/i, 'emlak', 'Fiyatı sen belirle, gerisi bende.'],
+  [/bölgesini aç/, 'emlak', 'Bu ilde iyi fırsatlar var.'],
+  [/^(Proje başlat|.* bölgesi)/, 'emlak', ''],
+  [/Kredi|kredi/, 'banka', 'Hesabını birlikte yapalım.'],
+  [/sigorta/i, 'banka', 'Tedbirli olmak kazandırır.'],
+  [/hızlandır/i, 'usta', 'Ekibi artırırsak çabuk biter patron.'],
+  [/onar/i, 'usta', 'Hasarı toparlarız, sen onay ver.'],
+  [/yık|Projeyi listeden/i, 'usta', 'Yıkarsak geri dönüşü yok patron.'],
+  [/Maketten/, 'emlak', 'Bina bitmeden satışa başlayabiliriz.'],
+  [/Binayı sat/, 'emlak', 'Bu fiyata alıcı bulurum.'],
+  [/malzeme|makine|ilanı/i, 'usta', ''],
+  [/müdür|👔|Aday/i, 'mudur', ''],
+  [/^Teklif ver|ihale/i, 'belediye', 'Teklifini zarfa koyalım.'],
+  [/Bonus|bonus|hoş geldin|ödül/i, 'asistan', 'Bunu senin için ayırdım.']
+];
+function npcFor(title) { for (const [re, id, say] of NPC_SHEET) if (re.test(title)) return id ? [id, say] : null; return ['asistan', '']; }
+const NPC_NOTE = [
+  [/^İl müdürü|^Genel müdür/, 'mudur', 'managers', 'Müdürler'], [/^Şantiyede karar/, 'usta', 'projects', 'Karar ver'], [/teslim edildi|Bina yıkıldı|Hava uyarısı|hasar|İnşaat/i, 'usta', 'projects', 'Projeler'],
+  [/Bina satıldı|arsa/i, 'emlak', 'land', 'Arsalar'], [/İhale|ihale|Belediye|mühür/, 'belediye', 'tpub', 'İhaleler'], [/Denetim|Kalite|Kiracı|şikâyet/, 'mufettis', 'projects', 'Projeler'],
+  [/Kredi|taksit|Borsa|faiz/i, 'banka', 'bank', 'Banka'], [/Yıldız yönetici|Holding yükseldi/, 'asistan', 'holding', 'Holding'], [/Ortaklık/, 'asistan', 'guild', 'Ortaklık'], [/sezon|Sıralama|birinci/i, 'asistan', 'rank', 'Sıralama']
+];
+function noteView(n) {
+  const m = NPC_NOTE.find(([re]) => re.test(n.title || '')) || [0, 'asistan'];
+  let name = NPC[m[1]].name, body = String(n.body || '');
+  if (/^İl müdürü raporu/.test(n.title)) { const p = body.split(' · '); if (p.length > 1) { name = p.shift(); body = p.join(' · '); } }
+  else { const g = /^Genel müdür raporu: (.+)$/.exec(n.title || ''); if (g) name = g[1]; }
+  return { id: m[1], name, body, tab: m[2], go: m[3] };
+}
+function noteCard(n, pop) {
+  const x = noteView(n), bad = /düştü|ceza|mühür|şikâyet|gecik|geçildi|hasar|uyarı/i.test((n.title || '') + ' ' + (n.body || ''));
+  return `<div class="nb ${bad ? 'bad' : ''}">${npcPortrait(x.id)}<div class="nb-b"><div class="grow"><div class="nb-n">${esc(x.name)}${pop ? '' : `<i>${esc(dt(n.created_at))}</i>`}</div><b>${esc(n.title)}</b><p>${esc(x.body)}</p></div>${x.tab ? `<button type="button" class="btn sm" data-ngo="${x.tab}">${esc(x.go)} ›</button>` : ''}${pop ? '<button type="button" class="nb-x" aria-label="Kapat">✕</button>' : ''}</div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-ngo]'); if (!b) return;
+  const bk = b.closest('.sheet-back'), pp = b.closest('.notepop'); if (bk) { const c = $('[data-close]', bk); if (c) c.click(); } if (pp) pp.remove();
+  setTimeout(() => setTab(b.dataset.ngo), 60);
+});
+/* Oyundayken gelen kişisel bildirim sağ üstte 7 saniye görünür; tasarım, pencere ya da başka soru açıkken çıkmaz */
+function notePop() {
+  const l = visibleNotifs().filter((n) => n.player_id), top = l[0]; if (!top) { if (G.popId === undefined) G.popId = 0; return; }
+  if (G.popId === undefined) { G.popId = top.id; return; }
+  if (top.id <= G.popId || document.hidden) return;
+  if ($('.sheet-back,.askback,.startpick,.pf-head,.notepop,.tipcard,.toast') || (window.OPTS && window.OPTS.badge === false)) return;
+  G.popId = top.id;
+  const el = document.createElement('div'); el.className = 'notepop'; el.innerHTML = noteCard(top, true); document.body.appendChild(el);
+  $('.nb-x', el).addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 7000);
+}
 const npcPortrait = (id, big) => `<div class="npc ${big ? 'big' : ''}"><svg viewBox="0 0 120 120"><use href="#npc-${esc(id)}"/></svg></div>`;
 function eventHtml() {
   const e = G.event;
@@ -7043,47 +7142,16 @@ function viewManagers(v) {
   }));
 }
 /* ---------- Dünya projeleri: yurt dışı ve mega projeler (Holding Sv.6+) ---------- */
-function worldCardHtml() {
-  const w = G.world;
-  if (!w) return '';
-  const tier = myTier(), cat = w.catalog || [], act = w.active || [], open = tier >= 6;
-  const curTxt = (x) => (x.currency === 'TRY' ? money(x.reward) : nf1.format(Number(x.reward) / 1e6) + ' Mn ' + x.currency);
-  const hrs = (h) => (Number(h) >= 24 ? nf0.format(Number(h) / 24) + ' gün' : nf0.format(h) + ' saat');
-  const item = (x) => {
-    const running = act.find((a) => a.project_id === x.id), lock = tier < Number(x.min_tier);
-    const kindFull = act.filter((a) => a.kind === x.kind).length >= Number(w.slots || 0);
-    const profit = Number(x.reward_try) - Number(x.cost), risk = Number(x.risk || 0);
-    return `<div class="wp-card ${running ? 'run' : ''} ${lock ? 'lock' : ''}"><div class="wp-h"><span class="wp-ico">${esc(x.icon)}</span><div class="grow"><div class="eyebrow">${esc(x.place)}${Number(x.times) ? ' · ' + esc(x.times) + ' kez yapıldı' : ''}</div><b>${esc(x.name)}</b></div></div>
-      <div class="wp-kv"><span>Maliyet</span><b>${esc(money(x.cost))}</b><span>Süre</span><b>${esc(hrs(x.hours))}</b><span>Hakediş</span><b class="green">${esc(curTxt(x))}</b>
-        <span>${x.currency !== 'TRY' ? 'Bugünkü kurla kâr' : risk ? 'Beklenen kâr' : 'Kâr'}</span><b class="${profit >= 0 ? 'green' : 'red'}">${profit >= 0 ? '+' : '−'}${esc(money(Math.abs(profit)))}</b>${risk ? `<span>Getiri oynaklığı</span><b class="acc">±%${esc(nf0.format(risk * 100))}</b>` : ''}<span>İtibar</span><b>+${esc(nf0.format(x.reputation))} ⭐${Number(x.times) ? '' : ' (ilk teslimde 2 kat)'}</b></div>
-      ${x.note ? `<div class="muted small">${esc(x.note)}</div>` : ''}
-      ${running ? (running.ready ? `<button type="button" class="btn sm primary" data-wclaim="${esc(running.id)}">Teslim al</button>` : `<span class="chip acc" data-kald="${esc(running.finish_at)}">${esc(dur(new Date(running.finish_at) - Date.now()))} kaldı</span>`)
-        : lock ? `<span class="chip">Holding Sv.${esc(x.min_tier)} gerekli</span>`
-        : kindFull ? `<span class="chip">Bu türde süren projen var</span>`
-        : `<button type="button" class="btn sm ${G.profile.cash >= Number(x.cost) ? 'primary' : ''}" data-wstart="${esc(x.id)}">Başlat</button>`}</div>`;
-  };
-  const group = (k, title, note) => !cat.some((x) => x.kind === k) ? '' : `<div class="eyebrow" style="margin-top:10px">${title}</div><p class="muted small" style="margin:2px 0 8px">${note}</p><div class="wp-grid">${cat.filter((x) => x.kind === k).map(item).join('')}</div>`;
-  if (!open && !act.length) return `<div class="card wp"><div class="h-head"><h3>Dünya ihaleleri</h3><span class="chip">Holding Sv.6 ile açılır</span></div>
-    <p class="muted small" style="margin:0 0 10px">Holding’in Uluslararası (Sv.6) olunca ${esc(cat.length)} dev proje açılır: milyarlık yatırım, saatler süren inşaat, döviz ya da dev hakediş.</p>
-    <div class="wlock">${[['abroad', '🌍', 'Yurt dışı'], ['mega', '🏗️', 'Mega projeler'], ['energy', '⚡', 'Enerji'], ['infra', '🚇', 'Altyapı']].map(([k, i, t]) => `<div><span>${i}</span><b>${t}</b><small>${esc(cat.filter((x) => x.kind === k).length)} proje</small></div>`).join('')}</div>
-    <button type="button" class="btn block" style="margin-top:10px" data-tier="1">Holding seviyene bak ›</button></div>`;
-  return `<div class="card wp"><div class="h-head"><h3>Dünya ihaleleri</h3>${w.title ? `<span class="chip acc">${esc(w.title)}</span>` : '<span class="chip">Holding Sv.6 ile açılır</span>'}</div>
-    <p class="muted small" style="margin:0 0 4px">${open ? `Dev projelerle holdingini dünyaya aç. Dört türün her birinde aynı anda ${esc(w.slots)} proje yürütebilirsin. Tamamlanan: <b>${esc(w.done)}</b> · farklı proje ${esc(w.distinct)} / ${esc(w.total)}.` : 'Holding’in Uluslararası (Sv.6) olunca yurt dışı ve mega projeler açılır: milyarlık yatırım, saatler süren inşaat, döviz ya da dev hakediş.'}</p>
-    ${group('abroad', 'YURT DIŞI', 'Hakediş dövizle ödenir; teslim anındaki kurla Türk lirasına çevrilir. Kur yükselirse kârın artar, düşerse azalır. Dolar ' + esc(nf2.format((w.fx || {}).USD || 0)) + ' ₺ · Euro ' + esc(nf2.format((w.fx || {}).EUR || 0)) + ' ₺')}
-    ${group('mega', 'MEGA PROJELER', 'Türkiye’nin en büyük işleri. Hakediş Türk lirasıyla, sabit.')}
-    ${group('energy', 'ENERJİ', 'Santraller yüksek kazandırır ama getirisi değişkendir: teslimde hakediş, kartta yazan oran kadar artabilir ya da azalabilir.')}
-    ${group('infra', 'ALTYAPI', 'Metro, liman, hızlı tren. Getirisi sabit, itibarı yüksek.')}</div>`;
+function worldRunHtml() {
+  const w = G.world, act = (w && w.active) || []; if (!act.length) return '';
+  const cat = w.catalog || [];
+  return `<div class="card wp"><div class="h-head"><h3>Süren dünya projelerin</h3><span class="chip acc">${esc(act.length)}</span></div>
+    <p class="muted small" style="margin:0 0 10px">Dünya projeleri şimdilik kapalı, yenisi başlatılamaz. Başlattıkların bitince hakedişini buradan alırsın.</p>
+    <div class="wr-grid">${act.map((a) => { const x = cat.find((c) => c.id === a.project_id) || {};
+      return `<div class="wr"><span class="wp-ico">${esc(x.icon || '🌍')}</span><div class="grow"><b>${esc(x.name || 'Dünya projesi')}</b><small>${esc(x.place || '')}${x.reward ? ' · hakediş ' + esc(x.currency === 'TRY' ? money(x.reward) : nf1.format(Number(x.reward) / 1e6) + ' Mn ' + x.currency) : ''}</small></div>
+        ${a.ready || new Date(a.finish_at) <= Date.now() ? `<button type="button" class="btn sm primary" data-wclaim="${esc(a.id)}">Teslim al</button>` : `<span class="chip acc" data-kald="${esc(a.finish_at)}">${esc(dur(new Date(a.finish_at) - Date.now()))} kaldı</span>`}</div>`; }).join('')}</div></div>`;
 }
 function bindWorld(v) {
-  $$('[data-wstart]', v).forEach((b) => b.addEventListener('click', () => {
-    const x = G.world.catalog.find((c) => c.id === b.dataset.wstart);
-    sheet({ title: x.icon + ' ' + x.place + ' · ' + x.name, submit: 'Projeyi başlat',
-      body: `<div class="kv"><span>Maliyet (şimdi ödenir)</span><span>${esc(full(x.cost))}</span><span>Süre</span><span>${esc(nf0.format(x.hours))} saat (gerçek zaman)</span>
-        <span>Hakediş</span><span>${x.currency === 'TRY' ? esc(full(x.reward)) : esc(nf0.format(x.reward)) + ' ' + esc(x.currency) + ' ≈ ' + esc(money(x.reward_try))}</span>
-        <span>Kasan</span><span class="${G.profile.cash >= Number(x.cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span></div>
-        <p class="muted small" style="margin:0">Proje başladıktan sonra iptal edilemez ve hızlandırılamaz. Bitince Holding ekranından teslim alırsın.${x.currency === 'TRY' ? '' : ' Hakediş teslim anındaki kurla çevrilir.'}</p>`,
-      onSubmit: async () => { await call('world_start', { p_project: x.id }); await loadAll(); } }).then((r) => { if (r) { toast(x.place + ' projesi başladı', 'ok'); render(); } });
-  }));
   $$('[data-wclaim]', v).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
@@ -7147,9 +7215,10 @@ function bindHoldCards(v) {
   }));
 }
 /* 2.75.0 Miras Eserleri: Sv.7'den sonra sırayla yapılan 8 büyük eser; yalnızca itibar ve unvan verir */
+function viewLegacy(v) { v.innerHTML = banners() + '<div id="mirasSlot"><div class="card empty">Yükleniyor…</div></div>'; return loadMiras(); }
 async function loadMiras() {
   let m; try { m = await call('legacy_overview'); } catch (err) { const b = $('#mirasSlot'); if (b) b.innerHTML = `<div class="card empty">${esc(errText(err))}</div>`; return; }
-  const box = $('#mirasSlot'); if (!box || G.holdTab !== 'miras') return;
+  const box = $('#mirasSlot'); if (!box || G.tab !== 'legacy') return;
   const ws = m.works || [], nxt = ws.find((w) => !w.started_at), run = ws.find((w) => w.started_at && !w.done), doneN = ws.filter((w) => w.done).length;
   box.innerHTML = `<div class="card"><div class="h-head"><h3>Miras Eserleri</h3><span class="chip acc">${esc(doneN)} / ${esc(ws.length)}</span></div>
     <p class="muted small" style="margin:0 0 8px">Adını yaşatacak 8 büyük eser. Sırayla yapılır, para kazandırmaz; itibar ve unvan verir.${m.title ? ` Unvanın: <b class="acc">${esc(m.title)}</b>` : ''}</p>
@@ -7173,15 +7242,14 @@ function viewHolding(v) {
   const lvOf = (id) => ((G.mySubs || []).find((s) => s.type_id === id) || {}).level || 0;
   const slots = Math.min(6, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
   const ownedShow = new Set((G.myShow || []).map((x) => x.item_id));
-  const ht = G.holdTab || 'genel', hs = (k) => (ht === k ? '' : ' hidden');
+  const ht = ['genel', 'sub', 'star', 'show'].includes(G.holdTab) ? G.holdTab : 'genel', hs = (k) => (ht === k ? '' : ' hidden');
   v.innerHTML = `${banners()}<div class="hold">
-    <div class="tabs holdtabs">${[['genel', 'Genel'], ['sub', 'Yan şirketler'], ['star', 'Yöneticiler'], ['show', 'Vitrin'], ['miras', 'Miras Eserleri']].map(([k, t]) => `<button type="button" data-ht="${k}" class="${ht === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="tabs holdtabs">${[['genel', 'Genel'], ['sub', 'Yan şirketler'], ['star', 'Yöneticiler'], ['show', 'Vitrin']].map(([k, t]) => `<button type="button" data-ht="${k}" class="${ht === k ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div class="holdpane${hs('genel')}">
     ${liveEventCard()}
     <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
     ${holdCardsHtml()}
     <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${esc((G.cityMgrs || []).length)} il müdürü görevde · illerini senin yerine yönetirler</div></div><span class="dim">›</span></div>
-    <div class="gm-mini tap" data-gotab="tworld"><span class="gm-av">🌍</span><div class="grow"><div class="eyebrow">DÜNYA İHALELERİ</div><div class="small">Yurt dışı, mega, enerji ve altyapı projeleri kendi sekmesine taşındı</div></div><span class="dim">›</span></div>
     <div class="gm-mini tap" data-gotab="invest"><span class="gm-av">🏭</span><div class="grow"><div class="eyebrow">YATIRIMLAR</div><div class="small">Fabrikalar, petrol ve maden, marka zincirleri</div></div><span class="dim">›</span></div>
     </div><div class="holdpane${hs('sub')}">
     <div class="card"><div class="h-head"><h3>Yan şirketler</h3>${G.hold && Number(G.hold.subs.daily) > 0 ? `<span class="chip green">Günlük kâr +${esc(money(G.hold.subs.daily))}</span>` : ''}</div><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir ve her gün kâr getirir.${G.hold && Number(G.hold.subs.week) > 0 ? ' Son 7 günde kasana giren kâr: <b class="green">+' + esc(money(G.hold.subs.week)) + '</b>.' : ''}</p>
@@ -7206,10 +7274,9 @@ function viewHolding(v) {
     <div class="card"><h3>Holding vitrini</h3><p class="muted small" style="margin:0 0 8px">Prestij eşyaları itibar kazandırır ve diğer oyunculara holdingini gösterir. Oyunun gücünü değiştirmez.</p>
       <div class="show-grid">${(G.showTypes || []).map((t) => `<div class="show-card ${ownedShow.has(t.id) ? 'own' : ''}"><span class="show-ico">${esc(t.icon)}</span><b>${esc(t.name)}</b><span class="muted small">${esc(t.descr)}</span>
         ${ownedShow.has(t.id) ? '<span class="chip green">Vitrininde</span>' : `<button type="button" class="btn sm" data-show="${esc(t.id)}">${esc(money(t.price))} · +${esc(t.reputation)} ⭐</button>`}</div>`).join('')}</div></div>
-    </div><div class="holdpane${hs('miras')}" id="mirasSlot">${ht === 'miras' ? '<div class="card empty">Yükleniyor…</div>' : ''}</div>
+    </div>
   </div>`;
   $$('[data-ht]', v).forEach((b) => b.addEventListener('click', () => { G.holdTab = b.dataset.ht; viewHolding(v); }));
-  if (ht === 'miras') loadMiras();
   $('#hTier', v).addEventListener('click', () => tierSheet());
   { const eo = $('#econOpen', v); if (eo) eo.addEventListener('click', econSheet); }
   bindHoldCards(v);
@@ -7401,60 +7468,6 @@ function branchSheet(t, d) {
       <p class="muted small" style="margin:0">Her şube Sv.1’de günde +${esc(money(t.branch_daily))} getirir; seviye yükseldikçe gelir katlanır.</p>`,
     onSubmit: async (vals) => { await call('open_branch', { p_type: t.id, p_city: Number(vals.city) }); return true; }
   }).then(async (ok) => { if (ok) { toast(t.branch_name + ' açıldı', 'ok'); await loadAll(); await invLoad(true); render(); } });
-}
-
-/* ---------- Canlı ihale (İhaleler sekmesi) ---------- */
-const LIVE = { d: null, sel: null, tm: null, tick: null, busy: false };
-function liveStop() { clearInterval(LIVE.tm); clearInterval(LIVE.tick); LIVE.tm = LIVE.tick = null; }
-const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-async function liveTenders() {
-  const body = $('#landBody');
-  liveStop();
-  const alive = () => G.tab === 'tlive' && document.body.contains(body);
-  const draw = () => {
-    const d = LIVE.d; if (!d || !alive()) return;
-    const tier = myTier(), open = d.open.filter((t) => new Date(t.closes_at) > Date.now());
-    const f = open.find((t) => t.id === LIVE.sel) || open[0];
-    const need = f ? (f.top_bid == null ? Number(f.start_bid) : Number(f.top_bid) + Number(f.step)) : 0;
-    const capped = f && need > Number(f.max_bid), lock = f && tier < Number(f.min_tier);
-    const busyN = d.contracts.length + open.filter((t) => t.i_lead).length, full = busyN >= Number(d.max_contracts || 3);
-    body.innerHTML = `<p class="muted small" style="margin:0 0 8px">Herkes aynı anda teklif verir; geçilirsen paran hemen iade edilir. Kazanırsan projeyi işletir, her gün gelir alırsın. Aynı anda en fazla ${esc(d.max_contracts)} iş · <b class="${full ? 'acc' : ''}">şu an ${esc(busyN)}/${esc(d.max_contracts)}</b></p>
-      <div class="live">${f ? `<div class="livemain">${invArt(f.kind, 'L' + f.id)}<span class="livetag"><i></i>CANLI · YAP-İŞLET-DEVRET · ${Number(f.min_tier) >= 5 ? 'DEV İŞ' : Number(f.min_tier) >= 3 ? 'BÜYÜK İŞ' : 'UFAK İŞ'}</span><span class="liveclock" data-lclose="${esc(f.closes_at)}">${mmss(new Date(f.closes_at) - Date.now())}</span>
-          <div class="livebody"><h2>${esc(f.title)} · ${esc(f.city)}</h2><div class="muted small">${esc(f.days)} gün işletme · günde ~${esc(money(f.daily))} · toplam ${esc(money(f.value))}</div>
-          <div class="livekpi"><div><span>EN YÜKSEK TEKLİF</span><b class="acc">${f.top_bid == null ? '—' : esc(money(f.top_bid))}</b></div><div><span>LİDER</span><b class="${f.i_lead ? 'green' : 'acc'}">${f.i_lead ? 'Sen' : esc(f.leader || 'Teklif yok')}</b></div>
-            <div><span>KÂR (SONRAKİ TEKLİFLE)</span><b class="green">+${esc(money(Math.max(0, Number(f.value) - Math.min(need, Number(f.max_bid)))))}</b></div></div>
-          ${capped ? `<div class="small acc">Teklif tavanına ulaşıldı: en fazla ${esc(money(f.max_bid))}. Kazanana kâr kalması için daha yüksek teklif verilemez.</div>` : ''}
-          <div class="row" style="gap:8px">${f.i_lead ? '<span class="chip green" style="padding:10px 14px">En yüksek teklif sende</span>' : lock ? `<span class="chip">Holding Sv.${esc(f.min_tier)} gerekli</span>`
-            : full ? `<span class="chip acc grow" style="padding:12px 14px;justify-content:center">İş kapasiten dolu (${esc(busyN)}/${esc(d.max_contracts)}) · bir işin bitince ya da teklifin geçilince yeniden teklif verebilirsin</span>`
-            : `<button type="button" class="btn primary grow" id="lvBid" ${capped ? 'disabled' : ''}>Teklif ver · ${esc(money(need))}</button><button type="button" class="btn" id="lvMax" ${capped ? 'disabled' : ''}>Tavan · ${esc(money(f.max_bid))}</button>`}</div></div></div>` : '<div class="card empty">Şu an açık canlı ihale yok. Yenisi bir dakika içinde açılır.</div>'}
-        <div class="liveside">${open.filter((t) => !f || t.id !== f.id).map((t) => `<div class="liveit tap" data-lsel="${esc(t.id)}"><div class="livepic">${invArt(t.kind, 'l' + t.id)}</div><div class="grow"><b>${esc(t.title)}</b><div class="muted small">${esc(t.city)} · ${esc(t.days)} gün${tier < Number(t.min_tier) ? ' · 🔒 Sv.' + esc(t.min_tier) : ''}</div><div class="small ${t.i_lead ? 'green' : 'muted'}">${t.i_lead ? '● Lider sensin' : t.leader ? '● ' + esc(t.leader) : 'Teklif yok'}</div></div>
-            <div class="liver"><b class="acc">${esc(money(t.top_bid == null ? t.start_bid : t.top_bid))}</b><span data-lclose="${esc(t.closes_at)}">${mmss(new Date(t.closes_at) - Date.now())}</span></div></div>`).join('')}
-          ${d.done.slice(0, 4).map((t) => `<div class="liveit done"><div class="livepic">${invArt(t.kind, 'd' + t.id)}</div><div class="grow"><b>${esc(t.title)}</b><div class="muted small">${esc(t.city)}</div><div class="small ${t.mine ? 'green' : 'muted'}">${t.mine ? '● Kazandın' : t.winner ? '● Kazandı: ' + esc(t.winner) : 'Teklif gelmedi'}</div></div>
-            <div class="liver"><b>${t.top_bid == null ? '—' : esc(money(t.top_bid))}</b><span>bitti</span></div></div>`).join('')}</div></div>
-      ${d.contracts.length ? `<div class="card" style="margin-top:10px"><h3>İşlettiğin projeler</h3>${d.contracts.map((c) => `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(c.title)}<div class="dim small" data-left="${esc(c.until)}">Kalan: ${esc(dur(new Date(c.until) - Date.now()))}</div></div><span class="chip green">+${esc(money(c.daily))} / gün</span></div>`).join('')}</div>` : ''}`;
-    const bid = async (amt) => {
-      if (LIVE.busy) return; LIVE.busy = true;
-      try {
-        const r = await call('live_bid', { p_id: f.id, p_amount: amt });
-        toast(r.outbid ? T(`${r.rival || 'Rakip'} seni geçti: ${money(r.top_bid)}. Paran iade edildi.`) : 'Teklifin en yüksek teklif oldu', r.outbid ? 'err' : 'ok');
-        await loadAll(); renderHud();
-      } catch (e) { toast(errText(e), 'err'); }
-      LIVE.busy = false; await pull();
-    };
-    const b1 = $('#lvBid', body), b2 = $('#lvMax', body);
-    if (b1) b1.addEventListener('click', () => { b1.disabled = true; bid(need); });
-    if (b2) b2.addEventListener('click', () => sheet({ title: 'Tavan teklif', submit: 'Teklif ver · ' + money(f.max_bid), body: `<p style="margin:0">${esc(f.title)} · ${esc(f.city)} için verilebilecek en yüksek teklifi verirsin: <b>${esc(full(f.max_bid))}</b>. Kazanırsan kârın ${esc(money(Number(f.value) - Number(f.max_bid)))} olur.</p>` }).then((ok) => { if (ok) bid(Number(f.max_bid)); }));
-    $$('[data-lsel]', body).forEach((el) => el.addEventListener('click', () => { LIVE.sel = Number(el.dataset.lsel); draw(); }));
-  };
-  const pull = async () => { if (!alive()) return liveStop(); try { LIVE.d = await call('live_overview', {}); } catch (e) { if (!LIVE.d) body.innerHTML = `<div class="banner red">${esc(errText(e))}</div>`; return; } if (!LIVE.busy && !(window.__b3busy && Date.now() - window.__b3busy < 900)) draw(); };
-  await pull();
-  LIVE.tm = setInterval(pull, 5000);
-  LIVE.tick = setInterval(() => {
-    if (!alive()) return liveStop();
-    let ended = false;
-    $$('[data-lclose]', body).forEach((el) => { const ms = new Date(el.dataset.lclose) - Date.now(); el.textContent = mmss(ms); el.classList.toggle('hot', ms < 30000); if (ms <= 0) ended = true; });
-    if (ended) pull();
-  }, 1000);
 }
 
 /* ---------- 2.60 Ekonomi Merkezi (Sanayi devi sonrası) ---------- */
@@ -7704,6 +7717,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri şimdilik kapandı; süren dünya projelerinin hakedişi Projeler sayfasında'] },
   { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
   { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
   { v: '2.75.1', d: '23 Aralık 2026', items: ['Google Play’den güncelleme sonrası oyunun önünde kalan boş Play sayfası düzeltildi'] },
