@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.4"></script>
+<script src="i18n.js?v=2.72.5"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2091,7 +2091,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.4'
+  version: '2.72.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2224,8 +2224,10 @@ function reportError(msg, extra) {
 }
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
+const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 async function call(fn, params = {}) {
   const { data, error } = await sb.rpc(fn, params);
+  if (!KEEP_READ.test(fn)) { KEEP.n++; delete KEEP.regions; }
   if (error) {
     /* P0001 oyunun kendi uyarısıdır (para yetmiyor vb.); diğerleri sunucu hatasıdır ve bildirilir */
     if (fn !== 'client_error' && error.code && error.code !== 'P0001' && !/^(PGRST301|401|403)$/.test(String(error.code))) reportError('Sunucu hatası ' + error.code + ' · ' + fn + ': ' + (error.message || ''), { fn });
@@ -2464,11 +2466,20 @@ async function loadStatic() {
   ]);
   Object.assign(G, { cities, districts, types, materials, machines, instruments });
 }
+/* 2.72.5: az değişen veriler kısa süre saklanır; oyuncu bir işlem yapınca (KEEP_READ dışındaki her çağrı) bölgeler yeniden alınır */
+function keep(key, ms, load) {
+  const k = KEEP[key];
+  if (k && k.uid === G.uid && Date.now() - k.at < ms) return Promise.resolve(k.v);
+  const n = KEEP.n;
+  return load().then((v) => { if (v != null && (key !== 'regions' || n === KEEP.n)) KEEP[key] = { uid: G.uid, at: Date.now(), v }; return v; });
+}
 async function loadAll() {
   const uid = G.uid;
-  if (G.tr == null) { try { G.tr = !!(await call('tr_state')); } catch (_) { G.tr = null; } }
+  const trP = G.tr == null ? call('tr_state').then((r) => !!r, () => null) : Promise.resolve(G.tr);
+  const holdP = fetchHolding(); holdP.catch(() => {});
   const pub = sb.schema('public');
-  const [profile, companies, projects, plots, staff, vehicles, loans, config, effects, gEvents, moderation, notifications, quests, event, ad, auctions] = await Promise.all([
+  const [profile, companies, projects, plots, staff, vehicles, loans, config, effects, gEvents, moderation, notifications, quests, event, ad, auctions,
+    ins, invites, weather, regions, gm, listings, stageRows] = await Promise.all([
     q(sb.from('profiles').select('*').eq('id', uid).single()),
     q(sb.from('companies').select('*').eq('owner_id', uid).order('created_at')),
     q(sb.from('projects').select('*').eq('archived', false).order('started_at', { ascending: false })),
@@ -2476,7 +2487,7 @@ async function loadAll() {
     q(sb.from('staff').select('*').eq('status', 'calisiyor').order('hired_at')),
     q(sb.from('vehicles').select('*')),
     q(sb.from('loans').select('*').eq('player_id', uid).in('status', ['aktif', 'gecikmede', 'temerrut']).order('created_at')),
-    q(sb.from('game_config').select('key,value')),
+    keep('config', 45000, () => q(sb.from('game_config').select('key,value'))),
     q(sb.from('events').select('id,effects').eq('player_id', uid).not('effects', 'is', null)).catch(() => []),
     q(pub.from('game_events').select('*').is('ended_at', null).order('id', { ascending: false })).catch(() => []),
     q(pub.from('player_moderation').select('*').eq('player_id', uid).maybeSingle()).catch(() => null),
@@ -2484,22 +2495,22 @@ async function loadAll() {
     call('get_my_quests').catch(() => null),
     call('get_my_event').catch(() => null),
     call('ad_status').catch(() => null),
-    q(sb.from('auctions').select('plot_id').eq('seller_id', uid).eq('status', 'active')).catch(() => [])
-  ]);
-  const [ins, invites, weather, regions, gm, listings] = await Promise.all([
+    q(sb.from('auctions').select('plot_id').eq('seller_id', uid).eq('status', 'active')).catch(() => []),
     call('insurance_quote').catch(() => null), call('my_consortium_invites').catch(() => []),
-    call('get_weather', {}).catch(() => null), call('get_regions', {}).catch(() => null),
+    keep('weather', 300000, () => call('get_weather', {})).catch(() => null), keep('regions', 60000, () => call('get_regions', {})).catch(() => null),
     q(sb.from('guild_members').select('*').eq('player_id', uid).maybeSingle()).catch(() => null),
-    q(sb.from('market_listings').select('id,kind,plot_id,material_id,qty,price').eq('seller_id', uid).eq('status', 'aktif')).catch(() => [])
+    q(sb.from('market_listings').select('id,kind,plot_id,material_id,qty,price').eq('seller_id', uid).eq('status', 'aktif')).catch(() => []),
+    q(sb.from('project_stages').select('*,projects!inner(status,archived)').eq('projects.status', 'insaat').eq('projects.archived', false).order('stage'))
   ]);
-  const building = projects.filter((p) => p.status === 'insaat').map((p) => p.id);
-  const stages = building.length ? await q(sb.from('project_stages').select('*').in('project_id', building).order('stage')) : [];
+  const stages = stageRows || [];
+  G.tr = await trP;
+  const hold = await holdP;
   const conf = {};
   for (const r of config) conf[r.key] = r.value;
   Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
     moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id),
     ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather, regions: regions || [] });
-  await loadHoldingData();
+  applyHolding(hold);
 }
 const companyOf = (id) => G.companies.find((c) => c.id === id) || {};
 const isDue = (p) => p.status === 'insaat' && new Date(p.finish_at) <= new Date();
@@ -5836,9 +5847,7 @@ async function startGame(isNew) {
       G.pendingName = null;
     }
     splash('Piyasa verileri alınıyor…', 45);
-    await loadStatic();
-    splash('Şirketlerin yükleniyor…', 65);
-    await loadAll();
+    { const st = loadStatic(); st.catch(() => {}); await loadAll(); splash('Şirketlerin yükleniyor…', 65); await st; }
     let got = null;
     if (!blocked() && !cfg('app.maintenance', false) && (G.projects.length || G.staff.length || G.loans.length)) {
       splash('Gelirlerin hesaplanıyor…', 85);
@@ -6290,7 +6299,7 @@ function clientPing() {
    Holding: yan şirketler, yıldız yöneticiler, genel müdür, vitrin,
    süreli etkinlikler, şantiye kararları, rakip holdingler, yıkım, ön satış
    ===================================================================== */
-async function loadHoldingData() {
+async function fetchHolding() {
   const uid = G.uid;
   const opt = (b, d) => q(b).catch(() => d);
   const [subTypes, mySubs, starTypes, myStars, live, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world] = await Promise.all([
@@ -6302,14 +6311,17 @@ async function loadHoldingData() {
     opt(sb.from('project_decisions').select('*').eq('player_id', uid).is('resolved_at', null).order('id'), []),
     G.showTypes || opt(sb.from('showcase_types').select('*').order('sort'), []),
     opt(sb.from('player_showcase').select('*').eq('player_id', uid), []),
-    opt(sb.from('rivals').select('*').order('net_worth', { ascending: false }), []),
+    keep('rivals', 60000, () => q(sb.from('rivals').select('*').order('net_worth', { ascending: false }))).catch(() => []),
     opt(sb.from('general_managers').select('*').eq('player_id', uid).maybeSingle(), null),
     opt(sb.from('city_managers').select('*').eq('player_id', uid), []),
     call('holding_overview', {}).catch(() => null),
     call('world_overview', {}).catch(() => null)
   ]);
-  Object.assign(G, { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world,
-    live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
+  return { subTypes, mySubs, starTypes, myStars, decisions, showTypes, myShow, rivals, gm, cityMgrs, hold, world,
+    live: (live || []).filter((e) => new Date(e.starts_at) <= new Date()) };
+}
+function applyHolding(d) {
+  Object.assign(G, d);
   clientPing().then(growStart);
   wakeSync();
   if (!PLAY.restored) { PLAY.restored = true; playRestore(); }
@@ -7460,6 +7472,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.5', d: '22 Aralık 2026', items: ['Oyun açılışı ve işlemlerden sonraki yenilenme hızlandırıldı'] },
   { v: '2.72.4', d: '22 Aralık 2026', items: ['Küçük ekranlı telefonlarda proje tasarlarken devam düğmesinin kaybolması düzeltildi'] },
   { v: '2.72.3', d: '22 Aralık 2026', items: ['Satın alma sonrası ekranın aşağı kayması düzeltildi'] },
   { v: '2.72.2', d: '22 Aralık 2026', items: ['Mağaza artık Google Play geç cevap verse de hemen açılır'] },
