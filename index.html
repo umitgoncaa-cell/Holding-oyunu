@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.67.6"></script>
+<script src="i18n.js?v=2.68.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -377,6 +377,20 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .nitem b{display:block;font-size:13.5px;line-height:1.3;font-weight:650}.nitem span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
 .livedot{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#ff8a80}.livedot::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff5a5a;animation:blink 1.4s ease-in-out infinite}
 .askback.out{animation:fxFadeOut .18s ease both;pointer-events:none}
+.askbox.awbox{max-width:900px;max-height:calc(var(--appH,100vh) - 24px);display:flex;flex-direction:column;position:relative;padding:16px 18px 14px;border-color:#3b6672;background:linear-gradient(170deg,#17303d,#0d191f 70%)}
+.awh{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-right:48px;margin-bottom:10px}
+.awt{font-size:21px;font-weight:800}.aws{font-size:13px;color:var(--muted);margin-top:2px}
+.awsum{text-align:right}.awsum small{display:block;font-size:12px;color:var(--muted)}.awsum b{font-size:22px;color:#5fe0ae;font-variant-numeric:tabular-nums;white-space:nowrap}
+.awbody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.awsec{min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:#0f2028;border:1px solid var(--line2);border-radius:14px;scrollbar-width:thin;scrollbar-color:#3b6672 transparent}
+.awsec h4{position:sticky;top:0;z-index:1;margin:0;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14.5px;background:#16303a}.awsec h4 b{color:#5fe0ae;white-space:nowrap;font-variant-numeric:tabular-nums}
+.awsec p{padding:14px 12px;margin:0;text-align:left;font-size:13px}
+.awsec table{width:100%;border-collapse:collapse;font-size:13px}.awsec th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:left;padding:7px 12px 3px}
+.awsec td{padding:7px 12px;border-top:1px solid #ffffff0f;vertical-align:middle}.awsec tbody tr:first-child td{border-top:0}.awsec td b{display:block;font-weight:650;line-height:1.25}.awsec td small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.awsec .awm{padding-left:0;padding-right:0;font-size:12px}.awsec td.awm{color:#c5d6da}.awsec .awa{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.awsec td.awa{font-weight:700;color:#5fe0ae}
+.awnew{font-style:normal;font-size:10px;font-weight:800;background:#f0c46c;color:#2b1c00;border-radius:5px;padding:1px 5px}.awmore td{color:var(--muted);font-size:12px}
+.awfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}.awx{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted)}.awx b{font-variant-numeric:tabular-nums;white-space:nowrap}.awx .up{color:#5fe0ae}.awx .dn{color:#ffb4a8}.awgo{flex:none;min-width:150px}
+@media (max-width:640px){.awbody{display:block;overflow-y:auto}.awsec{overflow:visible;margin-bottom:10px}.awsum b{font-size:18px}.awfoot{flex-direction:column;align-items:stretch}}
 .askbox.dmbox{max-width:560px;position:relative;border-color:#c49a3c;background:linear-gradient(170deg,#1c2a3f,#0f1c22 70%)}
 .dmx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:#0f2028;color:var(--text);cursor:pointer;font-size:15px}
 .dmh{font-size:20px;font-weight:800;color:#ffe3a1;text-align:center}.dms{text-align:center;color:var(--muted);margin:4px 0 12px}
@@ -2064,12 +2078,12 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.67.6'
+  version: '2.68.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
 const TIPS = [
-  'Kira geliri en fazla <b>24 saat</b> birikir. Her gün uğrayıp topla.',
+  'Kira geliri sen yokken de <b>her saat</b> kasana yatar. Dönünce “Siz yokken” tablosuna bak.',
   'Proje sihirbazında <b>kat, kalite ve satış ya da kira</b> seçimiyle kârını hesapla.',
   'Her inşaat <b>5 aşamadan</b> geçer: hafriyat, temel, kaba inşaat, ince işler ve teslim.',
   'Arsanın imarı projeye uygun olmalı: <b>konut, ticari, turizm</b>.',
@@ -5739,6 +5753,7 @@ async function startGame(isNew) {
     setTimeout(dailyModalMaybe, 1600);
     armAutoFullscreen();
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
+    else if (await awayShow()) { /* tablo açıldı */ }
     else if (got) {
       const parts = [];
       if (Number(got.completed)) { parts.push(`${got.completed} proje teslim edildi`); setTimeout(pushAskNew, 6000); }
@@ -6205,7 +6220,16 @@ setInterval(async () => {
   try { await loadAll(); } catch (_) { return; }
   if ((G.cityMgrs || []).map((m) => m.last_run_at).join() !== before && !$('.sheet-back') && ['home', 'projects', 'holding', 'managers'].includes(G.tab)) softRender();
 }, 180000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && G.profile) clientPing(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { AWAY.hid = Date.now(); return; }
+  if (!G.profile) return;
+  const gone = AWAY.hid && Date.now() - AWAY.hid >= Number(cfg('away.min_minutes', 15)) * 6e4;
+  const ping = clientPing();
+  if (gone) ping.then(async () => {
+    for (let i = 0; i < 10 && G.autoBusy; i++) await new Promise((r) => setTimeout(r, 500));
+    await autoCollect(); awayShow();
+  });
+});
 
 const BONUS_TXT = { cost: ['İnşaat maliyeti', '-'], speed: ['İnşaat süresi', '-'], sale: ['Satış geliri', '+'], rent: ['Kira geliri', '+'], tender: ['İhale puanı', '+'], daily: ['İşletme geliri', '+'], renewal: ['Malik ikna şansı', '+'] };
 function bonusSum(k) {
@@ -7308,6 +7332,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.68.0', d: '22 Aralık 2026', items: ['Yeni “Siz yokken” tablosu: oyuna dönünce sen yokken gelen satış ve kira gelirlerini bina bina görürsün', 'Süresi biten projeler sen oyunda değilken de teslim edilir; satış parası kasana girer, kira işlemeye başlar', 'Yeni hesaplar 1. seviye holding binasıyla başlar'] },
   { v: '2.67.6', d: '22 Aralık 2026', items: ['Uzun inşaat başlattığında ve ilk binanı teslim aldığında “Bitince haber verelim mi?” diye sorulur; bildirimi ilk açana 50.000 ₺ hediye', 'İnşaat bildirimi artık bina bittiği anda gelir, oyuna girmen gerekmez', 'Günde en çok 3 bildirim; gece 23:00–08:00 arası hiç gönderilmez, gece bitenler sabah tek bildirimde özetlenir'] },
   { v: '2.67.4', d: '22 Aralık 2026', items: ['Kira dengelendi: 10 Mn ₺ altı binalar aynı kaldı, daha büyük yeni projelerde günlük kira yatırımın %6–7’si', 'Mevcut büyük binalarda kira 24 Aralık’tan başlayarak 4 haftada kademeli olarak bu seviyeye iner', 'Biten binayı kiraya verirsen arsa sende kalır; satarsan %10–15 net kâr alırsın'] },
   { v: '2.67.3', d: '22 Aralık 2026', items: ['Başlangıç ili seçiminde “Yeni başlayana önerilir” etiketi; İstanbul, Ankara ve İzmir’de 4 Mn ₺ altı küçük arsalar', 'Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
@@ -8099,6 +8124,61 @@ async function home2Fill() {
   const ps = $('#perfSlot'), ns = $('#newsSlot');
   if (ps && f) { ps.innerHTML = perfCardHtml(); bindQuickTiles(ps); }
   if (ns && n) ns.innerHTML = newsHtml();
+}
+
+/* ---------- 2.68.0: Siz yokken (satış ve kira gelirleri tablosu) ---------- */
+const AWAY = { hid: 0 };
+function awayName(x) {
+  if (x.custom_name) return x.custom_name;
+  const own = G.projects.find((p) => p.id === x.id);
+  if (own && plotOf(own.plot_id).id) return projectName(own);
+  const place = x.dist && x.dist !== 'Merkez' ? x.dist : (x.city || (x.kind === 'hakedis' ? 'Kamu' : ''));
+  if (!x.type) return (place ? place + ' ' : '') + (x.kind === 'acik_artirma' ? 'açık artırma satışı' : 'arsası');
+  const list = x.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[x.type] || NAME_SUFFIX.diger;
+  return (place ? place + ' ' : '') + list[Math.floor(seeded(x.id)() * list.length)];
+}
+const awayTag = (x) => (x.kind === 'hakedis' ? (x.note ? 'Ortaklık payı' : 'Kamu hakedişi') : x.kind === 'acik_artirma' ? 'Açık artırma' : x.note === 'maketten satış' ? 'Maketten satış' : /^kiradaki/.test(x.note || '') ? 'Kiradaki bina satışı' : x.note === 'arsa satışı' ? 'Arsa satışı' : 'Bina satışı');
+function awayDur(m) {
+  const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), k = Math.round(m % 60);
+  return [d && d + ' gün', h && h + ' saat', !d && k && k + ' dakika'].filter(Boolean).join(' ') || 'Kısa süre';
+}
+function awayHtml(r) {
+  const sub = (x) => [x.type && ptName(x.type, x.floors), x.floors && x.floors + ' kat', x.city].filter(Boolean).map(esc).join(' · ');
+  const row = (x, mid, amt) => `<tr><td><b>${esc(awayName(x))}</b><small>${sub(x)}</small></td><td class="awm">${mid}</td><td class="awa">+${esc(full(Math.round(amt)))}</td></tr>`;
+  const more = (n, k) => (n > k ? `<tr class="awmore"><td colspan="3">ve ${n - k} kalem daha, toplama dahil</td></tr>` : '');
+  const n = (v) => Number(v) || 0;
+  const sec = (ic, t, col, sum, body, none) => `<section class="awsec"><h4><span>${ic} ${t}</span><b>${sum > 0 ? '+' + esc(full(Math.round(sum))) : '0 ₺'}</b></h4>${body ? `<table><thead><tr><th>Bina</th><th class="awm">${col}</th><th class="awa">Gelir</th></tr></thead><tbody>${body}</tbody></table>` : `<p class="muted small">${none}</p>`}</section>`;
+  const sales = r.sales.map((x) => row(x, esc(awayTag(x)), x.amount)).join('') + more(r.sales_n, r.sales.length);
+  const biz = n(r.rent) > 0 && !r.rents.length;
+  const rents = biz ? `<tr><td><b>İşletme gelirleri</b></td><td class="awm">–</td><td class="awa">+${esc(full(Math.round(r.rent)))}</td></tr>`
+    : n(r.rent) > 0 ? r.rents.map((x) => row(x, (x.yeni ? '<i class="awnew">YENİ</i> ' : '') + esc(full(x.daily)), x.amount)).join('') + more(r.rents_n, r.rents.length) : '';
+  const tot = n(r.sales_sum) + n(r.rent) + n(r.subs), out = n(r.salaries) + n(r.other_out);
+  const f = (l, v, c) => (v > 0 ? `<span>${l} <b class="${c}">${c === 'dn' ? '−' : '+'}${esc(full(Math.round(v)))}</b></span>` : '');
+  return `<div class="askbox awbox" role="dialog" aria-modal="true" aria-label="Siz yokken"><button type="button" class="dmx" aria-label="Kapat">✕</button>
+    <div class="awh"><div><div class="awt">🌙 Siz yokken</div><div class="aws">${esc(awayDur(n(r.minutes)))} uzaktaydınız${n(r.delivered) ? ` · ${n(r.delivered)} proje teslim edildi` : ''}</div></div>
+      <div class="awsum"><small>Toplam gelir</small><b>+${esc(full(Math.round(tot)))}</b></div></div>
+    <div class="awbody">${sec('🏷️', 'Satış gelirleri', 'Tür', n(r.sales_sum), sales, 'Bu sürede tamamlanan satış yok.')}${sec('🔑', 'Kira gelirleri', 'Günlük kira', n(r.rent), rents, 'Bu sürede kira geliri yok.')}</div>
+    <div class="awfoot"><div class="awx">${f('Yan şirketler', n(r.subs), 'up')}${f('Maaşlar', n(r.salaries), 'dn')}${f('Taksit ve cezalar', n(r.other_out), 'dn')}${f('Yeni yatırımlar', n(r.invested), 'dn')}</div>
+      <button type="button" class="btn primary awgo">Devam et</button></div></div>`;
+}
+async function awayShow() {
+  let r;
+  try { r = await call('away_report'); } catch (_) { return false; }
+  if (!r || !r.from || !(Number(r.sales_sum) > 0 || Number(r.rent) >= 1)) return false;
+  const key = 'hs_away_' + G.uid;
+  if (lsGet(key) === r.from) return false;
+  for (let i = 0; i < 20 && !freeUi(); i++) await new Promise((k) => setTimeout(k, i < 3 ? 300 : 3000));
+  if (!freeUi() || lsGet(key) === r.from) return false;
+  lsSet(key, r.from);
+  const el = document.createElement('div');
+  el.className = 'askback';
+  el.innerHTML = awayHtml(r);
+  document.body.appendChild(el);
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 180); if (Number(r.delivered)) setTimeout(pushAskNew, 6000); };
+  $('.dmx', el).addEventListener('click', close);
+  $('.awgo', el).addEventListener('click', close);
+  el.addEventListener('click', (e) => { if (e.target === el) close(); });
+  return true;
 }
 
 /* ---------- Günlük giriş serisi penceresi ---------- */
