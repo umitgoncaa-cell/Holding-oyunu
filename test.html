@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.2"></script>
+<script src="i18n.js?v=2.72.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2082,7 +2082,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.2'
+  version: '2.72.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5780,7 +5780,7 @@ async function storeOpen() {
           if (close) close(); storeSheet();
         } catch (err) {
           if (!(err && (err.name === 'AbortError'))) toast(errText(err), 'err');
-        } finally { btn.disabled = false; }
+        } finally { btn.disabled = false; FSFIX.n = 0; setTimeout(fsRepair, 900); }
       }));
     }
   });
@@ -5932,6 +5932,29 @@ async function goLandscape(silent) {
     if (IS_TOUCH && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => null);
   } catch (_) { if (!silent) toast('Tarayıcın tam ekrana geçemedi. Döndürme kilidini kapatıp telefonu yan çevir.', ''); }
 }
+/* 2.72.3: Google ödeme penceresi kapanınca Android durum çubuğu payı üstte boşluk olarak kalabiliyor.
+   Boşluk varsa tam ekran yeniden istenir; tarayıcı dokunuş isterse ilk dokunuşta yapılır. */
+const FSFIX = { n: 0, busy: false };
+function fsGap() {
+  if (!IS_ANDROID || !IS_STANDALONE || !IS_TOUCH || !fsOk()) return 0;
+  if (window.innerWidth <= window.innerHeight) return 0;
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return 0;
+  const g = Math.min(screen.width, screen.height) - window.innerHeight;
+  return g > 14 && g < 140 ? g : 0;
+}
+async function fsRepair() {
+  if (FSFIX.busy || FSFIX.n >= 6 || !fsGap()) return;
+  FSFIX.busy = true;
+  try {
+    const el = document.documentElement;
+    if (fsEl()) await document.exitFullscreen();
+    await el.requestFullscreen({ navigationUI: 'hide' });
+    FSFIX.n++;
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => null);
+    window.dispatchEvent(new Event('resize'));
+  } catch (_) { /* dokunuş bekleniyor */ } finally { setTimeout(() => { FSFIX.busy = false; }, 700); }
+}
+document.addEventListener('pointerup', () => { fsRepair(); }, true);
 /* 2.60: ilk dokunuşta sormadan tam ekran ve yatay (tarayıcılar dokunuş olmadan izin vermez) */
 document.addEventListener('pointerup', () => {
   if (!IS_TOUCH || IS_IOS || IS_STANDALONE || !fsOk() || fsEl()) return;
@@ -7426,6 +7449,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.3', d: '22 Aralık 2026', items: ['Satın alma sonrası ekranın aşağı kayması düzeltildi'] },
   { v: '2.72.2', d: '22 Aralık 2026', items: ['Mağaza artık Google Play geç cevap verse de hemen açılır'] },
   { v: '2.72.1', d: '22 Aralık 2026', items: ['Google Play satın alma ekranının açılmasını engelleyen hata giderildi'] },
   { v: '2.72.0', d: '22 Aralık 2026', items: ['Oyunumuzun yeni adı: Holding Arenası. Hesabın, paran, binaların ve sezon puanın aynen devam eder'] },
