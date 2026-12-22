@@ -7146,7 +7146,7 @@ function worldRunHtml() {
   const w = G.world, act = (w && w.active) || []; if (!act.length) return '';
   const cat = w.catalog || [];
   return `<div class="card wp"><div class="h-head"><h3>Süren dünya projelerin</h3><span class="chip acc">${esc(act.length)}</span></div>
-    <p class="muted small" style="margin:0 0 10px">Dünya projeleri oyundan kalktı, yenisi başlatılamaz. Başlattıkların bitince hakedişini buradan alırsın.</p>
+    <p class="muted small" style="margin:0 0 10px">Dünya projeleri şimdilik kapalı, yenisi başlatılamaz. Başlattıkların bitince hakedişini buradan alırsın.</p>
     <div class="wr-grid">${act.map((a) => { const x = cat.find((c) => c.id === a.project_id) || {};
       return `<div class="wr"><span class="wp-ico">${esc(x.icon || '🌍')}</span><div class="grow"><b>${esc(x.name || 'Dünya projesi')}</b><small>${esc(x.place || '')}${x.reward ? ' · hakediş ' + esc(x.currency === 'TRY' ? money(x.reward) : nf1.format(Number(x.reward) / 1e6) + ' Mn ' + x.currency) : ''}</small></div>
         ${a.ready || new Date(a.finish_at) <= Date.now() ? `<button type="button" class="btn sm primary" data-wclaim="${esc(a.id)}">Teslim al</button>` : `<span class="chip acc" data-kald="${esc(a.finish_at)}">${esc(dur(new Date(a.finish_at) - Date.now()))} kaldı</span>`}</div>`; }).join('')}</div></div>`;
@@ -7717,7 +7717,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri oyundan kalktı; süren dünya projelerin Projeler sayfasında, hakedişin korunuyor'] },
+  { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri şimdilik kapandı; süren dünya projelerinin hakedişi Projeler sayfasında'] },
   { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
   { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
   { v: '2.75.1', d: '23 Aralık 2026', items: ['Google Play’den güncelleme sonrası oyunun önünde kalan boş Play sayfası düzeltildi'] },
