@@ -1220,7 +1220,7 @@ async function renderDashboard(c, silent) {
       <div class="kpi-value">${esc(k[1])}</div>${k[2] ? `<div class="kpi-sub">${esc(k[2])}</div>` : ''}</div>`).join('')}</div>
     <div class="grid2">
       <section class="card"><h3>Son 14 gün: yeni kayıt</h3><div class="chart-box"><canvas id="chReg"></canvas></div></section>
-      <section class="card"><h3>Son 14 gün: işlem hacmi (TL)</h3><div class="chart-box"><canvas id="chVol"></canvas></div></section>
+      <section class="card"><h3>Son 14 gün: işlem hacmi (TL)</h3><p class="muted small" style="margin:0 0 8px">Panelden yapılan bakiye düzenlemeleri sayılmaz.</p><div class="chart-box"><canvas id="chVol"></canvas></div></section>
     </div>
     <div class="grid2">
       <section class="card"><h3>Sistem ve sunucu durumu</h3>
@@ -2213,7 +2213,7 @@ async function renderPurchases(c) {
       { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a><div class="muted small">${esc(r.email)}</div>` },
       { label: 'Ürün', html: (r) => esc(r.product_id) + (Number(r.bonus_diamonds) > 0 ? ` <span class="badge ok">+${esc(num(r.bonus_diamonds))} 💎 ilk alışveriş</span>` : '') },
       { label: 'Platform', key: 'platform' },
-      { label: 'Tutar', get: (r) => (r.amount_try == null ? '—' : nf.format(r.amount_try) + ' ₺'), cls: 'num' },
+      { label: 'Tutar', html: (r) => (r.amount_try == null ? '—' : `${esc(nf.format(r.amount_try))} ${r.currency && r.currency !== 'TRY' ? esc(r.currency) : '₺'}${r.net_try == null ? '' : `<div class="muted small">sana kalan ${esc(nf.format(r.net_try))}</div>`}`), cls: 'num' },
       { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'verified' ? 'ok' : r.status === 'refunded' ? 'muted' : r.status === 'failed' ? 'danger' : 'warn'}">${esc(PURCHASE[r.status] || r.status)}</span>${r.flagged ? ` <span class="badge danger">Şüpheli</span><div class="muted small">${esc(r.flag_reason)}</div>` : ''}` },
       { label: 'Google teslimi', html: (r) => r.platform !== 'google_play' ? '—' : `<span class="badge ${r.delivery_state === 'tamam' ? 'ok' : r.delivery_state === 'iptal' ? 'danger' : 'warn'}">${r.delivery_state === 'tamam' ? 'Tamam' : r.delivery_state === 'iptal' ? 'Google’da iptal' : 'Bekliyor'}</span>${r.test ? ' <span class="badge muted">Test kartı</span>' : ''}${r.delivery_error ? `<div class="muted small">${esc(r.delivery_tries)}. deneme · ${esc(r.delivery_error)}</div>` : ''}` },
       { label: '', html: (r) => [
