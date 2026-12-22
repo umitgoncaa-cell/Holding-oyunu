@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.77.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.78.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2215,7 +2215,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.77.0'
+  version: '2.78.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2360,7 +2360,11 @@ window.addEventListener('error', (e) => reportError(e.message, { where: String(e
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
 const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 async function call(fn, params = {}) {
-  const { data, error } = await sb.rpc(fn, params);
+  let { data, error } = await sb.rpc(fn, params);
+  /* 2.78.0: kasada görünen ama sunucuya henüz işlenmemiş gelir varsa önce işlenir, işlem bir kez yeniden denenir */
+  if (error && /Yetersiz bakiye/i.test(error.message || '') && fn !== 'collect_income' && typeof G === 'object' && G.profile && Date.now() - new Date(G.profile.last_collect_at) > 3000) {
+    const c = await sb.rpc('collect_income'); if (!c.error) ({ data, error } = await sb.rpc(fn, params));
+  }
   if (!KEEP_READ.test(fn)) { KEEP.n++; delete KEEP.regions; }
   if (error) {
     /* P0001 oyunun kendi uyarısıdır (para yetmiyor vb.); diğerleri sunucu hatasıdır ve bildirilir */
@@ -2828,10 +2832,10 @@ function renderHud() {
   $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '');
   $('#hudDia').textContent = nf0.format(p.diamonds || 0);
   $('#hudRep').textContent = nf0.format(p.reputation || 0);
-  $('#hudBalance').textContent = money(p.cash);
+  $('#hudBalance').textContent = money(flowState().cash);
   $('#hudBalance').title = full(p.cash);
-  { const c = Number(p.cash), dd = Number(p.diamonds || 0);
-    if (FX.cash !== null && FX.cash !== c) countTo($('#hudBalance'), FX.cash, c, money);
+  { const c = flowState().cash, dd = Number(p.diamonds || 0);
+    if (FX.cash !== null && Math.abs(FX.cash - c) > Math.max(1, c * 0.0005)) countTo($('#hudBalance'), FX.cash, c, money);
     if (FX.dia !== null && FX.dia !== dd) countTo($('#hudDia'), FX.dia, dd, (x) => nf0.format(Math.round(x)));
     FX.cash = c; FX.dia = dd; }
   const sal = monthlySalaries() / 30;
@@ -3196,8 +3200,8 @@ function viewHome(v) {
       <div class="stat"><div class="k">Enflasyon</div><div class="v">%${esc(nf1.format(cfg('market.inflation', 0) * 100))}</div></div>
       <div class="stat"><div class="k">Faiz (yıllık)</div><div class="v">%${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}</div></div>
     </div>${cfg('market.crisis_level', 0) > 0 ? `<div class="banner red" style="margin-top:10px">⚠️ Ekonomik kriz seviyesi: ${esc(cfg('market.crisis_level', 0))}/3</div>` : ''}</div></div>`;
-  { const kn = $('.knum', v), c = Number(G.profile.cash);
-    if (kn && FX.kcash !== null && FX.kcash !== c) countTo(kn, FX.kcash, c, full, 900);
+  { const kn = $('.knum', v), c = flowState().cash;
+    if (kn && FX.kcash !== null && Math.abs(FX.kcash - c) > Math.max(1, c * 0.0005)) countTo(kn, FX.kcash, c, full, 900);
     FX.kcash = c; }
   goalBind(v);
   loadSpark();
@@ -3248,7 +3252,7 @@ function kasaCardHtml() {
   const rent = rentPerDay(), sal = monthlySalaries() / 30, net = rent - sal - loanDaily();
   return `<div class="card kasacard"><div class="ktop"><span class="eyebrow" style="color:var(--muted)">Kasa</span><span class="econchip ${econ[0]}"><i></i>${esc(econ[1])}</span>
       <button class="tierbadge" id="heroTier" type="button" style="margin-left:auto">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍'][(p.tier || 1) - 1])} Sv.${esc(myTier())} ${esc(tierName(myTier()))}</button></div>
-    <div class="kgrid"><div><div class="knum">${esc(full(p.cash))}</div><div class="muted">net değer ${esc(money(G.netWorth || p.cash))}${tp ? (tp.pct >= 1 ? ' · <b class="green">Holding yükseltilebilir</b>' : ' · yükseltmeye %' + esc(Math.round(tp.pct * 100))) : ''}</div></div>
+    <div class="kgrid"><div><div class="knum">${esc(full(flowState().cash))}</div><div class="muted">net değer ${esc(money(G.netWorth || p.cash))}${tp ? (tp.pct >= 1 ? ' · <b class="green">Holding yükseltilebilir</b>' : ' · yükseltmeye %' + esc(Math.round(tp.pct * 100))) : ''}</div></div>
       <svg class="kspark" id="kasaSpark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg></div>
     <div class="kstats"><div><span>Borç</span><b class="${debt ? 'red' : ''}">${debt ? '−' + esc(money(debt)) : '—'}</b></div>
       <div><span>Günlük kira</span><b class="green">${rent ? '+' + esc(money(rent)) : '—'}</b></div>
@@ -3436,21 +3440,22 @@ async function loadFlowToday() {
   if (!$('#flowToday')) return;
   const since = new Date(); since.setHours(0, 0, 0, 0);
   try {
-    const rows = await q(sb.from('transactions').select('kind,amount').eq('player_id', G.uid).eq('currency', 'cash').in('kind', ['kira', 'maas', 'kredi', 'teslim', 'satis']).gte('created_at', since.toISOString()).limit(1000));
+    const rows = await q(sb.from('transactions').select('kind,amount').eq('player_id', G.uid).eq('currency', 'cash').in('kind', ['kira', 'istirak', 'maas', 'taksit', 'hakedis', 'satis']).gte('created_at', since.toISOString()).limit(1000));
     let inc = 0, out = 0;
     rows.forEach((r) => { const a = Number(r.amount); if (a > 0) inc += a; else out -= a; });
     const el = $('#flowToday');
-    if (el) el.innerHTML = `Bugün kasaya giren <b class="green">+${esc(full(inc))}</b> · çıkan <b class="red">−${esc(full(out))}</b>${loanDaily() ? ` · günlük taksit <b class="red">−${esc(money(loanDaily()))}</b>` : ''}`;
+    FLOW.base = { inc, out }; const fx = flowState();
+    if (el) el.innerHTML = `Saniyede <b id="flNet"></b> · bugün giren <b class="green" id="flIn">+${esc(full(inc + fx.inc))}</b> · çıkan <b class="red" id="flOut">−${esc(full(out + fx.out))}</b>${loanDaily() ? ` · günlük taksit <b class="red">−${esc(money(loanDaily()))}</b>` : ''}`;
   } catch (_) { /* sessizce geç */ }
 }
 /* Biten projeleri ve biriken geliri sessizce işler (buton yok) */
 async function autoCollect() {
   if (G.autoBusy || blocked() || cfg('app.maintenance', false)) return;
-  G.autoBusy = true;
+  G.autoBusy = true; G.lastCollect = Date.now();
   try {
     const r = await call('collect_income');
     G.lastCollect = Date.now();
-    await loadAll(); softRender();
+    await loadAll(); flowLoad(); if (Number(r.completed) || Number(r.sold)) softRender(); else { renderHud(); loadFlowToday(); }
     const parts = [];
     if (Number(r.completed)) { parts.push(`${r.completed} proje teslim edildi`); setTimeout(pushAskNew, 2500); }
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
@@ -6054,6 +6059,54 @@ async function storeOpen() {
 }
 
 /* ---------------- Canlı sayaç ---------------- */
+/* 2.78.0 Canlı kasa: gösterilen bakiye = sunucudaki kasa + son işlemden bu yana biriken gelir − biriken gider.
+   Sunucu aynı tutarı geçen süreye göre işler; burada yalnızca o ana kadar biriken gösterilir. */
+const FLOW = { sub: null, sal: null, uid: null, t: 0, busy: false, base: null };
+function rentNow() {
+  const p = G.profile || {}, hq = G.hold && G.hold.hq ? Number(G.hold.hq.level || 0) : 0, now = Date.now();
+  let eff = 1;
+  for (const e of G.effects || []) { const f = e.effects; if (f && f.effect_until && new Date(f.effect_from) <= now && new Date(f.effect_until) > now) eff += Number(f.income_mult || 1) - 1; }
+  return dailyIncome() * eff * (isVip() ? 1 + Number(cfg('economy.vip_income_bonus', 0)) : 1) * (1 + Number(cfg('prestige.income_bonus', 0.1)) * Number(p.prestige || 0))
+    * (1 + bonusSum('rent') + hq * Number(cfg('hq.bonus_per_level', 0.02))) + bonusSum('daily');
+}
+/* Yan şirket, yatırım ve maaş hızı: sunucunun son iki işlemi arasındaki gerçek tutardan okunur */
+async function flowLoad() {
+  if (!G.uid || FLOW.busy) return; FLOW.busy = true;
+  try {
+    const rows = await q(sb.from('transactions').select('kind,amount,created_at').eq('player_id', G.uid).eq('currency', 'cash').in('kind', ['istirak', 'maas', 'kira']).is('ref_id', null).order('id', { ascending: false }).limit(24));
+    const ts = [...new Set(rows.map((x) => x.created_at))];
+    for (let i = 0; i + 1 < ts.length; i++) {
+      const d = (new Date(ts[i]) - new Date(ts[i + 1])) / 864e5; if (d < 60 / 86400 || d > 0.9) continue;
+      const sum = (k) => rows.filter((x) => x.created_at === ts[i] && x.kind === k).reduce((a, x) => a + Number(x.amount), 0);
+      FLOW.sub = sum('istirak') / d; FLOW.sal = -sum('maas') / d; FLOW.uid = G.uid; break;
+    }
+  } catch (_) { /* tahminle sürer */ } finally { FLOW.busy = false; }
+}
+function flowRates() {
+  const own = FLOW.uid === G.uid;
+  return { inc: rentNow() + (own && FLOW.sub !== null ? FLOW.sub : Number(((G.hold || {}).subs || {}).daily || 0)), out: own && FLOW.sal !== null ? FLOW.sal : monthlySalaries() / 30 };
+}
+function flowState() {
+  const f = flowRates(), d = tickHours() / 24;
+  let inc = 0; { /* yeni biten bina yalnızca bittiği andan itibaren kira getirir */
+    const all = dailyIncome() || 0, rent = rentNow() - bonusSum('daily'), hrs = tickHours(), now = Date.now();
+    const w = all ? G.projects.filter((p) => p.status === 'kirada').reduce((a, p) => a + rentDaily(p) * Math.max(0, Math.min(hrs, (now - new Date(p.completed_at || p.finish_at).getTime()) / 36e5)), 0) / all : 0;
+    inc = rent * w / 24 + (f.inc - rent) * d; }
+  const loan = (G.loans || []).filter((l) => ['aktif', 'gecikmede'].includes(l.status) && l.next_payment_at && new Date(l.next_payment_at) <= Date.now()).reduce((a, l) => a + Math.min(Number(l.installment || 0), Number(l.remaining || 0)), 0);
+  const out = f.out * d, cash = Number(G.profile.cash) + inc - out;
+  return { inc, out: out + (cash >= loan ? loan : 0), cash: Math.max(0, cash - (cash >= loan ? loan : 0)), sec: (f.inc - f.out) / 86400, si: f.inc / 86400, so: f.out / 86400, due: loan > 0 };
+}
+function flowPaint() {
+  if (!G.profile || document.hidden || $('#app').classList.contains('hidden')) return;
+  const x = flowState(), put = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+  const hb = $('#hudBalance'); if (hb && !hb.classList.contains('cnt-up') && !hb.classList.contains('cnt-down')) put(hb, money(x.cash));
+  if (G.tab !== 'home') return;
+  const kn = $('.kasacard .knum'); if (kn && !kn.classList.contains('cnt-up') && !kn.classList.contains('cnt-down')) put(kn, full(x.cash));
+  const a = $('#flIn'), b = $('#flOut'), n = $('#flNet');
+  if (FLOW.base) { put(a, '+' + full(FLOW.base.inc + x.inc)); put(b, '−' + full(FLOW.base.out + x.out)); }
+  if (n) { put(n, (x.sec < 0 ? '−' : '+') + full(Math.abs(x.sec))); n.className = x.sec < 0 ? 'red' : 'green'; }
+}
+setInterval(flowPaint, 250);
 function startTicker() {
   stopTicker();
   G.ticker = setInterval(() => {
@@ -6075,7 +6128,7 @@ function startTicker() {
       finishedNow = true;
     }
     if (finishedNow) { clearTimeout(G.colT); G.colT = setTimeout(autoCollect, Math.max(2500, 15000 - (Date.now() - (G.lastCollect || 0)))); }
-    else if (G.profile && Date.now() - new Date(G.profile.last_collect_at).getTime() > 36e5 && Date.now() % 60000 < 1000) autoCollect();
+    else if (G.profile && (Date.now() - new Date(G.profile.last_collect_at).getTime() > 10 * 60e3 || flowState().due) && Date.now() - (G.lastCollect || 0) > 55e3 && !document.hidden) autoCollect();
   }, 1000);
 }
 function stopTicker() { if (G.ticker) clearInterval(G.ticker); G.ticker = null; }
@@ -6122,7 +6175,7 @@ async function startGame(isNew) {
     $('#app').classList.remove('hidden');
     $('#tabbar').classList.remove('hidden');
     setTab('home');
-    startTicker();
+    startTicker(); flowLoad();
     setTimeout(dailyModalMaybe, 1600);
     armAutoFullscreen();
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
@@ -6620,10 +6673,10 @@ async function balanceSync() {
   if (!G.profile || document.hidden || BAL.busy) return;
   BAL.busy = true;
   try {
-    const [r, nn] = await Promise.all([q(sb.from('profiles').select('cash,diamonds,reputation,tier,vip_until,holding_renames').eq('id', G.uid).single()),
+    const [r, nn] = await Promise.all([q(sb.from('profiles').select('cash,diamonds,reputation,tier,vip_until,holding_renames,last_collect_at').eq('id', G.uid).single()),
       q(sb.schema('public').from('notifications').select('id').order('id', { ascending: false }).limit(1)).catch(() => [])]);
     const p = G.profile, newN = (nn[0] || {}).id > Math.max(0, ...(G.notifications || []).map((n) => n.id));
-    const ch = newN || ['cash', 'diamonds', 'reputation', 'tier', 'vip_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
+    const ch = newN || ['cash', 'last_collect_at', 'diamonds', 'reputation', 'tier', 'vip_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
     if (!ch) return;
     const lastN = Math.max(0, ...(G.notifications || []).map((n) => n.id));
     const big = newN || ['tier', 'vip_until', 'holding_renames'].some((k) => String(r[k]) !== String(p[k]));
@@ -7708,6 +7761,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.78.0', d: '23 Aralık 2026', items: ['Kasa artık canlı sayaç: gelir ve giderin saniye saniye kasana işlediğini görürsün'] },
   { v: '2.77.0', d: '23 Aralık 2026', items: ['Menü sadeleşti ve yeniden sıralandı; İl Arenası kaldırıldı', 'Olay kartlarında ödenecek tutar yazıyor; bir olay kasanın en fazla %10’unu alabilir'] },
   { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri şimdilik kapandı; süren dünya projelerinin hakedişi Projeler sayfasında'] },
   { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
