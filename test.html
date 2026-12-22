@@ -1890,6 +1890,7 @@ html.uiz #auth .auth-wrap{min-height:var(--appH)}
 .cb-title{font-size:32px;font-weight:900;line-height:1.1;letter-spacing:.01em;background:linear-gradient(180deg,#fffbe6,#ffe08a 40%,#f2a83a 68%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}.champbox b{display:block;font-size:19px;color:#fff;margin-top:3px}.champbox small{display:block;font-size:13px;color:#e8d9b4}
 @media (max-width:700px){.cb-title{font-size:25px}.cb-crown{font-size:40px}.wlock{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.champtag,.cb-ray,.cb-crown{animation:none!important}}
+.btn.choice .evcost{font-weight:800;opacity:1}
 /* 2.76.0 karakterli pencere ve bildirimler */
 .sheet-back.npcs{align-items:center!important;padding:10px 14px 10px 150px}.sheet-back.npcs .sheet{border-radius:24px!important;border-bottom:1px solid #ffffff2b!important;max-height:calc(var(--appH,100vh) - 20px);position:relative;max-width:580px}
 .sh-npc{position:absolute;left:-132px;bottom:0;width:146px;height:146px;z-index:-1;pointer-events:none}.sheet-back.npcs .sheet{z-index:0}.sh-npc .npc{width:146px!important;height:146px!important;border:4px solid #ffc247!important;box-shadow:0 10px 26px #0009}
@@ -5796,6 +5797,8 @@ function notePop() {
   $('.nb-x', el).addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 7000);
 }
 const npcPortrait = (id, big) => `<div class="npc ${big ? 'big' : ''}"><svg viewBox="0 0 120 120"><use href="#npc-${esc(id)}"/></svg></div>`;
+/* 2.77.0: olay seçeneğinin en yüksek bedeli; sunucudaki kasa sınırıyla aynı hesap */
+const evCost = (c) => (Number(c.cost) > 0 ? Math.min(Number(c.cost), Math.floor(Math.max(0, Number(G.profile.cash)) * Number(c.cap || 0.1))) : 0);
 function eventHtml() {
   const e = G.event;
   if (!e) return '';
@@ -5803,10 +5806,12 @@ function eventHtml() {
   return `<div class="card evcard ${npc ? 'hasnpc' : ''}"><div class="row">${npc ? npcPortrait(e.npc) : `<div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>`}
     <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div>${sayBtn('ev:' + e.id)}</div>
     <p style="margin:10px 0 2px">${esc(e.body)}</p>
-    ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</button>`).join('')}
-    <div class="dim small" style="margin-top:8px">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
+    ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}<small class="evcost">${evCost(c) ? 'En fazla −' + esc(full(evCost(c))) : 'Para ödemezsin'}</small></button>`).join('')}
+    <div class="dim small" style="margin-top:8px">Bir olay kasanın en fazla %${esc(nf0.format(Number(((e.choices || [])[0] || {}).cap || 0.1) * 100))} kadarını alabilir. Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
 }
 async function chooseEvent(b) {
+  { const c = ((G.event || {}).choices || [])[Number(b.dataset.choice)] || {}, k = evCost(c);
+    if (k >= Number(G.profile.cash) * 0.05 && k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
   $$('[data-choice]').forEach((x) => { x.disabled = true; });
   try {
     const r = await call('resolve_event', { p_event: G.event.id, p_choice: Number(b.dataset.choice) });
@@ -7703,7 +7708,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.77.0', d: '23 Aralık 2026', items: ['Menü sadeleşti ve yeniden sıralandı; İl Arenası kaldırıldı'] },
+  { v: '2.77.0', d: '23 Aralık 2026', items: ['Menü sadeleşti ve yeniden sıralandı; İl Arenası kaldırıldı', 'Olay kartlarında ödenecek tutar yazıyor; bir olay kasanın en fazla %10’unu alabilir'] },
   { v: '2.76.0', d: '23 Aralık 2026', items: ['Pencereler ve bildirimler artık Hüsnü Usta, Elif Hanım, Nermin Hanım ve diğer karakterlerden geliyor', 'Menüde yeni yerler: İl Arenası ve Miras Eserleri', 'Canlı ihale ve dünya projeleri şimdilik kapandı; süren dünya projelerinin hakedişi Projeler sayfasında'] },
   { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
   { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
