@@ -386,7 +386,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -716,6 +716,14 @@ const NEW247_FIELDS = [
   { name: 'compete.rivals_tier', label: 'Rakipler açılış seviyesi', step: '1' },
   { name: 'compete.leaders_tier', label: 'Liderler açılış seviyesi', step: '1' },
   { name: 'ui.nav_locks_off', label: 'Yeni oyuncu sayfa kilitlerini kapat', type: 'bool', hint: 'Açıksa 21 Aralık sonrası hesaplarda Müdürler (Sv.2), Borsa (Sv.2), Ortaklık (Sv.3) kilidi kalkar' }];
+const NEW275_FIELDS = [
+  { name: 'first_build.minutes', label: 'Yeni oyuncunun ilk binası (dakika)', step: '1' },
+  { name: 'comeback.days', label: 'Dönüş hediyesi: kaç gün yokluktan sonra', step: '1' },
+  { name: 'comeback.cash_base', label: 'Dönüş hediyesi: taban para (₺)', step: '1000' },
+  { name: 'comeback.diamonds', label: 'Dönüş hediyesi: elmas', step: '1' },
+  { name: 'comeback.cooldown_days', label: 'Dönüş hediyesi: iki hediye arası (gün)', step: '1' },
+  { name: 'legacy.min_tier', label: 'Miras Eserleri açılış seviyesi', step: '1', hint: 'Holding seviyesi (1-8)' },
+  { name: 'archive.keep_days', label: 'Hesap hareketleri kaç gün ayrıntılı saklansın', step: '1', hint: 'En az 35; eskisi günlük toplam olarak tutulur' }];
 const MISC23_FIELDS = [{ name: 'cost_share', label: 'Malzemenin inşaat maliyetindeki payı', step: '0.01', hint: 'Depodan malzeme kullanınca düşülen en yüksek pay' }];
 
 const INSPECT_TR = { gecti: 'Geçti', ceza: 'Cezalı', muhur: 'Mühürlendi', gecti_tekrar: 'İkinci denetimde geçti' };
@@ -1019,10 +1027,11 @@ async function renderLand(c) {
 }
 
 async function renderWorld(c) {
-  const [com, world, cfg, cities, ru, insp] = await Promise.all([
+  const [com, world, cfg, cities, ru, insp, nfr] = await Promise.all([
     rpc('admin_community', { p_section: 'all' }), rpc('admin_world', {}), loadConfig(), selectAll(v2().from('cities').select('id,name,plate').order('plate')),
-    rpc('admin_region_unlocks', {}).catch(() => ({ cities: [] })), rpc('admin_inspections', {}).catch(() => ({ counts: {}, recent: [], fees: 0 }))
-  ]);
+    rpc('admin_region_unlocks', {}).catch(() => ({ cities: [] })), rpc('admin_inspections', {}).catch(() => ({ counts: {}, recent: [], fees: 0 })),
+    rpc('admin_new_features', {}).catch(() => ({ data: {} }))
+  ]), nf = nfr.data || {};
   if (S.page !== 'world') return;
   const cityOpts = cities.map((x) => `<option value="${esc(x.id)}">${x.plate ? esc(String(x.plate).padStart(2, '0')) + ' ' : ''}${esc(x.name)}</option>`).join('');
   const cards = {
@@ -1037,6 +1046,7 @@ async function renderWorld(c) {
     insp: configCard('Belediye denetimi (iskan)', 'Teslimden hemen önce yapılır. Kalite 80 üstü otomatik geçer; 55-80 arası ceza, 55 altı mühür riski taşır. Şirkette şantiye şefi varsa riskler yarıya iner.', 'inspection.', [
       { name: 'enabled', label: 'Açık (1) / kapalı (0)', step: '1' }, { name: 'fine_chance', label: 'Ceza olasılığı (0-1)', step: '0.01' }, { name: 'fine_rate', label: 'Ceza (maliyetin oranı)', step: '0.005' },
       { name: 'seal_chance', label: 'Mühür olasılığı (0-1)', step: '0.01' }, { name: 'seal_fee_rate', label: 'Mühür giderme ücreti (oran)', step: '0.01' }, { name: 'seal_hours', label: 'Mühürde erteleme (saat)', step: '1' }], cfg),
+    new275: configCard('Yeni özellikler (2.75)', 'Miras Eserleri, geri dönüş hediyesi, hızlı ilk bina ve kayıt özeti ayarları.', '', NEW275_FIELDS, cfg),
     newf: configCard('Yeni özellikler (2.44 – 2.47)', 'Proje yıkma iadesi, kiradaki bina satışı, Rekabet bölümü (İl Arenası, İhale Sonuçları, Rakipler, Liderler) ve yeni oyuncu sayfa kilitleri.', '', NEW247_FIELDS, cfg),
     wx: configCard('Hava durumu açık/kapalı', 'Kapalıyken tüm iller güneşli sayılır ve inşaatlar havadan etkilenmez.', 'weather.', [{ name: 'enabled', label: 'Hava inşaatları etkilesin', type: 'bool' }], cfg)
   };
@@ -1053,6 +1063,13 @@ async function renderWorld(c) {
       <div class="kpi"><div class="kpi-label">Pazardaki dönüşüm arsası</div><div class="kpi-value">${esc(num(world.renewal_market))}</div></div>
       <div class="kpi"><div class="kpi-label">Sezon</div><div class="kpi-value">${active ? esc(active.name) : '—'}</div></div>
     </div>
+    <section class="card"><h3>2.75 özellikleri: durum</h3><div class="kpis">
+      <div class="kpi"><div class="kpi-label">Süren miras eseri</div><div class="kpi-value">${esc(num((nf.legacy || []).reduce((a, x) => a + Number(x.going), 0)))}</div></div>
+      <div class="kpi"><div class="kpi-label">Açılan miras eseri</div><div class="kpi-value">${esc(num((nf.legacy || []).reduce((a, x) => a + Number(x.done), 0)))}</div></div>
+      <div class="kpi"><div class="kpi-label">Dönüş hediyesi</div><div class="kpi-value">${esc(num((nf.comeback || {}).n || 0))}</div><div class="muted small">${esc(tl((nf.comeback || {}).cash || 0))} · ${esc(num((nf.comeback || {}).dia || 0))} 💎</div></div>
+      <div class="kpi"><div class="kpi-label">İade edilen satın alma</div><div class="kpi-value">${esc(num(nf.refunds || 0))}</div></div>
+      <div class="kpi"><div class="kpi-label">Hesap hareketi kaydı</div><div class="kpi-value">${esc(num(nf.tx || 0))}</div><div class="muted small">özetlenen: ${esc(num((nf.archive || {}).kayit || 0))}</div></div></div></section>
+    ${cards.new275.html}
     ${cards.newf.html}
     <div class="grid2">
       <section class="card"><h3>🌋 Deprem tetikle</h3><p class="info">Seçilen ildeki inşaat ve kiradaki binalar kalitelerine göre hasar alır. Sigortalı oyuncular yalnızca muafiyet öder.</p>
