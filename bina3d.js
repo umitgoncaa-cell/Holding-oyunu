@@ -799,6 +799,8 @@ B3D.mount = (el, spec, opts = {}) => {
     lv.S = buildScene(spec); lv.key = key; lv.spec = spec;
     const S2 = lv.S; lv.fit = { w: Math.max(S2.site.w * .9, S2.dim.w), d: Math.max(S2.site.d * .9, S2.dim.d), h: S2.dim.h, cx: 0, cz: 0 }; if (lv.auto) lv.el = S2.done ? 17 : lerp(30, 19, clamp(S2.topNow / 30)); const cf = camFit(lv.fit, 34 * D2R, lv.el * D2R, 1.25, 30, 1.03, .4); lv.base = cf.dist; S2.camDist = cf.dist; dressScene(S2, lv.rd); lv.w = 0;
   }
+  if (opts.bg) { lv.bg = true; lv.auto = true; lv.zoom = opts.zoom || 1; lv.el = opts.el ?? lv.el; lv.sway = opts.sway || 26; lv.ty = opts.ty ?? .4; }
+  else if (lv.bg) { lv.bg = false; lv.auto = true; lv.zoom = 1; lv.sway = 26; lv.ty = .4; lv.el = lv.S.done ? 17 : lerp(30, 19, clamp(lv.S.topNow / 30)); }
   cancelAnimationFrame(lv.raf); let last = 0;
   function loop(now) {
     if (!lv.el_ || !lv.canvas.isConnected) { lv.el_ = null; return; }
@@ -809,8 +811,8 @@ B3D.mount = (el, spec, opts = {}) => {
     last = now;
     const cw = lv.canvas.clientWidth, chh = lv.canvas.clientHeight; if (!cw || !chh) return;
     if (cw !== lv.w || chh !== lv.h) { lv.w = cw; lv.h = chh; lv.rd.r.setSize(cw, chh, false); lv.cam.aspect = cw / chh; const cf = camFit(lv.fit, 34 * D2R, (lv.S.done ? 17 : lerp(30, 19, clamp(lv.S.topNow / 30))) * D2R, cw / chh, 30, 1.03, .4); lv.base = Math.min(cf.dist, lv.S.camDist * 1.22); lv.cam.updateProjectionMatrix(); }
-    const t = (now - lv.t0) / 1000; if (lv.auto) lv.az = 34 + Math.sin(t * .12) * 26;
-    const a = lv.az * D2R, e = lv.el * D2R, d = lv.base * lv.zoom, c = new T.Vector3(0, lv.fit.h * .4, 0);
+    const t = (now - lv.t0) / 1000; if (lv.auto) lv.az = 34 + Math.sin(t * .12) * (lv.sway || 26);
+    const a = lv.az * D2R, e = lv.el * D2R, d = lv.base * lv.zoom, c = new T.Vector3(0, lv.fit.h * (lv.ty ?? .4), 0);
     lv.cam.position.set(c.x + Math.sin(a) * Math.cos(e) * d, Math.max(1.7, c.y + Math.sin(e) * d), c.z + Math.cos(a) * Math.cos(e) * d); lv.cam.lookAt(c);
     for (const f of lv.S.anim) f(t + 10);
     lv.fr = (lv.fr || 0) + 1; const sm = lv.rd.r.shadowMap; sm.autoUpdate = false; if (lv.fr % (lv.lowq ? 8 : 2) === 1) sm.needsUpdate = true;
