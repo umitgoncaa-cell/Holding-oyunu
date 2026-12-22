@@ -390,7 +390,7 @@ const V2_FNS = new Set(['admin_announce_version', 'admin_client_versions', 'admi
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -598,6 +598,7 @@ const PAGES = [
   { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
   { id: 'world', label: 'Dünya ve Topluluk', icon: '◍', show: () => can('economy.settings') || can('content.events'), render: renderWorld },
   { id: 'feedback', label: 'Geri Bildirimler', icon: '✉', show: () => can('player.view'), render: renderFeedback },
+  { id: 'journey', label: 'Oyuncu yolculuğu', icon: '🧭', show: () => can('dashboard.view'), render: renderJourney },
   { id: 'bots', label: 'Botlar ve Yeni Özellikler', icon: '🤖', show: () => can('dashboard.view'), render: renderBots },
   { id: 'versions', label: 'Oyun Sürümleri', icon: '⟳', show: () => can('player.view'), render: renderVersions },
   { id: 'land', label: 'Arsa ve İller', icon: '▤', show: () => can('economy.settings'), render: renderLand },
@@ -619,7 +620,7 @@ function buildNav(unseen) {
 }
 
 /* Canlı veri: salt okunur sayfalar sunucudan kendiliğinden yenilenir (form doluyken, pencere açıkken ya da sekme gizliyken beklenir) */
-const LIVE_PAGES = { bots: 8, versions: 20, finance: 20, feedback: 20, purchases: 30, reports: 20, audit: 30, security: 30, land: 30, world: 30, player: 15 };
+const LIVE_PAGES = { journey: 30, bots: 8, versions: 20, finance: 20, feedback: 20, purchases: 30, reports: 20, audit: 30, security: 30, land: 30, world: 30, player: 15 };
 function liveBusy() {
   const a = document.activeElement;
   return document.hidden || ($('#modalRoot') && $('#modalRoot').children.length) || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
@@ -713,6 +714,24 @@ const PLAT = { 'android-play': '▶️ Google Play uygulaması', 'ios-app': '�
 const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
 const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 /* ---------------- Botlar ve yeni özellikler (2.62) ---------------- */
+async function renderJourney(c) {
+  const r0 = await rpc('admin_player_journey', {}); const d = r0.data || r0 || {};
+  if (S.page !== 'journey') return;
+  const st = d.steps || [], tot = Number((st[0] || {}).n || 0), pc = (n, o) => (o ? '%' + Math.round(n / o * 100) : '—');
+  const dur = (m) => (m == null ? '—' : m < 1 ? '1 dk altı' : m < 90 ? Math.round(m) + ' dk' : m < 2880 ? (m / 60).toFixed(1).replace('.', ',') + ' sa' : (m / 1440).toFixed(1).replace('.', ',') + ' gün');
+  const KN = { satis: 'Proje satışı', kira: 'Kira', hakedis: 'İhale hakedişi', istirak: 'Yan şirketler' }, inc = d.income7 || [], isum = inc.reduce((x, i) => x + Number(i.sum), 0);
+  c.innerHTML = `
+    <div class="page-head"><h2>Oyuncu yolculuğu</h2><span class="muted small">canlı · ${esc(new Date().toLocaleTimeString('tr-TR'))}</span></div>
+    <p class="info">Botlar sayılmaz. Oyuncu sayısı 100'ü geçene kadar yüzdeler kaba bir fikir verir.</p>
+    <section class="card"><div class="kpis">
+      <div class="kpi"><div class="kpi-label">Oyuncu</div><div class="kpi-value">${esc(num(tot))}</div></div>
+      <div class="kpi"><div class="kpi-label">Bugün giren</div><div class="kpi-value">${esc(num(d.active_today))}</div></div>
+      <div class="kpi"><div class="kpi-label">Parası yetip yükseltmeyen</div><div class="kpi-value">${esc(num(d.can_upgrade))}</div></div>
+    </div></section>
+    <section class="card"><h3>İlk adımlar</h3><div class="table-wrap"><table><thead><tr><th>Adım</th><th>Oyuncu</th><th>Oran</th><th>Ortanca süre</th></tr></thead><tbody>${st.map((x, i) => `<tr><td>${esc(x.name)}</td><td><b>${esc(num(x.n))}</b></td><td>${esc(pc(x.n, tot))}</td><td>${i ? esc(dur(x.min)) : '—'}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="card"><h3>Geri dönenler</h3><div class="table-wrap"><table><thead><tr><th>Kayıttan sonra</th><th>Dönen</th><th>Süresi dolan oyuncu</th><th>Oran</th></tr></thead><tbody>${(d.ret || []).map((x) => `<tr><td>${esc(x.name)}</td><td><b>${esc(num(x.n))}</b></td><td>${esc(num(x.of))}</td><td>${esc(pc(x.n, x.of))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">Yalnızca o gün tamamen geçmiş oyuncular sayılır. 22 Aralık 2026 öncesi günler oyuncuların işlemlerinden çıkarıldı.</p></section>
+    <section class="card"><h3>Gelir kaynakları (7 gün)</h3><div class="table-wrap"><table><thead><tr><th>Kaynak</th><th>Tutar</th><th>Pay</th></tr></thead><tbody>${inc.map((x) => `<tr><td>${esc(KN[x.kind] || x.kind)}</td><td>${esc(tl(x.sum))}</td><td>${esc(pc(Number(x.sum), isum))}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
 async function renderBots(c) {
   const r0 = await rpc('admin_bots_overview', S.botSel ? { p_bot: S.botSel } : {}); const d = r0.data || r0 || {};
   if (S.page !== 'bots') return;
