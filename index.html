@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.67.4"></script>
+<script src="i18n.js?v=2.67.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2064,7 +2064,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.67.4'
+  version: '2.67.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3205,7 +3205,7 @@ async function autoCollect() {
     G.lastCollect = Date.now();
     await loadAll(); softRender();
     const parts = [];
-    if (Number(r.completed)) parts.push(`${r.completed} proje teslim edildi`);
+    if (Number(r.completed)) { parts.push(`${r.completed} proje teslim edildi`); setTimeout(pushAskNew, 2500); }
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
     if (parts.length) toast(parts.join(' · '), 'ok');
   } catch (_) { /* bir sonraki turda tekrar dener */ }
@@ -3870,9 +3870,10 @@ function projectWizard(c, plot) {
       const pid = await call('start_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality, p_mode: W.mode });
       if (nm && pid) { try { await call('rename_project', { p_project: pid, p_name: nm }); } catch (e) { toast(errText(e), 'err'); } }
       await loadAll();
+      G.lastPid = pid;
       return W.co;
     }
-  }).then((cid) => { if (cid) { toast('İnşaat başladı! Hafriyat aşaması sürüyor.', 'ok'); G.projFilter = 'build'; G.projFeat = null; setTab('projects'); } });
+  }).then((cid) => { if (cid) { setTimeout(() => pushAsk(G.lastPid), 1500); toast('İnşaat başladı! Hafriyat aşaması sürüyor.', 'ok'); G.projFilter = 'build'; G.projFeat = null; setTab('projects'); } });
 }
 
 /* ---------- Kamu ihaleleri ---------- */
@@ -5067,7 +5068,7 @@ async function viewRank(v) {
 /* ---------- Profil ---------- */
 const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi',
-  hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', destek: 'Büyüme desteği', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
+  hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', destek: 'Büyüme desteği', bildirim: 'Bildirim hediyesi', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
@@ -5740,7 +5741,7 @@ async function startGame(isNew) {
     if (isNew) toast('Hoş geldin! Hesabına 10.000.000 ₺ başlangıç sermayesi yüklendi.', 'ok');
     else if (got) {
       const parts = [];
-      if (Number(got.completed)) parts.push(`${got.completed} proje teslim edildi`);
+      if (Number(got.completed)) { parts.push(`${got.completed} proje teslim edildi`); setTimeout(pushAskNew, 6000); }
       if (Number(got.sold)) parts.push(`satış +${full(got.sold)}`);
       if (Number(got.rent)) parts.push(`kira +${full(got.rent)}`);
       if (parts.length) toast('Sen yokken: ' + parts.join(' · '), 'ok');
@@ -7303,10 +7304,11 @@ function pfNameSheet(S, pl, d, tot) {
       await loadAll();
       return pid;
     }
-  }).then((pid) => { if (!pid) return; toast('İnşaat başladı! Hafriyat aşaması sürüyor.', 'ok'); renderHud(); PF.s = { did: S.did, plot: S.plot, step: 'site', pid }; pflowDraw(); });
+  }).then((pid) => { if (!pid) return; toast('İnşaat başladı! Hafriyat aşaması sürüyor.', 'ok'); renderHud(); PF.s = { did: S.did, plot: S.plot, step: 'site', pid }; pflowDraw(); setTimeout(() => pushAsk(pid), 1500); });
 }
 
 const CHANGELOG = [
+  { v: '2.67.6', d: '22 Aralık 2026', items: ['Uzun inşaat başlattığında ve ilk binanı teslim aldığında “Bitince haber verelim mi?” diye sorulur; bildirimi ilk açana 50.000 ₺ hediye', 'İnşaat bildirimi artık bina bittiği anda gelir, oyuna girmen gerekmez', 'Günde en çok 3 bildirim; gece 23:00–08:00 arası hiç gönderilmez, gece bitenler sabah tek bildirimde özetlenir'] },
   { v: '2.67.4', d: '22 Aralık 2026', items: ['Kira dengelendi: 10 Mn ₺ altı binalar aynı kaldı, daha büyük yeni projelerde günlük kira yatırımın %6–7’si', 'Mevcut büyük binalarda kira 24 Aralık’tan başlayarak 4 haftada kademeli olarak bu seviyeye iner', 'Biten binayı kiraya verirsen arsa sende kalır; satarsan %10–15 net kâr alırsın'] },
   { v: '2.67.3', d: '22 Aralık 2026', items: ['Başlangıç ili seçiminde “Yeni başlayana önerilir” etiketi; İstanbul, Ankara ve İzmir’de 4 Mn ₺ altı küçük arsalar', 'Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
   { v: '2.67.1', d: '22 Aralık 2026', items: ['Sezon 2’den itibaren daha adil yarış: her gün en iyi 20 işin sayılır, küçük holdingler seviye bonusu alır, dev projelerin puan farkı azalır'] },
@@ -7738,7 +7740,7 @@ function optionsSheet() {
     body: `<div class="opt-grid">
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
-      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
+      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir. Günde en çok 3 bildirim; 23:00–08:00 arası gönderilmez.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
       
       <div class="opt-sec"><h4>Ekran</h4>${row('g3d', '3D bina görselleri', true)}<span class="muted small">Binalar ışık ve gölgeyle 3D çizilir. Telefonun zorlanırsa kapat.</span>${row('awake', 'Oyundayken ekran açık kalsın', true)}<span class="muted small">Ekrana dokunmasan da telefon ışığı kısmaz ve kilitlenmez.</span></div>
       <div class="opt-sec"><h4>Destek</h4><button type="button" class="btn sm block" data-feedback="hata">💬 Geri bildirim gönder</button><span class="muted small">Hata ya da önerini doğrudan ekibe ilet.</span></div>
@@ -7920,8 +7922,9 @@ async function pushEnable(quiet) {
       if (a.length !== key.length || a.some((x, i) => x !== key[i])) { await sub.unsubscribe(); sub = null; }
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await call('push_subscribe', { p_sub: sub.toJSON(), p_platform: isPlayApp() ? 'android-play' : IS_IOS ? 'ios' : IS_ANDROID ? 'android' : 'desktop' });
-    lsSet('hs_push', '1'); lsSet('hs_push_sync', Date.now());
+    const pr = await call('push_subscribe', { p_sub: sub.toJSON(), p_platform: isPlayApp() ? 'android-play' : IS_IOS ? 'ios' : IS_ANDROID ? 'android' : 'desktop' });
+    lsSet('hs_push', '1'); lsSet('hs_push_sync', Date.now()); lsSet('hs_push_rew_' + G.uid, '1');
+    if (pr && Number(pr.reward) > 0) { toast('🎁 Bildirim hediyesi: +' + money(pr.reward), 'ok'); refresh(G.openCompany).catch(() => {}); }
     if (!quiet) toast('🔔 Bildirimler açık: inşaat bitince ve önemli olaylarda haber vereceğiz.', 'ok');
     return true;
   } catch (err) { if (!quiet) toast('Bildirim açılamadı: ' + errText(err), 'err'); return false; }
@@ -7940,14 +7943,28 @@ function pushResync() {
   if (Date.now() - Number(lsGet('hs_push_sync', '0')) < 864e5) return;
   pushEnable(true);
 }
-function pushAsk() {
-  if (!pushSupported() || Notification.permission !== 'default' || lsGet('hs_push') === '1') return;
-  const n = Number(lsGet('hs_push_asked_n', '0')), last = Number(lsGet('hs_push_asked', '0'));
-  if (n >= 2 || Date.now() - last < 7 * 864e5) return;
-  if (!G.projects.some((p) => p.status === 'insaat')) return;
+/* 2.67.5: yalnızca oyuncu 30 dakikadan uzun bir inşaat başlattığı anda sorulur */
+function pushAsk(pid) {
+  if (!pushSupported() || Notification.permission === 'denied' || pushOn()) return;
+  const p = G.projects.find((x) => x.id === pid);
+  if (!p || p.status !== 'insaat' || new Date(p.finish_at) - Date.now() < 30 * 6e4) return;
+  const n = Number(lsGet('hs_push2_n', '0')), last = Number(lsGet('hs_push2_at', '0'));
+  if (n >= 3 || Date.now() - last < 3 * 864e5) return;
   if (!freeUi()) return;
-  lsSet('hs_push_asked', Date.now()); lsSet('hs_push_asked_n', n + 1);
-  askBox('🔔 İnşaatın bitince haber verelim mi?', 'Bina teslimi, ihale sonucu ve şantiye kararları için telefonuna bildirim gelir. Gece 23:00–08:00 arası rahatsız etmeyiz.', { ok: 'Bildirimleri aç' })
+  lsSet('hs_push2_at', Date.now()); lsSet('hs_push2_n', n + 1);
+  const w = Number(cfg('push.reward', 0)), got = lsGet('hs_push_rew_' + G.uid) === '1';
+  askBox('🔔 Bitince haber verelim mi?', `Bu inşaat ${dur(new Date(p.finish_at) - Date.now()).replace(/^Kalan: /, '')} sürecek. Bitince telefonuna bildirim gelir. Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${w > 0 && !got ? ` İlk açışına özel ${money(w)} hediye.` : ''}`, { ok: 'Haber ver' })
+    .then((ok) => { if (ok) pushEnable(false); });
+}
+
+/* 2.67.6: Sv.1-2 oyuncuya ilk teslimden sonra bir kez (kısa inşaatlarda uzun inşaat sorusu hiç çıkmaz) */
+function pushAskNew(tries) {
+  if (!pushSupported() || Notification.permission === 'denied' || pushOn() || myTier() > 2 || lsGet('hs_push2_new') === '1' || Number(lsGet('hs_push2_n', '0')) > 0) return;
+  if (!G.projects.some((p) => (p.status === 'teslim' || p.status === 'kirada') && !p.tender_id)) return;
+  if (!freeUi()) { if ((tries || 0) < 6) setTimeout(() => pushAskNew((tries || 0) + 1), 5000); return; }
+  lsSet('hs_push2_new', '1');
+  const w = Number(cfg('push.reward', 0));
+  askBox('🎉 İlk binan tamam!', `Bundan sonraki inşaatların bitince telefonuna haber verelim mi? Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${w > 0 ? ` İlk açışına özel ${money(w)} hediye.` : ''}`, { ok: 'Haber ver' })
     .then((ok) => { if (ok) pushEnable(false); });
 }
 
@@ -7985,9 +8002,8 @@ function growStart() {
   if (!lsGet('hs_first')) lsSet('hs_first', Date.now());
   setTimeout(testerCheck, 2500);
   setTimeout(pushResync, 4000);
-  setTimeout(() => { pushAsk(); }, 45000);
   setTimeout(() => { rateAsk(); }, 90000);
-  setInterval(() => { if (!document.hidden && G.profile) { pushAsk(); rateAsk(); } }, 5 * 60000);
+  setInterval(() => { if (!document.hidden && G.profile) { rateAsk(); } }, 5 * 60000);
 }
 
 /* =====================================================================
