@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.65.0"></script>
+<script src="i18n.js?v=2.66.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2058,7 +2058,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.65.0'
+  version: '2.66.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5544,17 +5544,19 @@ async function adFlow(kind, projectId) {
 }
 
 /* ---------------- İnşaat hızlandırma ---------------- */
+/* Sunucudaki speedup_diamonds ile aynı: uzun inşaatta dakika başına bedel düşer */
+const speedDia = (m) => Math.max(1, Math.ceil(Math.min(m, 60) / 2 + Math.max(0, Math.min(m, 180) - 60) / 4 + Math.max(0, m - 180) / 6));
 function speedSheet(p) {
   if (!p || p.status !== 'insaat' || isDue(p)) return;
   const mins = Math.ceil((new Date(p.finish_at) - Date.now()) / 6e4);
-  const dia = Math.max(1, Math.ceil(mins / Number(cfg('economy.speedup_min_per_diamond', 10))));
+  const dia = speedDia(mins);
   const a = G.ad, has = (G.profile.diamonds || 0) >= dia, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
   sheet({
     title: 'İnşaatı hızlandır',
     body: `<p class="muted" style="margin:0">${esc(ptName(p.type, p.floors))} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
       <button type="button" class="btn block primary" id="spDia">💎 ${esc(dia)} elmasla hemen bitir${has ? '' : ' · elmas al'}</button>
       <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Günlük bonus: ${esc((a && a.speedup_min) || 10)} dk kısalt${adOk ? '' : ' (bugünkü hak bitti)'}</button>
-      <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))} · 1 elmas ${esc(cfg('economy.speedup_min_per_diamond', 2))} dakika kısaltır. İnşaat oyun parasıyla hızlandırılamaz; elmas mağazadan ve VIP günlük ödülünden gelir.</p>`,
+      <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))} · İlk 1 saatte 1 elmas 2 dakika, sonrasında 4–6 dakika kısaltır. Süre azaldıkça bedel de düşer. İnşaat oyun parasıyla hızlandırılamaz; elmas mağazadan ve VIP günlük ödülünden gelir.</p>`,
     onOpen: (form, close) => {
       $('#spAd', form).addEventListener('click', () => { close(null); adFlow('speedup', p.id); });
       const pay = async (kind) => {
@@ -7287,6 +7289,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.66.0', d: '22 Aralık 2026', items: ['Büyük projelerin inşaatı artık boyutuna yakışır sürüyor: 10 Mn’ye kadar olanlar dakikalar içinde, 1 Mr’lık projeler yaklaşık 3 saatte, en büyükleri 8 saatte biter', 'Elmasla hızlandırmada uzun inşaatlara indirim: süre uzadıkça dakika başına bedel düşer'] },
   { v: '2.65.0', d: '22 Aralık 2026', items: ['Ana ekranın en üstünde “Sıradaki hedef” kartı: ilk adımların, teslime hazır projelerin ve bir sonraki holding seviyesi tek yerde', 'Paran bir sonraki seviyeye yettiğinde kart haber verir ve neyin açılacağını gösterir'] },
   { v: '2.64.0', d: '22 Aralık 2026', items: ['Yükleniyor ve giriş ekranında 3D canlı arka plan: gün batımında şantiyesi süren gökdelen, çalışan vinç, kamyonlar ve işçiler; kamera sahnenin çevresinde döner', '3D hazır olana kadar hareketli şehir sahnesi görünür: şantiye, cam kuleler, köprü, fabrika, petrol pompası', 'Giriş kartı sağda, özellik görselleri daha canlı renklerde', 'Yükleme çubuğunda yüzde göstergesi'] },
   { v: '2.63.0', d: '22 Aralık 2026', items: ['Kat sayıları Türkiye’ye göre: villa tek katlı, dubleks ya da tripleks; apartman Anadolu şehirlerinde en çok 5, büyükşehirde 8, İstanbul, Ankara ve İzmir’de 10 kat; fabrika 1–3, lojistik 1–2, tatil köyü 2–3 kat', 'En büyük projeler büyükşehirlerde: AVM, plaza, rezidans ve teknopark yalnızca 30 büyükşehirde; 50 kata kadar gökdelen ve 40 kata kadar rezidans yalnızca kule imarlı arsalarda', 'Yapı standartları türe göre: otelde 3–5 yıldız, ofiste B, A ve A+ sınıfı, depoda C–A sınıfı, fabrikada prefabrik, betonarme ya da çelik', 'Arsa kartlarında imar katı ve 🏙️ kule imarlı etiketi'] },
