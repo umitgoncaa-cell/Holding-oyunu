@@ -717,6 +717,7 @@ const NEW247_FIELDS = [
   { name: 'compete.leaders_tier', label: 'Liderler açılış seviyesi', step: '1' },
   { name: 'ui.nav_locks_off', label: 'Yeni oyuncu sayfa kilitlerini kapat', type: 'bool', hint: 'Açıksa 21 Aralık sonrası hesaplarda Müdürler (Sv.2), Borsa (Sv.2), Ortaklık (Sv.3) kilidi kalkar' }];
 const NEW275_FIELDS = [
+  { name: 'leaderboard.by_company_value', label: 'Tüm sezon sıralaması şirket değerine göre', type: 'bool', hint: 'Kapalıysa net servete göre sıralanır. En geç 1–2 dakikada işler' },
   { name: 'first_build.minutes', label: 'Yeni oyuncunun ilk binası (dakika)', step: '1' },
   { name: 'comeback.days', label: 'Dönüş hediyesi: kaç gün yokluktan sonra', step: '1' },
   { name: 'comeback.cash_base', label: 'Dönüş hediyesi: taban para (₺)', step: '1000' },
@@ -1046,7 +1047,7 @@ async function renderWorld(c) {
     insp: configCard('Belediye denetimi (iskan)', 'Teslimden hemen önce yapılır. Kalite 80 üstü otomatik geçer; 55-80 arası ceza, 55 altı mühür riski taşır. Şirkette şantiye şefi varsa riskler yarıya iner.', 'inspection.', [
       { name: 'enabled', label: 'Açık (1) / kapalı (0)', step: '1' }, { name: 'fine_chance', label: 'Ceza olasılığı (0-1)', step: '0.01' }, { name: 'fine_rate', label: 'Ceza (maliyetin oranı)', step: '0.005' },
       { name: 'seal_chance', label: 'Mühür olasılığı (0-1)', step: '0.01' }, { name: 'seal_fee_rate', label: 'Mühür giderme ücreti (oran)', step: '0.01' }, { name: 'seal_hours', label: 'Mühürde erteleme (saat)', step: '1' }], cfg),
-    new275: configCard('Yeni özellikler (2.75)', 'Miras Eserleri, geri dönüş hediyesi, hızlı ilk bina ve kayıt özeti ayarları.', '', NEW275_FIELDS, cfg),
+    new275: configCard('Yeni özellikler (2.75)', 'Miras Eserleri, geri dönüş hediyesi, hızlı ilk bina, sıralama ölçütü ve kayıt özeti ayarları.', '', NEW275_FIELDS, cfg),
     newf: configCard('Yeni özellikler (2.44 – 2.47)', 'Proje yıkma iadesi, kiradaki bina satışı, Rekabet bölümü (İl Arenası, İhale Sonuçları, Rakipler, Liderler) ve yeni oyuncu sayfa kilitleri.', '', NEW247_FIELDS, cfg),
     wx: configCard('Hava durumu açık/kapalı', 'Kapalıyken tüm iller güneşli sayılır ve inşaatlar havadan etkilenmez.', 'weather.', [{ name: 'enabled', label: 'Hava inşaatları etkilesin', type: 'bool' }], cfg)
   };
@@ -1876,7 +1877,7 @@ async function loadConfig() {
 function configCard(title, desc, prefix, fields, cfg, critical = true) {
   const row = {};
   for (const f of fields) row[f.name] = cfg[prefix + f.name];
-  const fid = 'cf_' + prefix.replace(/\W/g, '');
+  const fid = 'cf_' + prefix.replace(/\W/g, '') + '_' + String(fields[0] && fields[0].name).replace(/\W/g, '');
   return {
     html: `<section class="card"><h3>${esc(title)}</h3>${desc ? `<p class="info">${esc(desc)}</p>` : ''}
       <form id="${fid}" class="form-grid" method="post">${fields.map((f) => fieldHtml(f, row[f.name])).join('')}
