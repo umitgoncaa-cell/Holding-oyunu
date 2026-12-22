@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2171,7 +2171,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.75.0'
+  version: '2.75.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6404,13 +6404,15 @@ setInterval(() => {
 const PLAY_PKG = 'com.umitgonca.holdingsimulasyonu';
 const isPlayApp = () => { try { return inPlayApp() || sessionStorage.getItem('twa') === '1' || document.referrer.startsWith('android-app://') || !!new URLSearchParams(location.search).get('pv'); } catch (_) { return inPlayApp(); } };
 function playAppVersion() { try { return localStorage.getItem('hs_pv') || (isPlayApp() ? '1.0.4' : ''); } catch (_) { return ''; } }
+/* 2.75.1: uygulamadayken yalnızca Play uygulaması açılır. Web sayfası kapalı testte "bulunamadı" verip oyunun önünde kalıyordu */
 function openPlayStore() {
-  const web = 'https://play.google.com/store/apps/details?id=' + PLAY_PKG;
+  if (!isPlayApp() && !/Android/i.test(navigator.userAgent)) { window.open('https://play.google.com/store/apps/details?id=' + PLAY_PKG, '_blank'); return; }
   let left = false;
-  const off = () => { left = true; };
-  document.addEventListener('visibilitychange', off, { once: true });
-  location.href = 'market://details?id=' + PLAY_PKG;
-  setTimeout(() => { if (!left && !document.hidden) window.open(web, '_blank') || (location.href = web); }, 900);
+  const off = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', off);
+  window.addEventListener('blur', () => { left = true; }, { once: true });
+  location.href = 'intent://details?id=' + PLAY_PKG + '#Intent;scheme=market;package=com.android.vending;end';
+  setTimeout(() => { document.removeEventListener('visibilitychange', off); if (!left && !document.hidden) toast('Google Play açılmadı. Play Store uygulamasını açıp “Holding” oyununu oradan güncelle.', 'err'); }, 3500);
 }
 function playUpdateCheck() {
   if (!isPlayApp() || !G.config) return;
@@ -7671,6 +7673,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.75.1', d: '23 Aralık 2026', items: ['Google Play’den güncelleme sonrası oyunun önünde kalan boş Play sayfası düzeltildi'] },
   { v: '2.75.0', d: '23 Aralık 2026', items: ['Ekranlar sadeleşti: tekrar eden ve gereksiz kartlar kalktı, Holding sekmelere ayrıldı', 'Sıralama üç sekme: Haftalık, Ortaklık, Tüm sezon; “En Büyük Holding” altın çerçevede', 'Yeni: Miras Eserleri (Holding Sv.7) ve geri dönüş hediyesi', 'Yeni oyuncunun ilk binası 1 dakikada biter', 'Zayıf telefonlarda 3D kendiliğinden kapanır'] },
   { v: '2.74.0', d: '22 Aralık 2026', items: ['Yeni açılış ve giriş ekranı: oyuna ışık kapısından geçiliyor', 'Tema ve arayüz boyutu Seçenekler’in en üstünde', 'Seçenekler artık Daha fazla menüsünde de var'] },
   { v: '2.73.0', d: '22 Aralık 2026', items: ['Oyun daha hızlı açılıyor ve daha az internet harcıyor', 'Kaydırma ve pencereler Android telefonlarda daha akıcı', 'Sıralama anında geliyor'] },
