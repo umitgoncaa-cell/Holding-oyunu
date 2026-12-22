@@ -2102,7 +2102,7 @@ async function renderGame(c) {
   }
   if (can('content.quests')) {
     parts.push(`<section class="card"><h3>Görevler ve ödüller</h3>
-      <p class="info">Buradaki tutarlar Sv.1 içindir. Günlük ve haftalık görevlerin parası ve gelir hedefi seviyeyle çarpılır: ${esc((cfg['quest.tier_mult'] || [1, 2, 4, 10, 20, 40, 70, 100]).map((x, i) => 'Sv.' + (i + 1) + ' ×' + x).join(' · '))}. Özel görevler çarpılmaz. Bütün günlük görevleri bitiren 5, haftalıkları bitiren 20 elmaslık sandık açar.</p>
+      <p class="info">Buradaki tutarlar Sv.1 içindir. Günlük ve haftalık görevlerin parası ve gelir hedefi seviyeyle çarpılır: ${esc((cfg['quest.tier_mult'] || [1, 2, 4, 10, 20, 40, 70, 100]).map((x, i) => 'Sv.' + (i + 1) + ' ×' + x).join(' · '))}. Özel görevler çarpılmaz. Bütün günlük görevleri bitiren ${esc(cfg['quest.daily_chest'] ?? 2)}, haftalıkları bitiren ${esc(cfg['quest.weekly_chest'] ?? 10)} elmaslık sandık açar.</p>
       <div id="qTable">${editableTable(quests, 'id', QUEST_FIELDS, [
         { label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span>` },
         { label: 'Hedef', html: (r) => `<span class="mono small">${esc(JSON.stringify(r.goal))}</span>` }])}</div>
@@ -2199,7 +2199,7 @@ async function renderPurchases(c) {
         <label class="check"><input type="checkbox" id="puFlag"> Yalnızca şüpheli işaretliler</label>
       </div>
       <div id="puList"></div>
-      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme yalnızca kaydı iade edildi olarak işaretler.</p>
+      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme kaydı iade edildi olarak işaretler ve varsa ilk alışveriş hediyesi elması geri alır; paketin kendi elmasını geri almaz. İlk elmas alışverişinde hesap başına bir kez 2 kat elmas verilir; panelden elle verilen paketler sayılmaz.</p>
     </section>
     <section class="card"><h3>Aktif premium üyeler</h3><div id="prList"><div class="loading">Yükleniyor…</div></div></section>`;
   const load = async () => {
@@ -2208,7 +2208,7 @@ async function renderPurchases(c) {
     $('#puList').innerHTML = tbl([
       { label: 'Zaman', get: (r) => dt(r.created_at) },
       { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a><div class="muted small">${esc(r.email)}</div>` },
-      { label: 'Ürün', key: 'product_id' },
+      { label: 'Ürün', html: (r) => esc(r.product_id) + (Number(r.bonus_diamonds) > 0 ? ` <span class="badge ok">+${esc(num(r.bonus_diamonds))} 💎 ilk alışveriş</span>` : '') },
       { label: 'Platform', key: 'platform' },
       { label: 'Tutar', get: (r) => (r.amount_try == null ? '—' : nf.format(r.amount_try) + ' ₺'), cls: 'num' },
       { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'verified' ? 'ok' : r.status === 'refunded' ? 'muted' : r.status === 'failed' ? 'danger' : 'warn'}">${esc(PURCHASE[r.status] || r.status)}</span>${r.flagged ? ` <span class="badge danger">Şüpheli</span><div class="muted small">${esc(r.flag_reason)}</div>` : ''}` },
