@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2171,7 +2171,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.75.2'
+  version: '2.75.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6117,10 +6117,12 @@ function fsGap() {
   if (!IS_ANDROID || !IS_STANDALONE || !IS_TOUCH || !fsOk()) return 0;
   if (window.innerWidth <= window.innerHeight) return 0;
   if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return 0;
-  const g = Math.min(screen.width, screen.height) - window.innerHeight;
-  return g > 14 && g < 140 ? g : 0;
+  /* 2.75.3: tarayıcı ölçeği farklı telefonlarda (ör. %70) da doğru: beklenen yükseklik ekran oranından bulunur, sonuç ekran yüksekliğinin binde kaçı */
+  const full = window.innerWidth * Math.min(screen.width, screen.height) / Math.max(screen.width, screen.height);
+  const g = Math.round((full - window.innerHeight) / full * 1000);
+  return g > 30 && g < 280 ? g : 0;
 }
-const fsNew = () => { const g = fsGap(); return FSFIX.base !== null && g > FSFIX.base + 10 ? g : 0; };
+const fsNew = () => { const g = fsGap(); return FSFIX.base !== null && g > FSFIX.base + 20 ? g : 0; };
 function fsArm() { if (!FSFIX.dead && !FSFIX.busy && fsNew()) { FSFIX.left = 3; fsRepair(); } }
 async function fsRepair() {
   if (FSFIX.busy || FSFIX.left <= 0 || FSFIX.dead) return;
@@ -7535,6 +7537,8 @@ function pflowStart(pl) {
   const ok = fits.find((t) => !areaBlock(t, pl) && !trBlock(t, pl) && myTier() >= Number(t.min_tier || 1));
   if (!ok) return toast('Bu arsaya holding seviyene uygun proje türü yok', 'err');
   PF.s = { did: pl.district_id, plot: pl.id, step: 'design', type: ok.id, floors: 99, quality: 'standart', mode: 'satis', amen: new Set(), q: null, seq: 0, name: '' };
+  /* Oyuncu tasarlarken müdür bu arsada inşaat başlatmasın */
+  try { sb.rpc('hold_plot', { p_plot: pl.id }).then(() => {}, () => {}); } catch (_) { /* yok */ }
   pflowGo();
 }
 /* Akış arsa portföyü sayfasında çizilir: başka sekmedeysek oraya geçip çiz */
@@ -7700,6 +7704,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.75.3', d: '23 Aralık 2026', items: ['Müdürler, yeni aldığın ya da tasarladığın arsaya 20 dakika dokunmaz', 'Ekran kayması düzeltmesi tüm telefon ölçeklerinde çalışır'] },
   { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
   { v: '2.75.1', d: '23 Aralık 2026', items: ['Google Play’den güncelleme sonrası oyunun önünde kalan boş Play sayfası düzeltildi'] },
   { v: '2.75.0', d: '23 Aralık 2026', items: ['Ekranlar sadeleşti: tekrar eden ve gereksiz kartlar kalktı, Holding sekmelere ayrıldı', 'Sıralama üç sekme: Haftalık, Ortaklık, Tüm sezon; “En Büyük Holding” altın çerçevede', 'Yeni: Miras Eserleri (Holding Sv.7) ve geri dönüş hediyesi', 'Yeni oyuncunun ilk binası 1 dakikada biter', 'Zayıf telefonlarda 3D kendiliğinden kapanır'] },
