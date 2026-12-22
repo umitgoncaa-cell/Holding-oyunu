@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.5"></script>
+<script src="i18n.js?v=2.72.6"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2091,7 +2091,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.5'
+  version: '2.72.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2473,7 +2473,41 @@ function keep(key, ms, load) {
   const n = KEEP.n;
   return load().then((v) => { if (v != null && (key !== 'regions' || n === KEEP.n)) KEEP[key] = { uid: G.uid, at: Date.now(), v }; return v; });
 }
+/* 2.72.6: bütün veriler tek istekte gelir (my_bootstrap); sunucu cevap veremezse eski çok istekli yükleme kullanılır */
+const BOOT = { fail: 0, offUntil: 0 };
 async function loadAll() {
+  if (Date.now() >= BOOT.offUntil) {
+    try { await loadBoot(); BOOT.fail = 0; return; }
+    catch (_) { if (++BOOT.fail >= 2) { BOOT.offUntil = Date.now() + 300000; BOOT.fail = 0; } }
+  }
+  await loadParts();
+}
+async function loadBoot() {
+  const uid = G.uid, n = KEEP.n, at = Date.now(), skip = [];
+  const fresh = (k, ms) => { const c = KEEP[k]; if (c && c.uid === uid && at - c.at < ms) { skip.push(k); return c.v; } return undefined; };
+  const c0 = { config: fresh('config', 45000), weather: fresh('weather', 300000), regions: fresh('regions', 60000), rivals: fresh('rivals', 60000) };
+  for (const k of ['subTypes', 'starTypes', 'showTypes']) if (G[k] && G[k].length) skip.push(k);
+  if (G.tr != null) skip.push('tr');
+  const d = await within(call('my_bootstrap', { p_skip: skip }), 15000, 'Yükleme');
+  if (!d || !d.profile || uid !== G.uid) throw new Error('Profil alınamadı');
+  const val = {};
+  for (const k of Object.keys(c0)) {
+    if (c0[k] !== undefined) { val[k] = c0[k]; continue; }
+    val[k] = d[k];
+    if (d[k] != null && (k !== 'regions' || n === KEEP.n)) KEEP[k] = { uid, at: Date.now(), v: d[k] };
+  }
+  const conf = {};
+  for (const r of val.config || []) conf[r.key] = r.value;
+  if (d.tr != null) G.tr = !!d.tr;
+  Object.assign(G, { profile: d.profile, companies: d.companies, projects: d.projects, plots: d.plots, staff: d.staff, vehicles: d.vehicles, loans: d.loans, config: conf,
+    effects: d.effects || [], events: d.gEvents || [], moderation: d.moderation || null, notifications: d.notifications || [], quests: d.quests || null, event: d.event || null, ad: d.ad || null,
+    stages: d.stages || [], myAuctions: (d.auctions || []).map((a) => a.plot_id), ins: d.ins || null, invites: d.invites || [], guildMember: d.guild || null, myListings: d.listings || [],
+    weather: val.weather || null, regions: val.regions || G.regions || [] });
+  applyHolding({ subTypes: d.subTypes || G.subTypes || [], mySubs: d.mySubs || [], starTypes: d.starTypes || G.starTypes || [], myStars: d.myStars || [], decisions: d.decisions || [],
+    showTypes: d.showTypes || G.showTypes || [], myShow: d.myShow || [], rivals: val.rivals || [], gm: d.gm || null, cityMgrs: d.cityMgrs || [], hold: d.hold || null, world: d.world || null,
+    live: (d.live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
+}
+async function loadParts() {
   const uid = G.uid;
   const trP = G.tr == null ? call('tr_state').then((r) => !!r, () => null) : Promise.resolve(G.tr);
   const holdP = fetchHolding(); holdP.catch(() => {});
@@ -7472,6 +7506,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.6', d: '22 Aralık 2026', items: ['Oyun verileri artık tek seferde yükleniyor; zayıf internette daha hızlı'] },
   { v: '2.72.5', d: '22 Aralık 2026', items: ['Oyun açılışı ve işlemlerden sonraki yenilenme hızlandırıldı'] },
   { v: '2.72.4', d: '22 Aralık 2026', items: ['Küçük ekranlı telefonlarda proje tasarlarken devam düğmesinin kaybolması düzeltildi'] },
   { v: '2.72.3', d: '22 Aralık 2026', items: ['Satın alma sonrası ekranın aşağı kayması düzeltildi'] },
