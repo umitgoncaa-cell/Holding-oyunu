@@ -1047,7 +1047,7 @@ async function renderWorld(c) {
       <section class="card"><h3>🏆 Sezonlar</h3>${tbl([{ label: 'Ad', key: 'name' }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) },
           { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'aktif' ? 'ok' : ''}">${esc(r.status === 'aktif' ? 'Aktif' : 'Bitti')}</span>` }, { label: 'Derecelenen', key: 'players' }], world.seasons)}
         <div class="form-actions" style="margin-top:10px">${active ? '<button class="btn danger" id="sEnd">Sezonu şimdi bitir</button>' : '<button class="btn primary" id="sStart">Yeni sezon başlat</button>'}</div>
-        <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. Sezon bitince 1. sıra 300, 2. sıra 150, 3. sıra 75 elmas alır; birinci “En Büyük Holding” unvanını gelecek sezon bitene kadar taşır. İlk 100 oyuncu kalıcı rozet alır. Botlar ve yöneticiler yarış dışıdır. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
+        <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. Her sezon 1 hafta sürer, puanlar sıfırlanıp yenisi kendiliğinden başlar. Sezon bitince 1. sıra 300, 2. sıra 150, 3. sıra 75 elmas alır; birinci “En Büyük Holding” unvanını gelecek sezon bitene kadar taşır. İlk 100 oyuncu kalıcı rozet alır. Botlar ve yöneticiler yarış dışıdır. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
       <section class="card"><h3>✨ Prestij liderleri</h3>${tbl([{ label: 'Oyuncu', key: 'name' }, { label: 'Prestij', key: 'prestige' }], world.prestige, { empty: 'Henüz prestij yapan yok' })}</section>
     </div>
     <div class="grid2">
@@ -1166,7 +1166,7 @@ async function renderWorld(c) {
   const ss = $('#sStart');
   if (ss) ss.addEventListener('click', async () => {
     if (await worldAction('admin_world_action', (v) => ({ p_action: 'start_season', p_params: { name: v.sname, days: Number(v.days) } }), 'Yeni sezon',
-      '<label>Ad (boş bırakılırsa otomatik)<input name="sname"></label><label>Süre (gün)<input name="days" type="number" min="1" max="120" value="30"></label>', 'Başlat')) { toast('Sezon başladı', 'ok'); again(); }
+      '<label>Ad (boş bırakılırsa otomatik)<input name="sname"></label><label>Süre (gün)<input name="days" type="number" min="1" max="120" value="7"></label>', 'Başlat')) { toast('Sezon başladı', 'ok'); again(); }
   });
   $('#rnForm').addEventListener('submit', async (e) => {
     e.preventDefault();
