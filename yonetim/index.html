@@ -2202,7 +2202,7 @@ async function renderPurchases(c) {
         <label class="check"><input type="checkbox" id="puFlag"> Yalnızca şüpheli işaretliler</label>
       </div>
       <div id="puList"></div>
-      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme kaydı iade edildi olarak işaretler ve varsa ilk alışveriş hediyesi elması geri alır; paketin kendi elmasını geri almaz. İlk elmas alışverişinde hesap başına bir kez 2 kat elmas verilir; panelden elle verilen paketler sayılmaz.</p>
+      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme kaydı iade edildi olarak işaretler ve varsa ilk alışveriş hediyesi elması geri alır; paketin kendi elmasını geri almaz. İlk elmas alışverişinde hesap başına bir kez 2 kat elmas verilir; panelden elle verilen paketler sayılmaz. “Google teslimi” elmasın verildiğinin Google’a bildirildiğini gösterir; başarısız olursa sunucu 10 dakikada bir yeniden dener, 3 denemede olmazsa hata raporuna düşer. Bildirim 3 gün içinde yapılamazsa Google parayı oyuncuya iade eder.</p>
     </section>
     <section class="card"><h3>Aktif premium üyeler</h3><div id="prList"><div class="loading">Yükleniyor…</div></div></section>`;
   const load = async () => {
@@ -2215,6 +2215,7 @@ async function renderPurchases(c) {
       { label: 'Platform', key: 'platform' },
       { label: 'Tutar', get: (r) => (r.amount_try == null ? '—' : nf.format(r.amount_try) + ' ₺'), cls: 'num' },
       { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'verified' ? 'ok' : r.status === 'refunded' ? 'muted' : r.status === 'failed' ? 'danger' : 'warn'}">${esc(PURCHASE[r.status] || r.status)}</span>${r.flagged ? ` <span class="badge danger">Şüpheli</span><div class="muted small">${esc(r.flag_reason)}</div>` : ''}` },
+      { label: 'Google teslimi', html: (r) => r.platform !== 'google_play' ? '—' : `<span class="badge ${r.delivery_state === 'tamam' ? 'ok' : r.delivery_state === 'iptal' ? 'danger' : 'warn'}">${r.delivery_state === 'tamam' ? 'Tamam' : r.delivery_state === 'iptal' ? 'Google’da iptal' : 'Bekliyor'}</span>${r.test ? ' <span class="badge muted">Test kartı</span>' : ''}${r.delivery_error ? `<div class="muted small">${esc(r.delivery_tries)}. deneme · ${esc(r.delivery_error)}</div>` : ''}` },
       { label: '', html: (r) => [
         can('purchases.flag') ? `<button class="btn sm" data-flag="${esc(r.id)}" data-val="${r.flagged ? '0' : '1'}">${r.flagged ? 'İşareti kaldır' : 'Şüpheli işaretle'}</button>` : '',
         can('purchases.refund') && r.status === 'verified' ? `<button class="btn sm danger-outline" data-refund="${esc(r.id)}">İade edildi</button>` : ''
