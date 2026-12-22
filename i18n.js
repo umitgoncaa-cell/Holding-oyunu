@@ -1,4 +1,4 @@
-/* Holding Simülasyonu · dil katmanı (TR/EN/DE). Arayüz Türkçe yazılır; seçilen dilde ekrandaki metinler çevrilir. */
+/* Holding Arenası · dil katmanı (TR/EN/DE). Arayüz Türkçe yazılır; seçilen dilde ekrandaki metinler çevrilir. */
 (function () {
   var O = {};
   try { O = JSON.parse(localStorage.getItem('opts') || '{}') || {}; } catch (e) { O = {}; }

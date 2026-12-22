@@ -1,4 +1,4 @@
-# Holding Simülasyonu
+# Holding Arenası
 
 Müteahhit ve holding yönetim simülasyonu. 10 milyon TL ile başla, Türkiye’nin en büyük holdingini kur.
 

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Holding Simülasyonu",
-  "short_name": "Holding Sim",
+  "name": "Holding Arenası",
+  "short_name": "Holding Arena",
   "description": "Müteahhitlikten holdinge inşaat ve yönetim oyunu: 81 il, 973 ilçe.",
   "start_url": "./",
   "scope": "./",

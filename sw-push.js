@@ -1,11 +1,11 @@
-/* Holding Simülasyonu: yalnızca telefon bildirimleri. Sayfaları önbelleğe almaz. */
+/* Holding Arenası: yalnızca telefon bildirimleri. Sayfaları önbelleğe almaz. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
   const base = self.registration.scope;
-  e.waitUntil(self.registration.showNotification(d.title || 'Holding Simülasyonu', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Holding Arenası', {
     body: d.body || '', icon: base + 'app-icon.png', badge: base + 'favicon.png',
     tag: d.tag || 'hs', renotify: true, data: { url: d.url || base }
   }));

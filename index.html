@@ -16,8 +16,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.71.1"></script>
+<title>Holding Arenası: İnşaat Oyunu</title>
+<script src="i18n.js?v=2.72.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1839,7 +1839,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 <div id="splash" class="splash" role="status" aria-live="polite">
   <div class="splash-in">
     <img class="slogo" src="apple-touch-icon.png" alt="" width="70" height="70">
-    <h1 class="stitle" data-noi18n><span>HOLDİNG</span><small>SİMÜLASYONU</small></h1>
+    <h1 class="stitle" data-noi18n><span>HOLDİNG</span><small style="zoom:1.75">ARENASI</small></h1>
     <p class="tag">Türkiye'nin en büyük holdingini kur</p>
   </div>
   <div class="sload">
@@ -1858,7 +1858,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
     <div class="auth-card">
       <div class="logo">
         <img class="applogo" src="app-icon.png" alt="" width="72" height="72">
-        <h1 class="auth-title"><span>HOLDİNG</span><small>SİMÜLASYONU</small></h1>
+        <h1 class="auth-title"><span>HOLDİNG</span><small>ARENASI</small></h1>
         <p class="auth-sub">10 milyon ₺ ile başla, Türkiye'nin en büyük holdingini kur.</p>
       </div>
       <div class="auth-menu" id="authMenu">
@@ -1934,7 +1934,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 </div>
 
 <div class="rotate" id="rotateGate" role="dialog" aria-label="Telefonu yan çevir"><div class="ph"></div><h2>Telefonunu yan çevir</h2>
-  <p>Holding Simülasyonu yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
+  <p>Holding Arenası yatay ekranda oynanır. Ekran döndürme kilidin açıksa kapat ya da aşağıdaki düğmeyle tam ekrana geç.</p>
   <button type="button" class="btn primary" id="rotateGo">Tam ekran ve yatay</button></div>
 <nav class="tabbar hidden" id="tabbar"><div class="in"><button data-tab="home" type="button"><svg class="ni"><use href="#f-home"/></svg>Ana ekran</button><button data-tab="land" type="button"><svg class="ni"><use href="#f-map"/></svg>Arsalar</button><button data-tab="projects" type="button"><svg class="ni"><use href="#f-build"/></svg>Projeler</button><button data-tab="holding" type="button"><svg class="ni"><use href="#f-holding"/></svg>Holding</button><button data-tab="invest" type="button"><svg class="ni"><use href="#f-invest"/></svg>Yatırımlar</button><button data-tab="tlive" type="button"><svg class="ni"><use href="#f-live"/></svg>Canlı ihale</button><button data-tab="tpub" type="button"><svg class="ni"><use href="#f-gavel"/></svg>Kamu ihalesi</button><button data-tab="tworld" type="button"><svg class="ni"><use href="#f-world"/></svg>Dünya ihaleleri</button><button data-tab="team" type="button"><svg class="ni"><use href="#f-team"/></svg>Ekip</button><button data-tab="managers" type="button"><svg class="ni"><use href="#f-manager"/></svg>Müdürler</button><button data-tab="bank" type="button"><svg class="ni"><use href="#f-chart"/></svg>Borsa</button><button data-tab="guild" type="button"><svg class="ni"><use href="#f-guild"/></svg>Ortaklık</button><button data-tab="rank" type="button"><svg class="ni"><use href="#f-trophy"/></svg>Sıralama</button><button type="button" class="morebtn" data-more="1"><svg class="ni"><use href="#f-more"/></svg>Daha fazla<i class="mbadge hidden"></i></button></div></nav>
 
@@ -2082,7 +2082,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.71.1'
+  version: '2.72.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7409,6 +7409,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.0', d: '22 Aralık 2026', items: ['Oyunumuzun yeni adı: Holding Arenası. Hesabın, paran, binaların ve sezon puanın aynen devam eder'] },
   { v: '2.71.1', d: '22 Aralık 2026', items: ['Mağaza: Google Play ödeme servisi ilk denemede cevap vermezse yeniden denenir, ulaşılamazsa nedeni gösterilir'] },
   { v: '2.71.0', d: '22 Aralık 2026', items: ['Projeler’de ve İnşaatı hızlandır penceresinde “Tümünü hızlandır”: süren bütün inşaatları tek dokunuşla elmasla bitir; elmasın yetmezse yeten inşaatlar biter', 'Yapı standartları birbirinden ayrıldı: Ekonomik ucuz ve düşük kârlı (×0,65), Standart dengeli (×1), Lüks pahalı ve en kârlı (×1,8)', 'Proje tasarlarken üç standardın inşaat bedeli ve kârı yan yana görünür', 'Süren inşaatların bedeli ve satış geliri değişmez'] },
   { v: '2.70.0', d: '22 Aralık 2026', items: ['İlk elmas alışverişinde 2 kat elmas: hesap başına bir kez, Mağaza’daki bütün elmas paketlerinde geçerli', 'Görev sandıkları dengelendi: günlük sandık 2, haftalık sandık 10 elmas'] },
@@ -8087,7 +8088,7 @@ function rateAsk() {
   const el = document.createElement('div');
   el.className = 'askback';
   el.innerHTML = `<div class="askbox rate" role="dialog" aria-modal="true"><div style="font-size:38px;text-align:center">🏗️</div>
-    <p><b>Holding Simülasyonu'nu beğendin mi?</b><br><span class="muted small">Google Play'de puan vermen oyunun daha çok kişiye ulaşmasını sağlar.</span></p>
+    <p><b>Holding Arenası'nı beğendin mi?</b><br><span class="muted small">Google Play'de puan vermen oyunun daha çok kişiye ulaşmasını sağlar.</span></p>
     <div class="rstars">★★★★★</div>
     <div class="stack" style="gap:8px"><button class="btn primary block" data-r="yes">⭐ Evet, puan ver</button><button class="btn block" data-r="no">Pek değil, önerim var</button><button class="btn ghost block" data-r="later">Daha sonra</button></div></div>`;
   document.body.appendChild(el);
