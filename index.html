@@ -17,7 +17,9 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.5"></script>
+<link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
+<link rel="preload" as="image" href="yukleme.webp">
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.73.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -220,7 +222,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .gbar{height:8px;border-radius:9px;background:#0009;overflow:hidden;margin-top:7px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#e2a53f,#fbd98a)}
 /* 2.64 canlı açılış sahnesi (yükleniyor ve giriş ekranlarının ortak arka planı) */
 .scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b0f3a;pointer-events:none}
-.scene.off{display:none}
+.scene.off{display:none}.scene>svg{display:none}.scene::before{content:"";position:absolute;inset:-2%;background:url(yukleme.webp) 50% 60%/cover no-repeat;animation:scZoom 24s ease-in-out infinite alternate}@keyframes scZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 .scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene3d{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}.scene3d.on{opacity:1}.scene3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;pointer-events:none}
 .scene::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 46%,#0000 52%,#060720b8 100%)}
@@ -1818,6 +1820,12 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .pf-grid.pffitg>.pf-kv{overflow:auto;align-content:space-around}
 .pf-grid.site.pffitg .pf-scene{height:100%}.pf-grid.site .pf-sitecol{min-height:220px}
 .pf-sum{padding:10px 16px}.pf-total b{font-size:24px}
+/* 2.73.0 Android: kaydırırken her karede yeniden hesaplanan cam bulanıklığı yerine koyu yarı saydam zemin */
+html.lite .topbar,html.lite .sidenav,html.lite .tabbar,html.lite .sheet,html.lite .sheet-back,html.lite .auth .auth-card,html.lite .wzring,html.lite .wzx .wzrow select,html.lite .wzx .wzrow .wname{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite.glass .topbar{background:#0c1c23f2!important}html.lite.glass .sidenav{background:#0c1c23eb!important}html.lite.glass .tabbar{background:#0c1c23f5!important}
+html.lite.glass .sheet{background:linear-gradient(160deg,#1d3440fa,#0f1f26fc)!important}html.lite.glass .sheet-back{background:#050f14c4!important}
+html.lite .sheet:has(.wzx){background:linear-gradient(155deg,#22404cf7,#132730fa 45%,#1a333df7)!important}
+.scard{content-visibility:auto;contain-intrinsic-size:auto 250px auto 220px}
 /* 2.72.4 kısa ekran: sığmayan sütun kendi içinde kayar, devam düğmesi hep altta görünür */
 .pf-grid.pffitg>.pf-col,.pf-grid.pffitg>.glassy,.pf-grid.pffitg>.pf-amen{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
 .pf-grid.pffitg>.pf-col::-webkit-scrollbar,.pf-grid.pffitg>.pf-amen::-webkit-scrollbar{display:none}
@@ -1866,7 +1874,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
   <div class="auth-wrap">
     <div class="auth-card">
       <div class="logo">
-        <img class="applogo" src="app-icon.png" alt="" width="72" height="72">
+        <img class="applogo" src="apple-touch-icon.png" alt="" width="72" height="72">
         <h1 class="auth-title"><span>HOLDİNG</span><small>ARENASI</small></h1>
         <p class="auth-sub">10 milyon ₺ ile başla, Türkiye'nin en büyük holdingini kur.</p>
       </div>
@@ -2083,7 +2091,8 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 <div id="sheetRoot"></div>
 <div id="toasts" class="toasts"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-2.121.0.js"></script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script>
 'use strict';
 {
@@ -2091,7 +2100,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.5'
+  version: '2.73.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2406,7 +2415,8 @@ const MAT_ICON = { demir: '🔩', beton: '🪨', tugla: '🧱', cam: '🪟', ker
 const LOAN_ST = { aktif: 'Aktif', gecikmede: 'Gecikmede', temerrut: 'Temerrüt', odendi: 'Ödendi' };
 const TENDER_ST = { acik: 'Açık', sonuclandi: 'Sonuçlandı', iptal: 'İptal' };
 const plotOf = (id) => G.plots.find((x) => x.id === id) || G.marketPlots.find((x) => x.id === id) || {};
-const districtOf = (id) => G.districts.find((d) => d.id === id) || {};
+const DIX = { src: null, map: null };
+const districtOf = (id) => { if (DIX.src !== G.districts) { DIX.src = G.districts; DIX.map = new Map(G.districts.map((d) => [d.id, d])); } return DIX.map.get(id) || {}; };
 const cityOf = (id) => G.cities.find((c) => c.id === id) || {};
 const plotPlace = (pl) => { const d = districtOf(pl.district_id); return (cityOf(d.city_id).name || '') + ' / ' + (d.name || ''); };
 const ptOf = (id) => G.types.find((t) => t.id === id) || { name: id };
@@ -2454,8 +2464,8 @@ function plotBusy(pl) {
 const pledged = (pid) => G.loans.some((l) => l.collateral_plot_id === pid && ['aktif', 'gecikmede'].includes(l.status));
 
 /* ---------------- Veri yükleme ---------------- */
-async function loadStatic() {
-  if (G.types.length) return;
+/* 2.73.0: il, ilçe ve proje türleri telefonda saklanır; oyun hemen açılır, güncel değerler arkada alınır */
+async function fetchStatic() {
   const [cities, districts, types, materials, machines, instruments] = await Promise.all([
     q(sb.from('cities').select('*').order('plate')),
     q(sb.from('districts').select('*').range(0, 2999)),
@@ -2464,7 +2474,21 @@ async function loadStatic() {
     q(sb.from('machine_types').select('*').order('unlock_level')),
     q(sb.from('instruments').select('*').order('sort'))
   ]);
-  Object.assign(G, { cities, districts, types, materials, machines, instruments });
+  const d = { cities, districts, types, materials, machines, instruments };
+  if (!types.length || !districts.length) throw new Error('Piyasa verileri alınamadı');
+  try { localStorage.setItem('hs_static', JSON.stringify({ v: CONFIG.version, at: Date.now(), d })); } catch (_) { try { localStorage.removeItem('hs_static'); } catch (e) { /* yok */ } }
+  return d;
+}
+async function loadStatic() {
+  if (G.types.length) return;
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem('hs_static') || 'null'); } catch (_) { c = null; }
+  if (c && c.v === CONFIG.version && Date.now() - c.at < 3 * 864e5 && c.d && c.d.types && c.d.types.length && c.d.districts && c.d.districts.length) {
+    Object.assign(G, c.d);
+    setTimeout(() => fetchStatic().then((d) => Object.assign(G, d)).catch(() => {}), 2500);
+    return;
+  }
+  Object.assign(G, await fetchStatic());
 }
 /* 2.72.5: az değişen veriler kısa süre saklanır; oyuncu bir işlem yapınca (KEEP_READ dışındaki her çağrı) bölgeler yeniden alınır */
 function keep(key, ms, load) {
@@ -2473,7 +2497,41 @@ function keep(key, ms, load) {
   const n = KEEP.n;
   return load().then((v) => { if (v != null && (key !== 'regions' || n === KEEP.n)) KEEP[key] = { uid: G.uid, at: Date.now(), v }; return v; });
 }
+/* 2.72.6: bütün veriler tek istekte gelir (my_bootstrap); sunucu cevap veremezse eski çok istekli yükleme kullanılır */
+const BOOT = { fail: 0, offUntil: 0 };
 async function loadAll() {
+  if (Date.now() >= BOOT.offUntil) {
+    try { await loadBoot(); BOOT.fail = 0; return; }
+    catch (_) { if (++BOOT.fail >= 2) { BOOT.offUntil = Date.now() + 300000; BOOT.fail = 0; } }
+  }
+  await loadParts();
+}
+async function loadBoot() {
+  const uid = G.uid, n = KEEP.n, at = Date.now(), skip = [];
+  const fresh = (k, ms) => { const c = KEEP[k]; if (c && c.uid === uid && at - c.at < ms) { skip.push(k); return c.v; } return undefined; };
+  const c0 = { config: fresh('config', 45000), weather: fresh('weather', 300000), regions: fresh('regions', 60000), rivals: fresh('rivals', 60000) };
+  for (const k of ['subTypes', 'starTypes', 'showTypes']) if (G[k] && G[k].length) skip.push(k);
+  if (G.tr != null) skip.push('tr');
+  const d = await within(call('my_bootstrap', { p_skip: skip }), 15000, 'Yükleme');
+  if (!d || !d.profile || uid !== G.uid) throw new Error('Profil alınamadı');
+  const val = {};
+  for (const k of Object.keys(c0)) {
+    if (c0[k] !== undefined) { val[k] = c0[k]; continue; }
+    val[k] = d[k];
+    if (d[k] != null && (k !== 'regions' || n === KEEP.n)) KEEP[k] = { uid, at: Date.now(), v: d[k] };
+  }
+  const conf = {};
+  for (const r of val.config || []) conf[r.key] = r.value;
+  if (d.tr != null) G.tr = !!d.tr;
+  Object.assign(G, { profile: d.profile, companies: d.companies, projects: d.projects, plots: d.plots, staff: d.staff, vehicles: d.vehicles, loans: d.loans, config: conf,
+    effects: d.effects || [], events: d.gEvents || [], moderation: d.moderation || null, notifications: d.notifications || [], quests: d.quests || null, event: d.event || null, ad: d.ad || null,
+    stages: d.stages || [], myAuctions: (d.auctions || []).map((a) => a.plot_id), ins: d.ins || null, invites: d.invites || [], guildMember: d.guild || null, myListings: d.listings || [],
+    weather: val.weather || null, regions: val.regions || G.regions || [] });
+  applyHolding({ subTypes: d.subTypes || G.subTypes || [], mySubs: d.mySubs || [], starTypes: d.starTypes || G.starTypes || [], myStars: d.myStars || [], decisions: d.decisions || [],
+    showTypes: d.showTypes || G.showTypes || [], myShow: d.myShow || [], rivals: val.rivals || [], gm: d.gm || null, cityMgrs: d.cityMgrs || [], hold: d.hold || null, world: d.world || null,
+    live: (d.live || []).filter((e) => new Date(e.starts_at) <= new Date()) });
+}
+async function loadParts() {
   const uid = G.uid;
   const trP = G.tr == null ? call('tr_state').then((r) => !!r, () => null) : Promise.resolve(G.tr);
   const holdP = fetchHolding(); holdP.catch(() => {});
@@ -5840,7 +5898,9 @@ async function startGame(isNew) {
     const { data } = await sb.auth.getSession();
     if (!data.session) return showAuth('login');
     G.uid = data.session.user.id;
-    const ep = await call('ensure_profile');
+    /* Dönen oyuncuda gelir hesabı profil denetimiyle aynı anda yapılır; veriler tek kez yüklenir */
+    const early = lsGet('hs_col_' + G.uid) === '1' && !isNew;
+    const [ep, got0] = await Promise.all([call('ensure_profile'), early ? call('collect_income').catch(() => null) : null]);
     if (ep && ep.created) isNew = true;
     if (G.pendingName) {
       try { await call('set_username', { p_name: G.pendingName }); } catch (err) { toast('Kullanıcı adın kaydedilemedi: ' + errText(err) + ' Profil sekmesinden değiştirebilirsin.', 'err'); }
@@ -5848,8 +5908,10 @@ async function startGame(isNew) {
     }
     splash('Piyasa verileri alınıyor…', 45);
     { const st = loadStatic(); st.catch(() => {}); await loadAll(); splash('Şirketlerin yükleniyor…', 65); await st; }
-    let got = null;
-    if (!blocked() && !cfg('app.maintenance', false) && (G.projects.length || G.staff.length || G.loans.length)) {
+    let got = got0;
+    const canCol = !blocked() && !cfg('app.maintenance', false) && !!(G.projects.length || G.staff.length || G.loans.length);
+    lsSet('hs_col_' + G.uid, canCol ? '1' : '0');
+    if (!got0 && !blocked() && !cfg('app.maintenance', false) && (G.projects.length || G.staff.length || G.loans.length)) {
       splash('Gelirlerin hesaplanıyor…', 85);
       try { got = await call('collect_income'); await loadAll(); } catch (_) { /* sessizce geç */ }
     }
@@ -6540,11 +6602,12 @@ function scene3d(on) {
   const host = $('#scene3d');
   if (!host) return;
   if (!on) { if (SC3.h) { if (host.querySelector('canvas')) SC3.h.unmount(); SC3.h = null; } host.classList.remove('on'); return; }
-  if (SC3.h || SC3.busy || !b3dOn()) return;
+  /* 2.73.0: yüklenirken yalnızca hazır görsel; canlı 3D sahne giriş ekranında açılır */
+  if (SC3.h || SC3.busy || !b3dOn() || $('#auth').classList.contains('hidden')) return;
   SC3.busy = true;
   b3dLoad().then((m) => {
     SC3.busy = false;
-    if ($('#scene').classList.contains('off') || SC3.h) return;
+    if ($('#scene').classList.contains('off') || SC3.h || $('#auth').classList.contains('hidden')) return;
     SC3.h = m.mount(host, { type: 'plaza', floors: 30, q: 'luks', st: 'build', pct: 60, seed: 2, hour: 18.3 }, { maxDpr: 1.5, shadow: 1024, bg: true, el: 10, zoom: .92, sway: 60, ty: .52 });
     setTimeout(() => host.classList.add('on'), 350);
   }).catch(() => { SC3.busy = false; });
@@ -7472,6 +7535,8 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.73.0', d: '22 Aralık 2026', items: ['Oyun daha hızlı açılıyor ve daha az internet harcıyor', 'Kaydırma ve pencereler Android telefonlarda daha akıcı', 'Sıralama anında geliyor'] },
+  { v: '2.72.6', d: '22 Aralık 2026', items: ['Oyun verileri artık tek seferde yükleniyor; zayıf internette daha hızlı'] },
   { v: '2.72.5', d: '22 Aralık 2026', items: ['Oyun açılışı ve işlemlerden sonraki yenilenme hızlandırıldı'] },
   { v: '2.72.4', d: '22 Aralık 2026', items: ['Küçük ekranlı telefonlarda proje tasarlarken devam düğmesinin kaybolması düzeltildi'] },
   { v: '2.72.3', d: '22 Aralık 2026', items: ['Satın alma sonrası ekranın aşağı kayması düzeltildi'] },
@@ -7593,9 +7658,11 @@ async function checkUpdate() {
   if (UPD.checking) return UPD.latest;
   UPD.checking = true; renderUpdBox();
   try {
-    const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' });
-    const m = (await r.text()).match(/version: '([\d.]+)'/);
-    UPD.latest = m ? m[1] : CONFIG.version;
+    /* 2.73.0: sayfanın tamamı yerine küçük sürüm dosyası okunur */
+    let v = '';
+    try { const f = await fetch((/test\.html$/.test(location.pathname) ? 'surum-test.json' : 'surum.json') + '?_v=' + Date.now(), { cache: 'no-store' }); if (f.ok) v = String((await f.json()).v || ''); } catch (_) { v = ''; }
+    if (!/^\d+\.\d+\.\d+$/.test(v)) { const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' }); v = ((await r.text()).match(/version: '([\d.]+)'/) || [])[1] || CONFIG.version; }
+    UPD.latest = v;
   } catch (_) { UPD.latest = UPD.latest || null; }
   UPD.checking = false; UPD.at = Date.now();
   renderUpdBox(); updBar();
