@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.66.1"></script>
+<script src="i18n.js?v=2.67.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -205,6 +205,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg.inline{margin:0}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
+/* 2.67 sezon ödülleri */
+.szn{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}.szp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;border:1px solid #2a4852;background:linear-gradient(180deg,#182d34,#0f1f25);text-align:center}
+.szp span{font-size:26px}.szp b{font-size:20px;color:#fff}.szp small{font-size:13px;color:#c2d3d8}.szp.p1{border-color:#f0c46c;background:linear-gradient(180deg,#3a2d12,#1d1a10);box-shadow:0 0 22px #f0c46c2e}.szp.p1 b{color:#fbd98a}
+.szc{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;border:1px solid #f0c46c66;background:#f0c46c14;font-size:24px}.szc b{display:block;font-size:16px;color:#fff}.szc small{display:block;font-size:13.5px;color:#c2d3d8}
 /* 2.65 sıradaki hedef */
 .goalcard{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:12px;border-radius:18px;border:1px solid #2a4852;background:linear-gradient(180deg,#182d34,#0f1f25)}
 .goalcard .gi{flex:0 0 44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;background:#f0c46c22}
@@ -2058,7 +2062,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.66.1'
+  version: '2.67.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5054,14 +5058,14 @@ async function viewRank(v) {
       <div style="text-align:right"><div class="muted small">Şirket değeri</div><div style="font-weight:800">${esc(money(me.company_value || ((rows.find((x) => x.is_me) || {}).company_value) || 0))}</div></div></div></div>` : ''}
     <p class="muted small" style="margin:0">Şirket değeri: binalar, arsalar, kira gelirleri, yan şirketler, holding binası ve itibar. Kasa bakiyesi gösterilmez. ${per === 'weekly' ? 'Haftalık sıralama her pazar gecesi kapanır.' : ''} Seviyeler sunucudan gelir; sıralama her dakika güncellenir${me && me.taken_at ? ' · son güncelleme ' + esc(new Date(me.taken_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : ''}.</p>
     <div class="list ranklist">${rows.map((x) => `<div class="item ${x.is_me ? 'me' : ''}">
-      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div><div class="s rktier">${esc(TIER[Number(x.tier) - 1] || x.title || '')}</div></div>
+      <div class="rank ${x.rank <= 3 ? 'top' : ''}">${x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : esc(x.rank)}</div><div class="grow"><div class="t">${esc(x.company_name || 'Oyuncu')}${x.is_me ? ' (sen)' : ''}</div><div class="s rktier">${x.champion ? '👑 En Büyük Holding · ' : ''}${esc(TIER[Number(x.tier) - 1] || x.title || '')}</div></div>
       <div style="font-weight:800">${esc(money(x.company_value || 0))}</div></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>${rivalsCard()}`;
 }
 
 /* ---------- Profil ---------- */
 const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi',
-  hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
+  hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
@@ -5420,6 +5424,14 @@ function bindInvites(root) {
 }
 
 /* ---------- Sezon ---------- */
+function seasonPrizeHtml(s) {
+  const w = s.rewards || []; if (!w.length) return '';
+  const run = (s.top || []).filter((x) => !x.out_of_race), t = s.champion_title || 'En Büyük Holding', mi = run.findIndex((x) => x.me);
+  const third = run[2], need = mi > 2 && third ? Math.ceil(Number(third.points) - Number(s.my_points || 0)) + 1 : 0;
+  return `<div class="szn">${w.slice(0, 3).map((d, i) => `<div class="szp p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(nf0.format(d))} 💎</b><small>${i ? `${i + 1}. sıra` : '1. sıra + 👑 ' + esc(t)}</small></div>`).join('')}</div>
+    <div class="szc">👑 <div class="grow"><b>${s.champion ? esc(s.champion) : 'Unvan sahibini bekliyor'}</b><small>${s.champion ? `“${esc(t)}” unvanını bu sezon bitene kadar taşıyor.` : `Bu sezonun birincisi “${esc(t)}” olur ve unvanı gelecek sezon bitene kadar taşır.`}</small></div></div>
+    ${need > 0 ? `<p class="small" style="margin:0;color:#fbd98a">🎯 İlk 3 için ${esc(nf0.format(need))} puan daha gerekiyor.</p>` : ''}`;
+}
 async function viewSeason() {
   const s = await call('season_status', {});
   if (G.tab !== 'rank' || G.rankPeriod !== 'season') return;
@@ -5427,9 +5439,10 @@ async function viewSeason() {
   if (!s.season) { box.innerHTML = '<div class="card empty">Şu an açık sezon yok. Yeni sezon yakında başlar.</div>'; return; }
   box.innerHTML = `<div class="card me"><div class="row"><div class="grow"><div class="muted small">${esc(s.season.name)}</div><div style="font-size:22px;font-weight:850">⭐ ${esc(nf0.format(s.my_points || 0))} puan</div></div>
       <div style="text-align:right"><div class="muted small">Bitişe</div><div style="font-weight:800" data-left="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))}</div></div></div></div>
-    <p class="muted small" style="margin:0">Sezon puanı, sezon boyunca kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Sezon sonunda ilk 100 kalıcı rozet kazanır; para ödülü yoktur.</p>
-    <div class="list ranklist">${s.top.map((x, i) => `<div class="item ${x.me ? 'me' : ''}"><div class="rank ${i < 3 ? 'top' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}</div>${x.tier ? `<div class="s rktier">${esc(TIER[Number(x.tier) - 1] || '')}</div>` : ''}</div>
-      <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`).join('') || '<div class="empty">Bu sezon henüz puan alan yok. İlk sen ol!</div>'}</div>
+    <p class="muted small" style="margin:0">Sezon puanı, sezon boyunca kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. İlk 3 elmas kazanır, ilk 100 kalıcı rozet alır.</p>
+    ${seasonPrizeHtml(s)}
+    <div class="list ranklist">${(() => { let n = 0; return s.top.map((x) => { const out = !!x.out_of_race, r = out ? 0 : ++n; return `<div class="item ${x.me ? 'me' : ''}"><div class="rank ${r && r <= 3 ? 'top' : ''}">${out ? '–' : r <= 3 ? ['🥇', '🥈', '🥉'][r - 1] : r}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}</div><div class="s rktier">${x.champion ? `👑 ${esc(s.champion_title || 'En Büyük Holding')} · ` : ''}${esc(TIER[Number(x.tier) - 1] || '')}${out ? ' · yarış dışı' : ''}</div></div>
+      <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`; }).join(''); })() || '<div class="empty">Bu sezon henüz puan alan yok. İlk sen ol!</div>'}</div>
     ${s.badges.length ? `<div class="card"><h3>🎖️ Sezon rozetlerin</h3><div class="badges">${s.badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div></div>` : ''}`;
 }
 async function viewGuildRank() {
@@ -7289,6 +7302,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.67.0', d: '22 Aralık 2026', items: ['Sezon ödülleri: birinci 1.000, ikinci 500, üçüncü 250 elmas kazanır', 'Sezon birincisi 👑 “En Büyük Holding” unvanını alır ve gelecek sezon bitene kadar bütün sıralamalarda taşır', 'Botlar ve oyun yöneticisi sezon yarışının dışında'] },
   { v: '2.66.1', d: '22 Aralık 2026', items: ['Holding seviyen yükseldikçe büyük projelerin inşaatı da büyür: Sv.1 ve Sv.2’de süreler aynı, Sv.3’ten itibaren büyük projeler kademeli olarak uzar (en çok 8 saat)', 'Elmasla hızlandırmada uzun inşaatlara indirim: süre uzadıkça dakika başına bedel düşer'] },
   { v: '2.65.0', d: '22 Aralık 2026', items: ['Ana ekranın en üstünde “Sıradaki hedef” kartı: ilk adımların, teslime hazır projelerin ve bir sonraki holding seviyesi tek yerde', 'Paran bir sonraki seviyeye yettiğinde kart haber verir ve neyin açılacağını gösterir'] },
   { v: '2.64.0', d: '22 Aralık 2026', items: ['Yükleniyor ve giriş ekranında 3D canlı arka plan: gün batımında şantiyesi süren gökdelen, çalışan vinç, kamyonlar ve işçiler; kamera sahnenin çevresinde döner', '3D hazır olana kadar hareketli şehir sahnesi görünür: şantiye, cam kuleler, köprü, fabrika, petrol pompası', 'Giriş kartı sağda, özellik görselleri daha canlı renklerde', 'Yükleme çubuğunda yüzde göstergesi'] },
