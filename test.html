@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.67.2"></script>
+<script src="i18n.js?v=2.67.3"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -205,6 +205,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg.inline{margin:0}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
+.sprec{display:inline-block!important;margin-top:4px;padding:2px 9px;border-radius:99px;background:#3fb96b2e;border:1px solid #3fb96b99;color:#a8f0c4!important;font-size:12px!important;font-weight:700;width:max-content}
 /* 2.67 sezon ödülleri */
 .szn{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}.szp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;border:1px solid #2a4852;background:linear-gradient(180deg,#182d34,#0f1f25);text-align:center}
 .szp span{font-size:26px}.szp b{font-size:20px;color:#fff}.szp small{font-size:13px;color:#c2d3d8}.szp.p1{border-color:#f0c46c;background:linear-gradient(180deg,#3a2d12,#1d1a10);box-shadow:0 0 22px #f0c46c2e}.szp.p1 b{color:#fbd98a}
@@ -2062,7 +2063,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.67.2'
+  version: '2.67.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5946,24 +5947,27 @@ function startCityPicker() {
     const q1 = meds[Math.floor(meds.length / 3)] || 0, q2 = meds[Math.floor(meds.length * 2 / 3)] || 0;
     const BANDS = [['ucuz', 'Ucuz', '#3fb96b', 'Sermayen uzun süre yeter, başlaması kolay'], ['orta', 'Orta', '#f0932b', 'Dengeli fiyat ve gelir'], ['pahali', 'Pahalı', '#e5484d', 'Arsa pahalı ama kira ve satış geliri yüksek']];
     info.forEach((x) => { x.band = x.med < q1 ? BANDS[0] : x.med < q2 ? BANDS[1] : BANDS[2]; });
+    /* 2.67.3: ucuz iller içinde en kalabalık 10 il yeni başlayanlara önerilir */
+    info.filter((x) => x.band[0] === 'ucuz').sort((a, b) => b.r.population - a.r.population).slice(0, 10).forEach((x) => { x.rec = true; });
+    const REC = '<span class="sprec">⭐ Yeni başlayana önerilir</span>';
     const byPlate = {};
     info.forEach((x) => { byPlate[String(x.r.plate)] = x; });
     const el = document.createElement('div');
     el.className = 'startpick sp2';
-    let filter = '', sort = 'pop', band = '', selId = null;
+    let filter = '', sort = 'rec', band = '', selId = null;
     const card = () => {
       const x = info.find((i) => i.r.city_id === selId);
       if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span></div>`;
       return `<div class="spsel" style="--bc:${x.band[2]}"><div class="spsel-h"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span><div class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')}</span></div><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span></div>
         <div class="spstats"><div><small>Arsa</small><b>${esc(money(x.small))}'den</b></div><div><small>Ort. m²</small><b>${esc(money(Math.round(x.med * pm * li)))}</b></div><div><small>İlçe</small><b>${esc(x.n)}</b></div><div><small>Nüfus</small><b>${esc(nf0.format(x.r.population || 0))}</b></div></div>
-        <div class="muted small">${esc(x.band[3])}</div>
+        ${x.rec ? REC : ''}<div class="muted small">${esc(x.band[0] === 'pahali' ? 'Arsa pahalı: 10 Mn ₺ burada ancak bir küçük projeye yeter. Kira ve satış geliri yüksektir.' : x.band[3])}</div>
         <button type="button" class="btn primary block" id="spGo">${esc(x.r.name)} ilinde başla</button></div>`;
     };
     const drawList = () => {
       const list = info.filter((x) => (!band || x.band[0] === band) && (!filter || x.r.name.toLocaleLowerCase('tr').includes(filter) || (x.r.region || '').toLocaleLowerCase('tr').includes(filter)))
-        .sort((a, b) => (sort === 'pop' ? b.r.population - a.r.population : sort === 'cheap' ? a.med - b.med : a.r.plate - b.r.plate));
+        .sort((a, b) => (sort === 'rec' ? (b.rec ? 1 : 0) - (a.rec ? 1 : 0) || a.med - b.med : sort === 'pop' ? b.r.population - a.r.population : sort === 'cheap' ? a.med - b.med : a.r.plate - b.r.plate));
       $('#spList', el).innerHTML = list.map((x) => `<button type="button" class="spcity ${x.r.city_id === selId ? 'on' : ''}" data-city="${esc(x.r.city_id)}" style="--bc:${x.band[2]}"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span>
-        <span class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')} · ${esc(x.n)} ilçe</span></span>
+        <span class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')} · ${esc(x.n)} ilçe</span>${x.rec ? REC : ''}</span>
         <span class="sprt"><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span><span>${esc(money(x.small))}'den</span></span></button>`).join('') || '<div class="dim small" style="padding:10px">Sonuç yok</div>';
       $('#spCount', el).textContent = list.length + ' il';
     };
@@ -6002,7 +6006,7 @@ function startCityPicker() {
       <div class="spgrid"><div class="spmap card"><div class="splegend">${BANDS.map((b) => `<button type="button" data-band="${b[0]}"><i style="background:${b[2]}"></i>${esc(b[1])}</button>`).join('')}<span class="dim small">arsa fiyatına göre</span></div>
           <div class="mapwrap pz"><div class="zoombtns"><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button><button type="button" id="zReset" class="hidden" aria-label="Sıfırla">⟲</button></div><div class="spmapload dim">Harita yükleniyor…</div></div></div>
         <div class="spside"><div id="spSel"></div>
-          <div class="sptools"><input id="spQ" placeholder="İl ya da bölge ara…" autocomplete="off"><div class="seg" id="spSort"><button type="button" data-s="pop" class="on">Nüfus</button><button type="button" data-s="cheap">Ucuz</button><button type="button" data-s="plate">Plaka</button></div></div>
+          <div class="sptools"><input id="spQ" placeholder="İl ya da bölge ara…" autocomplete="off"><div class="seg" id="spSort"><button type="button" data-s="rec" class="on">Önerilen</button><button type="button" data-s="pop">Nüfus</button><button type="button" data-s="cheap">Ucuz</button><button type="button" data-s="plate">Plaka</button></div></div>
           <div class="dim small" style="margin:6px 2px"><span id="spCount"></span></div>
           <div class="splist" id="spList"></div></div></div></div>`;
     document.body.appendChild(el);
@@ -7302,7 +7306,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.67.2', d: '22 Aralık 2026', items: ['Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
+  { v: '2.67.3', d: '22 Aralık 2026', items: ['Başlangıç ili seçiminde “Yeni başlayana önerilir” etiketi; İstanbul, Ankara ve İzmir’de 4 Mn ₺ altı küçük arsalar', 'Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
   { v: '2.67.1', d: '22 Aralık 2026', items: ['Sezon 2’den itibaren daha adil yarış: her gün en iyi 20 işin sayılır, küçük holdingler seviye bonusu alır, dev projelerin puan farkı azalır'] },
   { v: '2.67.0', d: '22 Aralık 2026', items: ['Sezonlar artık 1 hafta sürer: bitince puanlar sıfırlanır, yeni sezon kendiliğinden başlar', 'Sezon ödülleri: birinci 300, ikinci 150, üçüncü 75 elmas kazanır', 'Sezon birincisi 👑 “En Büyük Holding” unvanını alır ve gelecek sezon bitene kadar bütün sıralamalarda taşır', 'Botlar ve oyun yöneticisi sezon yarışının dışında'] },
   { v: '2.66.1', d: '22 Aralık 2026', items: ['Holding seviyen yükseldikçe büyük projelerin inşaatı da büyür: Sv.1 ve Sv.2’de süreler aynı, Sv.3’ten itibaren büyük projeler kademeli olarak uzar (en çok 8 saat)', 'Elmasla hızlandırmada uzun inşaatlara indirim: süre uzadıkça dakika başına bedel düşer'] },
