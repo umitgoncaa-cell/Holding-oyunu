@@ -775,6 +775,13 @@ async function renderBots(c) {
       <p class="muted small">Holding binası dağılımı: ${kv(f.hq)}</p>
       <p class="muted small">Sürüm notlarının tamamı “Oyun Sürümleri” sayfasında.</p>
     </section>
+    ${d.tr_rules ? `<section class="card"><h3>🇹🇷 Türkiye piyasası kat ve standart kuralları <span class="badge ${d.tr_rules.on ? 'ok' : 'warn'}">${d.tr_rules.on ? 'Canlıda açık' : 'Yalnızca test sayfasında'}</span></h3>
+      <p class="muted small" style="margin-top:0">Şehir sınıfları: ${esc(num((d.tr_rules.cities || {})[1]))} metropol (İstanbul, Ankara, İzmir) · ${esc(num((d.tr_rules.cities || {})[2]))} büyükşehir · ${esc(num((d.tr_rules.cities || {})[3]))} diğer il. Kule imarlı arsa: ${esc(num(d.tr_rules.kule))} (satılan ${esc(num(d.tr_rules.kule_sold))}).</p>
+      ${tbl([{ label: 'Proje türü', key: 'name' }, { label: 'En az kat', get: (r) => num((r.tr || {}).min), cls: 'num' }, { label: 'Metropol', get: (r) => num(((r.tr || {}).max || [])[0]), cls: 'num' },
+        { label: 'Büyükşehir', get: (r) => num(((r.tr || {}).max || [])[1]), cls: 'num' }, { label: 'Diğer iller', get: (r) => ((r.tr || {}).city ? 'yapılamaz' : num(((r.tr || {}).max || [])[2])), cls: 'num' },
+        { label: 'Standartlar', get: (r) => ((r.tr || {}).q || []).join(' · ') }], d.tr_rules.types || [])}
+      <p class="muted small">Kat sayısı ayrıca arsanın imarıyla sınırlıdır. 16 kattan yüksek yapılar yalnızca kule imarlı arsalara yapılır. Kurallar canlıya alınana kadar yalnızca 2.63 ve sonrası sürümden gelen isteklerde geçerlidir.</p>
+    </section>` : ''}
     ${(d.amenities || []).length ? `<section class="card"><h3>🧩 Proje türüne göre donatılar</h3>
       ${tbl([{ label: 'Proje türü', key: 'name' }, { label: 'Adım başlığı', key: 'title' }, { label: 'Donatılar', get: (r) => (r.items || []).map((x) => (x.icon || '') + ' ' + x.name).join(' · ') }, { label: 'Donatılı proje', get: (r) => num(r.used), cls: 'num' }], d.amenities)}
       <p class="muted small">Her türde 6 donatı var. Hepsi seçilirse inşaat maliyeti %20,5, kira geliri %19,3 artar; satışta donatı da projeyle aynı kâr oranını getirir.</p>
