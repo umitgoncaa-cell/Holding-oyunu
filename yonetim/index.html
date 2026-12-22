@@ -2101,6 +2101,9 @@ async function renderGame(c) {
       ], general, { empty: 'Etkinlik yok' })}</div></section>`);
   }
   if (can('content.quests')) {
+    const qc = cfg['quality.cost_mult'] || {}, qa = cfg['quality.profit_add'] || {}, qn = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
+    parts.push(`<section class="card"><h3>Yapı standardı dengesi</h3><p class="info">${Number(cfg['rules.quality']) >= 1 ? 'Bütün oyuncularda açık.' : 'Yalnızca test sürümünde açık.'} Süren inşaatlar etkilenmez. Net satış kârı her durumda %10–15 arasında kalır.</p>
+      <div class="table-wrap"><table><thead><tr><th>Standart</th><th>Maliyet çarpanı</th><th>Küçük proje kârı</th><th>En büyük proje kârı</th></tr></thead><tbody>${Object.keys(qn).map((k) => `<tr><td>${qn[k]}</td><td>×${esc(String(qc[k] ?? 1).replace('.', ','))}</td><td>%${esc(String(Math.round((0.10 + Number(qa[k] || 0)) * 1000) / 10).replace('.', ','))}</td><td>%${esc(String(Math.round(Math.min(0.15, 0.12 + Number(qa[k] || 0)) * 1000) / 10).replace('.', ','))}</td></tr>`).join('')}</tbody></table></div></section>`);
     parts.push(`<section class="card"><h3>Görevler ve ödüller</h3>
       <p class="info">Buradaki tutarlar Sv.1 içindir. Günlük ve haftalık görevlerin parası ve gelir hedefi seviyeyle çarpılır: ${esc((cfg['quest.tier_mult'] || [1, 2, 4, 10, 20, 40, 70, 100]).map((x, i) => 'Sv.' + (i + 1) + ' ×' + x).join(' · '))}. Özel görevler çarpılmaz. Bütün günlük görevleri bitiren ${esc(cfg['quest.daily_chest'] ?? 2)}, haftalıkları bitiren ${esc(cfg['quest.weekly_chest'] ?? 10)} elmaslık sandık açar.</p>
       <div id="qTable">${editableTable(quests, 'id', QUEST_FIELDS, [

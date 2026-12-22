@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.70.0"></script>
+<script src="i18n.js?v=2.71.0"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -993,6 +993,8 @@ body.is-fs .topbar{padding-top:calc(6px + env(safe-area-inset-top))}
 .quest .qt{font-weight:600;font-size:14.5px}.qmeta{display:flex;align-items:center;gap:8px;margin-top:2px}
 .qrw{font-size:12px;font-weight:700;color:#7fe0bd;background:#173a33;padding:2px 8px;border-radius:999px}
 .quest .prog{height:5px;margin-top:8px}
+.pf-qs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.pf-qs button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 11px;border-radius:13px;border:1px solid var(--line2);background:#0f2028;color:var(--text);text-align:left;cursor:pointer;min-width:0}.pf-qs b{font-size:14.5px}.pf-qs em{font-style:normal;font-size:11.5px;color:var(--muted)}.pf-qs span{font-size:12px;color:#c5d6da}.pf-qs strong{color:#fff;white-space:nowrap}.pf-qs .g strong{color:#5fe0ae}.pf-qs small{font-size:11.5px;color:var(--muted)}.pf-qs button.on{border-color:#f0c46c;background:linear-gradient(170deg,#4a3a1a,#16303a);box-shadow:0 0 0 2px #f0c46c44}
+.btn.pf-all{margin-top:8px}
 .fbban{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid #f0c46c;background:linear-gradient(100deg,#5a4318cc,#173a33aa)}.fbban i{font-style:normal;font-size:26px}.fbban b{display:block;font-size:16px;color:#ffe3a1}.fbban span{font-size:12.5px;color:#dbe6e8}.prodcard.fbon{border-color:#8a6b2a}.prodcard.fbon s{color:var(--dim);font-weight:500}.prodcard .fbn{color:#9fdcff}
 .quest.chest{border-color:#8a6b2a;background:linear-gradient(100deg,#3a2d1266,#ffffff06)}.quest.chest.ready{border-color:#f0c46c;background:linear-gradient(100deg,#5a431a88,#173a3355)}.quest.chest.opened{opacity:.75}.quest.chest .chi{font-style:normal;font-size:26px;flex:none}.quest.chest .prog i{background:#f0c46c}.qrw.qdia{color:#9fdcff;background:#143243}
 .qdone{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);padding:2px 4px 4px}.qdone .lic{color:#4fd1a1}
@@ -2080,7 +2082,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.70.0'
+  version: '2.71.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3511,7 +3513,7 @@ function featHtml(p) {
       <div class="row" style="gap:8px">${st === 'build' ? `<button class="btn speedbtn go" data-speed="${esc(p.id)}" style="flex:1">⚡ Hızlandır</button>` : ''}
         ${st === 'dmg' ? `<button class="btn danger go" data-repair="${esc(p.id)}" style="flex:1">🔧 Onar · ${esc(money(p.repair_cost))}</button>` : ''}
         ${st === 'rent' ? `<button class="btn green go" data-sellb="${esc(p.id)}" style="flex:1">💰 Sat</button>` : ''}
-        ${st === 'due' ? '<button class="btn green go" disabled style="flex:1">Teslim ediliyor…</button>' : `<button class="btn primary go" data-feat="${esc(p.id)}" style="flex:1">Projeye git ›</button>`}</div></div></div>`;
+        ${st === 'due' ? '<button class="btn green go" disabled style="flex:1">Teslim ediliyor…</button>' : `<button class="btn primary go" data-feat="${esc(p.id)}" style="flex:1">Projeye git ›</button>`}</div>${st === 'build' ? speedAllBtn('pf-all') : ''}</div></div>`;
 }
 function bindFeat(v) {
   const g = $('[data-feat]', v);
@@ -3772,11 +3774,11 @@ function projectWizard(c, plot) {
   if (!window.__oldWizard) return pflowStart(plot || plots[0]);
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
   const typesFor = (pl) => G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
-  const QINFO = { ekonomik: ['Ekonomik', '×0,85 maliyet', 'Kalite 40', 'Satış kârı +%5', 'Ceza ve hasar riski yüksek', 'red'],
+  const QINFO = { ekonomik: ['Ekonomik', '×0,65 maliyet', 'Kalite 40', 'En ucuz · kâr oranı düşük', 'Ceza ve hasar riski yüksek', 'red'],
     standart: ['Standart', '×1,00 maliyet', 'Kalite 60', 'Dengeli kâr', 'Denetimde orta risk', ''],
-    luks: ['Lüks', '×1,30 maliyet', 'Kalite 85', 'Kira geliri yüksek', 'Süre %20 uzun · risk düşük', 'green'] };
+    luks: ['Lüks', '×1,80 maliyet', 'Kalite 85', 'Kâr ve kira en yüksek', 'Süre %20 uzun · risk düşük', 'green'] };
   const STAGES = [['Hafriyat', 0.10, 4], ['Temel', 0.20, 8], ['Kaba inşaat', 0.35, 14], ['İnce işler', 0.25, 10], ['Peyzaj ve teslim', 0.10, 4]];
-  const QS = { ekonomik: ['Ekonomik', '×0,85'], standart: ['Standart', '×1,00'], luks: ['Lüks', '×1,30'] };
+  const QS = { ekonomik: ['Ekonomik', '×0,65'], standart: ['Standart', '×1,00'], luks: ['Lüks', '×1,80'] };
   sheet({
     title: 'Proje sihirbazı', submit: 'İnşaatı başlat',
     body: `<div class="wz wzx"><div class="wzleft">
@@ -5600,6 +5602,39 @@ async function adFlow(kind, projectId) {
 /* ---------------- İnşaat hızlandırma ---------------- */
 /* Sunucudaki speedup_diamonds ile aynı: uzun inşaatta dakika başına bedel düşer */
 const speedDia = (m) => Math.max(1, Math.ceil(Math.min(m, 60) / 2 + Math.max(0, Math.min(m, 180) - 60) / 4 + Math.max(0, m - 180) / 6));
+/* 2.71.0: Süren bütün inşaatları tek seferde bitir (ucuzdan pahalıya; elmas yetmezse yetenler biter) */
+function speedAllInfo() {
+  const l = G.projects.filter((p) => p.status === 'insaat' && !isDue(p)).map((p) => speedDia(Math.ceil((new Date(p.finish_at) - Date.now()) / 6e4))).sort((a, b) => a - b);
+  const have = Number(G.profile.diamonds || 0); let n = 0, sum = 0;
+  for (const c of l) { if (sum + c > have) break; sum += c; n++; }
+  return { total: l.length, cost: l.reduce((a, b) => a + b, 0), n, sum };
+}
+function speedAllBtn(cls) {
+  const a = speedAllInfo();
+  return a.total < 2 ? '' : `<button type="button" class="btn block ${cls || ''}" data-speedall>⚡ Tümünü hızlandır · ${esc(a.total)} inşaat · ${esc(nf0.format(a.cost))} 💎</button>`;
+}
+async function speedAll() {
+  const a = speedAllInfo();
+  if (!a.total) return toast('Süren inşaatın yok.', 'err');
+  if (!a.n) { toast('Elmasın yetmiyor.', 'err'); return storeSheet(); }
+  const full_ = a.n === a.total;
+  const ok = await askBox(full_ ? '⚡ Tümünü hızlandır' : '⚡ Elmasın hepsine yetmiyor', full_
+    ? `${a.total} inşaatın hepsi ${nf0.format(a.cost)} elmasla hemen biter. Elmasın: ${nf0.format(G.profile.diamonds || 0)}.`
+    : `${a.total} inşaat için ${nf0.format(a.cost)} elmas gerekiyor, ${nf0.format(G.profile.diamonds || 0)} elmasın var. Yeten ${a.n} inşaatı ${nf0.format(a.sum)} elmasla bitirelim mi?`,
+  { ok: full_ ? `${nf0.format(a.cost)} 💎 ile bitir` : `${a.n} inşaatı bitir` });
+  if (!ok) return;
+  try {
+    const r = await call('speedup_all', { p_max: a.sum });
+    await refresh(G.openCompany);
+    toast(`⚡ ${r.count} inşaat bitti · ${nf0.format(r.cost)} elmas kullanıldı`, 'ok');
+    autoCollect();
+  } catch (err) { toast(errText(err), 'err'); }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-speedall]');
+  if (!b || b.closest('.sheet-back')) return;
+  e.preventDefault(); e.stopPropagation(); speedAll();
+}, true);
 function speedSheet(p) {
   if (!p || p.status !== 'insaat' || isDue(p)) return;
   const mins = Math.ceil((new Date(p.finish_at) - Date.now()) / 6e4);
@@ -5610,9 +5645,11 @@ function speedSheet(p) {
     body: `<p class="muted" style="margin:0">${esc(ptName(p.type, p.floors))} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
       <button type="button" class="btn block primary" id="spDia">💎 ${esc(dia)} elmasla hemen bitir${has ? '' : ' · elmas al'}</button>
       <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>🎁 Günlük bonus: ${esc((a && a.speedup_min) || 10)} dk kısalt${adOk ? '' : ' (bugünkü hak bitti)'}</button>
+      ${speedAllBtn()}
       <p class="dim small" style="margin:0">Elmasın: ${esc(nf0.format(G.profile.diamonds || 0))} · İlk 1 saatte 1 elmas 2 dakika, sonrasında 4–6 dakika kısaltır. Süre azaldıkça bedel de düşer. İnşaat oyun parasıyla hızlandırılamaz; elmas mağazadan ve VIP günlük ödülünden gelir.</p>`,
     onOpen: (form, close) => {
       $('#spAd', form).addEventListener('click', () => { close(null); adFlow('speedup', p.id); });
+      const sa = $('[data-speedall]', form); if (sa) sa.addEventListener('click', () => { close(null); setTimeout(speedAll, 150); });
       const pay = async (kind) => {
         try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(null); await refresh(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
         catch (err) { toast(errText(err), 'err'); }
@@ -7264,13 +7301,13 @@ function pflowDraw(fromQuote) {
         <div class="pf-total"><span>TOPLAM MALİYET (ARSA DAHİL)</span><b>${q ? esc(full(cost + Number(q.land_value || 0))) : S.qerr ? '—' : '…'}</b></div>${S.qerr ? `<div class="small red">${esc(S.qerr)}</div>` : ''}</div></div>
       <div class="pf-col"><div class="pf-sliders glassy">
         <div class="pf-sl"><div class="row"><span>Kat sayısı</span><b>${esc(S.floors)}</b></div><input type="range" id="pfFl" min="${esc(mn)}" max="${esc(mx)}" value="${esc(S.floors)}" ${mx <= mn ? 'disabled' : ''}><div class="dim small" id="pfFlH">${trOn() ? esc(mn === mx ? mx + ' kat' : mn + '–' + mx + ' kat') + ' · <b>' + esc(floorText(S.type, S.floors)) + '</b> · ' + esc(ptName(S.type, S.floors)) + (pl.kule ? ' · 🏙️ kule imarlı arsa' : '') : 'En fazla ' + esc(mx) + ' kat · ' + esc(ptName(S.type, S.floors))}</div></div>
-        <div class="pf-sl"><div class="row"><span>${trOn() ? 'Yapı standardı' : 'Malzeme kalitesi'}</span><b class="acc">${esc(ql[qi])}</b></div><input type="range" id="pfQ" min="0" max="2" value="${esc(qi)}"><div class="dim small">${esc(ql[0])} ×0,85 · ${esc(ql[1])} ×1 · ${esc(ql[2])} ×1,3 maliyet</div></div>
+        <div class="pf-sl"><div class="row"><span>${trOn() ? 'Yapı standardı' : 'Malzeme kalitesi'}</span><b class="acc">${esc(ql[qi])}</b></div><div class="pf-qs">${PFQ.map(([k], i) => { const o = ((q || S.qo || {}).options || {})[k]; return `<button type="button" data-pq="${k}" class="${S.quality === k ? 'on' : ''} ${k}"><b>${esc(ql[i])}</b><em>${o ? '×' + esc(nf2.format(o.mult)) : '…'} maliyet</em>${o ? `<span>İnşaat <strong>${esc(money(o.cost))}</strong></span>${S.mode === 'kira' ? `<span>Kalite <strong>${[40, 60, 85][i]}</strong></span>` : `<span class="g">Kâr <strong>+${esc(money(o.profit))}</strong></span><small>net %${esc((Math.round(o.rate * 1000) / 10).toLocaleString(LOC))}</small>`}` : ''}</button>`; }).join('')}</div></div>
         <div class="pf-sl"><div class="row"><span>Bitince</span></div><div class="seg pf-mode"><button type="button" data-pm="satis" class="${S.mode === 'satis' ? 'on' : ''}">Satılık</button><button type="button" data-pm="kira" class="${S.mode === 'kira' ? 'on' : ''}">Kiralık</button></div>
           <div class="dim small">${q ? (S.mode === 'kira' ? 'Kira ' + esc(money(q.rent_daily)) + ' / gün · arsa sende kalır · ' + esc(nf1.format(q.payback_days)) + ' günde geri döner' : 'Satış ' + esc(money(q.sale_revenue)) + ' (arsa dahil) · net kâr ' + esc(money(Number(q.sale_revenue) - cost - Number(q.land_value || 0)))) : ''}</div></div></div>
         <button type="button" class="btn primary block pf-next" id="pfN" ${q ? '' : 'disabled'}>Donatıları seç →</button></div></div>`;
-    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; pflowDraw(); }));
-    const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('.pf-sl b', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; pflowDraw(); });
-    $('#pfQ', box).addEventListener('change', (e) => { S.quality = PFQ[Number(e.target.value)][0]; S.q = null; pflowDraw(); });
+    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; S.qo = null; pflowDraw(); }));
+    const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('.pf-sl b', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; S.qo = null; pflowDraw(); });
+    $$('[data-pq]', box).forEach((b) => b.addEventListener('click', () => { if (S.quality === b.dataset.pq) return; S.quality = b.dataset.pq; S.qo = S.q || S.qo; S.q = null; pflowDraw(); }));
     $$('[data-pm]', box).forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.pm; pflowDraw(true); }));
     $('#pfB', box).addEventListener('click', pflowBack);
     $('#pfN', box).addEventListener('click', () => { S.step = 'amen'; pflowDraw(); });
@@ -7360,6 +7397,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.71.0', d: '22 Aralık 2026', items: ['Projeler’de ve İnşaatı hızlandır penceresinde “Tümünü hızlandır”: süren bütün inşaatları tek dokunuşla elmasla bitir; elmasın yetmezse yeten inşaatlar biter', 'Yapı standartları birbirinden ayrıldı: Ekonomik ucuz ve düşük kârlı (×0,65), Standart dengeli (×1), Lüks pahalı ve en kârlı (×1,8)', 'Proje tasarlarken üç standardın inşaat bedeli ve kârı yan yana görünür', 'Süren inşaatların bedeli ve satış geliri değişmez'] },
   { v: '2.70.0', d: '22 Aralık 2026', items: ['İlk elmas alışverişinde 2 kat elmas: hesap başına bir kez, Mağaza’daki bütün elmas paketlerinde geçerli', 'Görev sandıkları dengelendi: günlük sandık 2, haftalık sandık 10 elmas'] },
   { v: '2.69.0', d: '22 Aralık 2026', items: ['Günlük ve haftalık görev ödülleri artık holding seviyenle büyür: Sv.2’de 2 kat, Sv.5’te 20 kat, Sv.8’de 100 kat', 'Yeni günlük ve haftalık sandık: bütün görevleri bitir, elmas al', 'Haftalık gelir görevinin hedefi de seviyene göre belirlenir'] },
   { v: '2.68.0', d: '22 Aralık 2026', items: ['Yeni “Siz yokken” tablosu: oyuna dönünce sen yokken gelen satış ve kira gelirlerini bina bina görürsün', 'Süresi biten projeler sen oyunda değilken de teslim edilir; satış parası kasana girer, kira işlemeye başlar', 'Yeni hesaplar 1. seviye holding binasıyla başlar'] },
