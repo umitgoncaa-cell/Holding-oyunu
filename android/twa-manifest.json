@@ -13,7 +13,7 @@
   "navigationDividerColorDark": "#0F1C22",
   "backgroundColor": "#0F1C22",
   "enableNotifications": true,
-  "startUrl": "/Holding-oyunu/?pv=1.0.5",
+  "startUrl": "/Holding-oyunu/?pv=1.0.6",
   "iconUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/app-icon.png",
   "maskableIconUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/app-icon.png",
   "splashScreenFadeOutDuration": 300,
@@ -21,8 +21,8 @@
     "path": "./upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "1.0.5",
-  "appVersionCode": 6,
+  "appVersionName": "1.0.6",
+  "appVersionCode": 7,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/manifest.webmanifest",
@@ -43,5 +43,5 @@
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
-  "appVersion": "1.0.5"
+  "appVersion": "1.0.6"
 }
