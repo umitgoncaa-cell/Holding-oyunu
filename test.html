@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-title" content="Holding Sim">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Müteahhit ve holding yönetim simülasyonu: 10 milyon TL ile başla, Türkiye'nin en büyük holdingini kur.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co https://play.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
-<script src="i18n.js?v=2.72.0"></script>
+<script src="i18n.js?v=2.72.1"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2082,7 +2082,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.72.0'
+  version: '2.72.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7409,6 +7409,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.72.1', d: '22 Aralık 2026', items: ['Google Play satın alma ekranının açılmasını engelleyen hata giderildi'] },
   { v: '2.72.0', d: '22 Aralık 2026', items: ['Oyunumuzun yeni adı: Holding Arenası. Hesabın, paran, binaların ve sezon puanın aynen devam eder'] },
   { v: '2.71.1', d: '22 Aralık 2026', items: ['Mağaza: Google Play ödeme servisi ilk denemede cevap vermezse yeniden denenir, ulaşılamazsa nedeni gösterilir'] },
   { v: '2.71.0', d: '22 Aralık 2026', items: ['Projeler’de ve İnşaatı hızlandır penceresinde “Tümünü hızlandır”: süren bütün inşaatları tek dokunuşla elmasla bitir; elmasın yetmezse yeten inşaatlar biter', 'Yapı standartları birbirinden ayrıldı: Ekonomik ucuz ve düşük kârlı (×0,65), Standart dengeli (×1), Lüks pahalı ve en kârlı (×1,8)', 'Proje tasarlarken üç standardın inşaat bedeli ve kârı yan yana görünür', 'Süren inşaatların bedeli ve satış geliri değişmez'] },
