@@ -386,7 +386,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -615,7 +615,7 @@ function buildNav(unseen) {
   $('#nav').innerHTML = PAGES.filter((p) => p.show()).map((p) =>
     `<a href="#" data-page="${p.id}"><span class="ni">${p.icon}</span>${esc(p.label)}${p.id === 'security' && unseen > 0 ? `<span class="pill" id="secPill">${esc(unseen)}</span>` : ''}</a>`).join('') +
     '<div class="nav-foot muted small"><div id="navVer" style="margin-bottom:6px"></div>Her işlem; tarih, gerekçe, eski ve yeni değer ve yönetici kimliğiyle silinemez kayda yazılır.</div>';
-  fetch('../?_v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((h) => { const m = h.match(/version: '([\d.]+)'/); const el = $('#navVer'); if (m && el) el.innerHTML = 'Oyun sürümü <b class="mono">' + esc(m[1]) + '</b> · <a href="#" id="navVerGo">notlar</a>'; const g = $('#navVerGo'); if (g) g.addEventListener('click', (e) => { e.preventDefault(); navigate('versions'); }); }).catch(() => {});
+  fetch('../surum.json?_v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((h) => { const m = h && h.v ? [0, h.v] : null; const el = $('#navVer'); if (m && el) el.innerHTML = 'Oyun sürümü <b class="mono">' + esc(m[1]) + '</b> · <a href="#" id="navVerGo">notlar</a>'; const g = $('#navVerGo'); if (g) g.addEventListener('click', (e) => { e.preventDefault(); navigate('versions'); }); }).catch(() => {});
   $$('#nav a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); navigate(a.dataset.page); }));
 }
 
@@ -625,7 +625,30 @@ function liveBusy() {
   const a = document.activeElement;
   return document.hidden || ($('#modalRoot') && $('#modalRoot').children.length) || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
 }
+/* Panel nabzı: sunucuya 2 saniyede bir çok hafif bir "değişti mi?" sorusu gider; açık sayfayı ilgilendiren bir şey değiştiyse sayfa hemen yenilenir.
+   k: izlenen sayaçlar, m: iki yenileme arasındaki en kısa süre (sn) */
+const PULSE = { last: null, at: 0, busy: false, run: null, t: 0 };
+const PULSE_PAGES = { dashboard: { k: ['tx', 'pu', 'rep', 'audit', 'on'], m: 5 }, purchases: { k: ['pu'], m: 1 }, player: { k: ['tx', 'nt'], m: 4 }, finance: { k: ['tx'], m: 5 }, bots: { k: ['tx', 'rep'], m: 6 },
+  versions: { k: ['on'], m: 5 }, audit: { k: ['audit'], m: 1 }, security: { k: ['audit', 'rep'], m: 3 }, reports: { k: ['rep', 'nt'], m: 4 }, journey: { k: ['on', 'tx'], m: 10 }, land: { k: ['tx'], m: 8 }, world: { k: ['tx'], m: 8 } };
+async function pulseTick() {
+  const w = PULSE_PAGES[S.page];
+  if (!w || PULSE.busy || liveBusy() || S.liveBusy || !PULSE.run) return;
+  PULSE.busy = true;
+  try {
+    const p = (await rpc('admin_pulse')).data, old = PULSE.last;
+    PULSE.last = p;
+    if (old && w.k.some((k) => String(old[k]) !== String(p[k]))) PULSE.dirty = true;
+    if (PULSE.dirty && Date.now() - PULSE.at >= w.m * 1000) { PULSE.dirty = false; PULSE.at = Date.now(); await PULSE.run(); }
+  } catch (_) { /* sonraki turda */ } finally { PULSE.busy = false; }
+}
 function startLive(id, page, c, arg) {
+  PULSE.dirty = false; PULSE.at = Date.now();
+  PULSE.run = PULSE_PAGES[id] ? async () => {
+    if (S.page !== id || liveBusy() || S.liveBusy) return;
+    S.liveBusy = true; const y = window.scrollY, d = $('#liveDot');
+    try { if (id === 'dashboard') await renderDashboard(c, true); else await page.render(c, arg); window.scrollTo(0, y); if (d) { d.classList.remove('blink'); void d.offsetWidth; d.classList.add('blink'); } } catch (_) { /* sonraki turda */ } finally { S.liveBusy = false; }
+  } : null;
+  if (PULSE.run) S.timers.push(setInterval(pulseTick, 2000));
   const sec = LIVE_PAGES[id], dot = $('#liveDot');
   if (dot) dot.style.display = sec || id === 'dashboard' ? '' : 'none';
   if (!sec) return;
@@ -1215,7 +1238,7 @@ async function renderDashboard(c, silent) {
   ];
   c.innerHTML = `
     <div class="page-head"><h2>Gösterge Paneli</h2>
-      <span class="muted small">${CONFIG.refreshSeconds} saniyede bir yenilenir · son güncelleme ${esc(dt(new Date()))}</span></div>
+      <span class="muted small">Anlık: değişiklik olunca birkaç saniyede yenilenir · son güncelleme ${esc(dt(new Date()))}</span></div>
     <div class="kpis">${kpis.map((k) => `<div class="kpi ${k[3] || ''}"><div class="kpi-label">${esc(k[0])}</div>
       <div class="kpi-value">${esc(k[1])}</div>${k[2] ? `<div class="kpi-sub">${esc(k[2])}</div>` : ''}</div>`).join('')}</div>
     <div class="grid2">
