@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.75.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2171,7 +2171,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.75.1'
+  version: '2.75.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3080,6 +3080,8 @@ async function refresh(arg) { await loadAll(); render(arg); }
 function softRender(arg) {
   clearTimeout(G.softT);
   if (Date.now() - (window.__b3busy || 0) < 900 || $('.sheet-back')) { G.softT = setTimeout(() => softRender(arg), 700); return; }
+  /* 2.75.2: proje tasarımı, donatı ve şantiye ekranı açıkken arka plan yenilemesi ekranı kapatmaz; yalnızca üst çubuk tazelenir */
+  if (PF && PF.s && G.tab === 'land' && $('.pf-head')) { renderHud(); return; }
   const y = window.scrollY; render(arg); if (y) requestAnimationFrame(() => window.scrollTo(0, y));
 }
 
@@ -5941,7 +5943,7 @@ async function storeOpen() {
           if (close) close(); storeSheet();
         } catch (err) {
           if (!(err && (err.name === 'AbortError'))) toast(errText(err), 'err');
-        } finally { btn.disabled = false; FSFIX.left = 2; setTimeout(fsRepair, 900); setTimeout(() => { FSFIX.left = 0; }, 20000); }
+        } finally { btn.disabled = false; setTimeout(fsArm, 900); }
       }));
     }
   });
@@ -6109,8 +6111,8 @@ async function goLandscape(silent) {
 }
 /* 2.72.3: Google ödeme penceresi kapanınca Android durum çubuğu payı üstte boşluk olarak kalabiliyor.
    Boşluk varsa tam ekran yeniden istenir; tarayıcı dokunuş isterse ilk dokunuşta yapılır. */
-/* 2.73.1: yalnızca satın almadan hemen sonra ve en çok iki kez denenir; başka zaman dokunuşlara karışmaz */
-const FSFIX = { left: 0, busy: false };
+/* 2.75.2: boşluk açılışta yokken sonradan (ödeme, izin, parmak izi penceresi vb.) oluştuysa üç ayrı yolla kapatılır; kapanmazsa o oturumda bir daha uğraşılmaz */
+const FSFIX = { left: 0, busy: false, base: null, dead: false, log: [] };
 function fsGap() {
   if (!IS_ANDROID || !IS_STANDALONE || !IS_TOUCH || !fsOk()) return 0;
   if (window.innerWidth <= window.innerHeight) return 0;
@@ -6118,18 +6120,36 @@ function fsGap() {
   const g = Math.min(screen.width, screen.height) - window.innerHeight;
   return g > 14 && g < 140 ? g : 0;
 }
+const fsNew = () => { const g = fsGap(); return FSFIX.base !== null && g > FSFIX.base + 10 ? g : 0; };
+function fsArm() { if (!FSFIX.dead && !FSFIX.busy && fsNew()) { FSFIX.left = 3; fsRepair(); } }
 async function fsRepair() {
-  if (FSFIX.busy || FSFIX.left <= 0) return;
-  if (!fsGap()) { FSFIX.left = 0; return; }
-  FSFIX.busy = true; FSFIX.left--;
+  if (FSFIX.busy || FSFIX.left <= 0 || FSFIX.dead) return;
+  if (!fsNew()) { FSFIX.left = 0; return; }
+  FSFIX.busy = true;
+  const el = document.documentElement, so = screen.orientation, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), step = 3 - FSFIX.left, g0 = fsGap();
+  let err = '';
   try {
-    const el = document.documentElement;
-    if (fsEl()) await document.exitFullscreen();
-    await el.requestFullscreen({ navigationUI: 'hide' });
-    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => null);
-    window.dispatchEvent(new Event('resize'));
-  } catch (_) { /* dokunuş bekleniyor */ } finally { setTimeout(() => { FSFIX.busy = false; }, 700); }
+    if (!fsEl()) await el.requestFullscreen({ navigationUI: 'hide' });
+    else if (step === 0) { await document.exitFullscreen(); await el.requestFullscreen({ navigationUI: 'hide' }); }
+    if (step >= 1 && so && so.lock) { /* ekranı bir an ters yatay çevirip geri almak Android'e pencereyi yeniden ölçtürür */
+      const back = so.type === 'landscape-secondary' ? 'landscape-secondary' : 'landscape-primary';
+      await so.lock(back === 'landscape-primary' ? 'landscape-secondary' : 'landscape-primary'); await wait(450); await so.lock(back); await wait(300);
+    }
+    if (so && so.lock) await so.lock('landscape').catch(() => null);
+    FSFIX.left--;
+  } catch (e) { err = String((e && e.name) || e).slice(0, 40); if (err !== 'NotAllowedError' && err !== 'TypeError') FSFIX.left--; }
+  await wait(600);
+  window.dispatchEvent(new Event('resize'));
+  FSFIX.log.push({ step, g0, g1: fsGap(), err, fs: !!fsEl(), at: Date.now() }); FSFIX.log = FSFIX.log.slice(-6);
+  FSFIX.tries = (FSFIX.tries || 0) + 1;
+  FSFIX.busy = false;
+  if (!fsNew()) FSFIX.left = 0; else if (FSFIX.left <= 0 || FSFIX.tries >= 6) { FSFIX.dead = true; FSFIX.left = 0; }
+  else if (!err) fsRepair();
 }
+const fsDiag = () => ({ iw: window.innerWidth, ih: window.innerHeight, sw: screen.width, sh: screen.height, ah: screen.availHeight, oh: window.outerHeight, vh: window.visualViewport ? Math.round(window.visualViewport.height) : 0, dpr: window.devicePixelRatio, base: FSFIX.base, dead: FSFIX.dead, fs: !!fsEl(), log: FSFIX.log });
+setTimeout(() => { if (FSFIX.base === null) FSFIX.base = fsGap(); }, 2500);
+['focus', 'resize', 'pageshow'].forEach((ev) => window.addEventListener(ev, () => { clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 1200); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 1200); } });
 document.addEventListener('pointerup', () => { if (FSFIX.left > 0) fsRepair(); }, true);
 /* 2.60: ilk dokunuşta sormadan tam ekran ve yatay (tarayıcılar dokunuş olmadan izin vermez) */
 document.addEventListener('pointerup', () => {
@@ -6390,7 +6410,7 @@ function showTip(i) {
 }
 setInterval(() => {
   if (!G.profile || tipsOff() || GTIP.el || document.hidden) return;
-  if ($('#app').classList.contains('hidden') || $('.sheet-back') || $('.startpick')) return;
+  if ($('#app').classList.contains('hidden') || $('.sheet-back') || $('.startpick') || $('.pf-head')) return;
   const now = Date.now();
   if (now - GTIP.last < IDLE_MS || now - GTIP.shownAt < TIP_GAP_MS) return;
   GTIP.list = progressTips();
@@ -6453,6 +6473,7 @@ function clientPing() {
   const info = { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' };
   if (play) info.app_version = playAppVersion() || '';
   if (top) info.changes = top;
+  if (IS_ANDROID && IS_STANDALONE) info.diag = fsDiag();
   return call('client_ping', { p_info: info }).catch(() => {});
 }
 /* =====================================================================
@@ -7520,7 +7541,7 @@ function pflowStart(pl) {
 function pflowGo() {
   const S = PF.s; if (!S) return;
   document.querySelectorAll('.sheet-back').forEach((b) => { b.dataset.closing = '1'; b.remove(); });
-  if (G.tab === 'land' && pfBox()) { G.landFilter.portfolio = S.did; return pflowDraw(); }
+  if (G.tab === 'land' && pfBox() && G.landTab === 'market') { G.landFilter.view = 'map'; G.landFilter.portfolio = S.did; return pflowDraw(); }
   const d = districtOf(S.did), c = cityOf(d.city_id);
   G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, plate: c.plate ? String(c.plate) : null, portfolio: S.did });
   setTab('land');
@@ -7661,7 +7682,13 @@ function pfNameSheet(S, pl, d, tot) {
     onOpen: (form) => $$('[data-sg]', form).forEach((b) => b.addEventListener('click', () => { $('#pfNm', form).value = b.dataset.sg; $$('[data-sg]', form).forEach((x) => x.classList.toggle('on', x === b)); })),
     onSubmit: async (vals) => {
       { const busy = plotBusy(G.plots.find((x) => x.id === S.plot)); if (busy) throw new Error(busy); }
-      const pid = await call('start_project', { p_company: G.companies[0].id, p_plot: S.plot, p_type: S.type, p_floors: S.floors, p_quality: S.quality, p_mode: S.mode });
+      let pid;
+      try { pid = await call('start_project', { p_company: G.companies[0].id, p_plot: S.plot, p_type: S.type, p_floors: S.floors, p_quality: S.quality, p_mode: S.mode }); }
+      catch (e) {
+        if (!/zaten proje var/i.test(errText(e))) throw e;
+        await loadAll().catch(() => null);
+        throw new Error('Bu arsada inşaat zaten başlamış, büyük olasılıkla müdürün başlattı. Projeler sayfasında görebilirsin. Senden ikinci kez para alınmadı.');
+      }
       const nm = String(vals.nm || '').trim();
       if (nm && pid) { try { await call('rename_project', { p_project: pid, p_name: nm }); } catch (e) { toast(errText(e), 'err'); } }
       const aml = pfAmens(S).map((a) => a[0]).filter((id) => S.amen.has(id));
@@ -7673,6 +7700,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.75.2', d: '23 Aralık 2026', items: ['Proje tasarlarken ya da donatı seçerken ekranın kendiliğinden kapanması düzeltildi', 'İşlem onayından sonra ekranın aşağı kayması için yeni düzeltme'] },
   { v: '2.75.1', d: '23 Aralık 2026', items: ['Google Play’den güncelleme sonrası oyunun önünde kalan boş Play sayfası düzeltildi'] },
   { v: '2.75.0', d: '23 Aralık 2026', items: ['Ekranlar sadeleşti: tekrar eden ve gereksiz kartlar kalktı, Holding sekmelere ayrıldı', 'Sıralama üç sekme: Haftalık, Ortaklık, Tüm sezon; “En Büyük Holding” altın çerçevede', 'Yeni: Miras Eserleri (Holding Sv.7) ve geri dönüş hediyesi', 'Yeni oyuncunun ilk binası 1 dakikada biter', 'Zayıf telefonlarda 3D kendiliğinden kapanır'] },
   { v: '2.74.0', d: '22 Aralık 2026', items: ['Yeni açılış ve giriş ekranı: oyuna ışık kapısından geçiliyor', 'Tema ve arayüz boyutu Seçenekler’in en üstünde', 'Seçenekler artık Daha fazla menüsünde de var'] },
@@ -7828,7 +7856,7 @@ function renderUpdInto(box) {
 function updBar() {
   const has = UPD.latest && newer(UPD.latest, CONFIG.version);
   let bar = $('#updBar');
-  if (!has || !G.profile) { if (bar) bar.remove(); return; }
+  if (!has || !G.profile || (PF && PF.s && PF.s.step !== 'site')) { if (bar) bar.remove(); if (has && G.profile) { clearTimeout(UPD.wait); UPD.wait = setTimeout(updBar, 15000); } return; }
   if (bar) return;
   bar = document.createElement('div');
   bar.id = 'updBar'; bar.className = 'upd-bar';
