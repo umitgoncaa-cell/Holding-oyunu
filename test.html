@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.67.1"></script>
+<script src="i18n.js?v=2.67.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2062,7 +2062,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.67.1'
+  version: '2.67.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2904,7 +2904,7 @@ function goalState() {
   if (!G.projects.length) return { k: 'step', ico: '🏗️', t: 'İlk projeni başlat', s: 'Arsana villa ya da apartman yap, bitince sat ya da kirala.', b: 'Proje başlat', act: 'next' };
   if (tp && tp.pct >= 1) {
     const u = goalUnlocks(Number(tp.next.tier));
-    return { k: 'up', ico: '⬆️', t: `Paran yetiyor: Sv.${tp.next.tier} ${tp.next.name}`, s: `Bedeli ${fmt(Number(tp.next.cost))}. ${tp.next.max_plot ? `${nf0.format(tp.next.max_plot)} m²’ye kadar arsa alabilirsin. ` : 'Arsa sınırı kalkar. '}${u.length ? 'Açılır: ' + u.join(', ') + '.' : ''}`, b: 'Seviye atla', act: 'tier' };
+    return { k: 'up', ico: '⬆️', t: `Paran yetiyor: Sv.${tp.next.tier} ${tp.next.name}`, s: `Bedeli ${fmt(Number(tp.next.cost))}. ${Number(tp.next.tier) === 2 && Number(cfg('holding.sv2_grant', 0)) > 0 ? `İlk geçişte ${fmt(Number(cfg('holding.sv2_grant', 0)))} destek alırsın. ` : ''}${tp.next.max_plot ? `${nf0.format(tp.next.max_plot)} m²’ye kadar arsa alabilirsin. ` : 'Arsa sınırı kalkar. '}${u.length ? 'Açılır: ' + u.join(', ') + '.' : ''}`, b: 'Seviye atla', act: 'tier' };
   }
   if (due.length) return { k: 'step', ico: '🔑', t: `${due.length} proje teslime hazır`, s: 'Teslim et, geliri kasana gelsin.', b: 'Projelere git', act: 'projects' };
   if (tp) return { k: 'go', ico: '🎯', t: `Sıradaki hedef: Sv.${tp.next.tier} ${tp.next.name}`, s: `${fmt(Number(tp.next.cost) - Number(G.profile.cash))} daha biriktir.`, pct: tp.pct, b: 'Neler açılır?', act: 'tier' };
@@ -5065,7 +5065,7 @@ async function viewRank(v) {
 /* ---------- Profil ---------- */
 const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira geliri',
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi',
-  hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
+  hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', destek: 'Büyüme desteği', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
@@ -7302,6 +7302,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.67.2', d: '22 Aralık 2026', items: ['Limited şirkete (Sv.2) ilk geçişte 5 Mn ₺ büyüme desteği: seviye atladıktan sonra hemen yeni projeye başlayabilirsin'] },
   { v: '2.67.1', d: '22 Aralık 2026', items: ['Sezon 2’den itibaren daha adil yarış: her gün en iyi 20 işin sayılır, küçük holdingler seviye bonusu alır, dev projelerin puan farkı azalır'] },
   { v: '2.67.0', d: '22 Aralık 2026', items: ['Sezonlar artık 1 hafta sürer: bitince puanlar sıfırlanır, yeni sezon kendiliğinden başlar', 'Sezon ödülleri: birinci 300, ikinci 150, üçüncü 75 elmas kazanır', 'Sezon birincisi 👑 “En Büyük Holding” unvanını alır ve gelecek sezon bitene kadar bütün sıralamalarda taşır', 'Botlar ve oyun yöneticisi sezon yarışının dışında'] },
   { v: '2.66.1', d: '22 Aralık 2026', items: ['Holding seviyen yükseldikçe büyük projelerin inşaatı da büyür: Sv.1 ve Sv.2’de süreler aynı, Sv.3’ten itibaren büyük projeler kademeli olarak uzar (en çok 8 saat)', 'Elmasla hızlandırmada uzun inşaatlara indirim: süre uzadıkça dakika başına bedel düşer'] },
