@@ -774,7 +774,11 @@ async function renderBots(c) {
       <p class="muted small">Holding seviyesi dağılımı: ${kv(f.tiers)}</p>
       <p class="muted small">Holding binası dağılımı: ${kv(f.hq)}</p>
       <p class="muted small">Sürüm notlarının tamamı “Oyun Sürümleri” sayfasında.</p>
-    </section>`;
+    </section>
+    ${(d.amenities || []).length ? `<section class="card"><h3>🧩 Proje türüne göre donatılar</h3>
+      ${tbl([{ label: 'Proje türü', key: 'name' }, { label: 'Adım başlığı', key: 'title' }, { label: 'Donatılar', get: (r) => (r.items || []).map((x) => (x.icon || '') + ' ' + x.name).join(' · ') }, { label: 'Donatılı proje', get: (r) => num(r.used), cls: 'num' }], d.amenities)}
+      <p class="muted small">Her türde 6 donatı var. Hepsi seçilirse inşaat maliyeti %20,5, kira geliri %19,3 artar; satışta donatı da projeyle aynı kâr oranını getirir.</p>
+    </section>` : ''}`;
   $('#bRefresh').addEventListener('click', () => renderBots(c));
   $$('[data-bot]', c).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.botSel = a.dataset.bot; renderBots(c); }));
   $$('[data-rev]', c).forEach((b) => b.addEventListener('click', async () => { try { await rpc('admin_bot_report_review', { p_id: Number(b.dataset.rev) }); renderBots(c); } catch (e) { toast(e.message, 'error'); } }));

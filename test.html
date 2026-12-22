@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Simülasyonu</title>
-<script src="i18n.js?v=2.62.1"></script>
+<script src="i18n.js?v=2.62.2"></script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2028,7 +2028,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.62.1'
+  version: '2.62.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7108,6 +7108,17 @@ const AMEN = [
   ['havuz', 'Yüzme havuzu', 'Açık havuz ve güneşlenme terası', 0.06, 0.051, '🏊'], ['otopark', 'Kapalı otopark', 'Her daireye bir araçlık yer', 0.05, 0.046, '🅿️'],
   ['spor', 'Spor salonu', 'Fitness ve pilates stüdyosu', 0.03, 0.025, '🏋️'], ['park', 'Çocuk parkı', 'Aileler için güvenli oyun alanı', 0.015, 0.015, '🛝'],
   ['guvenlik', '7/24 güvenlik', 'Güvenlik kulübesi ve kamera sistemi', 0.02, 0.031, '🛡️'], ['sosyal', 'Sosyal tesis ve kafe', 'Site sakinlerine özel lounge', 0.03, 0.025, '☕']];
+/* 2.62.2: donatılar proje tipinin amacına göre sunucudan (teklifle birlikte) gelir; gelmezse eski konut listesi kullanılır */
+function pfAmens(S) {
+  const a = S && S.q && Array.isArray(S.q.amenities) ? S.q.amenities : null;
+  return a ? a.map((x) => [x.id, x.name, x.desc || '', Number(x.cost) || 0, Number(x.price) || 0, x.icon || '✨']) : AMEN;
+}
+const pfAmenTitle = (S) => (S && S.q && S.q.amenity_title) || 'Sosyal donatılar';
+/* proje adı önerileri de tipe göre: [ilçe + ek, ilçe + ek, ön ek + ilçe] */
+const PF_NAMES = { villa: ['Villaları', 'Bahçe Evleri', 'Yeşil Vadi'], rezidans: ['Rezidans', 'Kule Evleri', 'Panorama'], yurt: ['Öğrenci Yurdu', 'Kampüs Evleri', 'Genç Yaşam'],
+  dukkan: ['Çarşısı', 'İş Merkezi', 'Pasaj'], avm: ['AVM', 'Alışveriş Merkezi', 'Yıldız'], plaza: ['Plaza', 'İş Kuleleri', 'Merkez'], teknopark: ['Teknopark', 'Teknoloji Vadisi', 'Ar-Ge Üssü'],
+  fabrika: ['Sanayi Tesisleri', 'Üretim Merkezi', 'Fabrika'], lojistik: ['Lojistik Merkezi', 'Depoları', 'Antrepo'], otel: ['Otel', 'Grand Otel', 'Palas'],
+  butikotel: ['Butik Otel', 'Konak Otel', 'Han'], tatilkoyu: ['Tatil Köyü', 'Resort', 'Sahil'] };
 const PFQ = [['ekonomik', 'Ekonomik'], ['standart', 'Standart'], ['luks', 'Lüks']];
 var PF = { s: null };
 const pfBox = () => $('#landBody') || $('#landView');
@@ -7155,7 +7166,7 @@ async function pfQuote() {
   } catch (e) { if (PF.s !== S || seq !== S.seq) return; S.q = null; S.qerr = errText(e); }
   pflowDraw(true);
 }
-function pfAmenCost(S) { const c = Number((S.q || {}).cost || 0), sel = S.amen || new Set(); let k = 0, p = 0; AMEN.forEach((a) => { if (sel.has(a[0])) { k += a[3]; p += a[4]; } }); const cost = Math.round(c * k / 1000) * 1000, r = Number((S.q || {}).profit_rate || 0.10); return { cost, price: p, rate: r, rev: Math.round(cost * (1 + r) / 1000) * 1000, profit: Math.round(cost * r / 1000) * 1000 }; }
+function pfAmenCost(S) { const c = Number((S.q || {}).cost || 0), sel = S.amen || new Set(); let k = 0, p = 0; pfAmens(S).forEach((a) => { if (sel.has(a[0])) { k += a[3]; p += a[4]; } }); const cost = Math.round(c * k / 1000) * 1000, r = Number((S.q || {}).profit_rate || 0.10); return { cost, price: p, rate: r, rev: Math.round(cost * (1 + r) / 1000) * 1000, profit: Math.round(cost * r / 1000) * 1000 }; }
 function pflowDraw(fromQuote) {
   const S = PF.s, box = pfBox(); if (!S || !box) return;
   clearInterval(PF.tm);
@@ -7181,17 +7192,18 @@ function pflowDraw(fromQuote) {
         <div class="pf-sl"><div class="row"><span>Malzeme kalitesi</span><b class="acc">${esc(PFQ[qi][1])}</b></div><input type="range" id="pfQ" min="0" max="2" value="${esc(qi)}"><div class="dim small">Ekonomik ×0,85 · Standart ×1 · Lüks ×1,3 maliyet</div></div>
         <div class="pf-sl"><div class="row"><span>Bitince</span></div><div class="seg pf-mode"><button type="button" data-pm="satis" class="${S.mode === 'satis' ? 'on' : ''}">Satılık</button><button type="button" data-pm="kira" class="${S.mode === 'kira' ? 'on' : ''}">Kiralık</button></div>
           <div class="dim small">${q ? (S.mode === 'kira' ? 'Kira ' + esc(money(q.rent_daily)) + ' / gün · arsa sende kalır · ' + esc(nf1.format(q.payback_days)) + ' günde geri döner' : 'Satış ' + esc(money(q.sale_revenue)) + ' (arsa dahil) · net kâr ' + esc(money(Number(q.sale_revenue) - cost - Number(q.land_value || 0)))) : ''}</div></div></div>
-        <button type="button" class="btn primary block pf-next" id="pfN" ${q ? '' : 'disabled'}>Sosyal donatıları seç →</button></div></div>`;
-    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; pflowDraw(); }));
+        <button type="button" class="btn primary block pf-next" id="pfN" ${q ? '' : 'disabled'}>Donatıları seç →</button></div></div>`;
+    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; pflowDraw(); }));
     const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('.pf-sl b', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; pflowDraw(); });
     $('#pfQ', box).addEventListener('change', (e) => { S.quality = PFQ[Number(e.target.value)][0]; S.q = null; pflowDraw(); });
     $$('[data-pm]', box).forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.pm; pflowDraw(true); }));
     $('#pfB', box).addEventListener('click', pflowBack);
     $('#pfN', box).addEventListener('click', () => { S.step = 'amen'; pflowDraw(); });
   } else if (S.step === 'amen') {
-    box.innerHTML = head('Tasarıma dön', 'PROJE · ADIM 2', 'Sosyal donatılar') + `<div class="pf-grid amen">
-      <div class="pf-amen">${AMEN.map(([id, n, ds, c, p, ic]) => `<button type="button" class="pf-am ${S.amen.has(id) ? 'on' : ''}" data-am="${id}"><span class="pf-amic">${ic}</span><i class="pf-chk"></i><b>${esc(n)}</b><span class="dim small">${esc(ds)}</span>
-        <div class="row"><span class="red">−${esc(money(cost * c))}</span><span class="green">+${esc(money(cost * c * (1 + am.rate)))}</span></div><div class="row dim small"><span>maliyet</span><span>satış geliri</span></div><div class="pf-amb"><i style="width:${Math.round(p / 0.051 * 100)}%"></i></div></button>`).join('')}</div>
+    const aml = pfAmens(S), amx = Math.max(0.001, ...aml.map((a) => a[4])), kira = S.mode === 'kira';
+    box.innerHTML = head('Tasarıma dön', `PROJE · ADIM 2 · ${esc(ptName(S.type, S.floors))}`, pfAmenTitle(S)) + `<div class="pf-grid amen">
+      <div class="pf-amen">${aml.map(([id, n, ds, c, p, ic]) => `<button type="button" class="pf-am ${S.amen.has(id) ? 'on' : ''}" data-am="${esc(id)}"><span class="pf-amic">${esc(ic)}</span><i class="pf-chk"></i><b>${esc(n)}</b><span class="dim small">${esc(ds)}</span>
+        <div class="row"><span class="red">−${esc(money(cost * c))}</span><span class="green">+${kira ? '%' + esc(nf1.format(p * 100)) : esc(money(cost * c * (1 + am.rate)))}</span></div><div class="row dim small"><span>maliyet</span><span>${kira ? 'kira artışı' : 'satış geliri'}</span></div><div class="pf-amb"><i style="width:${Math.round(p / amx * 100)}%"></i></div></button>`).join('') || '<div class="empty">Bu proje türünde seçilebilir donatı yok.</div>'}</div>
       <div class="pf-col"><div class="glassy pf-side"><p class="muted small" style="margin:0 0 8px">Donatı bedeli inşaat başlarken ödenir; bitince bedeli ve projenin kâr oranı kadar fazlası (%${esc((Math.round(am.rate * 1000) / 10).toLocaleString('tr-TR'))}) satış gelirine eklenir. Kirada kira geliri artar.</p>
         <div class="pf-kpi"><span>DONATI MALİYETİ</span><b class="red">−${esc(money(am.cost))}</b></div><div class="pf-kpi"><span>EK KÂR</span><b class="green">+${esc(money(am.profit))}</b></div><div class="pf-kpi"><span>KİRA ARTIŞI</span><b class="green">+%${esc(nf1.format(am.price * 100))}</b></div>
         <div class="pf-total"><span>TOPLAM YATIRIM</span><b>${esc(full(tot))}</b></div></div>
@@ -7201,7 +7213,7 @@ function pflowDraw(fromQuote) {
     $('#pfN', box).addEventListener('click', () => { S.step = 'sum'; pflowDraw(true); });
   } else if (S.step === 'sum') {
     const left = Number(G.profile.cash) - tot, rev = q ? Number(q.sale_revenue) + am.rev : 0;
-    const names = AMEN.filter((a) => S.amen.has(a[0])).map((a) => a[1]);
+    const names = pfAmens(S).filter((a) => S.amen.has(a[0])).map((a) => a[1]);
     box.innerHTML = head('Donatılara dön', 'PROJE ONAYI', 'Yatırım özeti') + `<div class="pf-grid">
       <div class="glassy pf-kv"><span>Konum</span><b>${esc(d.name || '')}</b><span>Arsa</span><b>${esc(nf0.format(pl.area_m2))} m² · Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</b>
         <span>Ekonomi</span><b>${esc(Number(cfg('market.crisis_level', 0)) > 0 ? 'Kriz ' + cfg('market.crisis_level', 0) + '/3' : Number(cfg('market.inflation', 0)) > 0.04 ? 'Yüksek enflasyon' : 'Büyüme')}</b><span>Yapı</span><b>${esc(ptName(S.type, S.floors))} · ${esc(S.floors)} kat</b>
@@ -7251,7 +7263,8 @@ function pfFitFlow() {
 }
 window.addEventListener('resize', () => { clearTimeout(G.pfT2); G.pfT2 = setTimeout(pfFitFlow, 150); });
 function pfNameSheet(S, pl, d, tot) {
-  const sug = [d.name + ' ' + (S.mode === 'kira' ? 'Rezidans' : 'Konakları'), d.name + ' Park Evleri', 'Mavi Kule ' + d.name, d.name + ' ' + ptName(S.type, S.floors)].map((x) => x.slice(0, 32));
+  const pn = PF_NAMES[S.type] || [S.mode === 'kira' ? 'Rezidans' : 'Konakları', 'Park Evleri', 'Mavi Kule'];
+  const sug = [...new Set([d.name + ' ' + pn[0], d.name + ' ' + pn[1], pn[2] + ' ' + d.name, d.name + ' ' + ptName(S.type, S.floors)].map((x) => x.slice(0, 32)))];
   sheet({
     title: 'Projene bir isim ver', submit: 'İnşaata başla →',
     body: `<div class="pf-name"><div><label>Proje adı<input name="nm" id="pfNm" maxlength="32" value="${esc(sug[0])}" autocomplete="off"></label>
@@ -7263,7 +7276,8 @@ function pfNameSheet(S, pl, d, tot) {
       const pid = await call('start_project', { p_company: G.companies[0].id, p_plot: S.plot, p_type: S.type, p_floors: S.floors, p_quality: S.quality, p_mode: S.mode });
       const nm = String(vals.nm || '').trim();
       if (nm && pid) { try { await call('rename_project', { p_project: pid, p_name: nm }); } catch (e) { toast(errText(e), 'err'); } }
-      if (S.amen.size && pid) { try { await call('set_project_amenities', { p_project: pid, p_list: [...S.amen] }); } catch (e) { toast(errText(e), 'err'); } }
+      const aml = pfAmens(S).map((a) => a[0]).filter((id) => S.amen.has(id));
+      if (aml.length && pid) { try { await call('set_project_amenities', { p_project: pid, p_list: aml }); } catch (e) { toast(errText(e), 'err'); } }
       await loadAll();
       return pid;
     }
@@ -7271,6 +7285,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.62.2', d: '22 Aralık 2026', items: ['Donatılar artık proje türüne göre: fabrikada vinç, trafo ve yükleme rampası; AVM’de sinema ve yemek katı; otelde SPA ve balo salonu; plaza, teknopark, yurt, villa, rezidans, lojistik, butik otel ve tatil köyü için ayrı donatılar', 'Proje adı önerileri de proje türüne göre', 'Kiralık projede donatı kartları kira artışını gösterir'] },
   { v: '2.62.1', d: '22 Aralık 2026', items: ['Satış kârı dengelendi: arsa dahil yatırımın küçük projelerde %10’u, en büyük projelerde %15’i kadar net kâr', 'Sosyal donatılar da projeyle aynı oranda kâr getirir', 'Yatırım özetinde net kârın yatırıma oranı gösterilir'] },
   { v: '2.62.0', d: '21 Aralık 2026', items: ['Holding binası ve holding seviyesi tek göstergede: bina holdingle birlikte Sv.8 Sanayi devi kampüsüne kadar büyür', 'Sv.8’de Ekonomi Merkezi holding binasından açılır', 'Sıralamada kasa gösterilmez, şirket değeri gösterilir; bütün sıralamalar tek kartta yukarıdan aşağı', 'Sıralamada rozetler kaldırıldı; yalnızca holding seviyesi adı görünür', 'Sıralama ve seviyeler sunucudan her dakika güncellenir'] },
   { v: '2.61.2', d: '21 Aralık 2026', items: ['İnşaatı süren, kirada, satışta, ilanda ya da açık artırmada olan arsalarda proje başlatma ve satın alma düğmeleri gösterilmez', 'Proje hesabı arsa değeriyle birlikte: toplam maliyet (arsa dahil), satış geliri (arsa dahil) ve net kâr; kirada arsa sende kalır'] },
