@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.91.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.92.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1986,6 +1986,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 @media (max-height:460px) and (orientation:landscape){.tnbar{margin-bottom:6px}.tnv{padding:9px 12px 9px;gap:6px}.tnh h2{font-size:16px}.tnh p{font-size:11px}.tni.big{width:38px;height:38px;font-size:21px}.tnt{padding:5px 9px}.tnt b{font-size:13px}.tnk div{padding:5px 9px}.tnk b{font-size:14px}.tnk small{font-size:9.5px}.tnbid{padding:8px 11px;gap:5px}.tntp b{font-size:18px}.tntp small{font-size:12px}.tnbid input[type=range]{height:24px}.tnsc{margin-top:-4px}.tnrs{padding-top:6px}.tnrs b{font-size:14px}.tnrs small{font-size:10px}.tngo small{font-size:10.5px}.tngo .btn{min-height:32px;padding:6px 12px}.tngo .btn.primary{padding:7px 18px;font-size:13.5px}.tnr{min-height:38px}}
 /* 2.88.0 Haftalık sıralama kürsüsü */
 .rkbar{display:flex;align-items:center;gap:8px;margin-bottom:9px}.rkbar .chips{flex:1;min-width:0;margin:0!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rkbar .chips button{flex:none;white-space:nowrap}#rkSide{display:flex;align-items:center;gap:8px;flex:none}#rkSide .btn{white-space:nowrap}#rkSide #rkInfo{min-width:34px;padding-left:0;padding-right:0}
+.rklg{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rklg button{flex:none;font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line2);background:#0f1f25;color:#cfdde2;border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer}.rklg button.on{background:#3a2c10;color:#f5c667;border-color:#e2a53f}.rklg small{font-weight:600;opacity:.75}.rklg i{font-style:normal;font-size:10px;font-weight:800;color:var(--green);margin-left:3px}
 .rkchip{border:1px solid #3a5f6b;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#f0c46c;white-space:nowrap}
 .rkx{display:flex;flex-direction:column;gap:9px}.rkmain{display:grid;grid-template-columns:1fr;gap:10px}.rkx.dolu .rkmain{flex:1;min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .rkpod,.rkl{border:1px solid var(--line2);border-radius:18px;min-height:0;min-width:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column}
@@ -2333,7 +2334,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.91.3'
+  version: '2.92.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2647,6 +2648,8 @@ sb.auth.onAuthStateChange((event) => {
 });
 
 /* ---------------- Sabitler ---------------- */
+/* Hazırlık aşamasındaki özellikler: sunucudaki anahtar açılana kadar yalnızca test sayfasında görünür */
+const FEAT_TEST = /\/test\.html$/.test(location.pathname);
 const TIER = ['Şahıs firması', 'Limited şirket', 'Anonim şirket', 'Holding', 'Halka arz', 'Uluslararası', 'Küresel holding', 'Sanayi devi'];
 const PT_ICON = { apartman: '🏢', villa: '🏡', site: '🏘️', avm: '🏬', dukkan: '🏪', plaza: '🏙️', okul: '🏫', hastane: '🏥', yol: '🛣️', fabrika: '🏭', diger: '🏗️', yurt: '🎓', butikotel: '🛎️', lojistik: '📦', otel: '🏨', rezidans: '🌆', teknopark: '🔬', tatilkoyu: '🏖️' };
 const QUALITY = { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' };
@@ -5956,7 +5959,11 @@ async function viewSeason() {
 function seasonDraw(s) {
   const box = $('#rankBody'), side = $('#rkSide'); if (!box) return;
   if (!s.season) { box.innerHTML = '<div class="card empty">Şu an süren haftalık yarış yok. Yenisi yakında başlar.</div>'; if (side) side.innerHTML = ''; return; }
-  const top = s.top || [], run = top.filter((x) => !x.out_of_race), title = s.champion_title || 'En Büyük Holding', w = s.rewards || [], badges = s.badges || [];
+  /* Ligler (hazırlık): sunucudaki anahtar açılana kadar yalnızca test sayfasında görünür */
+  const lgOn = (s.leagues_on || FEAT_TEST) && (s.leagues || []).length > 0, lgs = lgOn ? s.leagues : [];
+  if (lgOn && (!G.rankLg || (G.rankLg !== 'all' && !lgs.some((l) => l.id === G.rankLg)))) G.rankLg = s.my_league || 'all';
+  const lg = lgOn ? lgs.find((l) => l.id === G.rankLg) : null, myLg = lgs.find((l) => l.id === s.my_league);
+  const top = lg ? ((s.league_tops || {})[lg.id] || []) : (s.top || []), run = top.filter((x) => !x.out_of_race), title = s.champion_title || 'En Büyük Holding', w = lg ? (lg.rewards || []) : (s.rewards || []), badges = s.badges || [];
   const mi = run.findIndex((x) => x.me), meRow = top.find((x) => x.me), myP = Number(s.my_points || 0), pts = (v) => '⭐ ' + esc(nf0.format(v || 0));
   if (side) side.innerHTML = `<span class="rkchip">${esc(s.season.name)} · ⏱ <span data-kald="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))} kaldı</span></span>${badges.length ? `<button type="button" class="btn sm" id="rkBadges">🎖️ ${esc(badges.length)}</button>` : ''}<button type="button" class="btn sm" id="rkInfo" aria-label="Haftalık yarış nasıl işler">?</button>`;
   const col = (i) => { const x = run[i], md = ['🥇', '🥈', '🥉'][i];
@@ -5970,14 +5977,19 @@ function seasonDraw(s) {
   else if (mi === 0) me = `<b>👑 Lidersin</b><span class="rkmp">${pts(myP)}</span><i class="rkprog"><u style="width:100%"></u></i><small>${run[1] ? `2. sıradaki ${esc(run[1].name)} ile farkın <b>${esc(nf0.format(Math.max(0, Math.floor(Number(run[0].points) - Number(run[1].points)))))} puan</b>` : 'Şu an tek yarışan sensin'}</small>`;
   else if (mi > 0) { const up = run[mi - 1], need = Math.max(1, Math.ceil(Number(up.points) - myP) + 1), third = run[2], n3 = mi > 2 && third ? Math.max(1, Math.ceil(Number(third.points) - myP) + 1) : 0;
     me = `<b>Sen ${mi + 1}. sıradasın</b><span class="rkmp">${pts(myP)}</span><i class="rkprog"><u style="width:${Math.max(3, Math.min(100, (myP / Math.max(1, Number(up.points))) * 100)).toFixed(1)}%"></u></i><small>${mi}. sıraya <b>${esc(nf0.format(need))} puan</b> kaldı${n3 ? ` · ödüle ${esc(nf0.format(n3))}` : ''}</small>`; }
+  else if (lg && myLg && lg.id !== myLg.id) me = `<b>Bu lig senin ligin değil</b><span class="rkmp">${pts(myP)}</span><small class="grow">Senin ligin: ${esc(myLg.name)} · Sv.${esc(myLg.min)}–${esc(myLg.max)}</small>`;
   else me = `<b>Henüz sıralamada değilsin</b><span class="rkmp">${pts(myP)}</span><small class="grow">Proje teslim et ya da ihale kazan; ilk puanınla listeye girersin.</small>`;
-  box.innerHTML = `<div class="rkx"><div class="rkmain"><div class="rkpod"><div class="rkcr"><small>Bu haftanın unvanı</small><b>👑 ${esc(title)}</b><span>${s.champion ? 'Şu anki sahibi: ' + esc(s.champion) : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır'}</span></div>
+  const lgBar = lgOn ? `<div class="rklg">${[['all', 'Genel', ''], ...lgs.map((l) => [l.id, l.name, 'Sv.' + l.min + '–' + l.max])].map(([k, t, d]) => `<button type="button" data-lg="${esc(k)}" class="${G.rankLg === k ? 'on' : ''}">${esc(t)}${d ? ` <small>${esc(d)}</small>` : ''}${k === s.my_league ? ' <i>senin ligin</i>' : ''}</button>`).join('')}</div>` : '';
+  const crown = lg ? `<small>Sv.${esc(lg.min)}–${esc(lg.max)} · haftalık lig</small><b>🏆 ${esc(lg.name)}</b><span>${myLg && lg.id === myLg.id ? 'Senin ligin · ilk üç elmas kazanır' : 'İlk üç elmas kazanır'}</span>`
+    : `<small>Bu haftanın unvanı</small><b>👑 ${esc(title)}</b><span>${s.champion ? 'Şu anki sahibi: ' + esc(s.champion) : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır'}</span>`;
+  box.innerHTML = `<div class="rkx">${lgBar}<div class="rkmain"><div class="rkpod"><div class="rkcr">${crown}</div>
         <div class="rkcols">${col(1)}${col(0)}${col(2)}</div></div>
       <div class="rkl"><div class="rkrows">${rows || `<div class="empty">${run.length ? 'Kürsünün ardında henüz kimse yok.' : 'Bu hafta henüz puan alan yok. İlk sen ol!'}</div>`}</div></div></div>
     <div class="rkme">${me}</div></div>`;
   const info = $('#rkInfo'); if (info) info.addEventListener('click', () => sheet({ title: 'Haftalık yarış nasıl işler?', submit: null,
     body: `<p style="margin:0">Puanın, bu haftaki yarışta kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Yaptığın bütün işler sayılır; 24 Aralık’ta başlayan yarıştan itibaren küçük holdingler seviye bonusu alır (Sv.1 ×2).</p>
-      <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>` }));
+      <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>${lgOn ? `<p style="margin:0"><b>Ligler:</b> her holding kendi seviyesindeki rakiplerle yarışır. ${lgs.map((l) => `${esc(l.name)} (Sv.${esc(l.min)}–${esc(l.max)}): ${(l.rewards || []).map((d) => esc(nf0.format(d))).join(' / ')} 💎`).join(' · ')}. Ligin, hafta bittiği andaki seviyene göre belirlenir; unvan genel birinciye gider.</p>` : ''}` }));
+  $$('[data-lg]', box).forEach((b) => b.addEventListener('click', () => { G.rankLg = b.dataset.lg; seasonDraw(s); }));
   const bd = $('#rkBadges'); if (bd) bd.addEventListener('click', () => sheet({ title: '🎖️ Sezon rozetlerin', submit: null,
     body: `<div class="badges">${badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div>` }));
   { const rw = $('.rkrows', box), mr = rw && $('.rkr.me', rw); if (mr) mr.scrollIntoView({ block: 'center' }); window.scrollTo(0, 0); }
@@ -8284,6 +8296,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.92.0', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.91.3', d: '23 Aralık 2026', items: ['“Maketten satış” adı “Marketten satış” olarak değişti'] },
   { v: '2.91.2', d: '23 Aralık 2026', items: ['Arsa haritasında ilçe yüklenirken sayfa değiştirince oluşan hata giderildi', 'Sunucuda iki işlem çakıştığında işlem kendiliğinden yeniden denenir', 'Hava, sıralama ve otomatik teslim görevleri artık diğer görevlerle çakışmaz'] },
   { v: '2.91.1', d: '23 Aralık 2026', items: ['Arsa pazarı: satın alınan arsanın yerine artık aynı arsanın kopyası değil, aynı ilçede aynı türde ama farklı metrekarede yeni bir arsa gelir'] },
