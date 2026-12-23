@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.85.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.85.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2234,7 +2234,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.85.0'
+  version: '2.85.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7184,7 +7184,7 @@ function gmCardHtml() {
     const tg = (k, label, def) => `<label class="gm-tg"><input type="checkbox" name="${k}" ${(s[k] ?? def) ? 'checked' : ''}><span>${label}</span></label>`;
     return `<div class="gm-top"><span class="gm-av lg">👔</span><div class="grow"><div class="eyebrow">GENEL MÜDÜR · ${esc((GM_KINDS.find((k) => k.id === gm.kind) || {}).name || '')}</div><b class="gm-name">${esc(gm.name)}</b>
         <div class="gm-skill"><i style="width:${esc(gm.skill)}%"></i></div><span class="chip acc">${esc(gmModeText(s.mode))}</span><div class="muted small">Yetenek ${esc(gm.skill)} · maaş ${esc(money(gm.salary_monthly))}/ay · son çalışma ${gm.last_run_at ? esc(dt(gm.last_run_at)) : 'henüz yok'}</div></div></div>
-      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? `${esc(cfg('manager.interval', 15))} dakikada bir çalışır. Sen oyundayken yalnızca biten projeleri teslim eder ve arsa alır; oyundan çıkınca proje başlatır, hasarları onarır, şantiye kararlarını verir.` : `Sen oyundan çıktıktan 10 dakika sonra ${esc(cfg('manager.interval', 15))} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.`}</p>
+      <p class="muted small" style="margin:6px 0">${(s.always ?? true) ? `${esc(cfg('manager.interval', 15))} dakikada bir çalışır. Sen oyundayken biten projeleri teslim eder, arsa alır ve proje başlatır; oyundan çıkınca hasarları onarır ve şantiye kararlarını da verir.` : `Sen oyundan çıktıktan 10 dakika sonra ${esc(cfg('manager.interval', 15))} dakikada bir çalışır: kirayı toplar, boş arsalara proje başlatır, hasarları onarır, şantiye kararlarını verir.`}</p>
       <form id="gmForm" class="gm-form">
         <label>Kasada her zaman kalsın (₺)<input type="number" name="reserve" min="0" step="500000" value="${esc(s.reserve ?? 2000000)}" inputmode="numeric"></label>
         <div class="gm-grid">${tg('always', 'Ben oyundayken de çalışsın', true)}${tg('build', 'Boş arsalara proje başlat', true)}${tg('repair', 'Hasarlı binaları onar', true)}${tg('decisions', 'Şantiye kararlarını ver', true)}
@@ -7282,7 +7282,7 @@ function viewManagers(v) {
   };
   v.innerHTML = `${banners()}<div class="hold">
     <div class="card cm-over"><div class="h-head"><h3>İl müdürleri</h3><span class="chip">Görevde ${esc(list.length)} / ${esc(slots)}</span></div>
-      <p class="muted small" style="margin:0 0 10px">İl müdürleri illerini senin yerine yönetir (15 dakikada bir). <b>Sen oyundayken</b> yalnızca arsa alırlar; proje başlatmak, onarım ve şantiye kararları sende kalır. <b>Oyundan çıkınca</b> birkaç dakika içinde bunları da üstlenirler. Ayrıca o ilde kira ve satış gelirini artırır, inşaatı hızlandırır, kamu ihalelerinde teklifine puan ekler. Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
+      <p class="muted small" style="margin:0 0 10px">İl müdürleri illerini senin yerine yönetir (15 dakikada bir). <b>Sen oyundayken</b> arsa alır ve boş arsalara proje başlatırlar; onarım ve şantiye kararları sende kalır. <b>Oyundan çıkınca</b> birkaç dakika içinde bunları da üstlenirler. Ayrıca o ilde kira ve satış gelirini artırır, inşaatı hızlandırır, kamu ihalelerinde teklifine puan ekler. Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
       <div class="cm-kpis"><div><b>${esc(working)} / ${esc(list.length)}</b><span>ili yönetiyor</span></div><div><b>${esc(acts24)}</b><span>iş · son 24 saat</span></div><div><b>${esc(avgSkill || '—')}</b><span>ortalama yetenek</span></div><div><b class="red">${esc(money(salary))}</b><span>toplam maaş/ay</span></div><div><b>${esc(free.length)}</b><span>müdürsüz il</span></div></div></div>
     ${list.length ? `<div class="cm-grid">${list.slice().sort((a, b) => Number(b.level) - Number(a.level) || Number(b.skill) - Number(a.skill)).map(card).join('')}</div>` : '<div class="card empty">Henüz il müdürün yok. Aşağıdan açık illerine müdür atayabilirsin.</div>'}
     ${free.length ? `<div class="card"><div class="h-head"><h3>Müdürsüz iller</h3>${full_ ? `<span class="chip">Holding Sv.${esc(tier + 1)} ile +1 yer</span>` : `<span class="chip green">${esc(slots - list.length)} boş yer</span>`}</div><div class="cm-freelist">${free.map(freeRow).join('')}</div></div>` : ''}
@@ -7913,7 +7913,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.85.0', d: '23 Aralık 2026', items: ['Sen oyundayken müdürler yalnızca arsa alır; proje başlatmak, onarım ve şantiye kararları sende', 'Oyundan çıkınca müdürler birkaç dakika içinde bütün işleri yeniden üstlenir'] },
+  { v: '2.85.1', d: '23 Aralık 2026', items: ['Sen oyundayken müdürler arsa alır ve proje başlatır; onarım ve şantiye kararları sende', 'Oyundan çıkınca müdürler birkaç dakika içinde onarımı ve kararları da üstlenir'] },
   { v: '2.84.0', d: '23 Aralık 2026', items: ['Şantiye kararı artık ekrana pencere olarak düşüyor; hangi ekranda olursan ol oradan seçersin', 'Seçimin dokunduğun an uygulanıyor, sonucu hemen görüyorsun', 'Ana ekranda karar kartları yerine tek satır hatırlatma var'] },
   { v: '2.83.0', d: '23 Aralık 2026', items: ['Günlük gelir artık yan şirket ve yatırım gelirini de sayıyor; net/gün buna göre', 'Günlük maaşa genel müdür ve il müdürleri eklendi', 'Net değer ana ekranda kendiliğinden güncelleniyor', '“Bugün giren ve çıkan” arsa, inşaat dahil bütün kasa hareketlerini gösteriyor'] },
   { v: '2.82.0', d: '23 Aralık 2026', items: ['Projeler sayfası yenilendi: solda seçtiğin proje büyük, sağda bütün projelerin tek listede', 'İnşaatlarda biten katlar dolu, kalanlar iskelet olarak görünüyor', 'Sigorta, bitenleri kaldırma ve toplu yıkma “İşlemler” düğmesinde'] },
