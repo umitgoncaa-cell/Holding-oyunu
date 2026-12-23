@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.91.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.91.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2333,7 +2333,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.91.0'
+  version: '2.91.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -8280,6 +8280,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.91.1', d: '23 Aralık 2026', items: ['Arsa pazarı: satın alınan arsanın yerine artık aynı arsanın kopyası değil, aynı ilçede aynı türde ama farklı metrekarede yeni bir arsa gelir'] },
   { v: '2.91.0', d: '23 Aralık 2026', items: ['Çok büyük holdinglerde oyun daha hafif açılır: en yeni 1.500 bina tek tek, daha eski kiradaki binalar özet olarak yüklenir', 'Kira geliri bütün binaları sayar; özetlenen binalar Projeler sayfasının altında adet ve günlük kira olarak görünür'] },
   { v: '2.90.1', d: '23 Aralık 2026', items: ['Binden fazla arsası ya da projesi olan holdinglerde bütün arsalar ve binalar yükleniyor', 'Yeni alınan arsa artık hemen “Arsalarım”da görünür ve proje penceresi açılır', 'Üzerinde bina olan arsanın boş görünmesi düzeltildi'] },
   { v: '2.90.0', d: '23 Aralık 2026', items: ['Petrol ve maden yeni düzende: solda saha listesi, sağda seçtiğin sahanın bütün bilgisi', 'Sahalar gruplandı: üretimde, ruhsatı sende, alınabilir; süzgeçler eklendi (kasam yeter, tür)', 'Her saha için beklenen net kazanç tahmini gösteriliyor'] },
