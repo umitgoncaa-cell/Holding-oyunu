@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.90.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.91.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2007,6 +2007,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 @media (max-width:760px){.rkchip{font-size:11.5px;padding:5px 9px}.rkme{flex-wrap:wrap;gap:6px 12px}.rkme small{white-space:normal}}
 @media (max-height:460px) and (orientation:landscape){.rkbar{margin-bottom:6px}.rkx{gap:6px}.rkpod{padding:6px 10px 0}.rkcr b{font-size:16px}.rkcr small{font-size:9px}.rkcr span{font-size:10.5px}.rkav{font-size:22px}.rkpc.p1 .rkav{font-size:27px}.rkpc>b{font-size:12.5px}.rkpc.p1>b{font-size:13.5px}.rkpt{font-size:12px;margin:1px 0 4px}.rkst{flex-basis:34%}.rkpc.p1 .rkst{flex-basis:48%}.rkpc.p3 .rkst{flex-basis:24%}.rkst em{font-size:21px}.rkpz{font-size:11px;padding:2px 8px}.rkr{min-height:38px}.rkme{padding:6px 12px;gap:10px}.rkme>b{font-size:13.5px}.rkme small{font-size:11.5px}}
 /* 2.89.0 Holding › Genel */
+.pjrest{padding:8px 6px 2px;text-align:center}
 .hxtop{display:flex;align-items:center;gap:8px;min-width:0}.hxtop .holdtabs{flex:1;min-width:0;margin-bottom:0}
 .hxtop .holdtabs button{min-width:0;padding-left:6px;padding-right:6px;overflow:hidden;text-overflow:ellipsis}
 .hxev{flex:0 1 auto;min-width:0;max-width:42%;border:1px solid #8a6a2c;background:#2c2716;color:#f0c46c;border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.hxev b{color:var(--green)}
@@ -2332,7 +2333,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.90.1'
+  version: '2.91.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2698,8 +2699,8 @@ const landIdx = () => Number(cfg('market.land_index', 1));
 const plotValue = (pl) => Number(pl.base_price) * landIdx() * Number(districtOf(pl.district_id).dev_index || 1);
 const inAuction = (pid) => (G.myAuctions || []).includes(pid);
 /* 2.61.2: Arsada süren iş var mı? (inşaat, kira, satış ilanı, açık artırma, dönüşüm) */
-/* 2.90.1: sunucu en fazla 3.000 proje yollar; sınır dolmuşsa yüklenmeyen binaların arsası sunucunun 'busy' işaretiyle dolu sayılır */
-const plotHidden = (pl) => !!(pl && pl.busy && G.projects.length >= 3000 && !G.projects.some((p) => p.plot_id === pl.id));
+/* Özetlenen (tek tek yüklenmeyen) binaların arsası sunucunun 'busy' işaretiyle dolu sayılır */
+const plotHidden = (pl) => !!(pl && pl.busy && restCount() > 0 && !G.projects.some((p) => p.plot_id === pl.id));
 function plotBusy(pl) {
   if (!pl) return 'Arsa bulunamadı';
   if (plotHidden(pl)) return 'Bu arsada bina var';
@@ -2772,7 +2773,7 @@ async function loadBoot() {
   const conf = {};
   for (const r of val.config || []) conf[r.key] = r.value;
   if (d.tr != null) G.tr = !!d.tr;
-  Object.assign(G, { profile: d.profile, companies: d.companies, projects: d.projects, plots: d.plots, staff: d.staff, vehicles: d.vehicles, loans: d.loans, config: conf,
+  Object.assign(G, { profile: d.profile, companies: d.companies, projects: d.projects, projRest: d.projects_rest || [], plots: d.plots, staff: d.staff, vehicles: d.vehicles, loans: d.loans, config: conf,
     effects: d.effects || [], events: d.gEvents || [], moderation: d.moderation || null, notifications: d.notifications || [], quests: d.quests || null, event: d.event || null, ad: d.ad || null,
     stages: d.stages || [], myAuctions: (d.auctions || []).map((a) => a.plot_id), ins: d.ins || null, invites: d.invites || [], guildMember: d.guild || null, myListings: d.listings || [],
     weather: val.weather || null, regions: val.regions || G.regions || [] });
@@ -2814,7 +2815,7 @@ async function loadParts() {
   const hold = await holdP;
   const conf = {};
   for (const r of config) conf[r.key] = r.value;
-  Object.assign(G, { profile, companies, projects, plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
+  Object.assign(G, { profile, companies, projects, projRest: [], plots, staff, vehicles, loans, config: conf, effects: effects || [], events: gEvents || [],
     moderation, notifications: notifications || [], quests, event, ad, stages, myAuctions: (auctions || []).map((a) => a.plot_id),
     ins, invites: invites || [], guildMember: gm, myListings: listings || [], weather, regions: regions || [] });
   applyHolding(hold);
@@ -2846,7 +2847,10 @@ function effectsOf(cid) {
 const monthlySalaries = (cid) => G.staff.filter((s) => !cid || s.company_id === cid).reduce((s, e) => s + Number(e.salary_monthly), 0);
 const rentDaily = (p) => Number(p.monthly_rent) / 30;
 const myProjects = (cid) => G.projects.filter((p) => !cid || p.company_id === cid);
-function dailyIncome(cid) { return myProjects(cid).filter((p) => p.status === 'kirada').reduce((s, p) => s + rentDaily(p), 0); }
+/* 2.91.0: 1.500'den eski kiradaki binalar tek tek yüklenmez; sunucu şirket başına adet ve kira toplamı yollar */
+const restRent = (cid) => (G.projRest || []).reduce((s, x) => s + (!cid || x.company_id === cid ? Number(x.monthly_rent || 0) : 0), 0) / 30;
+const restCount = (cid) => (G.projRest || []).reduce((s, x) => s + (!cid || x.company_id === cid ? Number(x.n || 0) : 0), 0);
+function dailyIncome(cid) { return myProjects(cid).filter((p) => p.status === 'kirada').reduce((s, p) => s + rentDaily(p), 0) + restRent(cid); }
 const isVip = () => !!(G.profile && G.profile.vip_until && new Date(G.profile.vip_until) > new Date());
 const capHours = () => (isVip() ? Number(cfg('economy.vip_offline_hours', 48)) : 24);
 const tickHours = () => Math.max(0, Math.min((Date.now() - new Date(G.profile.last_collect_at).getTime()) / 36e5, capHours()));
@@ -2874,7 +2878,7 @@ function pendingRent() {
   return bonusMult() * G.projects.filter((p) => p.status === 'kirada').reduce((s, p) => {
     const since = (now - new Date(p.completed_at || p.finish_at).getTime()) / 36e5;
     return s + Number(p.monthly_rent) / 720 * Math.max(0, Math.min(hrs, since));
-  }, 0);
+  }, restRent() / 24 * hrs);
 }
 const pendingSalaries = () => monthlySalaries() / 720 * tickHours();
 const dueProjects = () => G.projects.filter(isDue);
@@ -3773,7 +3777,7 @@ function viewProjects(v) {
     ${!all.length ? `<div class="card empty"><img class="siteart sm" src="santiye-1.svg" alt="" loading="lazy">Henüz projen yok. ${G.companies.length ? 'Bir arsa alıp ilk projeni başlat.' : 'Önce şirketini kur.'}<br><button class="btn primary" id="pNew" style="margin-top:12px">${G.companies.length ? '+ Yeni proje' : 'Şirket kur'}</button></div>`
       : `<div class="pjx"><div id="featBox">${feat ? featHtml(feat) : '<div class="card empty">Bu filtrede proje yok.</div>'}</div>
         <div class="pjl"><div class="pjrows">${list.slice(0, G.projShow || 30).map((p) => { const st = projState(p); return `<button type="button" class="pjr ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><span class="pjt">${siteArt(p, 1)}</span><span class="pjn"><b>${esc(projectName(p))}</b>${st === 'build' ? `<span class="pjb"><i style="width:${projPct(p)}%" data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"></i></span>` : `<small>${esc(ptName(p.type, p.floors))}${p.floors ? ' · ' + esc(p.floors) + ' kat' : ''}</small>`}</span>
-            <span class="pje">${st === 'build' ? `<b data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${Math.floor(projPct(p))}</b><small data-kald="${esc(p.finish_at)}">${esc(dur(new Date(p.finish_at) - Date.now()))} kaldı</small>` : `<b class="${st}">${{ done: 'Bitti', rent: 'Kirada', due: 'Hazır', dmg: 'Hasarlı' }[st]}</b><small>${st === 'rent' ? '+' + esc(money(rentDaily(p))) + '/gün' : esc(money(p.total_cost))}</small>`}</span></button>`; }).join('')}${list.length > (G.projShow || 30) ? `<button type="button" class="btn sm block" id="pMore">Daha fazla göster · ${esc(list.length - (G.projShow || 30))} proje daha</button>` : ''}</div>${speedAllBtn('pjall')}</div></div>`}${worldRunHtml()}`;
+            <span class="pje">${st === 'build' ? `<b data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${Math.floor(projPct(p))}</b><small data-kald="${esc(p.finish_at)}">${esc(dur(new Date(p.finish_at) - Date.now()))} kaldı</small>` : `<b class="${st}">${{ done: 'Bitti', rent: 'Kirada', due: 'Hazır', dmg: 'Hasarlı' }[st]}</b><small>${st === 'rent' ? '+' + esc(money(rentDaily(p))) + '/gün' : esc(money(p.total_cost))}</small>`}</span></button>`; }).join('')}${list.length > (G.projShow || 30) ? `<button type="button" class="btn sm block" id="pMore">Daha fazla göster · ${esc(list.length - (G.projShow || 30))} proje daha</button>` : ''}${restCount() ? `<div class="pjrest muted small">+ ${esc(nf0.format(restCount()))} eski kiradaki bina özet olarak sayılıyor · +${esc(money(restRent()))}/gün kira</div>` : ''}</div>${speedAllBtn('pjall')}</div></div>`}${worldRunHtml()}`;
   { const rw = $('.pjrows', v); if (rw) { if (G.projTopK === f) rw.scrollTop = G.projTop || 0; else G.projTop = 0; G.projTopK = f; rw.addEventListener('scroll', () => { G.projTop = rw.scrollTop; }, { passive: true }); } }
   { const b = $('#pOps', v); if (b) b.addEventListener('click', () => projOpsSheet(cnt.done, all.some(canDemolish))); }
   { const b = $('#pIns', v); if (b) b.addEventListener('click', insuranceSheet); }
@@ -6381,7 +6385,7 @@ function flowState() {
   const f = flowRates(), d = tickHours() / 24;
   let inc = 0; { /* yeni biten bina yalnızca bittiği andan itibaren kira getirir */
     const all = dailyIncome() || 0, rent = rentNow() - bonusSum('daily'), hrs = tickHours(), now = Date.now();
-    const w = all ? G.projects.filter((p) => p.status === 'kirada').reduce((a, p) => a + rentDaily(p) * Math.max(0, Math.min(hrs, (now - new Date(p.completed_at || p.finish_at).getTime()) / 36e5)), 0) / all : 0;
+    const w = all ? G.projects.filter((p) => p.status === 'kirada').reduce((a, p) => a + rentDaily(p) * Math.max(0, Math.min(hrs, (now - new Date(p.completed_at || p.finish_at).getTime()) / 36e5)), restRent() * hrs) / all : 0;
     inc = rent * w / 24 + (f.inc - rent) * d; }
   const loan = (G.loans || []).filter((l) => ['aktif', 'gecikmede'].includes(l.status) && l.next_payment_at && new Date(l.next_payment_at) <= Date.now()).reduce((a, l) => a + Math.min(Number(l.installment || 0), Number(l.remaining || 0)), 0);
   const out = f.out * d, cash = Number(G.profile.cash) + inc - out;
@@ -8276,6 +8280,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.91.0', d: '23 Aralık 2026', items: ['Çok büyük holdinglerde oyun daha hafif açılır: en yeni 1.500 bina tek tek, daha eski kiradaki binalar özet olarak yüklenir', 'Kira geliri bütün binaları sayar; özetlenen binalar Projeler sayfasının altında adet ve günlük kira olarak görünür'] },
   { v: '2.90.1', d: '23 Aralık 2026', items: ['Binden fazla arsası ya da projesi olan holdinglerde bütün arsalar ve binalar yükleniyor', 'Yeni alınan arsa artık hemen “Arsalarım”da görünür ve proje penceresi açılır', 'Üzerinde bina olan arsanın boş görünmesi düzeltildi'] },
   { v: '2.90.0', d: '23 Aralık 2026', items: ['Petrol ve maden yeni düzende: solda saha listesi, sağda seçtiğin sahanın bütün bilgisi', 'Sahalar gruplandı: üretimde, ruhsatı sende, alınabilir; süzgeçler eklendi (kasam yeter, tür)', 'Her saha için beklenen net kazanç tahmini gösteriliyor'] },
   { v: '2.89.0', d: '23 Aralık 2026', items: ['Holding ekranı yenilendi: “Sıradaki adımlar” listesi ne yapman gerektiğini gösterir', 'Bonuslar artık gerçek toplamı gösterir (holding binası ve Ekonomi Merkezi dahil); dokununca kaynağı açılır', 'Holding › Genel tek ekrana sığıyor; hedefler ve bina alttaki düğmelerde', 'Yöneticiler: görev yeri sayısı doğru gösteriliyor (Sv.8’de 8 yer)'] },
