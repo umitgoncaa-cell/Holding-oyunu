@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.87.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.88.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1984,6 +1984,28 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 @media (max-height:460px) and (orientation:landscape){.tngo small{display:none}.tngo{justify-content:flex-end}.tngo .btn.primary{flex:1}}
 @media (max-height:400px) and (orientation:landscape){.tnsc{display:none}}
 @media (max-height:460px) and (orientation:landscape){.tnbar{margin-bottom:6px}.tnv{padding:9px 12px 9px;gap:6px}.tnh h2{font-size:16px}.tnh p{font-size:11px}.tni.big{width:38px;height:38px;font-size:21px}.tnt{padding:5px 9px}.tnt b{font-size:13px}.tnk div{padding:5px 9px}.tnk b{font-size:14px}.tnk small{font-size:9.5px}.tnbid{padding:8px 11px;gap:5px}.tntp b{font-size:18px}.tntp small{font-size:12px}.tnbid input[type=range]{height:24px}.tnsc{margin-top:-4px}.tnrs{padding-top:6px}.tnrs b{font-size:14px}.tnrs small{font-size:10px}.tngo small{font-size:10.5px}.tngo .btn{min-height:32px;padding:6px 12px}.tngo .btn.primary{padding:7px 18px;font-size:13.5px}.tnr{min-height:38px}}
+/* 2.88.0 Haftalık sıralama kürsüsü */
+.rkbar{display:flex;align-items:center;gap:8px;margin-bottom:9px}.rkbar .chips{flex:1;min-width:0;margin:0!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rkbar .chips button{flex:none;white-space:nowrap}#rkSide{display:flex;align-items:center;gap:8px;flex:none}#rkSide .btn{white-space:nowrap}#rkSide #rkInfo{min-width:34px;padding-left:0;padding-right:0}
+.rkchip{border:1px solid #3a5f6b;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#f0c46c;white-space:nowrap}
+.rkx{display:flex;flex-direction:column;gap:9px}.rkmain{display:grid;grid-template-columns:1fr;gap:10px}.rkx.dolu .rkmain{flex:1;min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.rkpod,.rkl{border:1px solid var(--line2);border-radius:18px;min-height:0;min-width:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column}
+.rkpod{padding:10px 14px 0;background:radial-gradient(120% 90% at 50% 0,#3a2c10,#12242b 70%);border-color:#8a6a2c}
+.rkcr{flex:none;text-align:center;line-height:1.15}.rkcr small{display:block;letter-spacing:.2em;font-weight:700;font-size:10px;color:#f0c46c;text-transform:uppercase}.rkcr b{display:block;font-family:Sora,Inter,sans-serif;font-size:20px;font-weight:800;letter-spacing:.04em;color:#f5c667;text-transform:uppercase}.rkcr span{display:block;font-size:11.5px;color:#b9cbd1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkcols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;height:250px}.rkx.dolu .rkcols{height:auto}
+.rkpc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;line-height:1.2;min-width:0;min-height:0;height:100%}
+.rkav{font-size:30px;line-height:1.1}.rkpc.p1 .rkav{font-size:38px}.rkpc>b{font-size:13.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkpc.p1>b{font-size:15.5px;color:#f5c667}.rkpc small{font-size:10.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkpc .dim{opacity:.45}
+.rkpt{font-weight:800;font-size:13px;margin:2px 0 6px;white-space:nowrap}
+.rkst{flex:0 0 36%;width:100%;border-radius:12px 12px 0 0;background:linear-gradient(#2a4652,#1a3038);border:1px solid #3a5f6b;border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:0;overflow:hidden}.rkpc.p1 .rkst{flex-basis:52%;background:linear-gradient(#6b5320,#3a2c10);border-color:#e2a53f}.rkpc.p3 .rkst{flex-basis:26%}
+.rkst.yan{flex-direction:row;gap:8px}.rkst.yan em{font-size:19px}
+.rkpc.me .rkst{box-shadow:inset 0 0 0 2px #f5c667}.rkpc.me>b{color:#ffe6a8}
+.rkst em{font-style:normal;font-weight:900;font-size:28px;line-height:1;opacity:.9}.rkpz{background:#3a2c10;color:#f5c667;border:1px solid #6b5320;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}.rkpc.p1 .rkpz{background:#12242b}
+.rkl{padding:6px;background:linear-gradient(165deg,#1d353e,#12242b)}.rkrows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}.rkrows .empty{margin:auto;padding:18px;text-align:center;color:var(--muted)}
+.rkr{flex:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:42px;padding:4px 11px 4px 6px;border-radius:11px;background:#142930;border:1.5px solid transparent}.rkr.me{border-color:var(--acc);background:#2a2a1a}.rkr.out{opacity:.5}
+.rkn{width:26px;height:26px;border-radius:8px;background:#21445a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px}.rknm{min-width:0;line-height:1.2}.rknm b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rknm small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkp{font-size:13px;font-weight:800;white-space:nowrap}
+.rkme{flex:none;display:flex;align-items:center;gap:14px;padding:9px 14px;border:1.5px solid var(--acc);border-radius:16px;background:linear-gradient(160deg,#2c2716,#16252b);min-width:0}.rkme>b{font-size:15px;white-space:nowrap}.rkmp{font-weight:800;white-space:nowrap}.rkme small{font-size:12.5px;color:#cfdde2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rkme small b{color:#fff}.rkme small.grow{flex:1}
+.rkprog{flex:1;min-width:40px;height:7px;border-radius:9px;background:#0a161b;overflow:hidden}.rkprog u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e2a53f,#ffe6a8)}
+@media (max-width:760px){.rkchip{font-size:11.5px;padding:5px 9px}.rkme{flex-wrap:wrap;gap:6px 12px}.rkme small{white-space:normal}}
+@media (max-height:460px) and (orientation:landscape){.rkbar{margin-bottom:6px}.rkx{gap:6px}.rkpod{padding:6px 10px 0}.rkcr b{font-size:16px}.rkcr small{font-size:9px}.rkcr span{font-size:10.5px}.rkav{font-size:22px}.rkpc.p1 .rkav{font-size:27px}.rkpc>b{font-size:12.5px}.rkpc.p1>b{font-size:13.5px}.rkpt{font-size:12px;margin:1px 0 4px}.rkst{flex-basis:34%}.rkpc.p1 .rkst{flex-basis:48%}.rkpc.p3 .rkst{flex-basis:24%}.rkst em{font-size:21px}.rkpz{font-size:11px;padding:2px 8px}.rkr{min-height:38px}.rkme{padding:6px 12px;gap:10px}.rkme>b{font-size:13.5px}.rkme small{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -2267,7 +2289,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.87.0'
+  version: '2.88.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5493,7 +5515,7 @@ const founderBadge = (bjk) => `<span class="fbadge">⭐ Kurucu</span>${bjk ? '<s
 async function viewRank(v) {
   if (!['weekly', 'guilds', 'all_time'].includes(G.rankPeriod)) G.rankPeriod = 'weekly';
   const per = G.rankPeriod;
-  v.innerHTML = `${banners()}<h2>Sıralama</h2><div class="tabs">${[['weekly', 'Haftalık'], ['guilds', 'Ortaklık'], ['all_time', 'Tüm sezon']].map(([k, t]) => `<button data-rp="${k}" class="${per === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="rankBody"><div class="empty">Yükleniyor…</div></div>`;
+  v.innerHTML = `${banners()}<div class="rkbar"><div class="chips">${[['weekly', 'Haftalık'], ['guilds', 'Ortaklık'], ['all_time', 'Tüm sezon']].map(([k, t]) => `<button type="button" data-rp="${k}" class="${per === k ? 'on' : ''}">${t}</button>`).join('')}</div><span id="rkSide"></span></div><div id="rankBody"><div class="empty">Yükleniyor…</div></div>`;
   $$('[data-rp]', v).forEach((b) => b.addEventListener('click', () => { G.rankPeriod = b.dataset.rp; viewRank(v); }));
   if (per === 'weekly') return viewSeason();
   if (per === 'guilds') return viewGuildRank();
@@ -5871,31 +5893,53 @@ function bindInvites(root) {
 
 /* ---------- Sezon ---------- */
 const champTag = (t) => `<span class="champtag">👑 ${esc(t || 'En Büyük Holding')}</span>`;
-function seasonPrizeHtml(s) {
-  const w = s.rewards || []; if (!w.length) return '';
-  const run = (s.top || []).filter((x) => !x.out_of_race), t = s.champion_title || 'En Büyük Holding', mi = run.findIndex((x) => x.me);
-  const third = run[2], need = mi > 2 && third ? Math.ceil(Number(third.points) - Number(s.my_points || 0)) + 1 : 0;
-  return `<h3 class="szh">Haftalık ödüller</h3><div class="szn">${w.slice(0, 3).map((d, i) => `<div class="szp p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(nf0.format(d))} 💎</b><small>${i ? `${i + 1}. sıra` : '1. sıra + 👑 ' + esc(t)}</small></div>`).join('')}</div>
-    ${need > 0 ? `<p class="small" style="margin:0;color:#fbd98a">🎯 İlk 3 için ${esc(nf0.format(need))} puan daha gerekiyor.</p>` : ''}`;
-}
-function seasonChampHtml(s) {
-  const t = s.champion_title || 'En Büyük Holding';
-  return `<div class="champbox"><i class="cb-ray"></i><span class="cb-crown">👑</span><div class="grow"><small>${s.champion ? 'Unvanın sahibi' : 'Unvan sahibini bekliyor'}</small><div class="cb-title">${esc(t)}</div><b>${s.champion ? esc(s.champion) : 'Bu haftanın birincisi olacak'}</b><small>${s.champion ? 'Unvanı bu haftanın yarışı bitene kadar taşıyor.' : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır.'}</small></div></div>`;
-}
 async function viewSeason() {
   const s = await call('season_status', {});
   if (G.tab !== 'rank' || G.rankPeriod !== 'weekly') return;
-  const box = $('#rankBody');
-  if (!s.season) { box.innerHTML = '<div class="card empty">Şu an süren haftalık yarış yok. Yenisi yakında başlar.</div>'; return; }
-  box.innerHTML = `${seasonPrizeHtml(s)}
-    <div class="card me"><div class="row"><div class="grow"><div class="muted small">Haftalık yarış · ${esc(s.season.name)}</div><div style="font-size:22px;font-weight:850">⭐ ${esc(nf0.format(s.my_points || 0))} puan</div></div>
-      <div style="text-align:right"><div class="muted small">Bitişe</div><div style="font-weight:800" data-left="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))}</div></div></div></div>
-    <p class="muted small" style="margin:0">Puanın, bu haftaki yarışta kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Yaptığın bütün işler sayılır; 24 Aralık’ta başlayan yarıştan itibaren küçük holdingler seviye bonusu alır (Sv.1 ×2). Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. İlk 3 elmas kazanır, ilk 100 kalıcı rozet alır.</p>
-    ${seasonChampHtml(s)}
-    <div class="list ranklist">${(() => { let n = 0; return s.top.map((x) => { const out = !!x.out_of_race, r = out ? 0 : ++n; return `<div class="item ${x.me ? 'me' : ''} ${x.champion ? 'champ' : ''}"><div class="rank ${r && r <= 3 ? 'top' : ''}">${out ? '–' : r <= 3 ? ['🥇', '🥈', '🥉'][r - 1] : r}</div><div class="grow"><div class="t">${esc(x.name)}${x.me ? ' (sen)' : ''}</div>${x.champion ? champTag(s.champion_title) : ''}<div class="s rktier">${esc(TIER[Number(x.tier) - 1] || '')}${out ? ' · yarış dışı' : ''}</div></div>
-      <div style="font-weight:800">⭐ ${esc(nf0.format(x.points))}</div></div>`; }).join(''); })() || '<div class="empty">Bu hafta henüz puan alan yok. İlk sen ol!</div>'}</div>
-    ${s.badges.length ? `<div class="card"><h3>🎖️ Sezon rozetlerin</h3><div class="badges">${s.badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div></div>` : ''}`;
+  seasonDraw(s);
 }
+/* 2.88.0 Haftalık sıralama kürsüsü: ilk üç kürsüde, diğerleri listede, kendi sıran altta sabit */
+function seasonDraw(s) {
+  const box = $('#rankBody'), side = $('#rkSide'); if (!box) return;
+  if (!s.season) { box.innerHTML = '<div class="card empty">Şu an süren haftalık yarış yok. Yenisi yakında başlar.</div>'; if (side) side.innerHTML = ''; return; }
+  const top = s.top || [], run = top.filter((x) => !x.out_of_race), title = s.champion_title || 'En Büyük Holding', w = s.rewards || [], badges = s.badges || [];
+  const mi = run.findIndex((x) => x.me), meRow = top.find((x) => x.me), myP = Number(s.my_points || 0), pts = (v) => '⭐ ' + esc(nf0.format(v || 0));
+  if (side) side.innerHTML = `<span class="rkchip">${esc(s.season.name)} · ⏱ <span data-kald="${esc(s.season.ends_at)}">${esc(dur(new Date(s.season.ends_at) - Date.now()))} kaldı</span></span>${badges.length ? `<button type="button" class="btn sm" id="rkBadges">🎖️ ${esc(badges.length)}</button>` : ''}<button type="button" class="btn sm" id="rkInfo" aria-label="Haftalık yarış nasıl işler">?</button>`;
+  const col = (i) => { const x = run[i], md = ['🥇', '🥈', '🥉'][i];
+    return `<div class="rkpc p${i + 1}${x && x.me ? ' me' : ''}">${x ? `<span class="rkav">${md}</span><b>${esc(x.name)}${x.champion ? ' 👑' : ''}${x.me ? ' (sen)' : ''}</b><small>${esc(TIER[Number(x.tier) - 1] || '')}</small><span class="rkpt">${pts(x.points)}</span>`
+      : `<span class="rkav dim">${md}</span><b class="dim">Henüz boş</b><small>İlk puanı alan çıkar</small>`}<div class="rkst"><em>${i + 1}</em>${w[i] ? `<span class="rkpz">${esc(nf0.format(w[i]))} 💎</span>` : ''}</div></div>`; };
+  let n = 0;
+  const rows = top.map((x) => { const out = !!x.out_of_race, rk = out ? 0 : ++n; if (rk && rk <= 3) return '';
+    return `<div class="rkr${x.me ? ' me' : ''}${out ? ' out' : ''}"><span class="rkn">${out ? '–' : rk}</span><span class="rknm"><b>${esc(x.name)}${x.champion ? ' 👑' : ''}${x.me ? ' (sen)' : ''}</b><small>${esc(TIER[Number(x.tier) - 1] || '')}${out ? ' · yarış dışı' : ''}</small></span><b class="rkp">${pts(x.points)}</b></div>`; }).join('');
+  let me;
+  if (meRow && meRow.out_of_race) me = `<b>Yarış dışısın</b><span class="rkmp">${pts(myP)}</span><small class="grow">Bu hesap haftalık yarışta sıralanmaz.</small>`;
+  else if (mi === 0) me = `<b>👑 Lidersin</b><span class="rkmp">${pts(myP)}</span><i class="rkprog"><u style="width:100%"></u></i><small>${run[1] ? `2. sıradaki ${esc(run[1].name)} ile farkın <b>${esc(nf0.format(Math.max(0, Math.floor(Number(run[0].points) - Number(run[1].points)))))} puan</b>` : 'Şu an tek yarışan sensin'}</small>`;
+  else if (mi > 0) { const up = run[mi - 1], need = Math.max(1, Math.ceil(Number(up.points) - myP) + 1), third = run[2], n3 = mi > 2 && third ? Math.max(1, Math.ceil(Number(third.points) - myP) + 1) : 0;
+    me = `<b>Sen ${mi + 1}. sıradasın</b><span class="rkmp">${pts(myP)}</span><i class="rkprog"><u style="width:${Math.max(3, Math.min(100, (myP / Math.max(1, Number(up.points))) * 100)).toFixed(1)}%"></u></i><small>${mi}. sıraya <b>${esc(nf0.format(need))} puan</b> kaldı${n3 ? ` · ödüle ${esc(nf0.format(n3))}` : ''}</small>`; }
+  else me = `<b>Henüz sıralamada değilsin</b><span class="rkmp">${pts(myP)}</span><small class="grow">Proje teslim et ya da ihale kazan; ilk puanınla listeye girersin.</small>`;
+  box.innerHTML = `<div class="rkx"><div class="rkmain"><div class="rkpod"><div class="rkcr"><small>Bu haftanın unvanı</small><b>👑 ${esc(title)}</b><span>${s.champion ? 'Şu anki sahibi: ' + esc(s.champion) : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır'}</span></div>
+        <div class="rkcols">${col(1)}${col(0)}${col(2)}</div></div>
+      <div class="rkl"><div class="rkrows">${rows || `<div class="empty">${run.length ? 'Kürsünün ardında henüz kimse yok.' : 'Bu hafta henüz puan alan yok. İlk sen ol!'}</div>`}</div></div></div>
+    <div class="rkme">${me}</div></div>`;
+  const info = $('#rkInfo'); if (info) info.addEventListener('click', () => sheet({ title: 'Haftalık yarış nasıl işler?', submit: null,
+    body: `<p style="margin:0">Puanın, bu haftaki yarışta kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Yaptığın bütün işler sayılır; 24 Aralık’ta başlayan yarıştan itibaren küçük holdingler seviye bonusu alır (Sv.1 ×2).</p>
+      <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>` }));
+  const bd = $('#rkBadges'); if (bd) bd.addEventListener('click', () => sheet({ title: '🎖️ Sezon rozetlerin', submit: null,
+    body: `<div class="badges">${badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div>` }));
+  { const rw = $('.rkrows', box), mr = rw && $('.rkr.me', rw); if (mr) mr.scrollIntoView({ block: 'center' }); window.scrollTo(0, 0); }
+  rkFit();
+}
+/* Sıralama ekranı tam doldurur; liste kendi içinde kayar */
+function rkFit(again) {
+  const el = $('.rkx'); if (!el) return;
+  if (window.innerWidth <= window.innerHeight || window.innerWidth < 560) { el.style.height = ''; el.classList.remove('dolu'); return; }
+  const z = uiScale(), top = el.getBoundingClientRect().top + window.scrollY;
+  el.classList.add('dolu'); el.style.height = Math.max(240, Math.round((window.innerHeight - Math.min(top, window.innerHeight * 0.45)) / z - 10)) + 'px';
+  trimPage(el, 240);
+  $$('.rkst', el).forEach((x) => x.classList.toggle('yan', x.clientHeight < 58));
+  if (!again) { requestAnimationFrame(() => rkFit(1)); setTimeout(() => rkFit(1), 400); setTimeout(() => rkFit(1), 1200); }
+}
+window.addEventListener('resize', () => { clearTimeout(G.rkT); G.rkT = setTimeout(() => rkFit(1), 150); });
 async function viewGuildRank() {
   const list = await call('list_guilds', {});
   if (G.tab !== 'rank' || G.rankPeriod !== 'guilds') return;
@@ -8032,6 +8076,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.88.0', d: '23 Aralık 2026', items: ['Haftalık sıralamaya kürsü geldi: ilk üç holding ve ödülleri kürsüde', 'Kendi sıran ve bir üst sıraya kalan puan ekranın altında hep görünür', 'Sıralama tek ekrana sığıyor; açıklama “?” düğmesinde'] },
   { v: '2.87.0', d: '23 Aralık 2026', items: ['Sıralama yenilendi: haftalık ödüller en üstte, “En Büyük Holding” unvanı daha belirgin', 'Haftalık yarışta yaptığın bütün işler puan getirir; günlük 20 iş sınırı kalktı'] },
   { v: '2.86.0', d: '23 Aralık 2026', items: ['İhaleler sayfası yenilendi: solda seçtiğin ihale ve teklif çubuğu, sağda bütün ihaleler', 'Teklifini ayrı pencere açmadan verirsin; puanı ve kârı çubuğu oynatırken görürsün', 'Rakipli ihaleler ve kendi tekliflerin için filtre, büyüklüğe ve süreye göre sıralama'] },
   { v: '2.85.1', d: '23 Aralık 2026', items: ['Sen oyundayken müdürler arsa alır ve proje başlatır; onarım ve şantiye kararları sende', 'Oyundan çıkınca müdürler birkaç dakika içinde onarımı ve kararları da üstlenir'] },
