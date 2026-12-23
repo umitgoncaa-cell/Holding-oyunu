@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.93.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.94.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -221,6 +221,15 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .goalcard .btn{flex:0 0 auto;width:auto;min-height:46px;white-space:nowrap}
 .goalcard.up{border-color:#f0c46c;background:linear-gradient(180deg,#3a2d12,#1d1a10);box-shadow:0 0 26px #f0c46c33}.goalcard.step{border-color:#4fd1a188}
 .gbar{height:8px;border-radius:9px;background:#0009;overflow:hidden;margin-top:7px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#e2a53f,#fbd98a)}
+.goalcard.chain{cursor:pointer}.chtop{display:flex;align-items:center;gap:10px;margin-bottom:3px}.chlbl{font-size:11px;font-weight:800;letter-spacing:.08em;color:#f0c46c}
+.chdots{display:flex;gap:5px}.chdots i{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;font-style:normal;background:#0006;color:#8fa3ab;border:1px solid #2a4852}
+.chdots i.ok{background:var(--green);border-color:var(--green);color:#03210f}.chdots i.rdy{background:#f0c46c;border-color:#f0c46c;color:#2a1c02}.chdots i.cur{border-color:#f0c46c;color:#f0c46c;animation:chPulse 1.6s ease-in-out infinite}
+.goalcard.chain small em{font-style:normal;color:#fbd98a;white-space:nowrap}
+@keyframes chPulse{0%,100%{box-shadow:0 0 0 0 #f0c46c66}50%{box-shadow:0 0 0 5px #f0c46c00}}
+.chlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.chrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card2)}.chrow .ci{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0005;flex:none}.chrow b{display:block}.chrow small{display:block;color:#c2d3d8}.chrow.ok{opacity:.7}.chrow.ok .ci{background:var(--green);color:#03210f}.chrow.rdy{outline:1px solid #f0c46c88}
+.vipchip.up{background:linear-gradient(135deg,#f0c46c,#fbd98a);color:#2a1c02;cursor:pointer;animation:chPulse 1.6s ease-in-out infinite}
+.sidenav button .nup,.tabbar button .nup{position:absolute;top:2px;left:calc(50% + 8px);width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;font-weight:900;line-height:1;background:#f0c46c;color:#2a1c02;animation:chPulse 1.6s ease-in-out infinite}
+.pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;margin-bottom:10px;border:1px dashed #7cb6ff88;border-radius:12px;font-size:13px;color:#b9d4f5}.pvbar button{border:1px solid #7cb6ff88;background:#7cb6ff1a;color:#dbeafc;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 /* 2.64 canlı açılış sahnesi (yükleniyor ve giriş ekranlarının ortak arka planı) */
 .scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b0f3a;pointer-events:none}
 .scene.off{display:none}
@@ -2349,7 +2358,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.93.1'
+  version: '2.94.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2492,7 +2501,7 @@ function reportError(msg, extra) {
 }
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
-const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
+const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|starter_status|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 async function call(fn, params = {}) {
   let { data, error } = await sb.rpc(fn, params);
   /* 2.91.2: sunucuda iki işlem çakışırsa (40P01) işlem bütünüyle geri alınmıştır; kısa bekleyip bir kez yeniden denenir */
@@ -2973,7 +2982,8 @@ function renderHud() {
   $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
   $('#pbAv').textContent = (p.username || '?').slice(0, 1).toUpperCase();
   $('#hudName').textContent = p.username;
-  $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '');
+  $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '') + (nudgeOn() && (tierProgress() || {}).pct >= 1 ? '<span class="vipchip up">⬆ Sv.' + esc(myTier() + 1) + '</span>' : '');
+  tierNudgeSoon();
   $('#hudDia').textContent = nf0.format(p.diamonds || 0);
   $('#hudRep').textContent = nf0.format(p.reputation || 0);
   $('#hudBalance').textContent = money(flowState().cash);
@@ -3082,6 +3092,7 @@ function banners() {
   return out.join('');
 }
 $('#profileBtn').addEventListener('click', () => setTab('profile'));
+$('#profileChip').addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.vipchip.up')) { e.stopPropagation(); tierSheet(); } }, true);
 $('#profileChip').addEventListener('click', () => setTab('profile'));
 
 /* ---------------- Sekmeler ---------------- */
@@ -3250,6 +3261,7 @@ function render(arg) {
   $$('.morebtn').forEach((b) => b.classList.toggle('on', MORE_TABS.has(G.tab)));
   $$('#sidenav [data-tab],#tabbar [data-tab]').forEach((b) => { const lk = (NAV_LOCKS[b.dataset.tab] || COMP[b.dataset.tab]) && navLocked(b.dataset.tab); b.classList.toggle('navlock', !!lk); let i = $('.nlk', b); if (lk && !i) b.insertAdjacentHTML('beforeend', '<i class="nlk">🔒</i>'); else if (!lk && i) i.remove(); });
   updMoreBadge();
+  { const up = nudgeOn() && (tierProgress() || {}).pct >= 1; $$('#sidenav [data-tab="holding"],#tabbar [data-tab="holding"]').forEach((b) => { const i = $('.nup', b); if (up && !i && !b.classList.contains('navlock')) b.insertAdjacentHTML('beforeend', '<i class="nup">⬆</i>'); else if (!up && i) i.remove(); }); }
   const tbOn = $('#tabbar .in button.on');
   if (tbOn) { const bar = tbOn.parentNode; if (bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: tbOn.offsetLeft - (bar.clientWidth - tbOn.offsetWidth) / 2, behavior: 'smooth' }); }
   $('#tbTitle').textContent = TITLES[G.tab] || '';
@@ -3304,6 +3316,132 @@ function goalBind(v) {
   const b = $('#goalBtn', v); if (!b) return;
   b.addEventListener('click', () => { const a = b.dataset.ga; if (a === 'tier') tierSheet(); else if (a === 'projects') setTab('projects'); else if (!G.companies.length) createCompanySheet(); else if (!G.plots.length && !G.projects.length) { G.landFilter = { zoning: 'konut', maxSel: '-1', maxPrice: G.profile.cash, view: 'map' }; G.landTab = 'market'; setTab('land'); } else projectWizard(); });
 }
+/* ---------- 2.94: İlk gün görevleri (adım adım ödüllü zincir; eski başlangıç rehberinin yerine) ---------- */
+const STARTER = { st: null, real: null, at: 0, fail: 0, busy: false, pv: 0 };
+const STARTER_STEPS = [
+  ['🗺️', 'İlk arsanı al', 'Konut imarlı küçük bir arsa başlangıç için yeterli.', 'Arsalara git'],
+  ['🏗️', 'İlk binanı başlat', 'Arsana villa ya da apartman yap.', 'Proje başlat'],
+  ['🔑', 'İlk binanı teslim et', 'İnşaat bitince sat ya da kiraya ver; para kasana gelir.', 'Projelere git'],
+  ['🏘️', 'İkinci binanı başlat', 'Birden çok şantiye kasanı daha hızlı büyütür.', 'Proje başlat'],
+  ['⬆️', 'Sv.2 Limited şirket ol', 'Kasanı büyüt ve bir üst seviyeye geç.', 'Seviye atla']
+];
+const starterOn = () => { const s = STARTER.st; return !!s && (s.on === true || FEAT_TEST) && !s.finished && Array.isArray(s.steps) && s.steps.length === STARTER_STEPS.length; };
+const starterLocal = (n) => (n === 1 ? G.projects.length > 0 || G.plots.length > 0 : n === 2 ? G.projects.length >= 1 : n === 3 ? G.projects.some((p) => p.status === 'teslim' || p.status === 'kirada') : n === 4 ? G.projects.length >= 2 : myTier() >= 2);
+const starterSteps = () => STARTER.st.steps.map((s) => Object.assign({}, s, { done: !!(s.done || s.claimed || (!STARTER.st.pv && starterLocal(Number(s.n)))) }));
+const starterPrize = (s) => '+' + money(s.cash) + (Number(s.diamonds) > 0 ? ' ve ' + nf0.format(s.diamonds) + ' elmas' : '');
+const landGo = () => { G.landFilter = { zoning: 'konut', maxSel: '-1', maxPrice: G.profile.cash, view: 'map' }; G.landTab = 'market'; setTab('land'); };
+async function starterLoad(force) {
+  if (STARTER.st && STARTER.st.pv) return STARTER.st;
+  if (!force && ((STARTER.st && (STARTER.st.finished || Date.now() - STARTER.at < 120000)) || Date.now() - STARTER.fail < 3e5)) return STARTER.st;
+  try { STARTER.st = await call('starter_status'); STARTER.at = Date.now(); } catch (_) { STARTER.fail = Date.now(); }
+  return STARTER.st;
+}
+function starterHtml() {
+  const st = starterSteps(), ready = st.find((s) => s.done && !s.claimed), cur = ready || st.find((s) => !s.done);
+  if (!cur) return '';
+  const i = Number(cur.n) - 1, d = STARTER_STEPS[i], tp = tierProgress(), last = i === 4 && !ready, can = !!(last && tp && tp.pct >= 1);
+  let sub = d[2], btn = d[3], pct = null;
+  if (last && tp && Number(tp.next.tier) === 2) {
+    const gr = Number(cfg('holding.sv2_grant', 0));
+    sub = `Bedeli ${money(tp.next.cost)}${gr > 0 ? `, ilk geçişte ${money(gr)} destek geri gelir` : ''}. ${can ? 'Kasan yetiyor!' : money(Math.max(0, Number(tp.next.cost) - Number(G.profile.cash))) + ' daha biriktir.'}`;
+    if (!can) { btn = 'Neler açılır?'; pct = tp.pct; }
+  }
+  if (!ready && i === 0 && !G.companies.length) { btn = 'Şirket kur'; sub = 'Önce inşaat şirketini kur, sonra ilk arsanı al.'; }
+  if (!ready && i === 3 && !STARTER.st.pv && !freePlots().length) { btn = 'Arsa al'; sub = 'Yeni bir arsa al ve ikinci binanı başlat.'; }
+  const dots = st.map((s) => `<i class="${s.claimed ? 'ok' : s.done ? 'rdy' : s.n === cur.n ? 'cur' : ''}">${s.claimed ? '✓' : esc(s.n)}</i>`).join('');
+  return `<div class="goalcard chain ${ready || can ? 'up' : 'step'}" id="starterCard"><span class="gi">${ready ? '🎁' : d[0]}</span><div class="grow">
+      <div class="chtop"><span class="chlbl">İLK GÜN GÖREVLERİ</span><span class="chdots">${dots}</span></div>
+      <b>${ready ? 'Ödülün hazır: ' : ''}${esc(d[1])}</b><small>${ready ? esc(starterPrize(cur)) + ' kasana eklenecek.' : esc(sub) + ' <em>Ödül: ' + esc(starterPrize(cur)) + '</em>'}</small>
+      ${pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(pct * 100))}%"></i></div>` : ''}</div>
+    <button type="button" class="btn primary" id="starterBtn" data-n="${esc(cur.n)}" data-act="${ready ? 'claim' : 'go'}">${ready ? '🎁 Ödülü al' : esc(btn)}</button></div>`;
+}
+/* Önizleme şeridi: yalnız test sayfasında ve gerçek zinciri göremeyen (rehberi bitirmiş) hesapta */
+const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
+function starterSlotHtml() {
+  let h = '';
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  return starterOn() && h ? h : h + goalHtml();
+}
+function starterSheet() {
+  const st = starterSteps();
+  sheet({ title: 'İlk gün görevleri', submit: null,
+    body: `<p class="muted small" style="margin:0">Beş adımı tamamla, her adımda ödülünü al. Son adım Sv.2: daha büyük arsalar ve yeni proje türleri açılır.</p>
+      <div class="chlist">${st.map((s, i) => `<div class="chrow ${s.claimed ? 'ok' : s.done ? 'rdy' : ''}"><span class="ci">${s.claimed ? '✓' : STARTER_STEPS[i][0]}</span><div class="grow"><b>${esc(STARTER_STEPS[i][1])}</b><small>${esc(starterPrize(s))}</small></div><span class="chip ${s.claimed ? 'green' : s.done ? 'acc' : ''}">${s.claimed ? 'Alındı' : s.done ? 'Ödül hazır' : 'Bekliyor'}</span></div>`).join('')}</div>` });
+}
+async function starterClaim(n, btn) {
+  if (STARTER.busy) return;
+  if (STARTER.st && STARTER.st.pv) { toast('Önizleme: gerçek oyuncuda ödül kasaya eklenir.', 'ok'); return; }
+  STARTER.busy = true; if (btn) btn.disabled = true;
+  try {
+    const r = await call('starter_claim', { p_step: n });
+    if (r && r.status) { STARTER.st = r.status; STARTER.at = Date.now(); }
+    toast('🎁 Görev ödülü: +' + money(r.cash) + (Number(r.diamonds) > 0 ? ' ve +' + nf0.format(r.diamonds) + ' elmas' : ''), 'ok');
+    STARTER.busy = false;
+    await refresh();
+  } catch (err) { STARTER.busy = false; STARTER.at = 0; toast(errText(err), 'err'); if (btn) btn.disabled = false; starterRefresh(); }
+}
+function pvRun(k) {
+  if (k === 'chain') {
+    STARTER.pv = STARTER.pv % 4 + 1;
+    if (STARTER.pv === 4) { STARTER.pv = 0; STARTER.st = STARTER.real; STARTER.at = 0; }
+    else {
+      if (!STARTER.st || !STARTER.st.pv) STARTER.real = STARTER.st;
+      const d = [[0, 0], [2, 1], [4, 4]][STARTER.pv - 1], rw = cfg('starter.rewards', [100000, 150000, 250000, 200000, 300000]);
+      STARTER.st = { pv: true, on: true, finished: false, steps: STARTER_STEPS.map((_, i) => ({ n: i + 1, done: i < d[0], claimed: i < d[1], cash: Number(rw[i] || 0), diamonds: i === 4 ? Number(cfg('starter.diamonds', 10)) : 0 })) };
+    }
+    return starterPaint();
+  }
+  if (k === 'up') return tierNudgeBox(hlvOf(2)).then((ok) => { if (ok) tierSheet(); });
+  if (k === 'push') return pushAskBox(10 * 6e4, Number(cfg('push.reward', 0)) > 0).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda telefon izin penceresi açılır.', 'ok'); });
+}
+function starterBind(v) {
+  $$('[data-pv]', v).forEach((b) => b.addEventListener('click', () => pvRun(b.dataset.pv)));
+  const c = $('#starterCard', v), b = $('#starterBtn', v);
+  if (!c || !b) return;
+  c.addEventListener('click', (e) => { if (!e.target.closest('#starterBtn')) starterSheet(); });
+  b.addEventListener('click', () => {
+    const n = Number(b.dataset.n);
+    if (b.dataset.act === 'claim') return starterClaim(n, b);
+    if (n === 1) return G.companies.length ? landGo() : createCompanySheet();
+    if (n === 3) return setTab('projects');
+    if (n === 5) return tierSheet();
+    if (n === 4 && !freePlots().length) return landGo();
+    projectWizard();
+  });
+}
+function starterPaint() {
+  const slot = $('#starterSlot');
+  if (!slot || G.tab !== 'home') return;
+  slot.innerHTML = starterSlotHtml();
+  goalBind(slot); starterBind(slot);
+  if (starterOn()) { const fs = $('#firstSteps'); if (fs) fs.remove(); const gs = $('#guideSlot'); if (gs) gs.innerHTML = ''; }
+}
+async function starterRefresh() {
+  const before = JSON.stringify(STARTER.st);
+  await starterLoad();
+  if (JSON.stringify(STARTER.st) !== before) starterPaint();
+}
+/* ---------- 2.94: kasa bir üst seviyeye yetince uyarı (pencere + üst çubukta işaret) ---------- */
+const nudgeOn = () => FEAT_TEST || cfg('holding.nudge_on', false) === true;
+function tierNudgeBox(nx) {
+  const u = goalUnlocks(Number(nx.tier)), gr = Number(nx.tier) === 2 ? Number(cfg('holding.sv2_grant', 0)) : 0;
+  return askBox('⬆️ Seviye atlayabilirsin!', `Kasan Sv.${nx.tier} ${nx.name} için yetiyor (bedeli ${money(nx.cost)}). ${gr > 0 ? `İlk geçişte ${money(gr)} destek geri gelir. ` : ''}${Number(nx.max_plot) >= 1e6 ? 'Arsa sınırı kalkar' : nf0.format(nx.max_plot) + ' m²’ye kadar arsa alabilirsin'}${u.length ? '; açılır: ' + u.join(', ') : ''}.`, { ok: 'Seviye atla', no: 'Sonra' });
+}
+function tierNudge(tries) {
+  G._nudgeT = null;
+  const tp = tierProgress();
+  if (!nudgeOn() || !tp || tp.pct < 1 || document.hidden) return;
+  const k = 'hs_up_' + G.uid + '_' + tp.next.tier, a = String(lsGet(k, '0|0')).split('|').map(Number);
+  if (a[0] >= 4 || Date.now() - (a[1] || 0) < 8 * 36e5) return;
+  if (!freeUi()) { if ((tries || 0) < 8) G._nudgeT = setTimeout(() => tierNudge((tries || 0) + 1), 6000); return; }
+  lsSet(k, (a[0] + 1) + '|' + Date.now());
+  tierNudgeBox(tp.next).then((ok) => { if (ok) tierSheet(); });
+}
+function tierNudgeSoon() {
+  if (G._nudgeT || !nudgeOn()) return;
+  const tp = tierProgress();
+  if (tp && tp.pct >= 1) G._nudgeT = setTimeout(tierNudge, 2500);
+}
 function viewHome(v) {
   const hasCompany = G.companies.length > 0;
   const hasLand = G.plots.length > 0 || G.projects.length > 0;
@@ -3312,7 +3450,7 @@ function viewHome(v) {
   const building = G.projects.filter((p) => p.status === 'insaat' && !isDue(p));
   const due = dueProjects();
   const dueCash = due.filter((p) => p.mode !== 'kira').reduce((s, p) => s + Number(p.expected_revenue) + (p.mode === 'satis' && plotOf(p.plot_id).base_price ? plotValue(plotOf(p.plot_id)) : 0), 0);
-  const firstSteps = !(hasCompany && hasLand && hasProject && delivered) ? `<div class="card" id="firstSteps"><img class="siteart" src="santiye-2.svg" alt="" loading="lazy"><h3>İlk adımlar</h3><ol class="steps">
+  const firstSteps = !starterOn() && !(hasCompany && hasLand && hasProject && delivered) ? `<div class="card" id="firstSteps"><img class="siteart" src="santiye-2.svg" alt="" loading="lazy"><h3>İlk adımlar</h3><ol class="steps">
         <li class="${hasCompany ? 'done' : ''}"><b>${hasCompany ? '✓' : '1'}</b>İnşaat şirketini kur (${esc(money(cfg('economy.company_fee', 250000)))})</li>
         <li class="${hasLand ? 'done' : ''}"><b>${hasLand ? '✓' : '2'}</b>Arsa pazarından konut imarlı bir arsa al</li>
         <li class="${hasProject ? 'done' : ''}"><b>${hasProject ? '✓' : '3'}</b>Proje sihirbazıyla apartman ya da villa başlat</li>
@@ -3320,7 +3458,7 @@ function viewHome(v) {
       <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Proje başlat'}</button></div>` : '';
   const active = G.projects.filter((p) => p.status === 'insaat');
   v.innerHTML = `
-    ${goalHtml()}
+    <div id="starterSlot">${starterSlotHtml()}</div>
     <div class="dash toprow"><div class="stack" style="min-width:0">${kasaCardHtml()}</div><div class="stack" style="min-width:0" id="perfSlot">${perfCardHtml()}</div></div>
     ${quickTilesHtml()}
     <div id="hxSlot"></div>
@@ -3343,7 +3481,7 @@ function viewHome(v) {
   { const kn = $('.knum', v), c = flowState().cash;
     if (kn && FX.kcash !== null && Math.abs(FX.kcash - c) > Math.max(1, c * 0.0005)) countTo(kn, FX.kcash, c, full, 900);
     FX.kcash = c; }
-  goalBind(v);
+  goalBind(v); starterBind(v); starterRefresh();
   loadSpark();
   homeGrowSlots();
   bindQuickTiles(v);
@@ -4092,6 +4230,7 @@ function askBox(name, text, o) {
     el.querySelector('b').textContent = name || '';
     el.querySelector('span').textContent = text || '';
     el.querySelector('[data-a="1"]').textContent = o.ok || 'Tamam';
+    if (o.no) el.querySelector('[data-a="0"]').textContent = o.no;
     const end = (v) => { el.remove(); res(v); };
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
@@ -6119,7 +6258,7 @@ function seasonDraw(s) {
     <div class="rkme">${me}</div></div>`;
   const info = $('#rkInfo'); if (info) info.addEventListener('click', () => sheet({ title: 'Haftalık yarış nasıl işler?', submit: null,
     body: `<p style="margin:0">Puanın, bu haftaki yarışta kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Yaptığın bütün işler sayılır; 24 Aralık’ta başlayan yarıştan itibaren küçük holdingler seviye bonusu alır (Sv.1 ×2).</p>
-      <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>${lgOn ? `<p style="margin:0"><b>Ligler:</b> her holding kendi seviyesindeki rakiplerle yarışır. ${lgs.map((l) => `${esc(l.name)} (Sv.${esc(l.min)}–${esc(l.max)}): ${(l.rewards || []).map((d) => esc(nf0.format(d))).join(' / ')} 💎`).join(' · ')}. Ligin, hafta bittiği andaki seviyene göre belirlenir; unvan genel birinciye gider.</p>` : ''}` }));
+      <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>${lgOn ? `<p style="margin:0"><b>Ligler:</b> her holding kendi seviyesindeki rakiplerle yarışır. ${lgs.map((l) => `${esc(l.name)} (Sv.${esc(l.min)}–${esc(l.max)}): ${(l.rewards || []).map((d) => esc(nf0.format(d))).join(' / ')} 💎`).join(' · ')}. Ligin, hafta bittiği andaki seviyene göre belirlenir${s.league_value_on && s.league_min_value ? '. Ayrıca ' + lgs.filter((l) => Number(s.league_min_value[l.id]) > 0).map((l) => 'şirket değeri ' + esc(money(Number(s.league_min_value[l.id]))) + '’yi geçen holding ' + esc(l.name) + '’nde').join(', ') + ' yarışır (seviyesi düşük olsa da)' : ''}; unvan genel birinciye gider.</p>` : ''}` }));
   $$('[data-lg]', box).forEach((b) => b.addEventListener('click', () => { G.rankLg = b.dataset.lg; seasonDraw(s); }));
   { const db = $('#rkDuel', box); if (db) db.addEventListener('click', () => duelSheet(du)); }
   const bd = $('#rkBadges'); if (bd) bd.addEventListener('click', () => sheet({ title: '🎖️ Sezon rozetlerin', submit: null,
@@ -8428,6 +8567,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.94.0', d: '23 Aralık 2026', items: ['İlk gün görevleri: ilk arsa, ilk bina, ilk teslim, ikinci bina ve Sv.2 adımlarının her biri ayrı ödül verir; ana ekranın en üstünde durur', 'Kasan bir üst seviyeye yetince “Seviye atlayabilirsin” uyarısı çıkar; menüde Holding’in üstünde ⬆ işareti belirir', 'İlk inşaatını başlatınca “bitince haber verelim mi?” diye sorulur; kabul edersen bina bitince telefonuna bildirim gelir', 'Lig kuralı: şirket değeri eşiği geçen holding, seviyesi düşük olsa da üst ligde yarışır'] },
   { v: '2.93.1', d: '23 Aralık 2026', items: ['Ortak proje: kasası küçük holdingler için 1 Mn ve 10 Mn katkı düğmeleri eklendi'] },
   { v: '2.93.0', d: '23 Aralık 2026', items: ['Ligler: haftalık yarış seviyeye göre üç ligde (Girişim, Holding, Devler); her ligin kendi kürsüsü ve elmas ödülü var', 'Haftalık düello: her hafta gücüne yakın bir rakiple eşleşirsin, puanı yüksek olan elmas kazanır', 'İl liderliği: bir ilde o hafta en çok bina başlatan holding haritada lider olur, hafta sonunda elmas alır', 'Ortak mega proje: bütün holdingler aynı dev projeye katkı yapar; ilk üç elmas, birinci “Ülkenin Mimarı” unvanını kazanır', 'Holding hisseleri: Borsa’da rakip holdinglerin hissesini alıp satabilirsin'] },
   { v: '2.91.3', d: '23 Aralık 2026', items: ['“Maketten satış” adı “Marketten satış” olarak değişti'] },
@@ -9065,7 +9205,7 @@ async function homeGrowSlots() {
   const g = await loadGuide();
   const box = $('#guideSlot');
   if (!box || G.tab !== 'home') return;
-  if (g && !g.claimed) { box.innerHTML = guideHtml(); bindGuide(box); const fs = $('#firstSteps'); if (fs) fs.remove(); }
+  if (g && !g.claimed && !starterOn()) { box.innerHTML = guideHtml(); bindGuide(box); const fs = $('#firstSteps'); if (fs) fs.remove(); }
   else box.innerHTML = '';
 }
 
@@ -9118,14 +9258,18 @@ function pushResync() {
 function pushAsk(pid) {
   if (!pushSupported() || Notification.permission === 'denied' || pushOn()) return;
   const p = G.projects.find((x) => x.id === pid);
-  if (!p || p.status !== 'insaat' || new Date(p.finish_at) - Date.now() < 30 * 6e4) return;
+  /* 2.94: Sv.1-2 oyuncunun henüz teslim edilmiş binası yoksa (ilk inşaatlar) süre kısa da olsa sorulur */
+  const first = (FEAT_TEST || cfg('starter.on', false) === true) && myTier() <= 2 && !G.projects.some((x) => x.status === 'teslim' || x.status === 'kirada');
+  if (!p || p.status !== 'insaat' || (!first && new Date(p.finish_at) - Date.now() < 30 * 6e4)) return;
   const n = Number(lsGet('hs_push2_n', '0')), last = Number(lsGet('hs_push2_at', '0'));
   if (n >= 3 || Date.now() - last < 3 * 864e5) return;
   if (!freeUi()) return;
   lsSet('hs_push2_at', Date.now()); lsSet('hs_push2_n', n + 1);
   const w = Number(cfg('push.reward', 0)), got = lsGet('hs_push_rew_' + G.uid) === '1';
-  askBox('🔔 Bitince haber verelim mi?', `Bu inşaat ${dur(new Date(p.finish_at) - Date.now()).replace(/^Kalan: /, '')} sürecek. Bitince telefonuna bildirim gelir. Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${w > 0 && !got ? ` İlk açışına özel ${money(w)} hediye.` : ''}`, { ok: 'Haber ver' })
-    .then((ok) => { if (ok) pushEnable(false); });
+  pushAskBox(new Date(p.finish_at) - Date.now(), w > 0 && !got).then((ok) => { if (ok) pushEnable(false); });
+}
+function pushAskBox(ms, gift) {
+  return askBox('🔔 Bitince haber verelim mi?', `Bu inşaat ${dur(Math.max(6e4, ms)).replace(/^Kalan: /, '')} sürecek. Bitince telefonuna bildirim gelir. Günde en çok ${nf0.format(Number(cfg('push.max_per_day', 3)))} bildirim göndeririz, gece 23:00–08:00 arası hiç göndermeyiz.${gift ? ` İlk açışına özel ${money(cfg('push.reward', 0))} hediye.` : ''}`, { ok: 'Haber ver' });
 }
 
 /* 2.67.6: Sv.1-2 oyuncuya ilk teslimden sonra bir kez (kısa inşaatlarda uzun inşaat sorusu hiç çıkmaz) */
