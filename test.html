@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.82.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.83.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2225,7 +2225,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.82.0'
+  version: '2.83.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2779,7 +2779,7 @@ function parseNum(s) {
 /* ---------------- Üst panel ---------------- */
 function updateGauge() {
   if (!G.profile) return;
-  const net = rentPerDay() - monthlySalaries() / 30 - loanDaily();
+  const net = dayRates().net;
   $('#hudGaugeBar').parentElement.style.display = 'none';
   $('#hudGaugeText').textContent = (net < 0 ? '−' : '+') + shortMoney(Math.abs(net)) + T('/gün');
   $('#hudGauge').classList.toggle('full', false);
@@ -2848,7 +2848,7 @@ function renderHud() {
     if (FX.cash !== null && Math.abs(FX.cash - c) > Math.max(1, c * 0.0005)) countTo($('#hudBalance'), FX.cash, c, money);
     if (FX.dia !== null && FX.dia !== dd) countTo($('#hudDia'), FX.dia, dd, (x) => nf0.format(Math.round(x)));
     FX.cash = c; FX.dia = dd; }
-  const sal = monthlySalaries() / 30;
+  const dr = dayRates(), sal = dr.sal;
   updateGauge();
   const co = G.companies[0];
   $('#tbCo').innerHTML = `<b>${esc(p.company_name || (co && co.name) || p.username || '')}</b><span>${esc(nf0.format(G.projects.length))} ${esc(T('proje'))}</span>`;
@@ -2861,7 +2861,7 @@ function renderHud() {
   const hw = $('#hudWx');
   hw.classList.toggle('hidden', !mw);
   if (mw) { hw.innerHTML = lic(WXI[mw.weather], mw.weather === 'gunesli' ? 'acc' : 'blue') + ' ' + esc(Number(mw.mult) < 1 ? '×' + nf2.format(mw.mult) : WX[mw.weather].name); hw.title = mw.city + ': ' + WX[mw.weather].name + ' · Gün ' + gd.day; }
-  $('#hudIncome').textContent = T(TIER[(p.tier || 1) - 1]) + ' · ' + T('kira') + ' ' + money(rentPerDay()) + T('/gün') + (sal >= 1 ? ' · ' + T('maaş') + ' ' + money(sal) : '') + ' · ' + G.companies.length + ' ' + T('şirketler');
+  $('#hudIncome').textContent = T(TIER[(p.tier || 1) - 1]) + ' · ' + T('gelir') + ' ' + money(dr.inc) + T('/gün') + (sal >= 1 ? ' · ' + T('maaş') + ' ' + money(sal) : '') + ' · ' + G.companies.length + ' ' + T('şirketler');
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)) || (qs.chests || []).some((c) => !c.opened && c.done >= c.total));
   $('#homeDot').classList.toggle('hidden', !claimable);
@@ -3255,15 +3255,15 @@ function kasaCardHtml() {
   const crisis = Number(cfg('market.crisis_level', 0)), infl = Number(cfg('market.inflation', 0));
   const econ = crisis > 0 ? ['bad', 'Ekonomi: Kriz ' + crisis + '/3'] : infl > 0.04 ? ['bad', 'Ekonomi: Yüksek enflasyon'] : ['', 'Ekonomi: Büyüme'];
   const debt = G.loans.filter((l) => l.status !== 'odendi').reduce((s, l) => s + Number(l.remaining || 0), 0);
-  const rent = rentPerDay(), sal = monthlySalaries() / 30, net = rent - sal - loanDaily();
+  const dr = dayRates();
   return `<div class="card kasacard"><div class="ktop"><span class="eyebrow" style="color:var(--muted)">Kasa</span><span class="econchip ${econ[0]}"><i></i>${esc(econ[1])}</span>
       <button class="tierbadge" id="heroTier" type="button" style="margin-left:auto">${esc(['🏠', '🏢', '🏛️', '🏦', '📈', '🌍'][(p.tier || 1) - 1])} Sv.${esc(myTier())} ${esc(tierName(myTier()))}</button></div>
-    <div class="kgrid"><div><div class="knum">${esc(full(flowState().cash))}</div><div class="muted">net değer ${esc(money(G.netWorth || p.cash))}${tp ? (tp.pct >= 1 ? ' · <b class="green">Holding yükseltilebilir</b>' : ' · yükseltmeye %' + esc(Math.round(tp.pct * 100))) : ''}</div></div>
+    <div class="kgrid"><div><div class="knum">${esc(full(flowState().cash))}</div><div class="muted">net değer <span id="kNw">${esc(money(G.netWorth || p.cash))}</span>${tp ? (tp.pct >= 1 ? ' · <b class="green">Holding yükseltilebilir</b>' : ' · yükseltmeye %' + esc(Math.round(tp.pct * 100))) : ''}</div></div>
       <svg class="kspark" id="kasaSpark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg></div>
     <div class="kstats"><div><span>Borç</span><b class="${debt ? 'red' : ''}">${debt ? '−' + esc(money(debt)) : '—'}</b></div>
-      <div><span>Günlük kira</span><b class="green">${rent ? '+' + esc(money(rent)) : '—'}</b></div>
-      <div><span>Günlük maaş</span><b class="${sal ? 'red' : ''}">${sal ? '−' + esc(money(sal)) : '—'}</b></div>
-      <div><span>Net / gün</span><b class="${net < 0 ? 'red' : 'green'}">${net ? (net < 0 ? '−' : '+') + esc(money(Math.abs(net))) : '—'}</b></div></div><div id="flowToday" class="small ktoday"></div></div>`;
+      <div title="Kira, işletme, yan şirket ve yatırım geliri"><span>Günlük gelir</span><b class="green" id="kGel">${dr.inc >= 1 ? '+' + esc(money(dr.inc)) : '—'}</b></div>
+      <div title="Personel, genel müdür ve il müdürleri"><span>Günlük maaş</span><b class="${dr.sal >= 1 ? 'red' : ''}" id="kMaas">${dr.sal >= 1 ? '−' + esc(money(dr.sal)) : '—'}</b></div>
+      <div title="Gelir − maaş − günlük taksit"><span>Net / gün</span><b class="${dr.net < 0 ? 'red' : 'green'}" id="kNet">${esc(dayNetTxt(dr.net))}</b></div></div><div id="flowToday" class="small ktoday"></div></div>`;
 }
 function stripCard(p) {
   const t = ptV(p), pl = plotOf(p.plot_id), due = isDue(p), pct = due ? 100 : projPct(p);
@@ -3442,13 +3442,26 @@ function projItem(p) {
 }
 /* Gelir ve gider: kira, maaş ve kredi taksitleri sunucuda her saat kendiliğinden kasaya işlenir */
 const loanDaily = () => G.loans.filter((l) => l.status === 'aktif' || l.status === 'gecikmede').reduce((s, l) => s + Number(l.installment || 0), 0);
+/* 2.83.0: net değer yalnızca girişte değil, ana ekran açıkken en çok 2 dakikada bir sunucudan tazelenir */
+async function netWorthLoad(force) {
+  if (!G.uid || G.nwBusy || (!force && Date.now() - (G.nwAt || 0) < 120000)) return;
+  G.nwBusy = true; G.nwAt = Date.now();
+  try { const r = await call('get_leaderboard', { p_period: 'all_time' }); if (r && r.me && isFinite(Number(r.me.net_worth))) { G.netWorth = Number(r.me.net_worth); const el = $('#kNw'); if (el) el.textContent = money(G.netWorth); } } catch (_) { G.nwAt = 0; } finally { G.nwBusy = false; }
+}
 async function loadFlowToday() {
   if (!$('#flowToday')) return;
+  netWorthLoad();
   const since = new Date(); since.setHours(0, 0, 0, 0);
+  const my = FLOW.tk = (FLOW.tk || 0) + 1;
   try {
-    const rows = await q(sb.from('transactions').select('kind,amount').eq('player_id', G.uid).eq('currency', 'cash').in('kind', ['kira', 'istirak', 'maas', 'taksit', 'hakedis', 'satis']).gte('created_at', since.toISOString()).limit(1000));
+    /* bugünkü bütün kasa hareketleri: giren − çıkan = kasadaki bugünkü değişim */
     let inc = 0, out = 0;
-    rows.forEach((r) => { const a = Number(r.amount); if (a > 0) inc += a; else out -= a; });
+    for (let pg = 0; pg < 8; pg++) {
+      const rows = await q(sb.from('transactions').select('amount').eq('player_id', G.uid).eq('currency', 'cash').gte('created_at', since.toISOString()).order('id', { ascending: true }).range(pg * 1000, pg * 1000 + 999));
+      rows.forEach((r) => { const a = Number(r.amount); if (a > 0) inc += a; else out -= a; });
+      if (rows.length < 1000) break;
+    }
+    if (my !== FLOW.tk) return;
     const el = $('#flowToday');
     FLOW.base = { inc, out }; const fx = flowState();
     if (el) el.innerHTML = `Saniyede <b id="flNet"></b> · bugün giren <b class="green" id="flIn">+${esc(full(inc + fx.inc))}</b> · çıkan <b class="red" id="flOut">−${esc(full(out + fx.out))}</b>${loanDaily() ? ` · günlük taksit <b class="red">−${esc(money(loanDaily()))}</b>` : ''}`;
@@ -3462,6 +3475,7 @@ async function autoCollect() {
     const r = await call('collect_income');
     G.lastCollect = Date.now();
     await loadAll(); flowLoad(); if (Number(r.completed) || Number(r.sold)) softRender(); else { renderHud(); loadFlowToday(); }
+    if (Number(r.completed) || Number(r.sold)) netWorthLoad(true);
     const parts = [];
     if (Number(r.completed)) { parts.push(`${r.completed} proje teslim edildi`); setTimeout(pushAskNew, 2500); }
     if (Number(r.sold)) parts.push(`satış ve hakediş +${full(r.sold)}`);
@@ -6132,14 +6146,18 @@ async function flowLoad() {
     for (let i = 0; i + 1 < ts.length; i++) {
       const d = (new Date(ts[i]) - new Date(ts[i + 1])) / 864e5; if (d < 60 / 86400 || d > 0.9) continue;
       const sum = (k) => rows.filter((x) => x.created_at === ts[i] && x.kind === k).reduce((a, x) => a + Number(x.amount), 0);
-      FLOW.sub = sum('istirak') / d; FLOW.sal = -sum('maas') / d; FLOW.uid = G.uid; break;
+      FLOW.sub = sum('istirak') / d; FLOW.sal = -sum('maas') / d; FLOW.uid = G.uid; if (G.profile && !$('#app').classList.contains('hidden')) { try { renderHud(); } catch (_) { /* yok */ } } break;
     }
   } catch (_) { /* tahminle sürer */ } finally { FLOW.busy = false; }
 }
 function flowRates() {
   const own = FLOW.uid === G.uid;
-  return { inc: rentNow() + (own && FLOW.sub !== null ? FLOW.sub : Number(((G.hold || {}).subs || {}).daily || 0)), out: own && FLOW.sal !== null ? FLOW.sal : monthlySalaries() / 30 };
+  return { inc: rentNow() + (own && FLOW.sub !== null ? FLOW.sub : Number(((G.hold || {}).subs || {}).daily || 0)), out: own && FLOW.sal !== null ? FLOW.sal : (monthlySalaries() + Number((G.gm || {}).salary_monthly || 0) + (G.cityMgrs || []).reduce((a, m) => a + Number(m.salary_monthly || 0), 0)) / 30 };
 }
+/* 2.83.0: üst çubuk ve kasa kartı sayaçla aynı kaynaktan okur: gelir = kira + işletme + yan şirket + yatırım; maaş = personel + genel müdür + il müdürleri */
+function dayRates() { const f = flowRates(), loan = loanDaily(); return { inc: f.inc, sal: f.out, loan, net: f.inc - f.out - loan }; }
+const dayNetTxt = (n) => (Math.abs(n) >= 1 ? (n < 0 ? '−' : '+') + money(Math.abs(n)) : '—');
+
 function flowState() {
   const f = flowRates(), d = tickHours() / 24;
   let inc = 0; { /* yeni biten bina yalnızca bittiği andan itibaren kira getirir */
@@ -6159,6 +6177,7 @@ function flowPaint() {
   const a = $('#flIn'), b = $('#flOut'), n = $('#flNet');
   if (FLOW.base) { put(a, '+' + full(FLOW.base.inc + x.inc)); put(b, '−' + full(FLOW.base.out + x.out)); }
   if (n) { put(n, (x.sec < 0 ? '−' : '+') + full(Math.abs(x.sec))); n.className = x.sec < 0 ? 'red' : 'green'; }
+  { const d = dayRates(), kn2 = $('#kNet'); put($('#kGel'), d.inc >= 1 ? '+' + money(d.inc) : '—'); put($('#kMaas'), d.sal >= 1 ? '−' + money(d.sal) : '—'); if (kn2) { put(kn2, dayNetTxt(d.net)); kn2.className = d.net < 0 ? 'red' : 'green'; } }
 }
 setInterval(flowPaint, 250);
 function startTicker() {
@@ -6243,7 +6262,7 @@ async function startGame(isNew) {
       if (parts.length) toast('Sen yokken: ' + parts.join(' · '), 'ok');
     }
     if (G.loans.some((l) => l.status !== 'aktif')) toast('Ödenmemiş kredi taksitin var. Finans sekmesine bak.', 'err');
-    call('get_leaderboard', { p_period: 'all_time' }).then((r) => { if (r && r.me) G.netWorth = Number(r.me.net_worth); }).catch(() => {});
+    netWorthLoad(true);
   } catch (err) {
     arriveWorld();
     showAuth('login', errText(err));
@@ -7815,6 +7834,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.83.0', d: '23 Aralık 2026', items: ['Günlük gelir artık yan şirket ve yatırım gelirini de sayıyor; net/gün buna göre', 'Günlük maaşa genel müdür ve il müdürleri eklendi', 'Net değer ana ekranda kendiliğinden güncelleniyor', '“Bugün giren ve çıkan” arsa, inşaat dahil bütün kasa hareketlerini gösteriyor'] },
   { v: '2.82.0', d: '23 Aralık 2026', items: ['Projeler sayfası yenilendi: solda seçtiğin proje büyük, sağda bütün projelerin tek listede', 'İnşaatlarda biten katlar dolu, kalanlar iskelet olarak görünüyor', 'Sigorta, bitenleri kaldırma ve toplu yıkma “İşlemler” düğmesinde'] },
   { v: '2.81.0', d: '23 Aralık 2026', items: ['Haritada ucuz yerler yeşil, orta turuncu, pahalı kırmızı; ilçe adları daha belirgin', 'Harita ekrana tam sığıyor, üst çubuk artık kesilmiyor', 'Harita panelinde yanlış görünen kat sınırı düzeltildi'] },
   { v: '2.80.0', d: '23 Aralık 2026', items: ['Oyun tek görünüme geçti: Klasik', 'Seçenekler artık yalnızca Daha fazla menüsünde'] },
