@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.80.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.81.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1927,6 +1927,18 @@ html.lite .sheet:has(.wzx){background:linear-gradient(155deg,#22404cf7,#132730fa
 body[data-tab=rank] #view .list>.item,body[data-tab=leaders] #view .list>.item,body[data-tab=arena] #view .list>.item,body[data-tab=tresults] #view .list>.item,body[data-tab=rivals] #view .list>.item{border-radius:0!important;border:0!important;border-bottom:1px solid #ffffff12!important;background:none!important;box-shadow:none!important;margin:0!important}
 body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 #view .item .s.rktier,.rktier{color:#e8c46a!important;font-weight:700;font-size:13px;margin-top:2px}
+/* 2.81.0 Arsa portföyü: kart ızgarası */
+.apghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.apghead h2{font-size:22px;font-weight:700;margin:0 4px 0 2px}.apghead .chip{font-size:12px;padding:4px 10px}
+.apgbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.apgbar .chips{flex:1;min-width:0;margin:0!important;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.apgbar .chips button{flex:none}.apgbar select{flex:none;width:auto;max-width:180px;padding:6px 10px;font-size:13px;border-radius:999px;min-height:0;height:34px}
+.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:var(--rh,170px);gap:10px}.apgrid.dolu{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-snap-type:y proximity;align-content:start}
+.apgc{display:grid;grid-template-columns:43% minmax(0,1fr);border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#1c343d,#12242b);min-width:0;min-height:0;scroll-snap-align:start;content-visibility:auto;contain-intrinsic-size:260px 150px}.apgc.own{border-color:#2f8f73}.apgc.renew{border-color:#c8813f}
+.apgi{position:relative;background:linear-gradient(#24506a,#3f7488 70%,#2c5058);min-height:0;overflow:hidden}.apgi svg{position:absolute;inset:0;width:100%;height:100%}
+.apgt,.apgs{position:absolute;left:6px;top:6px;background:#0c171ce0;color:#f3dfae;font-size:10.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;white-space:nowrap}.apgt.org{background:#e8a35a;color:#2b1400}.apgt.red{background:#c93d33;color:#fff}.apgs{top:auto;bottom:6px;background:#0c171ce0;color:#7fe0bd}.apgs.warn{color:var(--acc)}
+.apgb{display:flex;flex-direction:column;padding:8px 10px;min-width:0;min-height:0;line-height:1.2}.apgm{font-size:18px;font-weight:800}.apgb p{margin:3px 0 0;font-size:11.5px;line-height:1.38;color:var(--muted);overflow:hidden;white-space:nowrap}.apgb p b{color:var(--text)}
+.apgp{margin-top:auto;font-size:15.5px;font-weight:800;color:var(--acc);white-space:nowrap}.apgu{display:none;color:var(--muted);font-size:11.5px}.apga{margin-top:5px}.apga .btn{width:100%;padding:6px 8px;font-size:13px;min-height:32px;white-space:nowrap}.apgb .pcbar{margin:4px 0 0}
+@media (orientation:landscape) and (max-width:1500px){.apgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-height:560px){.apgu{display:block}.apgm{font-size:22px}.apgb{padding:12px 14px}.apgb p{font-size:13.5px;line-height:1.5}.apgp{font-size:18px}}
+@media (max-height:460px) and (orientation:landscape){.apghead{margin-bottom:6px;gap:6px;flex-wrap:nowrap;overflow:hidden}.apghead h2{font-size:18px;white-space:nowrap}.apghead .chip{font-size:11px;padding:3px 8px;white-space:nowrap}.apgbar{margin-bottom:6px}.apgbar select{height:30px;font-size:12px;padding:4px 8px}.apgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.apgb{padding:6px 9px}.apgm{font-size:16px}.apgb p{font-size:11px;line-height:1.32;margin-top:1px}.apgp{font-size:14px}.apga{margin-top:3px}.apga .btn{padding:4px 6px;min-height:28px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -2210,7 +2222,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.80.0'
+  version: '2.81.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4667,39 +4679,26 @@ function plotFacts(pl) {
   const front = Math.max(12, Math.round(Math.sqrt(area) * (0.75 + (h % 50) / 100)));
   return { front, corner: h % 4 === 0, ada: 100 + (h % 900), parsel: 1 + ((h >>> 9) % 40), emsal: [1.5, 2, 2.5, 3][(h >>> 5) % 4], near: ['Otobüs durağına', 'İlçe merkezine', 'Metro istasyonuna', 'Sahile', 'Okula'][(h >>> 13) % 5], dist: 100 * (1 + ((h >>> 17) % 8)) };
 }
+const ZISO = { konut: ['#7fbf5e', '#ffe7bd', '#e0a961', '#bd8243'], ticari: ['#7ea9c9', '#d3ecff', '#6fb0e0', '#4585b8'], sanayi: ['#a39d90', '#e6e0d4', '#b5ab99', '#8d8372'], turizm: ['#e0c787', '#fff0f0', '#f0a08c', '#cf7565'], kamu: ['#7fb5a5', '#e2f5ee', '#84c2ae', '#5b9a87'] };
+/* 2.81.0: arsa, izin verilen kat sayısıyla birlikte üç boyutlu çizilir. Boş arsada bina saydam, yapılmışsa dolu görünür */
 function plotArt(pl, fx, status) {
-  const z = ZCOL[pl.zoning] || ZCOL.konut, h = hashOf(pl.id);
-  const w = Math.min(230, Math.max(110, 70 + Math.sqrt(Number(pl.area_m2)) * 2.6));
-  const x0 = (300 - w) / 2 + (fx.corner ? 18 : 0), y0 = 18, ph = 108;
-  const tree = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3f7a3c"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="#5c9a4f"/>`;
-  const renew = pl.renewal_state === 'bekliyor';
-  const built = status === 'insaat' || status === 'kirada' || status === 'satildi';
-  let inner = '';
-  if (renew) {
-    inner = `<rect x="${x0 + 10}" y="${y0 + 10}" width="${w - 20}" height="${ph - 22}" fill="#c9a98a"/><rect x="${x0 + 10}" y="${y0 + 10}" width="${w - 20}" height="12" fill="#a5512f"/>`
-      + Array.from({ length: 3 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${x0 + 18 + c * (w - 36) / 5}" y="${y0 + 30 + r * 24}" width="${(w - 36) / 5 - 8}" height="14" fill="#53606a"/>`).join('')).join('')
-      + `<path d="M${x0 + w * .45},${y0 + 24}l8,18l-10,14l12,22" stroke="#3a2a22" stroke-width="2" fill="none"/>`;
-  } else if (built) {
-    const n = 2 + (h % 3);
-    inner = Array.from({ length: n }, (_, i) => `<rect x="${x0 + 12 + i * (w - 24) / n}" y="${y0 + 14}" width="${(w - 24) / n - 10}" height="${ph - 44}" rx="3" fill="#c7d6e3" stroke="#8aa0b4"/><rect x="${x0 + 18 + i * (w - 24) / n}" y="${y0 + 22}" width="${(w - 24) / n - 22}" height="${ph - 60}" fill="#9fc2dc"/>`).join('')
-      + `<rect x="${x0 + 8}" y="${y0 + ph - 26}" width="${w - 16}" height="18" fill="#4f8a46"/>` + tree(x0 + 20, y0 + ph - 16, 6) + tree(x0 + w - 20, y0 + ph - 16, 6);
-  } else {
-    inner = Array.from({ length: 6 }, (_, i) => { const hh = hashOf(pl.id + i); return tree(x0 + 14 + (hh % Math.max(1, Math.floor(w - 28))), y0 + 14 + ((hh >>> 8) % 74), 3 + (hh % 4)); }).join('');
-  }
-  return `<svg viewBox="0 0 300 170" class="plotart" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="300" height="170" fill="#c9cdc4"/>
-    <rect x="0" y="134" width="300" height="36" fill="#4a5258"/><path d="M0,152H300" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="14 10"/>
-    <rect x="0" y="128" width="300" height="6" fill="#d8d8cf"/>
-    ${fx.corner ? '<rect x="0" y="0" width="30" height="134" fill="#4a5258"/><path d="M15,0V128" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="10 8"/><path d="M4,136h22M4,141h22M4,146h22M4,151h22" stroke="#e8e2c8" stroke-width="2.5"/>' : `<rect x="4" y="12" width="${x0 - 14}" height="110" fill="#a9a59b"/><rect x="8" y="16" width="${x0 - 22}" height="102" fill="#b9b5ab"/>`}
-    <path d="M${x0 + w + 10},12h${290 - x0 - w - 10}v110h${-(290 - x0 - w - 10)}z" fill="#9b4f3b"/><path d="M${x0 + w + 10},12l${(290 - x0 - w - 10) / 2},55l${(290 - x0 - w - 10) / 2},-55M${x0 + w + 10},122l${(290 - x0 - w - 10) / 2},-55l${(290 - x0 - w - 10) / 2},55" stroke="#7d3c2c" stroke-width="1.5" fill="none"/>
-    <rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="${renew ? '#9a8c7a' : built ? '#c4cbb8' : z[0]}"/>${renew || built ? '' : `<rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="#ffffff" opacity=".06"/>`}
-    ${inner}
-    <rect x="${x0}" y="${y0}" width="${w}" height="${ph}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
-    ${[[x0, y0 + ph], [x0 + w, y0 + ph]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#f2c46b" stroke="#fff" stroke-width="1.5"/>`).join('')}
-    ${[40, 110, 190, 260].map((x) => tree(x, 131, 6)).join('')}
-    <g class="chipt"><rect x="${x0 + w / 2 - 34}" y="${y0 + ph - 13}" width="68" height="20" rx="10"/><text x="${x0 + w / 2}" y="${y0 + ph + 1.5}">${esc(fx.front)} m</text></g>
-    ${renew ? '' : `<g class="chipt"><rect x="${x0 + w / 2 - 42}" y="${y0 + 12}" width="84" height="22" rx="11"/><text x="${x0 + w / 2}" y="${y0 + 27}">${esc(nf0.format(pl.area_m2))} m²</text></g>`}
-    <g class="chipt"><circle cx="280" cy="22" r="13"/><text x="280" y="27" style="font-size:11px">K</text><path d="M280,6l4,7h-8z" fill="#f2c46b"/></g>
+  const z = ZISO[pl.zoning] || ZISO.konut, renew = pl.renewal_state === 'bekliyor', built = status === 'insaat' || status === 'kirada';
+  const k = renew ? 5 : Math.max(2, Number(pl.kule) || Math.round(plotImar(pl)) || 4), show = Math.min(k, 18), fh = Math.min(9, 104 / show);
+  const cx = 110, cy = 158, hw = 92, hh = hw * .55, bw = 45, bh = bw * .55, H = show * fh, b = cy + bh * .6, n = (v) => Math.round(v * 10) / 10;
+  const c = renew ? ['#c9b6a2', '#a08a76', '#80705f'] : z.slice(1), ground = renew ? '#8d8070' : z[0];
+  const P = (pts) => pts.map(([x, y]) => n(x) + ',' + n(y)).join(' ');
+  const tree = (x, y, r) => `<rect x="${n(x - 1.5)}" y="${n(y - r * .7)}" width="3" height="${n(r * .8)}" fill="#7a5230"/><circle cx="${n(x)}" cy="${n(y - r * 1.3)}" r="${r}" fill="#3a8a49"/><circle cx="${n(x - r * .3)}" cy="${n(y - r * 1.6)}" r="${n(r * .45)}" fill="#6cc06f"/>`;
+  let win = '';
+  for (let f = 0; f < show; f++) { const y = b - f * fh - fh * .5; win += `M${n(cx - bw * .88)} ${n(y - bh * .88)}L${n(cx - bw * .1)} ${n(y - bh * .1)}M${n(cx + bw * .1)} ${n(y - bh * .1)}L${n(cx + bw * .88)} ${n(y - bh * .88)}`; }
+  return `<svg viewBox="0 0 220 220" class="isoart" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    ${fx.corner ? `<path d="M-30 ${n(cy - 26)}L${cx} ${n(cy + hh + 26)}L250 ${n(cy - 26)}" stroke="#46545c" stroke-width="22" fill="none"/><path d="M-30 ${n(cy - 26)}L${cx} ${n(cy + hh + 26)}L250 ${n(cy - 26)}" stroke="#e8e2c8" stroke-width="1.6" stroke-dasharray="9 7" fill="none"/>` : `<path d="M-30 ${n(cy - 26)}L${cx + 60} ${n(cy + hh + 59)}" stroke="#46545c" stroke-width="22"/><path d="M-30 ${n(cy - 26)}L${cx + 60} ${n(cy + hh + 59)}" stroke="#e8e2c8" stroke-width="1.6" stroke-dasharray="9 7"/>`}
+    <polygon points="${P([[cx - hw, cy], [cx, cy + hh], [cx + hw, cy], [cx + hw, cy + 8], [cx, cy + hh + 8], [cx - hw, cy + 8]])}" fill="#6b4727"/>
+    <polygon points="${P([[cx, cy - hh], [cx + hw, cy], [cx, cy + hh], [cx - hw, cy]])}" fill="${ground}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="${P([[cx, cy - hh * .82], [cx + hw * .82, cy], [cx, cy + hh * .82], [cx - hw * .82, cy]])}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="6 5" opacity=".8"/>
+    <g opacity="${built || renew ? 1 : .66}"><polygon points="${P([[cx - bw, b - bh], [cx, b], [cx, b - H], [cx - bw, b - bh - H]])}" fill="${c[1]}"/><polygon points="${P([[cx + bw, b - bh], [cx, b], [cx, b - H], [cx + bw, b - bh - H]])}" fill="${c[2]}"/><polygon points="${P([[cx, b - H], [cx + bw, b - bh - H], [cx, b - 2 * bh - H], [cx - bw, b - bh - H]])}" fill="${c[0]}"/>
+    <path d="${win}" stroke="${renew ? '#4d443b' : '#fff'}" stroke-width="${n(fh * .38)}" stroke-dasharray="7 4.500" fill="none"/>${renew ? `<path d="M${cx - 26} ${n(b - H - 10)}l7 12l-9 9l10 14" stroke="#33291f" stroke-width="2.500" fill="none"/>` : ''}</g>
+    ${status === 'insaat' ? `<path d="M${cx + 58} ${cy - 6}V${n(b - H - 44)}M${cx - 14} ${n(b - H - 36)}H${cx + 78}M${cx - 4} ${n(b - H - 36)}v16" stroke="#f2b33d" stroke-width="3.500" fill="none"/>` : ''}
+    ${tree(cx - hw * .7, cy + 5, 8)}${tree(cx + hw * .68, cy + 6, 7)}
   </svg>`;
 }
 function plotPortfolio(did) {
@@ -4709,7 +4708,7 @@ function plotPortfolio(did) {
   if (distLoading) {
     loadPlotsWhere('d' + did, (qq) => qq.eq('district_id', did)).then((ok) => { if (ok && G.landFilter.portfolio && Number(G.landFilter.portfolio) === did) plotPortfolio(did); });
   }
-  const market = G.marketPlots.filter((pl) => pl.district_id === did && !G.plots.some((x) => x.id === pl.id)).sort((a, b) => a.area_m2 - b.area_m2);
+  const market = G.marketPlots.filter((pl) => pl.district_id === did && !G.plots.some((x) => x.id === pl.id));
   const mine = G.plots.filter((pl) => pl.district_id === did);
   const projOn = (pl) => G.projects.find((p) => p.plot_id === pl.id && p.status !== 'satildi');
   const open = regionOpen(d.city_id);
@@ -4717,8 +4716,8 @@ function plotPortfolio(did) {
   const avg = Number(d.base_price_m2) * landIdx() * dev;
   const KF = [['all', 'Tümü'], ['konut', 'Konut'], ['site', 'Site'], ['ticari', 'Ticari · AVM'], ['sanayi', 'Sanayi'], ['turizm', 'Turizm'], ['kule', '🏙️ Kule imarlı']];
   const kfOk = (k, pl) => k === 'all' || (k === 'kule' ? trOn() && !!pl.kule : PKINDS[plotKind(pl)][1] === k);
-  const kf = f.kindFilter || 'all';
-  const allCards = [...mine.map((pl) => ['mine', pl]), ...market.map((pl) => ['market', pl])].sort((a, b) => (a[0] === b[0] ? Number(a[1].area_m2) - Number(b[1].area_m2) : a[0] === 'mine' ? -1 : 1));
+  const kf = f.kindFilter || 'all', srt = f.plotSort || 'ucuz';
+  const allCards = [...mine.map((pl) => ['mine', pl]), ...market.map((pl) => ['market', pl])].sort((a, b) => (a[0] !== b[0] ? (a[0] === 'mine' ? -1 : 1) : srt === 'buyuk' ? Number(b[1].area_m2) - Number(a[1].area_m2) : srt === 'pahali' ? plotValue(b[1]) - plotValue(a[1]) : plotValue(a[1]) - plotValue(b[1])));
   const cnt = (k) => allCards.filter(([, pl]) => kfOk(k, pl)).length;
   const cards = allCards.filter(([, pl]) => kfOk(kf, pl));
   const card = ([kind, pl], i) => {
@@ -4726,55 +4725,48 @@ function plotPortfolio(did) {
     const status = kind === 'mine' ? (pr ? (pr.status === 'insaat' ? 'insaat' : 'kirada') : 'senin') : 'musait';
     const ST = { musait: ['MÜSAİT', 'ok'], senin: ['SENİN', 'mine'], insaat: ['İNŞAATTA', 'warn'], kirada: ['İŞLETMEDE', 'ok'] }[status];
     const renew = pl.renewal_state === 'bekliyor';
-    const pk = plotKind(pl), lvl = myTier(), tooBig = Number(pl.area_m2) > maxPlot();
-    const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
-    const fitHtml = fits.length ? fits.filter((t) => !areaBlock(t, pl) && !trBlock(t, pl)).map((t) => `<span class="fit ${lvl >= Number(t.min_tier || 1) ? '' : 'lock'}">${esc(t.name)}${lvl >= Number(t.min_tier || 1) ? '' : ' · Holding Sv.' + esc(t.min_tier)}</span>`).join('') : '<span class="fit lock">Proje türü yok</span>';
+    const pk = plotKind(pl), tooBig = Number(pl.area_m2) > maxPlot();
     const emsal = trOn() ? 0.4 * plotImar(pl) : fx.emsal, floorArea = Math.round(Number(pl.area_m2) * emsal);
     const ok = open && G.profile.cash >= price;
-    return `<div class="card plotcard${renew ? ' renew' : ''}${kind === 'mine' ? ' own' : ''}"><div class="pa">${plotArt(pl, fx, status)}
-        ${renew ? '<span class="ptag org">DÖNÜŞÜM</span><span class="ptag red br">RİSKLİ YAPI</span>' : fx.corner ? '<span class="ptag">KÖŞE</span>' : ''}
-        ${renew ? '' : `<span class="ptag gold bl">${esc(PKINDS[pk][0].toLocaleUpperCase('tr'))}</span>`}${trOn() && pl.kule && !renew ? `<span class="ptag org br">🏙️ KULE · ${esc(pl.kule)} KAT</span>` : ''}</div>
-      <div class="pc"><div class="row"><span class="eyebrow">${renew ? 'DÖNÜŞÜM ALANI' : 'ARSA ' + (i + 1)}</span><span class="pst ${ST[1]}"><i></i>${ST[0]}</span></div>
-        <div class="pm2">${esc(nf0.format(pl.area_m2))} m²</div>
-        <div class="pprice">${esc(full(price))}</div>
-        <div class="dim">${esc(nf0.format(price / Number(pl.area_m2)))} ₺/m² · ${esc(plotKatText(pl))}</div>
+    const tag = renew ? ['Dönüşüm', 'red'] : pl.kule && trOn() ? ['🏙️ Kule', 'org'] : [PKINDS[pk][0], ''];
+    return `<div class="apgc${renew ? ' renew' : ''}${kind === 'mine' ? ' own' : ''}"><div class="apgi">${plotArt(pl, fx, status)}
+        <span class="apgt ${tag[1]}">${esc(tag[0])}</span>${kind === 'mine' ? `<span class="apgs ${ST[1]}">${ST[0]}</span>` : ''}</div>
+      <div class="apgb"><b class="apgm">${esc(nf0.format(pl.area_m2))} m²</b>
+        <p><b>${esc(trOn() ? plotImar(pl) + ' kat' : plotKatText(pl))}</b> · ${esc(fx.front)} m cephe${fx.corner ? ' · köşe' : ''}<br>≈ ${esc(nf0.format(floorArea))} m² inşaat<br>${pr ? esc(projectName(pr)) + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</p>
         ${pr && pr.status === 'insaat' ? `<div class="pbar pcbar"><i style="width:${projPct(pr)}%"></i></div>` : ''}
-        <div class="pmeta2"><span>Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}</span><span>Emsal ${esc(nf2.format(emsal))} · ${esc(fx.front)} m cephe${fx.corner ? ' · köşe' : ''}</span><span>${esc(ZONING[pl.zoning] || pl.zoning)} · ≈ ${esc(nf0.format(floorArea))} m² inşaat</span></div>
-        <div class="pfoot"><span>${pr ? esc(projectName(pr)) + ' · %' + esc(Math.floor(pr.status === 'insaat' ? projPct(pr) : 100)) : esc(fx.near) + ' ' + esc(fx.dist) + ' m'}</span>
-          ${kind === 'market' ? (tooBig ? `<button class="btn sm" data-tier="1">🔒 Holding Sv.${esc(tierFor(pl.area_m2))}</button>` : `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`)
+        <b class="apgp">${esc(full(price))}</b><small class="apgu">${esc(nf0.format(price / Number(pl.area_m2)))} ₺/m²</small>
+        <div class="apga">${kind === 'market' ? (tooBig ? `<button class="btn sm" data-tier="1">🔒 Holding Sv.${esc(tierFor(pl.area_m2))}</button>` : `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>${open ? (G.profile.cash >= price ? 'Satın al' : 'Para yetmiyor') : '🔒 Kilitli'}</button>`)
             : pr ? `<button class="btn sm ${pr.status === 'insaat' ? 'primary' : ''}" data-pfsite="${esc(pr.id)}">${pr.status === 'insaat' ? 'Şantiyeye git ›' : 'Projeye git ›'}</button>`
             : inAuction(pl.id) ? '<span class="chip acc">🔨 Açık artırmada</span>' : (G.myListings || []).some((l) => l.plot_id === pl.id) ? '<span class="chip acc">🏷️ Satış ilanında</span>' : renew ? `<button class="btn sm primary" data-renew="${esc(pl.id)}">Görüşmeye devam et</button>` : `<button class="btn sm primary" data-build="${esc(pl.id)}">Proje başlat</button>`}</div></div></div>`;
   };
-  box.innerHTML = `<div class="pfhead"><button type="button" class="btn sm" id="pfBack">‹ Harita</button><div><div class="eyebrow">${esc(c.name || '')} · Arsa portföyü</div><h2>${esc(d.name)}</h2></div></div>
-    <div class="pfchips"><span class="chip acc">Ort. ${esc(nf0.format(avg))} ₺/m²</span><span class="chip" style="background:${tier[2]}33;color:#dfe8ea">${esc(tier[1])}</span>
-      <span class="chip acc">${esc(market.length)} satılık · ${esc(mine.length)} senin</span><span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>
-      <span class="dim small" style="margin-left:auto">Ada, parsel ve konum bilgileri oyun içi temsili değerlerdir.</span></div>
+  const old = $('.apgrid', box), keepTop = old && G.pfKey === did + kf + srt ? old.scrollTop : 0; G.pfKey = did + kf + srt;
+  box.innerHTML = `<div class="apghead"><button type="button" class="btn sm" id="pfBack">‹ Harita</button><h2>${esc(d.name)}</h2>
+      <span class="chip" style="background:${tier[2]}33;color:#dfe8ea">${esc(c.name || '')} · ${esc(tier[1])}</span><span class="chip acc">Ort. ${esc(nf0.format(avg))} ₺/m²</span>
+      <span class="chip ${trend >= 0 ? 'green' : 'red'}">${trend >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(trend)))} · talep ×${esc(nf2.format(d.demand_index || 1))}</span>${maxPlot() >= 1e6 ? '' : `<a href="#" class="chip" data-tier="1">En fazla ${esc(nf0.format(maxPlot()))} m² ›</a>`}</div>
     ${open ? '' : regionLockHtml(c)}${budgetHtml()}
-    <div class="muted small pfhint" style="margin-bottom:8px">Holding Sv.${esc(myTier())}: en fazla ${esc(maxPlot() >= 1e6 ? 'sınırsız' : nf0.format(maxPlot()) + ' m²')} arsa alabilirsin. <a href="#" data-tier="1" style="color:var(--acc)">Holding’i yükselt ›</a></div>
-    <div class="chips pfkinds" style="margin-bottom:10px">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
-    ${cards.length ? `<div class="pfwrap"><div class="pfstrip">${cards.map(card).join('')}</div>${cards.length > 3 ? '<button type="button" class="pfnext" id="pfNext" aria-label="Sonraki">›</button>' : ''}</div><div class="pfdots">${cards.map((_, i) => `<i class="${i < 3 ? 'on' : ''}"></i>`).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
+    <div class="apgbar"><div class="chips pfkinds">${KF.filter(([k]) => k === 'all' || cnt(k)).map(([k, t]) => `<button type="button" data-kf="${k}" class="${kf === k ? 'on' : ''}">${t} <span>${esc(cnt(k))}</span></button>`).join('')}</div>
+      <select id="pfSort" aria-label="Sırala">${[['ucuz', 'Ucuzdan pahalıya'], ['pahali', 'Pahalıdan ucuza'], ['buyuk', 'Büyükten küçüğe']].map(([k, t]) => `<option value="${k}" ${srt === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    ${cards.length ? `<div class="apgrid">${cards.map(card).join('')}</div>` : (distLoading ? '<div class="card empty">Arsalar yükleniyor…</div>' : '<div class="card empty">Bu ilçede şu an satılık arsa yok. Satılan her arsanın yerine yenisi gelir.</div>')}`;
+  $('#pfSort', box).addEventListener('change', (e) => { f.plotSort = e.target.value; plotPortfolio(did); });
   $('#pfBack', box).addEventListener('click', () => { f.portfolio = null; landMarket(); });
   $$('[data-kf]', box).forEach((b) => b.addEventListener('click', () => { f.kindFilter = b.dataset.kf; plotPortfolio(did); }));
   bindBuy(box);
   bindUnlock(box, () => plotPortfolio(did));
   $$('[data-build]', box).forEach((b) => b.addEventListener('click', () => pflowStart(G.plots.find((x) => x.id === b.dataset.build))));
   $$('[data-pfsite]', box).forEach((b) => b.addEventListener('click', () => { const pr = G.projects.find((p) => p.id === b.dataset.pfsite); if (pr) pflowOpenSite(pr); }));
-  { const st = $('.pfstrip', box), nx = $('#pfNext', box), dots = $$('.pfdots i', box);
-    if (st && nx) { nx.addEventListener('click', () => st.scrollBy({ left: st.clientWidth * 0.9, behavior: 'smooth' })); st.addEventListener('scroll', () => { const n = Math.round(st.scrollLeft / Math.max(1, st.scrollWidth - st.clientWidth) * (dots.length - 1)); dots.forEach((d, i) => d.classList.toggle('on', i <= n)); nx.classList.toggle('hide', st.scrollLeft + st.clientWidth >= st.scrollWidth - 4); }, { passive: true }); } }
   $$('[data-renew]', box).forEach((b) => b.addEventListener('click', () => renewalSheet(G.plots.find((x) => x.id === b.dataset.renew))));
   window.scrollTo(0, 0);
-  pfFit(); requestAnimationFrame(pfFit); setTimeout(pfFit, 350); setTimeout(pfFit, 900);
+  pfFit(); if (keepTop) { const gr = $('.apgrid', box); if (gr) gr.scrollTop = keepTop; } requestAnimationFrame(pfFit); setTimeout(pfFit, 350); setTimeout(pfFit, 900);
 }
-/* Arsa portföyü ekranı tam doldursun: kartlar kalan yüksekliğe uzar, sayfa kaymaz */
+/* Arsa portföyü ekranı tam doldursun: ekrana iki sıra (6 arsa) sığar, liste aşağı kayar */
 function pfFit() {
-  const st = $('.pfstrip'); if (!st) return;
+  const st = $('.apgrid'); if (!st) return;
   const vh = (window.visualViewport && visualViewport.height) || innerHeight;
   const tb = $('#tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0;
   const rc = st.getBoundingClientRect(), z = st.offsetHeight ? rc.height / st.offsetHeight : 1; // sayfa yakınlaştırması (zoom) varsa düzelt
   const h = Math.floor((vh - (rc.top + window.scrollY) - tbh - 10) / (z || 1));
-  if (h < 230) { st.classList.remove('pffit'); st.style.height = ''; return; }
-  st.classList.add('pffit'); st.style.height = h + 'px';
-  st.classList.toggle('roomy', h >= 470);
+  if (h < 230 || innerWidth < 560) { st.classList.remove('dolu'); st.style.height = ''; return; }
+  st.classList.add('dolu'); st.style.height = h + 'px'; st.style.setProperty('--rh', Math.max(118, Math.floor((h - 10) / Math.max(2, Math.floor(h / 230)))) + 'px');
 }
 window.addEventListener('resize', () => { clearTimeout(G.pfT); G.pfT = setTimeout(pfFit, 150); });
 /* İlçe isimleri: yakınlaşılmış ilde her ilçenin ortasına, şekle sığan büyüklükte */
@@ -7716,6 +7708,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.81.0', d: '23 Aralık 2026', items: ['Arsa portföyü yenilendi: ekranda 6 arsa birden, her arsada yapabileceğin bina görünüyor', 'Arsaları fiyata ya da büyüklüğe göre sıralayabilirsin'] },
   { v: '2.80.0', d: '23 Aralık 2026', items: ['Oyun tek görünüme geçti: Klasik', 'Seçenekler artık yalnızca Daha fazla menüsünde'] },
   { v: '2.79.0', d: '23 Aralık 2026', items: ['Arsa haritası yenilendi: Türkiye ve bütün iller kabartma, renkli ve okunaklı', 'İl ya da ilçeye dokununca fiyatlar ve arsalar haritanın yanında açılır', 'Haritadaki satılık arsa sayıları düzeltildi'] },
   { v: '2.78.0', d: '23 Aralık 2026', items: ['Kasa artık canlı sayaç: gelir ve giderin saniye saniye kasana işlediğini görürsün'] },
