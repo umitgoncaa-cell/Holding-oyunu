@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.94.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.94.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2358,7 +2358,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.94.0'
+  version: '2.94.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3421,6 +3421,9 @@ async function starterRefresh() {
   await starterLoad();
   if (JSON.stringify(STARTER.st) !== before) starterPaint();
 }
+/* ---------- 2.94.1: seviyeye göre şantiye sınırı (kural sunucuda: build.site_limits; burada yalnızca sayaç) ---------- */
+const siteLimit = () => { const l = cfg('build.site_limits', null); const n = cfg('build.site_limit_on', false) === true && Array.isArray(l) ? Number(l[Math.max(1, Math.min(8, myTier())) - 1]) : NaN; return Number.isFinite(n) ? n : null; };
+const siteActive = () => G.projects.filter((p) => p.status === 'insaat' && !p.tender_id && new Date(p.finish_at) > Date.now()).length;
 /* ---------- 2.94: kasa bir üst seviyeye yetince uyarı (pencere + üst çubukta işaret) ---------- */
 const nudgeOn = () => FEAT_TEST || cfg('holding.nudge_on', false) === true;
 function tierNudgeBox(nx) {
@@ -3464,7 +3467,7 @@ function viewHome(v) {
     <div id="hxSlot"></div>
     ${banners()}
     <div class="${active.length ? 'dash' : ''}">${active.length ? `<div class="stack" style="gap:14px;min-width:0">
-      <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
+      <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}${siteLimit() != null ? ` · şantiye ${esc(siteActive())}/${esc(siteLimit())}` : ''}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
       <div class="pstrip">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
     </div>` : ''}<div class="stack" style="gap:14px;min-width:0">
       <button type="button" class="mapcta" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button>
@@ -8567,6 +8570,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.94.1', d: '23 Aralık 2026', items: ['Şantiye sınırı: aynı anda süren inşaat sayısı seviyeye göre sınırlı (Sv.1: 2, Sv.2: 3, Sv.3: 4, Sv.4: 5, Sv.5: 6, Sv.6: 8, Sv.7: 10, Sv.8: 12); kamu ihalesi işleri ve süresi dolmuş binalar sayılmaz', 'Ana ekranda “şantiye 3/6” sayacı: kaç inşaatın sürdüğünü ve sınırını gösterir', 'Test botları artık sıralamalarda görünmüyor'] },
   { v: '2.94.0', d: '23 Aralık 2026', items: ['İlk gün görevleri: ilk arsa, ilk bina, ilk teslim, ikinci bina ve Sv.2 adımlarının her biri ayrı ödül verir; ana ekranın en üstünde durur', 'Kasan bir üst seviyeye yetince “Seviye atlayabilirsin” uyarısı çıkar; menüde Holding’in üstünde ⬆ işareti belirir', 'İlk inşaatını başlatınca “bitince haber verelim mi?” diye sorulur; kabul edersen bina bitince telefonuna bildirim gelir', 'Lig kuralı: şirket değeri eşiği geçen holding, seviyesi düşük olsa da üst ligde yarışır'] },
   { v: '2.93.1', d: '23 Aralık 2026', items: ['Ortak proje: kasası küçük holdingler için 1 Mn ve 10 Mn katkı düğmeleri eklendi'] },
   { v: '2.93.0', d: '23 Aralık 2026', items: ['Ligler: haftalık yarış seviyeye göre üç ligde (Girişim, Holding, Devler); her ligin kendi kürsüsü ve elmas ödülü var', 'Haftalık düello: her hafta gücüne yakın bir rakiple eşleşirsin, puanı yüksek olan elmas kazanır', 'İl liderliği: bir ilde o hafta en çok bina başlatan holding haritada lider olur, hafta sonunda elmas alır', 'Ortak mega proje: bütün holdingler aynı dev projeye katkı yapar; ilk üç elmas, birinci “Ülkenin Mimarı” unvanını kazanır', 'Holding hisseleri: Borsa’da rakip holdinglerin hissesini alıp satabilirsin'] },
