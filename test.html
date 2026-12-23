@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.92.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.92.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2000,6 +2000,8 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 .mgt{flex:none;text-align:center;border:1px solid #8a6a2c;border-radius:13px;padding:7px 10px;background:#2c2716;line-height:1.2}.mgt small{display:block;font-size:9.5px;letter-spacing:.16em;font-weight:800;color:#f0c46c}.mgt b{display:block;font-size:15px;color:#f5c667;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgt span{display:block;font-size:11px;color:#b9cbd1}
 .mgrows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}.mgrows .empty{margin:auto;padding:14px;text-align:center;color:var(--muted)}
 @media (max-height:460px) and (orientation:landscape){.mgp,.mgl{padding:8px 11px;gap:6px}.mgico{font-size:30px}.mgp h3{font-size:16px}.mgnum b{font-size:17px}.mgt{padding:5px 9px}}
+.shsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px 14px}.shsum>div{flex:1;min-width:120px}.shsum small{display:block;font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--muted)}.shsum b{font-size:17px}
+.shlist .item{gap:12px}.shp{text-align:right;line-height:1.15}.shp b{display:block;font-size:14px;white-space:nowrap}.shp small{font-size:10.5px;color:var(--muted)}.shb{display:flex;gap:6px;flex:none}
 .rkchip{border:1px solid #3a5f6b;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#f0c46c;white-space:nowrap}
 .rkx{display:flex;flex-direction:column;gap:9px}.rkmain{display:grid;grid-template-columns:1fr;gap:10px}.rkx.dolu .rkmain{flex:1;min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .rkpod,.rkl{border:1px solid var(--line2);border-radius:18px;min-height:0;min-width:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column}
@@ -2347,7 +2349,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.92.3'
+  version: '2.92.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2490,7 +2492,7 @@ function reportError(msg, extra) {
 }
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
-const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
+const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 async function call(fn, params = {}) {
   let { data, error } = await sb.rpc(fn, params);
   /* 2.91.2: sunucuda iki işlem çakışırsa (40P01) işlem bütünüyle geri alınmıştır; kısa bekleyip bir kez yeniden denenir */
@@ -5352,13 +5354,44 @@ function listSheet(pl) {
 
 /* ---------- Finans: borsa, kredi, malzeme ---------- */
 async function viewFinance(v) {
-  if (G.finTab !== 'market') G.finTab = 'loan';
+  const shOn = FEAT_TEST || !!cfg('shares.on', false);
+  if (G.finTab !== 'market' && !(shOn && G.finTab === 'shares')) G.finTab = 'loan';
   v.innerHTML = `${banners()}<div class="secthead"><svg><use href="#i-coin"/></svg><h2>Banka ve finans</h2></div>
     <div class="tabs"><button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button>
-    <button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button></div>
+    <button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button>${shOn ? `<button data-ft="shares" class="${G.finTab === 'shares' ? 'on' : ''}">🏢 Holding hisseleri</button>` : ''}</div>
     <div id="finBody" class="stack"><div class="empty">Yükleniyor…</div></div>`;
   $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; viewFinance(v); }));
-  return G.finTab === 'loan' ? viewLoans() : viewMarket();
+  return G.finTab === 'loan' ? viewLoans() : G.finTab === 'shares' ? viewShares() : viewMarket();
+}
+/* Holding hisseleri (hazırlık): rakip holdingin hissesine yatırım; sınırlar sunucuda */
+async function viewShares() {
+  const box = $('#finBody'); let d;
+  try { d = await call('share_market', {}); } catch (e) { if (box) box.innerHTML = `<div class="card empty">${esc(errText(e))}</div>`; return; }
+  if (!['finance', 'bank'].includes(G.tab) || G.finTab !== 'shares' || !$('#finBody')) return;
+  const L = d.list || [], mine = L.filter((x) => Number(x.shares) > 0), val = mine.reduce((a, x) => a + Number(x.shares) * Number(x.sell_price || x.price), 0), cost = mine.reduce((a, x) => a + Number(x.cost), 0);
+  const pct = (v) => '%' + nf0.format(Math.round(Number(v) * 100)), now = Date.now();
+  $('#finBody').innerHTML = `<div class="shsum"><div><small>HİSSE YATIRIMIN</small><b>${esc(money(cost))}</b></div><div><small>BUGÜNKÜ SATIŞ DEĞERİ</small><b class="${val >= cost ? 'green' : 'red'}">${esc(money(val))}</b></div><div><small>KALAN YATIRIM HAKKIN</small><b>${esc(money(d.room || 0))}</b></div>
+      <button type="button" class="btn sm" id="shInfo">Kurallar ?</button></div>
+    <div class="list shlist">${L.map((x) => { const own = Number(x.shares) > 0, locked = own && x.free_at && new Date(x.free_at) > now, pl = own ? Number(x.shares) * Number(x.sell_price) - Number(x.cost) : 0;
+      return `<div class="item${own ? ' me' : ''}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(TIER[Number(x.tier) - 1] || '')}${own ? ` · sende ${esc(nf0.format(x.shares))} hisse · ${pl >= 0 ? '+' : '−'}${esc(money(Math.abs(pl)))}` : ''}${locked ? ` · satış <span data-kald="${esc(x.free_at)}">${esc(dur(new Date(x.free_at) - now))} kaldı</span>` : ''}</div></div>
+        <div class="shp"><b>${esc(nf2.format(x.price))} ₺</b><small>hisse başı</small></div>
+        <div class="shb">${x.buyable && d.can_buy ? `<button type="button" class="btn sm primary" data-shb="${esc(x.key)}">Al</button>` : ''}${own ? `<button type="button" class="btn sm" data-shs="${esc(x.key)}" ${locked ? 'disabled' : ''}>Sat</button>` : ''}</div></div>`; }).join('') || `<div class="empty">Şu an hissesi alınabilecek holding yok. Şirket değeri ${esc(money(d.min_value || 0))} üzerindeki holdingler burada görünür.</div>`}</div>`;
+  const again = async () => { await loadAll(); renderHud(); if (G.finTab === 'shares') viewShares(); };
+  $('#shInfo').addEventListener('click', () => sheet({ title: '🏢 Holding hisseleri', submit: null, body: `<p style="margin:0">Her holdingin 1 milyon hissesi vardır. Hisse fiyatı, holdingin son üç günlük şirket değeri ortalamasından hesaplanır. Rakip holding büyüdükçe elindeki hisse değerlenir.</p>
+    <div class="kv"><span>Komisyon (alış ve satış)</span><span>${esc(pct(d.fee))}</span><span>Bir holdingden en fazla</span><span>${esc(pct(d.max_pct))} (${esc(nf0.format(1e6 * Number(d.max_pct)))} hisse)</span><span>Toplam yatırım sınırı</span><span>net servetinin ${esc(pct(d.max_invest))}’u</span><span>En az tutma süresi</span><span>${esc(d.lock_hours)} saat</span><span>En fazla kazanç</span><span>alış fiyatının ${esc(d.max_gain)} katı</span></div>
+    <p class="muted small" style="margin:0">Hisse almak rakibe para kazandırmaz, ondan bir şey almaz. Fiyat düşerse zarar edersin.</p>` }));
+  $$('[data-shb]').forEach((b) => b.addEventListener('click', () => { const x = L.find((y) => y.key === b.dataset.shb), pr = Number(x.price), fee = Number(d.fee || 0);
+    const mx = Math.max(0, Math.floor(Math.min(1e6 * Number(d.max_pct) - Number(x.shares), Number(d.room || 0) / pr, Number(G.profile.cash) / (pr * (1 + fee)))));
+    if (mx < 1) return toast('Şu an bu hisseden alamazsın: kasan, yatırım hakkın ya da holding başına sınır yetmiyor.', 'err');
+    sheet({ title: x.name + ' hissesi al', submit: 'Satın al', body: `<div class="kv"><span>Hisse fiyatı</span><span>${esc(nf2.format(pr))} ₺</span><span>En fazla alabileceğin</span><span>${esc(nf0.format(mx))} hisse · ${esc(money(mx * pr))}</span><span>Komisyon</span><span>${esc(pct(fee))}</span></div>
+        <label>Kaç hisse?<input name="n" type="number" inputmode="numeric" min="1" max="${esc(mx)}" value="${esc(Math.max(1, Math.floor(mx / 4)))}"></label><p class="muted small" style="margin:0">Aldıktan sonra en az ${esc(d.lock_hours)} saat satamazsın.</p>`,
+      onSubmit: async (vals) => { const n = Math.floor(Number(vals.n)); if (!(n >= 1) || n > mx) throw new Error('1 ile ' + nf0.format(mx) + ' arasında bir sayı gir.'); return await call('share_buy', { p_key: x.key, p_shares: n }); } })
+      .then((r) => { if (r) { toast(`${nf0.format(r.shares)} hisse alındı · ${money(Number(r.cost) + Number(r.fee))}`, 'ok'); again(); } }); }));
+  $$('[data-shs]').forEach((b) => b.addEventListener('click', () => { const x = L.find((y) => y.key === b.dataset.shs), sp = Number(x.sell_price), n0 = Number(x.shares), avg = Number(x.cost) / n0;
+    sheet({ title: x.name + ' hissesi sat', submit: 'Sat', body: `<div class="kv"><span>Elindeki</span><span>${esc(nf0.format(n0))} hisse</span><span>Ortalama alış</span><span>${esc(nf2.format(avg))} ₺</span><span>Satış fiyatı</span><span class="${sp >= avg ? 'green' : 'red'}">${esc(nf2.format(sp))} ₺${sp < Number(x.price) ? ' (kazanç sınırı)' : ''}</span><span>Komisyon</span><span>${esc(pct(d.fee))}</span></div>
+        <label>Kaç hisse?<input name="n" type="number" inputmode="numeric" min="1" max="${esc(n0)}" value="${esc(n0)}"></label>`,
+      onSubmit: async (vals) => { const n = Math.floor(Number(vals.n)); if (!(n >= 1) || n > n0) throw new Error('1 ile ' + nf0.format(n0) + ' arasında bir sayı gir.'); return await call('share_sell', { p_key: x.key, p_shares: n }); } })
+      .then((r) => { if (r) { toast(`${nf0.format(r.shares)} hisse satıldı · kasana ${money(r.got)} · ${Number(r.profit) >= 0 ? 'kâr ' : 'zarar '}${money(Math.abs(Number(r.profit)))}`, Number(r.profit) >= 0 ? 'ok' : 'err'); again(); } }); }));
 }
 function viewMaterialsPage(v) {
   if (G.matTab !== 'players') G.matTab = 'market';
@@ -8395,6 +8428,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.92.4', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.92.3', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.92.2', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.92.1', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
