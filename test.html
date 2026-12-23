@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.92.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.92.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1893,6 +1893,7 @@ html body .gm .gm-map .gm-tools .btn.sm,html body .gm .gm-map .gm-tools .gb,html
 .gm-side{background:#fffdf4;color:#22342b;border:3px solid #fff;border-radius:22px;box-shadow:0 6px 0 #7fb0c4;padding:14px 15px;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:thin;margin-bottom:6px}
 .gm-side h3{margin:0;font-size:22px;color:#22342b;font-weight:800}.gm-side p{margin:2px 0 0;font-size:13px;line-height:1.35;color:#5a6b62}.gm-side h4{margin:13px 0 7px;font-size:13.5px;color:#5a6b62;font-weight:800}
 .gm-f{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0 10px}.gm-f div{background:#eaf3e4;border-radius:13px;padding:8px 11px;font-size:12.5px;color:#5a6b62;min-width:0}.gm-f b{display:block;font-size:16.5px;color:#22342b;margin-top:1px;white-space:nowrap}
+.gm-lead{display:block;width:100%;text-align:left;border:1.5px solid #d9b45a;background:#fff6dc;color:#4a3a10;border-radius:13px;padding:7px 10px;margin-top:8px;font:inherit;cursor:pointer;line-height:1.25}.gm-lead.me{background:#ffe9a8;border-color:#c49a3c}.gm-lead b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-lead small{display:block;font-size:11.5px;color:#6b5a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-list{display:grid;gap:6px;margin-top:2px}.gm-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;border:0;border-radius:13px;background:#eaf3e4;color:#22342b;padding:9px 12px;min-height:46px;cursor:pointer;font-family:Inter,sans-serif}.gm-list button:active{background:#d8e8cf}.gm-list button:disabled{opacity:.6}.gm-list b{font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-list small{grid-column:1;font-size:12.5px;color:#5a6b62}.gm-list em{grid-row:1/3;grid-column:2;font-style:normal;font-size:15px;font-weight:800;color:#1b7434;margin-left:8px}
 .gm-go{margin-top:12px;border:0;border-radius:15px;padding:13px;min-height:46px;font:800 16px/1 Inter,sans-serif;background:linear-gradient(#8cf07a,#2fae4e);color:#06280f;box-shadow:0 4px 0 #1b7434;cursor:pointer;flex:none}.gm-go:disabled,.gm-go.alt{background:#dfe6da;color:#4a5b51;box-shadow:none}.gm-side>.gm-go:last-child{margin-top:auto}.gm-list+.gm-go:last-child{position:sticky;bottom:0}
 .gm-list+.gm-go{margin-top:12px!important}.gm-back{align-self:flex-start;border:0;background:none;color:#1b6d8c;font:800 13.5px/1 Inter,sans-serif;padding:3px 10px 9px 0;cursor:pointer}.gm-lock{background:#fff0cf;border-radius:13px;padding:10px 12px}.gm-lock b{display:block;font-size:15px}.gm-lock small{font-size:13px;color:#6b5a2a}
@@ -2337,7 +2338,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.92.1'
+  version: '2.92.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2480,7 +2481,7 @@ function reportError(msg, extra) {
 }
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
-const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
+const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 async function call(fn, params = {}) {
   let { data, error } = await sb.rpc(fn, params);
   /* 2.91.2: sunucuda iki işlem çakışırsa (40P01) işlem bütünüyle geri alınmıştır; kısa bekleyip bir kez yeniden denenir */
@@ -4940,7 +4941,9 @@ function drawMap(byCity, mine) {
   $$('.trmap .il', box).forEach((el) => el.addEventListener('click', () => git(el.dataset.pl)));
   const openD = (id) => { f.portfolio = String(id); plotPortfolio(Number(id)); };
   $$('.trmap .ilc', box).forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); const id = el.dataset.dist; if (!id) return; if (String(f.distSel) === id) return openD(id); f.distSel = id; drawMap(byCity, mine); }));
+  cityLeadLoad(() => { if (G.tab === 'land' && $('#gmSide')) drawMap(byCity, mine); });
   const sd = $('#gmSide', box);
+  { const li = $('#gmLeadInfo', sd); if (li) li.addEventListener('click', cityLeadSheet); }
   $$('[data-gopen]', sd).forEach((b) => b.addEventListener('click', () => openD(b.dataset.gopen)));
   $$('[data-gds]', sd).forEach((b) => b.addEventListener('click', () => { f.distSel = b.dataset.gds || null; drawMap(byCity, mine); }));
   bindBuy(sd); bindUnlock(sd, () => drawMap(byCity, mine));
@@ -4951,11 +4954,33 @@ function drawMap(byCity, mine) {
 const gmFacts = (l) => `<div class="gm-f">${l.map(([a, b]) => `<div>${esc(a)}<b>${esc(b)}</b></div>`).join('')}</div>`;
 const gmLock = (c) => { const x = regionOf(c.id); if (!x || x.unlocked) return ''; const ok = Number(G.profile.cash) >= Number(x.unlock_cost) && Number(G.profile.reputation) >= Number(x.unlock_rep);
   return `<div class="gm-lock"><b>🔒 ${esc(c.name)} kapalı</b><small>${esc(full(x.unlock_cost))} ve ${esc(nf0.format(x.unlock_rep))} itibar gerekir</small></div><button type="button" class="gm-go" data-unlock="${esc(c.id)}" ${ok ? '' : 'disabled'}>${ok ? 'Bu ili aç' : 'Henüz yetmiyor'}</button>`; };
+/* İl liderliği (hazırlık): her ilde o hafta en çok bina başlatan holding haritada lider olarak görünür */
+const CLEAD = { data: null, at: 0, busy: false };
+const cityLeadOn = () => FEAT_TEST || !!cfg('city.leaders_on', false);
+function cityLeadLoad(cb) {
+  if (!cityLeadOn() || CLEAD.busy || (CLEAD.data && Date.now() - CLEAD.at < 120000)) return;
+  CLEAD.busy = true;
+  call('city_leaders', {}).then((d) => { CLEAD.data = d; CLEAD.at = Date.now(); if (cb) cb(); }).catch(() => { CLEAD.at = Date.now(); }).finally(() => { CLEAD.busy = false; });
+}
+function cityLeadHtml(c) {
+  const d = CLEAD.data; if (!cityLeadOn() || !d || !(d.on || FEAT_TEST)) return '';
+  const l = (d.leaders || []).find((x) => Number(x.city_id) === Number(c.id)), mine = Number((d.mine || {})[c.id] || 0), mn = Number(d.min || 3);
+  const txt = l ? (l.me ? `<b>👑 Bu ilin lideri sensin</b><small>bu hafta ${esc(l.buildings)} bina · korumak için yapmaya devam et</small>`
+      : `<b>👑 İl lideri: ${esc(l.name)}</b><small>bu hafta ${esc(l.buildings)} bina · sen ${esc(mine)} · geçmek için ${esc(Math.max(1, l.buildings - mine + 1))} daha</small>`)
+    : `<b>👑 Bu ilin lideri yok</b><small>bu hafta ${esc(mn)} bina başlatan ilk holding lider olur · sen ${esc(mine)}</small>`;
+  return `<button type="button" class="gm-lead${l && l.me ? ' me' : ''}" id="gmLeadInfo">${txt}</button>`;
+}
+function cityLeadSheet() {
+  const d = CLEAD.data || {}, L = (d.leaders || []).slice().sort((a, b) => b.buildings - a.buildings), my = L.filter((x) => x.me).length;
+  sheet({ title: '👑 İl liderliği', submit: null, body: `<p style="margin:0">Bir ilde o hafta en çok bina başlatan holding (en az ${esc(d.min || 3)} bina) o ilin lideri olur ve haritada adıyla görünür. Sayım her hafta sıfırlanır. Hafta sonunda lider olduğun her il için <b>${esc(nf0.format(d.reward || 0))} 💎</b> kazanırsın (en çok ${esc(d.cap || 10)} il).</p>
+    <p class="muted small" style="margin:0">Şu an ${esc(L.length)} ilin lideri var${my ? ` · ${esc(my)} ilde lider sensin` : ''}.</p>
+    <div class="list" style="max-height:42vh;overflow:auto">${L.map((x) => `<div class="item${x.me ? ' me' : ''}"><div class="grow"><b>${esc((cityOf(x.city_id) || {}).name || '')}</b><div class="s">${esc(x.name)}${x.me ? ' (sen)' : ''}</div></div><span class="chip">${esc(x.buildings)} bina</span></div>`).join('') || '<div class="empty">Henüz lideri olan il yok.</div>'}</div>` });
+}
 function gmCitySide(c, rg, byDist, nD, ready, my) {
   const e = Object.entries(byDist).sort((x, y) => x[1].min - y[1].min), n = e.reduce((x, y) => x + y[1].n, 0);
   return `<h3>${esc(c.name || '')}</h3><p>${esc(c.region || '')} · ${esc(nD)} ilçe · renk ve tutar en ucuz arsaya göre</p>
     ${gmFacts([['En ucuz arsa', e.length ? money(e[0][1].min) : ready ? '—' : '…'], ['Satılık', ready ? nf0.format(n) + ' arsa' : '…'], ['Senin burada', my + ' arsa'], ['Talep', '×' + nf2.format(c.demand_index || 1)]])}
-    ${gmLock(c) || `<h4>En ucuz ilçeler</h4><div class="gm-list">${e.slice(0, 6).map(([id, x]) => `<button type="button" data-gds="${esc(id)}"><b>${esc(districtOf(Number(id)).name || '')}</b><small>${esc(x.n)} satılık arsa</small><em>${esc(money(x.min))}</em></button>`).join('')}</div>`}`;
+    ${cityLeadHtml(c)}${gmLock(c) || `<h4>En ucuz ilçeler</h4><div class="gm-list">${e.slice(0, 6).map(([id, x]) => `<button type="button" data-gds="${esc(id)}"><b>${esc(districtOf(Number(id)).name || '')}</b><small>${esc(x.n)} satılık arsa</small><em>${esc(money(x.min))}</em></button>`).join('')}</div>`}`;
 }
 function gmDistSide(id, st, my, ready, mt) {
   id = Number(id); const d = districtOf(id), c = cityOf(d.city_id), open = regionOpen(d.city_id);
@@ -8313,6 +8338,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.92.2', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.92.1', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.92.0', d: '23 Aralık 2026', items: ['Yeni rekabet özellikleri için hazırlık (henüz kapalı)'] },
   { v: '2.91.3', d: '23 Aralık 2026', items: ['“Maketten satış” adı “Marketten satış” olarak değişti'] },
