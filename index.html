@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.88.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.89.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2006,6 +2006,28 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 .rkprog{flex:1;min-width:40px;height:7px;border-radius:9px;background:#0a161b;overflow:hidden}.rkprog u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e2a53f,#ffe6a8)}
 @media (max-width:760px){.rkchip{font-size:11.5px;padding:5px 9px}.rkme{flex-wrap:wrap;gap:6px 12px}.rkme small{white-space:normal}}
 @media (max-height:460px) and (orientation:landscape){.rkbar{margin-bottom:6px}.rkx{gap:6px}.rkpod{padding:6px 10px 0}.rkcr b{font-size:16px}.rkcr small{font-size:9px}.rkcr span{font-size:10.5px}.rkav{font-size:22px}.rkpc.p1 .rkav{font-size:27px}.rkpc>b{font-size:12.5px}.rkpc.p1>b{font-size:13.5px}.rkpt{font-size:12px;margin:1px 0 4px}.rkst{flex-basis:34%}.rkpc.p1 .rkst{flex-basis:48%}.rkpc.p3 .rkst{flex-basis:24%}.rkst em{font-size:21px}.rkpz{font-size:11px;padding:2px 8px}.rkr{min-height:38px}.rkme{padding:6px 12px;gap:10px}.rkme>b{font-size:13.5px}.rkme small{font-size:11.5px}}
+/* 2.89.0 Holding › Genel */
+.hxtop{display:flex;align-items:center;gap:8px;min-width:0}.hxtop .holdtabs{flex:1;min-width:0;margin-bottom:0}
+.hxtop .holdtabs button{min-width:0;padding-left:6px;padding-right:6px;overflow:hidden;text-overflow:ellipsis}
+.hxev{flex:0 1 auto;min-width:0;max-width:42%;border:1px solid #8a6a2c;background:#2c2716;color:#f0c46c;border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.hxev b{color:var(--green)}
+.hx{display:flex;flex-direction:column;gap:9px;min-width:0}.hxmain{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+.hx.dolu .hxmain{flex:1;min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.hx .card{margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;box-sizing:border-box;padding:10px 12px}.hx .h-head{flex:none;margin-bottom:7px}.hx .h-head h3{margin:0;font-size:14px}.hx .h-head .chip{white-space:nowrap}
+.hxlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:6px}.hxlist .empty{margin:auto;padding:14px;text-align:center;color:var(--muted)}
+.hxs1{flex:1 0 auto;min-height:46px;max-height:74px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;background:#0f1f25;border:1px solid var(--line2);border-radius:12px;padding:5px 9px;box-sizing:border-box}.hxs1.hot{border-color:#c49a3c;background:#2a2a1a}
+.hxs1 .ic{font-size:19px;text-align:center}.hxs1 .tx{min-width:0}.hxs1 .tx b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hxs1 .tx small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hxs1 .btn{white-space:nowrap}
+.hxs1 .pb{display:block;height:4px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:4px}.hxs1 .pb u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e2a53f,#ffe6a8)}
+.hxr{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.hx .hxv{flex:none;cursor:pointer;border-color:#8a6a2c;background:radial-gradient(120% 120% at 0 0,#3a2c10,#12242b 75%)}.hxvr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:3px}.hxvr>b{font-size:26px;font-weight:900;color:#f5c667;line-height:1;white-space:nowrap}.hxvr span{text-align:right;font-size:11px;color:var(--muted);line-height:1.15}.hxvr span b{display:block;font-size:14px;color:#f5c667;white-space:nowrap}.hxv>small{font-size:11px}
+.hx .hxb{flex:1;cursor:pointer}.hxbg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:6px}
+.hxt{background:#0f1f25;border:1px solid var(--line2);border-radius:11px;padding:3px 9px;display:flex;flex-direction:column;justify-content:center;min-height:36px;min-width:0;overflow:hidden}.hxt div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}.hxt div span{overflow:hidden;text-overflow:ellipsis}.hxt div b{color:var(--green);font-size:14px}.hxt small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx.dolu .hxbg{overflow:hidden}.hx.dolu .hxt{min-height:0}.hx.dolu .hxbg.dar{overflow-y:auto;scrollbar-width:none;grid-auto-rows:minmax(27px,1fr)}.hxbg.dar .hxt small{display:none}.hxbg.dar .hxt{padding-top:0;padding-bottom:0}
+.hxfoot{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hxf{display:flex;align-items:center;gap:7px;min-width:0;background:var(--card);border:1px solid var(--line2);color:inherit;border-radius:12px;padding:8px 11px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;overflow:hidden}.hxf span{overflow:hidden;text-overflow:ellipsis}.hxf u{margin-left:auto;text-decoration:none;color:var(--muted);font-weight:600}
+.hxsheet .h-head h3{display:none}.hxsheet .h-head{justify-content:flex-end}
+.hxtbl{overflow-x:auto}.hxtbl table{width:100%;border-collapse:collapse;font-size:12.5px}.hxtbl th{font-size:10px;letter-spacing:.05em;color:var(--muted);font-weight:700;text-align:right;padding:4px 6px;text-transform:uppercase;white-space:nowrap}.hxtbl td{text-align:right;padding:7px 6px;border-top:1px solid var(--line2);color:#b9cbd1;white-space:nowrap}.hxtbl td:first-child,.hxtbl th:first-child{text-align:left}.hxtbl td:first-child{color:inherit;font-weight:700}.hxtbl td:last-child{color:var(--green);font-weight:800}
+@media (max-width:640px){.hxtop{flex-direction:column;align-items:stretch}.hxev{max-width:none}.hxfoot{grid-template-columns:1fr 1fr}}
+@media (max-height:460px) and (orientation:landscape){.hx{gap:7px}.hx .card{padding:8px 10px}.hx .h-head{margin-bottom:5px}.hxvr>b{font-size:22px}.hxs1{min-height:42px}.hxf{padding:6px 10px}.hxtop .holdtabs button{padding-top:7px;padding-bottom:7px}}
 </style>
 </head>
 <body>
@@ -2289,7 +2311,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.88.0'
+  version: '2.89.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7579,20 +7601,108 @@ async function loadMiras() {
     sheet({ title: '⚡ Eseri hemen bitir', submit: nf0.format(c) + ' 💎 harca', body: `<p style="margin:0">Kalan süre elmasla biter. Elmasın: <b>${esc(nf0.format(G.profile.diamonds || 0))}</b></p>`,
       onSubmit: async () => { await call('legacy_speedup', { p_id: b.dataset.mspeed, p_max: c }); await loadAll(); } }).then((x) => { if (x) { toast('Eser tamamlandı', 'ok'); renderHud(); loadMiras(); } }); }));
 }
+/* 2.89.0 Holding › Genel: sıradaki adımlar, sunucudaki gerçek bonus toplamları, tek ekran */
+const BONUS_SRC = { sub: 'yan şirket', star: 'yönetici', hq: 'bina', ev: 'etkinlik' };
+function bonusParts(k) {
+  let sub = 0, star = 0, ev = 0;
+  for (const x of G.mySubs || []) { const ty = (G.subTypes || []).find((y) => y.id === x.type_id); if (ty && ty.effect_key === k) sub += Number(ty.per_level) * x.level; }
+  for (const x of G.myStars || []) { if (!x.active) continue; const m = (G.starTypes || []).find((y) => y.id === x.star_id); if (m && m.effect_key === k) star += Number(m.value); }
+  for (const e of G.live || []) if (e.effects && e.effects[k] != null) ev += Number(e.effects[k]);
+  const hd = G.hold || {}, hq = hd.hq || {}, loc = sub + star + ev;
+  const tot = hd.bonus && hd.bonus[k] != null ? Number(hd.bonus[k]) : loc + (k === 'rent' || k === 'sale' ? Number(hq.level || 0) * Number(hq.bonus || 0.02) : 0);
+  const rest = tot - loc;
+  return { sub, star, ev, hq: rest > 1e-6 ? rest : 0, tot: Math.max(tot, 0) };
+}
+const bonusKeys = () => Object.keys(BONUS_TXT).filter((k) => bonusParts(k).tot > 0);
+function holdEvChip() {
+  const e = (G.live || [])[0]; if (!e) return '';
+  const eff = Object.entries(e.effects || {}).map(([k, v]) => bonusText(k, Number(v)) + ' ' + T((BONUS_TXT[k] || [k])[0]).toLocaleLowerCase('tr')).join(' · ');
+  return `<button type="button" class="hxev" id="hxEv">${esc(e.icon || '🎉')} ${esc(e.title)}${eff ? ` · <b>${esc(eff)}</b>` : ''} · <span data-kald="${esc(e.ends_at)}">${esc(dur(new Date(e.ends_at) - Date.now()))} kaldı</span></button>`;
+}
+function holdSteps() {
+  const hd = G.hold || {}, out = [], tier = myTier(), max = TIER.length, bd = hd.board || {}, goals = bd.goals || [], cash = Number(G.profile.cash);
+  const left = bd.week_end ? dur(new Date(bd.week_end) - Date.now()) + ' kaldı' : '';
+  goals.forEach((g, i) => { if (!g.claimed && Number(g.progress) >= Number(g.target)) out.push({ ic: '🎁', t: 'Kurul ödülü hazır: ' + g.title, d: '+' + g.rep + ' ⭐' + (Number(g.cash) ? ' · +' + money(g.cash) : ''), btn: 'Ödülü al', k: 'claim:' + i, hot: 1 }); });
+  const tp = tier < max ? tierProgress() : null;
+  if (tp && tp.pct >= 1) out.push({ ic: '⬆️', t: `Holding Sv.${tier + 1} için kasan hazır`, d: (TIER[tier] || '') + ' · yeni haklar ve bonuslar açılır', btn: 'Yükselt', k: 'tier', hot: 1 });
+  goals.forEach((g) => { if (g.claimed || Number(g.progress) >= Number(g.target)) return;
+    const pv = g.key === 'rent' ? money(g.progress) + ' / ' + money(g.target) : nf0.format(g.progress) + ' / ' + nf0.format(g.target);
+    out.push({ ic: '🎯', t: 'Kurul hedefi: ' + g.title, d: pv + (left ? ' · ' + left : '') + ' · ödül +' + g.rep + ' ⭐', btn: 'Hedefler', k: 'goals', pct: Number(g.progress) / Math.max(1, Number(g.target)) }); });
+  { const ts = (G.subTypes || []).filter((t) => t.grp !== 'fabrika'), lvOf = (id) => Number(((G.mySubs || []).find((x) => x.type_id === id) || {}).level || 0);
+    const up = ts.filter((t) => lvOf(t.id) < Number(t.max_level) && tier >= Number(t.min_tier)), nx = (t) => Number(t.base_price) * (lvOf(t.id) + 1), can = up.filter((t) => cash >= nx(t));
+    if (up.length) out.push({ ic: '🏭', t: can.length ? `${can.length} yan şirketi şimdi yükseltebilirsin` : `${up.length} yan şirket yükseltilebilir`, d: can.length ? 'Her seviye kalıcı bonus ve günlük kâr getirir' : 'En ucuzu ' + money(Math.min(...up.map(nx))), btn: 'Yan şirketler', k: 'tab:sub' }); }
+  { const slots = Math.min(8, tier + 1), act = (G.myStars || []).filter((x) => x.active).length, idle = (G.myStars || []).length - act;
+    if (idle > 0 && act < slots) out.push({ ic: '⭐', t: `${idle} yıldız yönetici yedekte bekliyor`, d: `${slots - act} boş görev yerin var; görevlendirince bonusu hemen işler`, btn: 'Yöneticiler', k: 'tab:star' }); }
+  if (tp && tp.pct < 1) out.push({ ic: '⬆️', t: `Sıradaki seviye: Sv.${tier + 1} ${TIER[tier] || ''}`, d: `Kasan gereken tutarın %${Math.floor(tp.pct * 100)}’i`, btn: 'Seviye', k: 'tier', pct: tp.pct });
+  if (tier >= Number(cfg('econ.min_tier', 8))) out.push({ ic: '🏆', t: 'Ekonomi Merkezi', d: 'Genel Merkez prestiji, Ar-Ge, rakip satın alma ve reklam', btn: 'Aç', k: 'econ' });
+  return out;
+}
+function holdGenelHtml() {
+  const hd = G.hold; if (!hd) return '<div class="card empty">Yükleniyor…</div>';
+  const v = hd.value || {}, tier = myTier(), max = TIER.length, goals = (hd.board || {}).goals || [], steps = holdSteps();
+  const ch = v.prev ? (Number(v.now) - Number(v.prev)) / Number(v.prev) : null;
+  const src = (k) => { const p = bonusParts(k), pc = !['tender', 'daily'].includes(k);
+    return ['sub', 'star', 'hq', 'ev'].filter((x) => p[x] > 0).sort((a, b) => p[b] - p[a]).map((x) => T(BONUS_SRC[x]) + (pc ? ' ' + nf0.format(Math.round(p[x] * 100)) : '')).join(' · '); };
+  const ks = bonusKeys();
+  return `<div class="hx"><div class="hxmain">
+    <div class="card hxs" data-chd="1"><div class="h-head"><h3>Sıradaki adımlar</h3><span class="chip">${steps.length ? esc(steps.length) + ' öneri' : 'Tamam'}</span></div>
+      <div class="hxlist">${steps.map((x) => `<div class="hxs1${x.hot ? ' hot' : ''}"><span class="ic">${x.ic}</span><div class="tx"><b>${esc(x.t)}</b><small>${esc(x.d)}</small>${x.pct != null ? `<i class="pb"><u style="width:${Math.max(2, Math.min(100, x.pct * 100)).toFixed(1)}%"></u></i>` : ''}</div><button type="button" class="btn sm${x.hot ? ' primary' : ''}" data-hxk="${esc(x.k)}">${esc(x.btn)} ›</button></div>`).join('') || '<div class="empty">Şu an bekleyen bir adım yok. Holding yolunda.</div>'}</div></div>
+    <div class="hxr"><div class="card hxv" data-chd="1" id="hxVal"><div class="h-head"><h3>Şirket değeri</h3>${ch === null ? '<span class="chip">Bugün ilk ölçüm</span>' : `<span class="chip ${ch >= 0 ? 'green' : 'red'}">${ch >= 0 ? '▲' : '▼'} %${esc(nf1.format(Math.abs(ch) * 100))} · düne göre</span>`}</div>
+        <div class="hxvr"><b>${esc(money(v.now || 0))}</b><span>hisse<b>${esc(nf2.format(v.share || 0))} ₺</b></span></div><small class="muted">Net servet ${esc(money(v.net_worth || 0))} · ayrıntı için dokun</small></div>
+      <div class="card hxb" data-chd="1" id="hxBon"><div class="h-head"><h3>Holding bonusların</h3><span class="chip">tümü dahil ›</span></div>
+        <div class="hxbg">${ks.map((k) => `<div class="hxt"><div><span>${esc(BONUS_TXT[k][0])}</span><b>${esc(bonusText(k, bonusParts(k).tot))}</b></div><small>${esc(src(k))}</small></div>`).join('') || '<span class="muted small">Henüz bonus yok. Yan şirket kur, yıldız yönetici görevlendir.</span>'}</div></div></div></div>
+    <div class="hxfoot"><button type="button" class="hxf" data-hxk="goals">🎯 <span>Kurul hedefleri</span><u>${esc(goals.filter((g) => g.claimed).length)} / ${esc(goals.length)} ›</u></button>
+      <button type="button" class="hxf" data-hxk="hq">👑 <span>Holding binası</span><u>Sv.${esc(tier)} / ${esc(max)} ›</u></button>
+      <button type="button" class="hxf" data-gotab="managers">👔 <span>Müdürler</span><u>${esc((G.cityMgrs || []).length)} ›</u></button>
+      <button type="button" class="hxf" data-gotab="invest">🏭 <span>Yatırımlar</span><u>›</u></button></div></div>`;
+}
+function holdPartSheet(cls, title) {
+  const t = document.createElement('div'); t.innerHTML = holdCardsHtml(); const c = t.querySelector(cls);
+  sheet({ title, body: `<div class="hxsheet">${c ? c.innerHTML : ''}</div>`, onOpen: (form, close) => { bindHoldCards(form);
+    $$('#hqTierUp,#econOpen2,[data-bgclaim]', form).forEach((b) => b.addEventListener('click', () => setTimeout(() => close(null), 0))); } });
+}
+function bonusSheet() {
+  const ks = bonusKeys(), cell = (k, v) => (v > 0 ? esc(bonusText(k, v)) : '–');
+  sheet({ title: 'Bonuslar nereden geliyor?', body: ks.length ? `<div class="hxtbl"><table><tr><th></th><th>Yan şirket</th><th>Yönetici</th><th>Bina</th><th>Etkinlik</th><th>Toplam</th></tr>${ks.map((k) => { const p = bonusParts(k);
+      return `<tr><td>${esc(BONUS_TXT[k][0])}</td><td>${cell(k, p.sub)}</td><td>${cell(k, p.star)}</td><td>${cell(k, p.hq)}</td><td>${cell(k, p.ev)}</td><td>${esc(bonusText(k, p.tot))}</td></tr>`; }).join('')}</table></div>
+      <p class="muted small" style="margin:8px 0 0">“Bina” sütunu holding binası ile Ekonomi Merkezi’nden gelen bonusları birlikte gösterir. Toplam, sunucunun gelir ve maliyet hesabında kullandığı değerdir.</p>` : '<p class="muted" style="margin:0">Henüz bonus yok. Yan şirket kur, yıldız yönetici görevlendir.</p>' });
+}
+function holdGenelBind(v) {
+  const on = (sel, fn) => { const e = $(sel, v); if (e) e.addEventListener('click', fn); };
+  on('#hxVal', () => holdPartSheet('.card.hv', 'Şirket değeri'));
+  on('#hxBon', () => bonusSheet());
+  on('#hxEv', () => sheet({ title: 'Süreli etkinlik', body: liveEventCard() }));
+  $$('[data-hxk]', v).forEach((b) => b.addEventListener('click', async () => { const k = b.dataset.hxk;
+    if (k === 'goals') return holdPartSheet('.card.bg', 'Yönetim kurulu hedefleri');
+    if (k === 'hq') return holdPartSheet('.card.hqx', 'Holding binası');
+    if (k === 'tier') return tierSheet();
+    if (k === 'econ') return econSheet();
+    if (k.startsWith('tab:')) { G.holdTab = k.slice(4); return viewHolding(v); }
+    if (k.startsWith('claim:')) { b.disabled = true;
+      try { const r = await call('board_claim', { p_idx: Number(k.slice(6)) }); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
+      catch (e) { toast(errText(e), 'err'); b.disabled = false; } } }));
+  hxFit();
+}
+function hxFit(again) {
+  const el = $('.hx'); if (!el || !el.offsetParent) return;
+  if (window.innerWidth <= window.innerHeight || window.innerWidth < 560) { el.style.height = ''; el.classList.remove('dolu'); return; }
+  const z = uiScale(), top = el.getBoundingClientRect().top + window.scrollY;
+  el.classList.add('dolu'); el.style.height = Math.max(230, Math.round((window.innerHeight - Math.min(top, window.innerHeight * 0.5)) / z - 10)) + 'px';
+  trimPage(el, 230);
+  { const g = $('.hxbg', el), t = g && $('.hxt', g); if (g) { g.classList.remove('dar'); if (t && (t.clientHeight < 34 || g.scrollHeight > g.clientHeight + 2)) g.classList.add('dar'); } }
+  if (!again) { requestAnimationFrame(() => hxFit(1)); setTimeout(() => hxFit(1), 400); setTimeout(() => hxFit(1), 1200); }
+}
+window.addEventListener('resize', () => { clearTimeout(G.hxT); G.hxT = setTimeout(() => hxFit(1), 150); });
 function viewHolding(v) {
   const tier = myTier(), gm = G.gm;
   const lvOf = (id) => ((G.mySubs || []).find((s) => s.type_id === id) || {}).level || 0;
-  const slots = Math.min(6, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
+  const slots = Math.min(8, tier + 1), activeN = (G.myStars || []).filter((s) => s.active).length;
   const ownedShow = new Set((G.myShow || []).map((x) => x.item_id));
   const ht = ['genel', 'sub', 'star', 'show'].includes(G.holdTab) ? G.holdTab : 'genel', hs = (k) => (ht === k ? '' : ' hidden');
   v.innerHTML = `${banners()}<div class="hold">
-    <div class="tabs holdtabs">${[['genel', 'Genel'], ['sub', 'Yan şirketler'], ['star', 'Yöneticiler'], ['show', 'Vitrin']].map(([k, t]) => `<button type="button" data-ht="${k}" class="${ht === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="hxtop"><div class="tabs holdtabs">${[['genel', 'Genel'], ['sub', 'Yan şirketler'], ['star', 'Yöneticiler'], ['show', 'Vitrin']].map(([k, t]) => `<button type="button" data-ht="${k}" class="${ht === k ? 'on' : ''}">${t}</button>`).join('')}</div>${ht === 'genel' ? holdEvChip() : ''}</div>
     <div class="holdpane${hs('genel')}">
-    ${liveEventCard()}
-    <div class="card"><div class="h-head"><h3>Holding bonusların</h3><button type="button" class="btn sm" id="hTier">Holding Sv.${esc(tier)} · ${esc(TIER[tier - 1])} ›</button></div><div class="hb-row">${bonusChips()}</div></div>
-    ${holdCardsHtml()}
-    <div class="gm-mini tap" data-gotab="managers"><span class="gm-av">👔</span><div class="grow"><div class="eyebrow">MÜDÜRLER</div><div class="small">${esc((G.cityMgrs || []).length)} il müdürü görevde · illerini senin yerine yönetirler</div></div><span class="dim">›</span></div>
-    <div class="gm-mini tap" data-gotab="invest"><span class="gm-av">🏭</span><div class="grow"><div class="eyebrow">YATIRIMLAR</div><div class="small">Fabrikalar, petrol ve maden, marka zincirleri</div></div><span class="dim">›</span></div>
+    ${holdGenelHtml()}
     </div><div class="holdpane${hs('sub')}">
     <div class="card"><div class="h-head"><h3>Yan şirketler</h3>${G.hold && Number(G.hold.subs.daily) > 0 ? `<span class="chip green">Günlük kâr +${esc(money(G.hold.subs.daily))}</span>` : ''}</div><p class="muted small" style="margin:0 0 8px">Holdingine bağlı şirketler kur; her seviye kalıcı bonus verir ve her gün kâr getirir.${G.hold && Number(G.hold.subs.week) > 0 ? ' Son 7 günde kasana giren kâr: <b class="green">+' + esc(money(G.hold.subs.week)) + '</b>.' : ''}</p>
       <div class="sub-grid">${(G.subTypes || []).filter((t) => t.grp !== 'fabrika').map((t) => {
@@ -7619,7 +7729,7 @@ function viewHolding(v) {
     </div>
   </div>`;
   $$('[data-ht]', v).forEach((b) => b.addEventListener('click', () => { G.holdTab = b.dataset.ht; viewHolding(v); }));
-  $('#hTier', v).addEventListener('click', () => tierSheet());
+  holdGenelBind(v);
   { const eo = $('#econOpen', v); if (eo) eo.addEventListener('click', econSheet); }
   bindHoldCards(v);
   bindWorld(v);
@@ -8076,6 +8186,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.89.0', d: '23 Aralık 2026', items: ['Holding ekranı yenilendi: “Sıradaki adımlar” listesi ne yapman gerektiğini gösterir', 'Bonuslar artık gerçek toplamı gösterir (holding binası ve Ekonomi Merkezi dahil); dokununca kaynağı açılır', 'Holding › Genel tek ekrana sığıyor; hedefler ve bina alttaki düğmelerde', 'Yöneticiler: görev yeri sayısı doğru gösteriliyor (Sv.8’de 8 yer)'] },
   { v: '2.88.0', d: '23 Aralık 2026', items: ['Haftalık sıralamaya kürsü geldi: ilk üç holding ve ödülleri kürsüde', 'Kendi sıran ve bir üst sıraya kalan puan ekranın altında hep görünür', 'Sıralama tek ekrana sığıyor; açıklama “?” düğmesinde'] },
   { v: '2.87.0', d: '23 Aralık 2026', items: ['Sıralama yenilendi: haftalık ödüller en üstte, “En Büyük Holding” unvanı daha belirgin', 'Haftalık yarışta yaptığın bütün işler puan getirir; günlük 20 iş sınırı kalktı'] },
   { v: '2.86.0', d: '23 Aralık 2026', items: ['İhaleler sayfası yenilendi: solda seçtiğin ihale ve teklif çubuğu, sağda bütün ihaleler', 'Teklifini ayrı pencere açmadan verirsin; puanı ve kârı çubuğu oynatırken görürsün', 'Rakipli ihaleler ve kendi tekliflerin için filtre, büyüklüğe ve süreye göre sıralama'] },
