@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.85.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.86.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1951,6 +1951,29 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 .decbox .dec-opt{padding:11px 13px;min-height:62px}.decbox .dec-opt b{font-size:15.500px}.decbox .dec-opt span{font-size:13px}.decbox .dec-opt.def{border-color:#8a6a2c}
 .dec-later{display:block;width:100%;margin-top:8px;padding:9px;border:0;background:none;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer}
 @media (max-height:460px) and (orientation:landscape){.askbox.decbox{padding:12px 14px 6px}.decbox .dec-row>.npc{width:54px;height:54px}.decbox h3{font-size:17px;margin:3px 0 2px}.askbox.decbox p{margin-bottom:8px;font-size:13px}.decbox .dec-opt{min-height:52px;padding:8px 11px}.dec-later{margin-top:4px;padding:7px}}
+/* 2.86.0 İhaleler vitrini */
+.tnbar{display:flex;align-items:center;gap:8px;margin-bottom:9px}.tnbar .chips{flex:1;min-width:0;margin:0!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center}.tnbar .chips button{flex:none;white-space:nowrap}.tnbar>.btn,.tnbar>select{flex:none;white-space:nowrap}
+html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!important;border-color:#4a6f7c!important;box-shadow:none!important}html body .tnbar .chips button.tf.on span{color:#cfdde2!important}.tnsep{flex:none;width:1px;height:22px;background:var(--line2);margin:0 3px}
+.tnme{flex:none;border:1px solid #3a5f6b;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#f0c46c;white-space:nowrap}.tnbar select{width:auto;max-width:none;height:34px;min-height:0;padding:5px 10px;font-size:13px;border-radius:999px}.tnbar #tnInfo{min-width:34px;padding-left:0;padding-right:0}
+.tnx{display:grid;grid-template-columns:1fr;gap:10px}.tnx.dolu{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.tnx #tnFeat{min-height:0;min-width:0}.tnx.dolu .tnv{height:100%}
+.tnv,.tnl{background:linear-gradient(165deg,#1d353e,#12242b);border:1px solid var(--line2);border-radius:18px;min-height:0;min-width:0;box-sizing:border-box;display:flex;flex-direction:column}
+.tnv{padding:13px 15px 12px;gap:10px;justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+.tnh{display:flex;gap:12px;align-items:center}.tnh h2{margin:0;font-size:19px;font-weight:800;line-height:1.2}.tnh p{margin:2px 0 0;font-size:12.5px;line-height:1.35;color:#b9cbd1}.tnh .grow{min-width:0}
+.tnt{flex:none;background:#0d1b21;border-radius:12px;padding:8px 12px}.tnt b{color:#f0c46c;font-size:14.5px;white-space:nowrap}
+.tni{width:28px;height:28px;border-radius:8px;background:#21445a;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;overflow:hidden;position:relative}.tni.big{width:48px;height:48px;border-radius:13px;font-size:26px}.tni .tyico{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.tnk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tnk div{background:#0f2027;border:1px solid #27424b;border-radius:12px;padding:8px 11px;min-width:0}.tnk small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tnk b{font-size:16px;white-space:nowrap}
+.tnbid{background:#0f2027;border:1px solid #8a6a2c;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;margin:0}.tnbid.done{border-color:#2f8f73}.tnbid.lock{border-color:#5a3a3a}.tnbid.lock b{font-size:15.500px}.tnbid p{margin:0;font-size:13px;line-height:1.4;color:#cfdde2}
+.tntp{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tntp small{font-size:13px;color:var(--muted)}.tntp b{font-size:23px;font-weight:800;white-space:nowrap}.tnbid input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--acc)}
+.tnsc{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:-6px}.tnrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff14;padding-top:9px}.tnrs small{display:block;font-size:11px;color:var(--muted)}.tnrs b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tnv .g,.tnl .g{color:var(--green)}.tnrv{color:#ffb35c!important;font-style:normal}.tnco{display:flex;align-items:center;gap:10px;font-size:13px}.tnco select{flex:1}
+.tngo{display:flex;align-items:center;gap:10px;margin-top:auto;position:sticky;bottom:-12px;z-index:1;background:#14272e;padding:7px 0 12px;margin-bottom:-12px;box-shadow:0 -8px 10px -6px #14272e}.tngo:empty{display:none}.tnbid{flex:0 1 auto}.tnx.dolu form.tnbid{flex:1 1 auto;justify-content:space-evenly}.tngo small{flex:1;font-size:11.5px;line-height:1.3;color:var(--muted)}.tngo .btn{flex:none;white-space:nowrap;min-height:40px;padding:9px 16px}.tngo .btn.primary{padding:10px 24px;font-size:15px}
+.tnl{padding:6px}.tnrows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}
+.tnr{flex:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:42px;padding:4px 10px 4px 6px;border-radius:11px;background:#142930;border:1.5px solid transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}.tnr.on{border-color:var(--acc);background:#2a2a1a}.tnr.lock{opacity:.62}
+.tnn{min-width:0;line-height:1.2}.tnn b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tnn small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tne{text-align:right;line-height:1.2}.tne b{display:block;font-size:13px;font-weight:800;white-space:nowrap}.tne small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:1000px){.tnme{display:none}}
+@media (max-height:460px) and (orientation:landscape){.tngo small{display:none}.tngo{justify-content:flex-end}.tngo .btn.primary{flex:1}}
+@media (max-height:400px) and (orientation:landscape){.tnsc{display:none}}
+@media (max-height:460px) and (orientation:landscape){.tnbar{margin-bottom:6px}.tnv{padding:9px 12px 9px;gap:6px}.tnh h2{font-size:16px}.tnh p{font-size:11px}.tni.big{width:38px;height:38px;font-size:21px}.tnt{padding:5px 9px}.tnt b{font-size:13px}.tnk div{padding:5px 9px}.tnk b{font-size:14px}.tnk small{font-size:9.5px}.tnbid{padding:8px 11px;gap:5px}.tntp b{font-size:18px}.tntp small{font-size:12px}.tnbid input[type=range]{height:24px}.tnsc{margin-top:-4px}.tnrs{padding-top:6px}.tnrs b{font-size:14px}.tnrs small{font-size:10px}.tngo small{font-size:10.5px}.tngo .btn{min-height:32px;padding:6px 12px}.tngo .btn.primary{padding:7px 18px;font-size:13.5px}.tnr{min-height:38px}}
 </style>
 </head>
 <body>
@@ -2234,7 +2257,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.85.1'
+  version: '2.86.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4218,34 +4241,116 @@ async function viewTenders(v) {
     q(sb.from('tender_bids').select('*').order('created_at', { ascending: false }).limit(50))
   ]);
   if (G.tab !== 'tpub' || G.tenderTab !== 'public') return;
-  const mine = new Set(G.companies.map((c) => c.id));
-  const myBid = (t) => bids.find((b) => b.tender_id === t.id && mine.has(b.company_id));
-  const p = G.profile;
-  v.innerHTML = head + invitesHtml() + `
-    <p class="muted small" style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı. Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p>
-    <div class="grid2"><div class="stat"><div class="k">Kademen</div><div class="v">${esc(TIER[(p.tier || 1) - 1])}</div></div><div class="stat"><div class="k">İtibarın</div><div class="v">⭐ ${esc(nf0.format(p.reputation || 0))}</div></div></div>
-    ${open.length ? `<div class="list">${open.map((t) => {
-      const mb = myBid(t), ok = (p.tier || 1) >= t.min_tier && (p.reputation || 0) >= t.min_reputation;
-      return `<div class="item ${mb ? '' : ok ? 'tap' : 'tap lock'}" data-tender="${esc(t.id)}"><div class="ico">${typeIco(t.type, '🏛️')}</div><div class="grow">
-        <div class="t">${esc(t.title)}${t.min_partners > 0 ? ' <span class="chip acc">🤝 Konsorsiyum</span>' : ''}</div><div class="s">${esc(cityOf(t.city_id).name || '')} · keşif ${esc(money(t.estimated_cost))} · teminat ${esc(money(t.deposit))}</div>
-        ${rivalLine(t)}<div class="s ${ok ? '' : 'red'}">${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}</div>
-        <div class="s" data-left="${esc(t.closes_at)}">Kalan: ${esc(dur(new Date(t.closes_at) - Date.now()))}</div></div>
-        ${mb ? `<span class="chip green">Teklifin: ${esc(money(mb.amount))}</span>` : ok ? '<span class="dim">›</span>' : '<span class="chip red">🔒 Kilitli</span>'}</div>`;
-    }).join('')}</div>` : '<div class="card empty">Şu an açık ihale yok. Yenileri birkaç dakikada bir açılır.</div>'}
-    ${done.some((t) => myBid(t)) ? `<div class="card"><h3>Tekliflerinin sonucu</h3>${done.filter((t) => myBid(t)).map((t) => {
-      const mb = myBid(t), won = mb && t.winner_bid_id === mb.id;
-      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}${!t.winner_bid_id && t.rival_id && Number(t.rival_amount) > 0 ? ' · 🏆 ' + esc(rivalName(t.rival_id)) + ' kazandı' : ''}</div></div>
-        ${mb ? `<span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span>` : ''}</div>`;
-    }).join('')}</div>` : ''}`;
-  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
-  $$('.tap[data-tender]', v).forEach((el) => el.addEventListener('click', () => {
-    const t = open.find((x) => x.id === el.dataset.tender);
-    if (!t) return;
-    if (el.classList.contains('lock')) return toast(T(`Bu ihale için ${TIER[t.min_tier - 1]} ve en az ⭐ ${nf0.format(t.min_reputation)} itibar gerekli. Sende: ${TIER[(p.tier || 1) - 1]}, ⭐ ${nf0.format(p.reputation || 0)}.`), 'err');
-    tenderSheet(t);
-  }));
-  bindInvites(v);
+  TN.open = open; TN.done = done; TN.bids = bids;
+  tnDraw(v);
 }
+/* ---------- 2.86.0 İhaleler vitrini: solda seçili ihale ve teklif çubuğu, sağda bütün ihaleler ---------- */
+const TN = { open: [], done: [], bids: [] };
+const tnMyBid = (t) => { const mine = new Set(G.companies.map((c) => c.id)); return TN.bids.find((b) => b.tender_id === t.id && mine.has(b.company_id)); };
+const tnOk = (t) => (G.profile.tier || 1) >= t.min_tier && (G.profile.reputation || 0) >= t.min_reputation;
+const tnRival = (t) => !!t.rival_id && Number(t.rival_amount) > 0;
+const tnCost = (t) => Number(t.estimated_cost) * 0.8 * Number(cfg('market.construction_index', 1));
+function tnList(f) {
+  const s = G.tnSort || 'buyuk';
+  return TN.open.filter((t) => new Date(t.closes_at) > Date.now() && (f === 'all' || (f === 'rival' ? tnRival(t) : !!tnMyBid(t))))
+    .sort((a, b) => ((tnOk(a) || tnMyBid(a) ? 0 : 1) - (tnOk(b) || tnMyBid(b) ? 0 : 1)) || (s === 'sure' ? new Date(a.closes_at) - new Date(b.closes_at) : s === 'kucuk' ? Number(a.estimated_cost) - Number(b.estimated_cost) : Number(b.estimated_cost) - Number(a.estimated_cost)) || String(a.id).localeCompare(String(b.id)));
+}
+function tnFeatHtml(t) {
+  const p = G.profile, mb = tnMyBid(t), ok = tnOk(t), est = Number(t.estimated_cost), cost = tnCost(t);
+  const lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * 1.1 / 1000) * 1000;
+  const rv = tnRival(t) ? `<b class="tnrv">● ${esc(rivalName(t.rival_id))}</b>` : '<b>Henüz yok</b>';
+  const res = (amt) => `<div class="tnrs"><div><small>Fiyat puanın</small><b id="tnScore">${amt ? esc(nf1.format((est / amt) * 60)) : ''}</b></div><div><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div><small>Rakip teklif</small>${rv}</div></div>`;
+  let box, foot = '';
+  if (mb) {
+    box = `<div class="tnbid done"><div class="tntp"><small>✓ Teklifin verildi · keşfe göre %${esc(nf0.format(Number(mb.amount) / est * 100))}</small><b class="g">${esc(full(mb.amount))}</b></div>${res(Number(mb.amount))}</div>`;
+    foot = '<small>Sonuç ihale kapanınca bildirilir. Kaybedersen teminatın iade edilir. Kapanışta kasanda inşaat maliyeti kadar para olmalı.</small>';
+  } else if (!ok) {
+    box = `<div class="tnbid lock"><b>🔒 Bu ihaleye henüz katılamazsın</b><p>Gereken: ${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}. Sende: ${esc(TIER[(p.tier || 1) - 1])}, ⭐ ${esc(nf0.format(p.reputation || 0))}.</p></div>`;
+  } else if (Number(t.min_partners) > 0) {
+    box = `<div class="tnbid lock"><b>🤝 Konsorsiyum ihalesi</b><p>Bu büyük ihale yalnızca ortaklarla teklif kabul ediyor. En az ${esc(t.min_partners)} ortak gerekir.</p></div>`;
+    foot = '<small>Ortaklar daveti kabul edince teminat paylarını öder.</small><button type="button" class="btn primary" data-tnsheet>Ortaklarla teklif ver</button>';
+  } else {
+    box = `<form class="tnbid" id="tnForm" onsubmit="return false"><div class="tntp"><small>Teklifin · keşfe göre <span id="tnPct"></span></small><b id="tnAmt"></b></div>
+      <input type="range" name="amount" min="${lo}" max="${hi}" step="1000" value="${Math.round(est * 0.95 / 1000) * 1000}" aria-label="Teklif tutarı">
+      <div class="tnsc"><span>%70 · ${esc(money(lo))}</span><span>%110 · ${esc(money(hi))}</span></div>${res(0)}
+      ${G.companies.length > 1 ? `<label class="tnco">Şirket<select name="co">${G.companies.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc((G.companies[0] || {}).id || '')}">`}</form>`;
+    foot = `<small>Düşük teklif puanı artırır, kârı azaltır. Bir ihaleye bir teklif verilir.</small>${G.guildMember ? '<button type="button" class="btn" data-tnsheet>🤝 Ortakla</button>' : ''}<button type="button" class="btn primary" id="tnSend">Teklifi gönder</button>`;
+  }
+  return `<div class="tnv"><div class="tnh"><span class="tni big">${typeIco(t.type, '🏛️')}</span><div class="grow"><h2>${esc(t.title)}</h2>
+      <p>${esc(cityOf(t.city_id).name || '')} · ${esc(TIER[t.min_tier - 1])} ve en az ⭐ ${esc(nf0.format(t.min_reputation))}${ok ? ' · <span class="g">✓ katılabilirsin</span>' : ' · <span class="red">🔒 kilitli</span>'}${Number(t.min_partners) > 0 ? ' · 🤝 konsorsiyum' : ''}</p></div>
+      <div class="tnt"><b data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</b></div></div>
+    <div class="tnk"><div><small>Keşif bedeli</small><b>${esc(money(est))}</b></div><div><small>Teminat · kaybedersen iade</small><b>${esc(money(t.deposit))}</b></div><div><small>Kazanırsan inşaat maliyeti</small><b>${esc(money(cost))}</b></div></div>
+    ${box}<div class="tngo">${foot}</div></div>`;
+}
+function tnDraw(v) {
+  if (G.tab !== 'tpub' || G.tenderTab !== 'public') return;
+  const p = G.profile, f = ['all', 'rival', 'mine'].includes(G.tnFilter) ? G.tnFilter : 'all', list = tnList(f);
+  const sel = list.find((t) => t.id === G.tnSel) || list[0];
+  const results = TN.done.filter((t) => tnMyBid(t));
+  const fc = (k, t) => `<button type="button" class="tf ${f === k ? 'on' : ''}" data-tnf="${k}">${t} <span>${esc(tnList(k).length)}</span></button>`;
+  const row = (t) => { const mb = tnMyBid(t), ok = tnOk(t);
+    return `<button type="button" class="tnr ${sel && t.id === sel.id ? 'on' : ''}${ok || mb ? '' : ' lock'}" data-tn="${esc(t.id)}"><span class="tni">${typeIco(t.type, '🏛️')}</span>
+      <span class="tnn"><b>${esc(t.title)}</b><small>${esc(cityOf(t.city_id).name || '')}${tnRival(t) ? ` · <i class="tnrv">● ${esc(rivalName(t.rival_id))}</i>` : ''}${Number(t.min_partners) > 0 ? ' · 🤝' : ''}${ok || mb ? '' : ' · 🔒 kilitli'}</small></span>
+      <span class="tne">${mb ? `<b class="g">✓ ${esc(money(mb.amount))}</b>` : `<b>${esc(money(t.estimated_cost))}</b>`}<small data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</small></span></button>`; };
+  v.innerHTML = `${banners()}${invitesHtml()}<div class="tnbar"><div class="chips">${G.tab === 'tpub' ? '<button type="button" data-tt="public" class="on">🏛️ Kamu ihaleleri</button><button type="button" data-tt="auction">🔨 Açık artırma</button><i class="tnsep"></i>' : ''}${fc('all', 'Tümü')}${fc('rival', 'Rakipli')}${fc('mine', 'Tekliflerim')}</div>
+      <span class="tnme">${esc(TIER[(p.tier || 1) - 1])} · ⭐ ${esc(nf0.format(p.reputation || 0))}</span>
+      <select id="tnSort" aria-label="Sırala">${[['buyuk', 'Büyükten küçüğe'], ['kucuk', 'Küçükten büyüğe'], ['sure', 'Süresi azalan önce']].map(([k, t]) => `<option value="${k}" ${(G.tnSort || 'buyuk') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      ${results.length ? `<button type="button" class="btn sm" id="tnRes">Sonuçlar · ${esc(results.length)}</button>` : ''}<button type="button" class="btn sm" id="tnInfo" aria-label="İhaleler nasıl işler">?</button></div>
+    ${sel ? `<div class="tnx"><div id="tnFeat">${tnFeatHtml(sel)}</div><div class="tnl"><div class="tnrows">${list.map(row).join('')}</div></div></div>`
+      : `<div class="card empty">${f === 'all' ? 'Şu an açık ihale yok. Yenileri birkaç dakikada bir açılır.' : f === 'mine' ? 'Açık ihalelerde teklifin yok.' : 'Rakibin teklif verdiği açık ihale yok.'}</div>`}`;
+  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
+  $$('[data-tnf]', v).forEach((b) => b.addEventListener('click', () => { G.tnFilter = b.dataset.tnf; G.tnTop = 0; tnDraw(v); }));
+  $('#tnSort', v).addEventListener('change', (e) => { G.tnSort = e.target.value; G.tnTop = 0; tnDraw(v); });
+  $('#tnInfo', v).addEventListener('click', () => sheet({ title: 'İhaleler nasıl işler?', submit: null,
+    body: '<p style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı.</p><p style="margin:0">Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p><p class="dim small" style="margin:0">Teklif keşif bedelinin %70 ile %110’u arasında olmalı. Bir ihaleye yalnızca bir teklif verebilirsin. İhale kapandığında kasanda inşaat maliyeti kadar para yoksa ihaleyi kaybedersin.</p>' }));
+  { const b = $('#tnRes', v); if (b) b.addEventListener('click', () => sheet({ title: 'Tekliflerinin sonucu', submit: null, body: results.map((t) => { const mb = tnMyBid(t), won = mb && t.winner_bid_id === mb.id;
+      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}${!t.winner_bid_id && t.rival_id && Number(t.rival_amount) > 0 ? ' · 🏆 ' + esc(rivalName(t.rival_id)) + ' kazandı' : ''}</div></div>
+        <span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span></div>`; }).join('') })); }
+  { const rw = $('.tnrows', v); if (rw) { rw.scrollTop = G.tnTop || 0; rw.addEventListener('scroll', () => { G.tnTop = rw.scrollTop; }, { passive: true }); } }
+  $$('[data-tn]', v).forEach((b) => b.addEventListener('click', () => {
+    const t = TN.open.find((x) => x.id === b.dataset.tn); if (!t) return;
+    G.tnSel = t.id; $$('[data-tn]', v).forEach((x) => x.classList.toggle('on', x === b));
+    $('#tnFeat', v).innerHTML = tnFeatHtml(t); tnBind(v, t);
+    if (window.innerWidth < 720 || window.innerWidth <= window.innerHeight) $('#tnFeat', v).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  if (sel) tnBind(v, sel);
+  bindInvites(v);
+  tnFit();
+}
+function tnBind(v, t) {
+  const form = $('#tnForm', v), est = Number(t.estimated_cost), cost = tnCost(t);
+  if (form) {
+    const upd = () => { const a = Number(form.amount.value), pr = $('#tnProfit', form);
+      $('#tnAmt', form).textContent = full(a); $('#tnPct', form).textContent = '%' + nf0.format((a / est) * 100); $('#tnScore', form).textContent = nf1.format((est / a) * 60);
+      pr.textContent = (a - cost < 0 ? '−' : '+') + money(Math.abs(a - cost)); pr.className = a - cost < 0 ? 'red' : 'g'; };
+    form.amount.addEventListener('input', upd); upd();
+  }
+  const send = $('#tnSend', v);
+  if (send && form) send.addEventListener('click', async () => {
+    const a = Number(form.amount.value), co = form.co.value;
+    if (!co) return toast('Önce şirketini kurmalısın', 'err');
+    if (Number(G.profile.cash) < Number(t.deposit)) return toast('Teminat için kasanda yeterli para yok', 'err');
+    if (!(await askBox(t.title, `için ${full(a)} teklif verilsin mi? Teminat ${full(t.deposit)} kasandan çıkar; kaybedersen iade edilir.`, { ok: 'Teklifi gönder' }))) return;
+    send.disabled = true;
+    try {
+      await call('place_tender_bid', { p_tender: t.id, p_company: co, p_amount: a, p_partners: null });
+      toast('Teklifin verildi, teminat yatırıldı', 'ok');
+      const [bids] = await Promise.all([q(sb.from('tender_bids').select('*').order('created_at', { ascending: false }).limit(50)), loadAll()]);
+      TN.bids = bids; renderHud(); tnDraw($('#view') || v);
+    } catch (err) { send.disabled = false; toast(errText(err), 'err'); }
+  });
+  $$('[data-tnsheet]', v).forEach((b) => b.addEventListener('click', () => tenderSheet(t)));
+}
+/* İhaleler ekranı tam doldurur; liste kendi içinde kayar */
+function tnFit(again) {
+  const el = $('.tnx'); if (!el) return;
+  if (window.innerWidth <= window.innerHeight || window.innerWidth < 560) { el.style.height = ''; el.classList.remove('dolu'); return; }
+  const z = uiScale(), top = el.getBoundingClientRect().top + window.scrollY;
+  el.classList.add('dolu'); el.style.height = Math.max(240, Math.round((window.innerHeight - Math.min(top, window.innerHeight * 0.45)) / z - 10)) + 'px';
+  trimPage(el, 240);
+  if (!again) { requestAnimationFrame(() => tnFit(1)); setTimeout(() => tnFit(1), 400); setTimeout(() => tnFit(1), 1200); }
+}
+window.addEventListener('resize', () => { clearTimeout(G.tnT); G.tnT = setTimeout(() => tnFit(1), 150); });
 async function tenderSheet(t) {
   const est = Number(t.estimated_cost), lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * 1.1 / 1000) * 1000;
   const g = G.guildMember ? await call('guild_info', {}).catch(() => null) : null;
@@ -7913,6 +8018,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.86.0', d: '23 Aralık 2026', items: ['İhaleler sayfası yenilendi: solda seçtiğin ihale ve teklif çubuğu, sağda bütün ihaleler', 'Teklifini ayrı pencere açmadan verirsin; puanı ve kârı çubuğu oynatırken görürsün', 'Rakipli ihaleler ve kendi tekliflerin için filtre, büyüklüğe ve süreye göre sıralama'] },
   { v: '2.85.1', d: '23 Aralık 2026', items: ['Sen oyundayken müdürler arsa alır ve proje başlatır; onarım ve şantiye kararları sende', 'Oyundan çıkınca müdürler birkaç dakika içinde onarımı ve kararları da üstlenir'] },
   { v: '2.84.0', d: '23 Aralık 2026', items: ['Şantiye kararı artık ekrana pencere olarak düşüyor; hangi ekranda olursan ol oradan seçersin', 'Seçimin dokunduğun an uygulanıyor, sonucu hemen görüyorsun', 'Ana ekranda karar kartları yerine tek satır hatırlatma var'] },
   { v: '2.83.0', d: '23 Aralık 2026', items: ['Günlük gelir artık yan şirket ve yatırım gelirini de sayıyor; net/gün buna göre', 'Günlük maaşa genel müdür ve il müdürleri eklendi', 'Net değer ana ekranda kendiliğinden güncelleniyor', '“Bugün giren ve çıkan” arsa, inşaat dahil bütün kasa hareketlerini gösteriyor'] },
