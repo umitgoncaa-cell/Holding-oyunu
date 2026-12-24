@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Açılış hızı ölçümü</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 18px 16px 40px; background: #0f1c22; color: #e8f0f2; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  .muted { color: #9fb4ba; font-size: 14px; }
+  button { margin-top: 14px; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #f2b705; color: #1b1400; font: inherit; font-weight: 800; }
+  button:disabled { opacity: .5; }
+  #durum { margin-top: 12px; min-height: 22px; color: #fbd98a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid #24404a; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 13px; color: #9fb4ba; font-weight: 600; }
+  td.iyi { color: #7ee2a8; font-weight: 800; }
+  #sonuc { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #17303a; font-weight: 700; display: none; }
+  #not { margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Açılış hızı ölçümü</h1>
+<p class="muted">İki adresten aynı oyun dosyaları indirilir ve süreler karşılaştırılır. Oyuna ve hesabına dokunmaz. Yaklaşık yarım dakika sürer.</p>
+<button id="basla">Ölçümü başlat</button>
+<div id="durum"></div>
+<table id="tablo" hidden>
+  <thead><tr><th>Süre (milisaniye)</th><th>Cloudflare</th><th>Eski adres</th></tr></thead>
+  <tbody></tbody>
+</table>
+<div id="sonuc"></div>
+<p class="muted" id="not"></p>
+<script>
+(() => {
+  const CF = 'https://holding-arenasi.holdingoyunu.workers.dev/';
+  const GH = 'https://umitgoncaa-cell.github.io/Holding-oyunu/';
+  const $ = (s) => document.querySelector(s);
+  const durum = (t) => { $('#durum').textContent = t; };
+  const ort = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* Bir dosyayı tarayıcı önbelleğini kullanmadan indirir: [ilk bayt, tamamı] milisaniye */
+  async function indir(url) {
+    const ac = new AbortController(), zaman = setTimeout(() => ac.abort(), 30000), t0 = performance.now();
+    try {
+      const r = await fetch(url, { cache: 'no-store', signal: ac.signal });
+      const t1 = performance.now();
+      if (!r.ok) throw new Error('durum ' + r.status);
+      const buf = await r.arrayBuffer();
+      return [t1 - t0, performance.now() - t0, buf.byteLength];
+    } finally { clearTimeout(zaman); }
+  }
+  async function hepsi(kok, dosyalar) {
+    const t0 = performance.now();
+    const s = await Promise.all(dosyalar.map((d) => indir(kok + d)));
+    return [performance.now() - t0, s.reduce((a, x) => a + x[2], 0)];
+  }
+  function satir(ad, cf, gh) {
+    const tr = document.createElement('tr'), f = (v) => (v == null ? '–' : String(Math.round(v)));
+    const c = [ad, f(cf), f(gh)].map((t) => { const td = document.createElement('td'); td.textContent = t; return td; });
+    if (cf != null && gh != null && Math.round(cf) !== Math.round(gh)) c[cf < gh ? 1 : 2].className = 'iyi';
+    c.forEach((td) => tr.appendChild(td)); $('#tablo tbody').appendChild(tr);
+  }
+  async function olc() {
+    if (location.origin + '/' !== CF) { durum('Bu sayfayı Cloudflare adresinden aç: ' + CF + 'olcum'); return; }
+    $('#basla').disabled = true; $('#tablo tbody').textContent = ''; $('#tablo').hidden = true; $('#sonuc').style.display = 'none';
+    try {
+      let v = '';
+      try { v = String((await (await fetch(CF + 'surum.json', { cache: 'no-store' })).json()).v || ''); } catch (_) { /* sürüm okunamazsa eksiz adresler kullanılır */ }
+      const ek = /^\d+\.\d+\.\d+$/.test(v) ? '?v=' + v : '';
+      const dosyalar = ['', 'i18n.js' + ek, 'supabase-2.121.0.js', 'harita.js' + ek, 'fonts/inter-500.woff', 'fonts/inter-600.woff', 'fonts/inter-700.woff', 'fonts/inter-800.woff', 'fonts/sora-800.woff2'];
+      const olcum = { cf: { ilk: [], tam: [], top: [] }, gh: { ilk: [], tam: [], top: [] } };
+      let soguk = { cf: null, gh: null }, boyut = { cf: 0, gh: 0 }, hata = 0;
+      const TUR = 7, TOPLU = 4;
+      for (let i = 0; i < TUR; i++) {
+        const sira = i % 2 ? [['gh', GH], ['cf', CF]] : [['cf', CF], ['gh', GH]];
+        for (const [k, kok] of sira) {
+          durum(`Ana dosya indiriliyor: tur ${i + 1} / ${TUR}`);
+          try {
+            const [a, b, n] = await indir(kok);
+            if (i === 0) soguk[k] = b; else { olcum[k].ilk.push(a); olcum[k].tam.push(b); }
+            boyut[k] = n;
+          } catch (_) { hata++; }
+          await bekle(250);
+        }
+      }
+      for (let i = 0; i < TOPLU; i++) {
+        const sira = i % 2 ? [['gh', GH], ['cf', CF]] : [['cf', CF], ['gh', GH]];
+        for (const [k, kok] of sira) {
+          durum(`Açılış dosyalarının tamamı indiriliyor: tur ${i + 1} / ${TOPLU}`);
+          try { const [t] = await hepsi(kok, dosyalar); if (i > 0) olcum[k].top.push(t); } catch (_) { hata++; }
+          await bekle(300);
+        }
+      }
+      const cfT = ort(olcum.cf.top), ghT = ort(olcum.gh.top);
+      satir('İlk bağlantı (ana dosya)', soguk.cf, soguk.gh);
+      satir('Ana dosya: ilk bayt', ort(olcum.cf.ilk), ort(olcum.gh.ilk));
+      satir('Ana dosya: tamamı', ort(olcum.cf.tam), ort(olcum.gh.tam));
+      satir('Açılış dosyalarının tamamı (' + dosyalar.length + ' dosya)', cfT, ghT);
+      $('#tablo').hidden = false;
+      const s = $('#sonuc');
+      if (cfT != null && ghT != null) {
+        const fark = Math.round(Math.abs(ghT - cfT)), oran = Math.round(Math.abs(ghT - cfT) / Math.max(ghT, cfT) * 100);
+        s.textContent = oran < 5 ? 'Sonuç: iki adres bu bağlantıda aynı hızda (fark %5’in altında).'
+          : cfT < ghT ? `Sonuç: Cloudflare açılış dosyalarını ${fark} milisaniye (%${oran}) daha hızlı getirdi.`
+          : `Sonuç: eski adres açılış dosyalarını ${fark} milisaniye (%${oran}) daha hızlı getirdi.`;
+      } else s.textContent = 'Sonuç hesaplanamadı: indirmelerin bir kısmı başarısız oldu.';
+      s.style.display = 'block';
+      const bag = navigator.connection ? [navigator.connection.effectiveType, navigator.connection.downlink ? navigator.connection.downlink + ' Mbit' : ''].filter(Boolean).join(', ') : '';
+      $('#not').textContent = `Ortanca değerlerdir; ilk tur ayrı gösterilir. Sürüm ${v || '?'} · ana dosya ${Math.round(boyut.cf / 1024)} KB · ${new Date().toLocaleString('tr-TR')}${bag ? ' · bağlantı: ' + bag : ''}${hata ? ' · başarısız indirme: ' + hata : ''}. Farklı ağlarda (Wi-Fi, mobil veri) yeniden ölçmek daha doğru sonuç verir.`;
+      durum('Ölçüm bitti. Bu ekranın görüntüsünü gönderebilirsin.');
+    } catch (e) { durum('Ölçüm tamamlanamadı: ' + (e && e.message ? e.message : e)); }
+    $('#basla').disabled = false; $('#basla').textContent = 'Yeniden ölç';
+  }
+  $('#basla').addEventListener('click', olc);
+})();
+</script>
+</body>
+</html>
