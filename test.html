@@ -3749,6 +3749,20 @@ async function inviteAuto() {
 /* ---------- 2.94.1: seviyeye göre şantiye sınırı (kural sunucuda: build.site_limits; burada yalnızca sayaç) ---------- */
 const siteLimit = () => { const l = cfg('build.site_limits', null); const n = cfg('build.site_limit_on', false) === true && Array.isArray(l) ? Number(l[Math.max(1, Math.min(8, myTier())) - 1]) : NaN; return Number.isFinite(n) ? n : null; };
 const siteActive = () => G.projects.filter((p) => p.status === 'insaat' && !p.tender_id && new Date(p.finish_at) > Date.now()).length;
+const siteFull = () => { const l = siteLimit(); return l != null && siteActive() >= l; };
+/* 2.96.3: sınır doluysa proje adımlarına girmeden haber verir; true dönerse çağıran durur (kural sunucuda: start_project) */
+function siteFullStop() {
+  if (!siteFull()) return false;
+  const sl = siteLimit();
+  const act = G.projects.filter((p) => p.status === 'insaat' && !p.tender_id && new Date(p.finish_at) > Date.now()).sort((a, b) => new Date(a.finish_at) - new Date(b.finish_at));
+  sheet({
+    title: 'Proje başlat', submit: 'Projelere git',
+    body: alertCard({ tone: 'warn', title: 'Şantiye sınırın dolu',
+      text: 'Sv.' + myTier() + ' seviyesinde aynı anda en fazla ' + sl + ' inşaat sürebilir. Biri bitince ya da hızlandırınca yenisini başlatabilirsin.',
+      stats: [['Süren inşaat', act.length + '/' + sl]].concat(act.length ? [['En yakın teslim', dur(new Date(act[0].finish_at) - Date.now())]] : []) })
+  }).then((ok) => { if (ok) setTab('projects'); });
+  return true;
+}
 /* ---------- 2.94: kasa bir üst seviyeye yetince uyarı (pencere + üst çubukta işaret) ---------- */
 const nudgeOn = () => FEAT_TEST || cfg('holding.nudge_on', false) === true;
 function tierNudgeBox(nx) {
@@ -4650,6 +4664,7 @@ function projectWizard(c, plot) {
         tip: Number(G.profile.cash) < (minP || 0) ? 'Bütçen şu an arsaya yetmiyor: kamu ihalelerine girerek ya da süren projelerini teslim ederek para biriktir.' : null })
     }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
   }
+  if (siteFullStop()) return;
   /* 2.61: bütün proje başlatmaları adım adım akıştan geçer */
   if (!window.__oldWizard) return pflowStart(plot || plots[0]);
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
@@ -5724,7 +5739,7 @@ function buyLand(pl) {
     if (!ok) return;
     toast('Arsa senin! +50 XP', 'ok');
     const mine = G.plots.find((x) => x.id === pl.id);
-    if (G.companies.length && mine) projectWizard(null, mine);
+    if (G.companies.length && mine && !siteFull()) projectWizard(null, mine);
     else { G.landTab = 'mine'; render(); }
   });
 }
@@ -8736,6 +8751,7 @@ function pflowStart(pl) {
   if (!G.companies.length) return createCompanySheet();
   if (!pl || !G.plots.some((x) => x.id === pl.id)) return toast('Bu arsa sana ait değil', 'err');
   { const busy = plotBusy(pl); if (busy) { const pr = G.projects.find((p) => p.plot_id === pl.id && ['insaat', 'kirada', 'hasarli', 'satista'].includes(p.status)); if (pr) return pflowOpenSite(pr); return toast(busy, 'err'); } }
+  if (siteFullStop()) return;
   const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
   const ok = fits.find((t) => !areaBlock(t, pl) && !trBlock(t, pl) && myTier() >= Number(t.min_tier || 1));
   if (!ok) return toast('Bu arsaya holding seviyene uygun proje türü yok', 'err');
@@ -8907,7 +8923,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.96.3', d: '25 Aralık 2026', items: ['Şantiye sınırı artık her seviyede 6: aynı anda en fazla 6 inşaat sürer (kamu ihalesi işleri sayılmaz)', 'Arsa satın alırken şantiye sınırın görünür; sınır doluysa satın almadan önce uyarı çıkar'] },
+  { v: '2.96.3', d: '25 Aralık 2026', items: ['Şantiye sınırı artık her seviyede 6: aynı anda en fazla 6 inşaat sürer (kamu ihalesi işleri sayılmaz)', 'Arsa satın alırken şantiye sınırın görünür; sınır doluysa satın almadan önce uyarı çıkar', 'Şantiye sınırı doluyken proje başlatmak istersen daha ilk adımda haber verilir'] },
   { v: '2.96.2', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir', 'Mağaza: Google Play fiyatları alınamasa da satın alma denenebilir; sorun olursa nedeni ekranda yazar'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
   { v: '2.95.0', d: '24 Aralık 2026', items: ['Sezon bitince sonuç kartı: lig sıran, düello sonucun, il liderliği ve kazandığın toplam elmas tek ekranda', '“Geçildin” bildirimi: liginde biri seni geçince ya da düelloda rakibin öne geçince haber gelir (günde en çok 2)', 'Holding amblemi: Profil’den simge ve renk seç; sıralamada, düelloda ve il liderliğinde adının yanında görünür', 'Arkadaş daveti: Profil’deki davet kodunu paylaş; arkadaşın Sv.2 olunca ikiniz de 25 elmas kazanırsınız'] },

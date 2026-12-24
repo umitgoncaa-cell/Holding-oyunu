@@ -2230,6 +2230,31 @@ const CFG_FIELDS = [
   { name: 'maintenance_message', label: 'Bakım mesajı', type: 'textarea' },
   { name: 'announcement', label: 'Sunucu duyurusu', type: 'textarea' }
 ];
+/* Şantiye sınırı: build.site_limits sekiz sayılık bir dizi olduğu için kendi formu var; kayıt yine saveConfig üzerinden gider */
+function siteLimitCard(cfg) {
+  const on = cfg['build.site_limit_on'] === true;
+  const cur = Array.isArray(cfg['build.site_limits']) ? cfg['build.site_limits'].slice(0, 8).map(Number) : [];
+  const fields = [{ name: 'site_limit_on', label: 'Şantiye sınırı açık' }, { name: 'site_limits', label: 'Seviyelere göre şantiye sınırı (Sv.1–8)' }];
+  const row = { site_limit_on: on, site_limits: cur };
+  return {
+    html: `<section class="card"><h3>Şantiye sınırı</h3><p class="info">Bir oyuncunun aynı anda sürdürebileceği inşaat sayısı; kamu ihalesi işleri sayılmaz. Değişiklik hemen geçerli olur. Sınırın üstünde kalan oyuncunun süren inşaatları devam eder; sayı sınırın altına inince yenisini başlatabilir.</p>
+      <form id="cf_sitelimit" class="form-grid" method="post" novalidate><label class="check" style="grid-column:1/-1"><input type="checkbox" name="site_limit_on" ${on ? 'checked' : ''}> Şantiye sınırı açık</label>
+        <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:520px">${[1, 2, 3, 4, 5, 6, 7, 8].map((t) => `<label>Sv.${t}<input name="sl${t}" type="number" inputmode="numeric" min="1" max="99" step="1" value="${esc(cur[t - 1] ?? '')}"></label>`).join('')}</div>
+        <div class="form-actions"><button class="btn primary" type="submit">Değişiklikleri kaydet</button></div></form></section>`,
+    bind: () => $('#cf_sitelimit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target, ch = {}, arr = [];
+      for (let t = 1; t <= 8; t++) {
+        const raw = f.elements['sl' + t].value.trim(), n = Number(raw);
+        if (raw === '' || !Number.isInteger(n) || n < 1 || n > 99) { toast('Sv.' + t + ': 1 ile 99 arasında tam sayı gir', 'error'); return; }
+        arr.push(n);
+      }
+      if (f.elements.site_limit_on.checked !== on) ch.site_limit_on = f.elements.site_limit_on.checked;
+      if (arr.join(',') !== cur.join(',')) ch.site_limits = arr;
+      saveConfig(ch, 'build.', fields, row, true).catch((err) => toast(err.message, 'error'));
+    })
+  };
+}
 const SEASON_CFG_FIELDS = [
   { name: 'leagues_on', label: 'Haftalık ligler açık', type: 'bool' },
   { name: 'duel_on', label: 'Haftalık düello açık', type: 'bool' },
@@ -2280,6 +2305,7 @@ async function renderGame(c) {
     compCards.push(configCard('Sezon, lig ve düello', 'Haftalık yarışın, düellonun ve sezon bildirimlerinin kuralları. Değişiklik hemen geçerli olur.', 'season.', SEASON_CFG_FIELDS, cfg));
     compCards.push(configCard('Arkadaş daveti', '', 'invite.', INVITE_CFG_FIELDS, cfg));
     compCards.push(configCard('İl liderliği', '', 'city.', CITYLEAD_CFG_FIELDS, cfg));
+    compCards.push(siteLimitCard(cfg));
     for (const k of compCards) parts.push(k.html);
   }
   if (S.role === 'owner') {
