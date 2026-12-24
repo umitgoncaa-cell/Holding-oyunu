@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2460,7 +2460,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.96.1'
+  version: '2.96.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6855,9 +6855,10 @@ function playInit() {
     if (!inPlayApp()) { PLAY.err = 'servis yok'; return null; }
     for (let i = 0; i < 3 && !PLAY.svc; i++) {
       if (i) await new Promise((r) => setTimeout(r, 700));
-      try { PLAY.svc = await within(window.getDigitalGoodsService('https://play.google.com/billing'), 4000, 'servis'); PLAY.err = ''; }
+      try { PLAY.svc = await within(window.getDigitalGoodsService('https://play.google.com/billing'), 4000, 'servis'); PLAY.err = PLAY.svc ? '' : 'servis boş döndü'; }
       catch (e) { PLAY.svc = null; PLAY.err = String((e && (e.name + ': ' + e.message)) || e).slice(0, 160); }
     }
+    PLAY.conn = !!PLAY.svc; /* 2.96.2: servis bağlandı mı (fiyat sorgusu sonradan hata verse de satın alma denenebilir) */
     return PLAY.svc;
   })().then((v) => { if (!v) PLAY.ready = null; return v; });
   return PLAY.ready;
@@ -6919,12 +6920,13 @@ async function storeOpen() {
   const ids = prods.map((x) => x.id);
   const load = st.payments_enabled && inPlayApp() ? playPrices(ids) : Promise.resolve();
   const late = await Promise.race([load.then(() => false), new Promise((r) => setTimeout(() => r(true), 1500))]);
-  const canBuy = st.payments_enabled && inPlayApp() && (late || !!PLAY.svc || /zaman aşımı/.test((PLAY.err || '') + (PLAY.derr || '')));
+  const canBuy = st.payments_enabled && inPlayApp() && (late || !!PLAY.svc || !!PLAY.conn || /zaman aşımı/.test((PLAY.err || '') + (PLAY.derr || '')));
+  const noPrice = canBuy && !late && !PLAY.svc; /* servis bağlı ama fiyat sorgusu hata verdi */
   const isApp = inPlayApp() || isPlayApp();
   const report = () => {
     const miss = canBuy ? prods.filter((x) => !PLAY.prices[x.id]).map((x) => x.id) : [];
     if (!(isApp && st.payments_enabled && (!canBuy || miss.length))) return;
-    const why = canBuy ? 'fiyat gelmedi: ' + miss.join(',') + (PLAY.derr || PLAY.err ? ' · ' + (PLAY.derr || PLAY.err) : '') : PLAY.err || 'bilinmiyor';
+    const why = canBuy ? 'fiyat gelmedi: ' + miss.join(',') + (PLAY.derr || PLAY.err ? ' · ' + (PLAY.derr || PLAY.err) : '') : PLAY.err || PLAY.derr || 'bilinmiyor';
     if (PLAY.sent !== why) { PLAY.sent = why; sb.rpc('client_error', { p_msg: 'Play ödeme: ' + why, p_detail: { v: CONFIG.version, app: playAppVersion(), dgs: inPlayApp(), pr: typeof PaymentRequest, ua: navigator.userAgent.slice(0, 200) } }).then(() => {}, () => {}); }
   };
   load.then(() => {
@@ -6937,8 +6939,8 @@ async function storeOpen() {
   const row = (x) => fbOn(x) ? `<div class="item prodcard fbon"><div class="ico">💎</div><div class="grow"><div class="t"><s>${esc(nf0.format(x.diamonds))}</s> <b class="fbn">${esc(fbTot(x))} elmas</b> <span class="chip acc">${fb === 1 ? '2 KAT' : '+%' + Math.round(fb * 100)}</span></div>
     <div class="s">${esc(x.title_tr)} + ${esc(nf0.format(Math.round(Number(x.diamonds) * fb)))} ilk alışveriş hediyesi</div></div><button type="button" class="btn sm ${canBuy ? 'primary' : ''}" data-buy="${esc(x.id)}" ${canBuy ? '' : 'disabled'}>${esc(price(x))}</button></div>` : `<div class="item prodcard"><div class="ico">${x.kind === 'vip' ? '👑' : '💎'}</div><div class="grow"><div class="t">${esc(x.title_tr)}${x.highlight ? ` <span class="chip green">${esc(x.highlight)}</span>` : ''}</div>
     <div class="s">${esc(x.description_tr)}</div></div><button type="button" class="btn sm ${canBuy ? 'primary' : ''}" data-buy="${esc(x.id)}" ${canBuy ? '' : 'disabled'}>${esc(price(x))}</button></div>`;
-  const note = canBuy ? '' : st.payments_enabled
-    ? (isApp ? `<div class="banner warn">Google Play ödeme servisine şu an ulaşılamadı. Google Play Store ve Chrome’u güncelle, uygulamayı kapatıp yeniden aç.<br><span class="small">Neden: ${esc(PLAY.err || 'bilinmiyor')}</span></div>` : '<div class="banner info">Satın almalar yalnızca Google Play\'den indirilen uygulamada yapılabilir.</div>')
+  const note = canBuy ? (noPrice ? `<div class="banner info">Fiyatlar Google Play’den alınamadı. Fiyatı ödeme penceresinde görürsün.<br><span class="small">Neden: ${esc(PLAY.derr || PLAY.err || 'bilinmiyor')}</span></div>` : '') : st.payments_enabled
+    ? (isApp ? `<div class="banner warn">Google Play ödeme servisine şu an ulaşılamadı. Google Play Store ve Chrome’u güncelle, uygulamayı kapatıp yeniden aç.<br><span class="small">Neden: ${esc(PLAY.err || PLAY.derr || 'bilinmiyor')}</span></div>` : '<div class="banner info">Satın almalar yalnızca Google Play\'den indirilen uygulamada yapılabilir.</div>')
     : '<div class="banner info">Satın almalar Google Play sürümüyle açılacak. Şimdilik VIP ve elmas yalnızca etkinlik ödülü olarak verilir.</div>';
   sheet({
     title: 'Mağaza',
@@ -6962,7 +6964,10 @@ async function storeOpen() {
           await loadAll(); render();
           if (close) close(); storeSheet();
         } catch (err) {
-          if (!(err && (err.name === 'AbortError'))) toast(errText(err), 'err');
+          if (!(err && (err.name === 'AbortError'))) {
+            toast(/^(NotSupportedError|OperationError|InvalidStateError|SecurityError|NotAllowedError|UnknownError|TypeError)$/.test((err && err.name) || '') ? 'Google Play ödeme penceresi açılamadı. Google Play Store ve Chrome’u güncelleyip yeniden dene.' : errText(err), 'err');
+            sb.rpc('client_error', { p_msg: 'Play satın alma: ' + String((err && ((err.name || 'Error') + ': ' + err.message)) || err).slice(0, 160), p_detail: { v: CONFIG.version, app: playAppVersion(), sku: btn.dataset.buy, ua: navigator.userAgent.slice(0, 200) } }).then(() => {}, () => {});
+          }
         } finally { btn.disabled = false; setTimeout(fsArm, 900); }
       }));
     }
@@ -8900,7 +8905,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '2.96.1', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir'] },
+  { v: '2.96.2', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir', 'Mağaza: Google Play fiyatları alınamasa da satın alma denenebilir; sorun olursa nedeni ekranda yazar'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
   { v: '2.95.0', d: '24 Aralık 2026', items: ['Sezon bitince sonuç kartı: lig sıran, düello sonucun, il liderliği ve kazandığın toplam elmas tek ekranda', '“Geçildin” bildirimi: liginde biri seni geçince ya da düelloda rakibin öne geçince haber gelir (günde en çok 2)', 'Holding amblemi: Profil’den simge ve renk seç; sıralamada, düelloda ve il liderliğinde adının yanında görünür', 'Arkadaş daveti: Profil’deki davet kodunu paylaş; arkadaşın Sv.2 olunca ikiniz de 25 elmas kazanırsınız'] },
   { v: '2.94.2', d: '23 Aralık 2026', items: ['İlk gün görevlerine iki ara adım: 5. binayı teslim edince 300 B ₺ ve 5 elmas, 10. binada 500 B ₺ ve 5 elmas; zincir artık 7 adım', 'Sv.1 şantiye sınırı 2’den 3’e çıktı', 'Şantiye sınırı doluyken il müdürleri yeni arsa almaz, raporunda “şantiye sınırı dolu” yazar'] },
