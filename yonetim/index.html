@@ -165,6 +165,19 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
 .badge-row .sw i{position:absolute;inset:0;border-radius:999px;background:#3a4656;transition:background .15s}.badge-row .sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .badge-row .sw input:checked+i{background:#2fbf71}.badge-row .sw input:checked+i::after{transform:translateX(20px)}
 .livedot{font:700 12px system-ui;color:#5fe3a1;padding:4px 10px;border-radius:999px;background:#5fe3a11a;border:1px solid #5fe3a14d;margin-right:8px}.livedot.blink{animation:lvb .9s}@keyframes lvb{0%{background:#5fe3a166}100%{background:#5fe3a11a}}
+/* Sistem Durumu */
+.hsum{border-left:4px solid var(--ok)}
+.hsum.hs-warn{border-left-color:var(--warn)}.hsum.hs-bad{border-left-color:var(--danger)}
+.hsum-t{font-size:20px;font-weight:750;line-height:1.25}
+.hsum ul{margin:12px 0 0;padding:0;list-style:none}.hsum li{margin:7px 0;padding-left:28px;position:relative;overflow-wrap:anywhere}.hsum li .hdot{position:absolute;left:0;top:1px;margin:0}
+.hhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hhead h3{margin:0}.hhead .badge{margin-left:auto}
+.hrow{display:grid;grid-template-columns:18px minmax(0,1fr) fit-content(58%);column-gap:10px;row-gap:2px;align-items:start;padding:9px 0;border-top:1px solid #1a2638}
+.hdot{display:inline-block;width:18px;height:18px;border-radius:50%;font:700 11px/18px system-ui;text-align:center;margin-top:1px}
+.hd-ok{background:#123b26;color:#6ee7a1}.hd-warn{background:var(--warn);color:#1a1300}.hd-bad{background:var(--danger);color:#fff}.hd-info{background:#1d2636;color:#8a98ad}
+.hk{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.hv{text-align:right;overflow-wrap:anywhere;min-width:0}
+.hdt{grid-column:2 / 4;overflow-wrap:anywhere}
+.hcron summary{cursor:pointer;color:var(--muted);font-size:13px;padding:10px 0 2px}
 </style>
 </head>
 <body>
@@ -386,7 +399,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_health', 'admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -593,6 +606,7 @@ $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('na
 /* ---------------- Menü ---------------- */
 const PAGES = [
   { id: 'dashboard', label: 'Gösterge Paneli', icon: '▦', show: () => can('dashboard.view'), render: renderDashboard },
+  { id: 'health', label: 'Sistem Durumu', icon: '✚', show: () => can('system.config'), render: renderHealth },
   { id: 'players', label: 'Oyuncular', icon: '◉', show: () => can('player.view'), render: renderPlayers },
   { id: 'economy', label: 'Ekonomi', icon: '₺', show: () => can('economy.settings'), render: renderEconomy },
   { id: 'game', label: 'Oyun Kontrolü', icon: '⚙', show: () => can('system.config') || can('content.quests') || can('content.events') || can('notify.broadcast'), render: renderGame },
@@ -620,7 +634,7 @@ function buildNav(unseen) {
 }
 
 /* Canlı veri: salt okunur sayfalar sunucudan kendiliğinden yenilenir (form doluyken, pencere açıkken ya da sekme gizliyken beklenir) */
-const LIVE_PAGES = { journey: 30, bots: 8, versions: 20, finance: 20, feedback: 20, purchases: 30, reports: 20, audit: 30, security: 30, land: 30, world: 30, player: 15 };
+const LIVE_PAGES = { health: 60, journey: 30, bots: 8, versions: 20, finance: 20, feedback: 20, purchases: 30, reports: 20, audit: 30, security: 30, land: 30, world: 30, player: 15 };
 function liveBusy() {
   const a = document.activeElement;
   return document.hidden || ($('#modalRoot') && $('#modalRoot').children.length) || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName));
@@ -743,6 +757,132 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
 }
 
 /* ---------- Arsa ve İller: ilçe arsa arzı, fiyatlar, il kilitleri ---------- */
+/* ---------------- Sistem Durumu: Play uygulaması, web sitesi, sunucu ve oyun verileri tek sayfada ----------------
+   Sunucu tarafı: v2.admin_health() (yalnızca okur, 'system.config' yetkisi ister). Site kontrolleri tarayıcıdan, panelin kendi adresinden yapılır. */
+const HPKG = 'com.umitgonca.holdingsimulasyonu', HMAIN = location.hostname === 'umitgoncaa-cell.github.io';
+const HC = { html: null };
+const HLBL = { ok: ['✓', 'Sorun yok'], warn: ['!', 'Uyarı'], bad: ['✕', 'Sorun'], info: ['i', 'Bilgi'] };
+const HJOB = { 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanışı', 'v2-hava': 'Hava durumu', 'v2-derin-test': 'Derin test', 'v2-oyun-raporu': 'Saatlik oyun raporu', 'gunluk-oyun-yedegi': 'Günlük yedek',
+  'v2-gecildin': 'Geçildin bildirimi', 'v2-play-teslim': 'Play satın alma teslimi', 'v2-play-iade': 'Play iade kontrolü', 'push-send': 'Telefon bildirimi gönderimi', 'v2-test-botlari': 'Test botları', 'v2-telefon-bot': 'Telefon botu',
+  'v2-otomatik-gelir': 'Otomatik gelir', 'v2-oto-teslim': 'Otomatik teslim', 'v2-canli-ihale': 'Canlı ihale', 'ihale-kapanis': 'İhale kapanışı', 'v2-kamu-ihaleleri': 'Kamu ihaleleri', 'devlet-ihaleleri': 'Devlet ihaleleri',
+  'v2-rakip-holdingler': 'Rakip holdingler', 'v2-il-mudurleri': 'İl müdürleri', 'v2-santiye-kararlari': 'Şantiye kararları', 'v2-sureli-etkinlik': 'Süreli etkinlik', 'v2-hesap-silme': 'Hesap silme istekleri',
+  'v2-arsa-arzi': 'Arsa arzı', 'v2-baslangic-arsa': 'Başlangıç arsaları', 'v2-bot-ilerleme': 'Bot ilerlemesi', 'v2-deprem-ve-bolge': 'Deprem ve bölge', 'v2-haftalik-liderlik': 'Haftalık liderlik',
+  'v2-is-kaydi-temizlik': 'İş kaydı temizliği', 'v2-kalite-riskleri': 'Kalite riskleri', 'v2-kayit-ozeti': 'Kayıt özeti', 'v2-kira-denge': 'Kira dengesi', 'v2-malzeme-fiyatlari': 'Malzeme fiyatları',
+  'v2-ortaklik-haftalik': 'Haftalık ortaklık', 'v2-pazar-suresi': 'Pazar süresi', 'piyasa-fiyatlari': 'Piyasa fiyatları', 'piyasa-olaylari': 'Piyasa olayları' };
+const hIt = (k, v, s, d, t) => ({ k, v, s, d, t });
+const hAgo = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
+const hSched = (c) => { let m; c = String(c || '');
+  if (c === '* * * * *') return 'Her dakika';
+  if ((m = c.match(/^(?:\*|\d+-\d+)\/(\d+) \* \* \* \*$/))) return m[1] + ' dakikada bir';
+  if (/^\d+ \* \* \* \*$/.test(c)) return 'Saatte bir';
+  if ((m = c.match(/^\d+ \*\/(\d+) \* \* \*$/))) return m[1] + ' saatte bir';
+  if (/^\d+ \d+ \* \* \*$/.test(c)) return 'Günde bir';
+  if (/^\d+ \d+ \* \* \d$/.test(c)) return 'Haftada bir';
+  return c; };
+/* Aynı adresteki bir dosyayı sorar: kind = 'json' | 'text' | 'head'. Hata fırlatmaz; { ok, status, body, ms, err } döner. */
+async function hGet(url, kind, ms = 9000) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms), t0 = performance.now();
+  try {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_v=' + Date.now(), { cache: 'no-store', signal: ac.signal, method: kind === 'head' ? 'HEAD' : 'GET' });
+    let body = null;
+    if (r.ok && kind === 'json') body = await r.json(); else if (r.ok && kind === 'text') body = await r.text();
+    return { ok: r.ok, status: r.status, body, ms: Math.round(performance.now() - t0) };
+  } catch (e) {
+    return { ok: false, status: 0, body: null, ms: Math.round(performance.now() - t0), err: e && e.name === 'AbortError' ? 'yanıt gelmedi' : 'ulaşılamadı' };
+  } finally { clearTimeout(tm); }
+}
+const hWhy = (r) => (r.status ? 'hata kodu ' + r.status : (r.err || 'ulaşılamadı'));
+async function hSite(force) {
+  const [sv, tv, p1, p2, mf, sw, al] = await Promise.all([hGet('../surum.json', 'json'), hGet('../surum-test.json', 'json'), hGet('../gizlilik.html', 'head'), hGet('../hesap-silme.html', 'head'),
+    hGet('../manifest.webmanifest', 'head'), hGet('../sw-push.js', 'head'), HMAIN ? hGet('/.well-known/assetlinks.json', 'text') : Promise.resolve(null)]);
+  const live = sv.ok && sv.body && sv.body.v ? String(sv.body.v) : null, test = tv.ok && tv.body && tv.body.v ? String(tv.body.v) : null;
+  /* Oyun sayfası 1 MB: yalnızca ilk açılışta, "Yenile"de, sürüm değişince ya da son sonuç uyumsuzsa yeniden indirilir */
+  if (live && (force || !HC.html || HC.html.v !== live || HC.html.page !== live)) {
+    const h = await hGet('../', 'text', 25000), m = h.ok ? String(h.body).match(/version: '([\d.]+)'/) : null;
+    HC.html = { v: live, page: m ? m[1] : null, why: h.ok ? 'sürüm yazısı bulunamadı' : hWhy(h) };
+  }
+  const web = [], pg = live && HC.html ? HC.html : null;
+  web.push(live ? hIt('Canlı oyun', 'Açık, sürüm ' + live, sv.ms > 4000 ? 'warn' : 'ok', 'Yanıt süresi ' + num(sv.ms) + ' ms') : hIt('Canlı oyun', 'Sürüm dosyası okunamadı', 'bad', 'surum.json: ' + hWhy(sv)));
+  if (live) web.push(pg && pg.page === live ? hIt('Yayın bütünlüğü', 'Sayfa ve sürüm dosyası aynı', 'ok')
+    : pg && pg.page ? hIt('Yayın bütünlüğü', 'Sayfa ' + pg.page + ', sürüm dosyası ' + live, 'warn', 'Yayın yarım kalmış olabilir. Birkaç dakika sonra da farklıysa yeniden yayınlamak gerekir.')
+    : hIt('Yayın bütünlüğü', 'Oyun sayfası okunamadı', 'bad', pg ? pg.why : ''));
+  web.push(test ? hIt('Test sayfası', 'Sürüm ' + test, 'info', live && vcmp(test, live) > 0 ? 'Testte, canlıya alınmamış yeni sürüm var' : live && vcmp(test, live) === 0 ? 'Canlıyla aynı' : '')
+    : hIt('Test sayfası', 'Sürüm dosyası okunamadı', 'warn', 'surum-test.json: ' + hWhy(tv)));
+  web.push(p1.ok && p2.ok ? hIt('Gizlilik ve hesap silme sayfaları', 'Açık', 'ok')
+    : hIt('Gizlilik ve hesap silme sayfaları', (p1.ok ? '' : 'Gizlilik ') + (p2.ok ? '' : 'Hesap silme ') + 'açılmıyor', 'bad', 'Google Play bu iki sayfanın açık olmasını zorunlu tutar'));
+  web.push(mf.ok && sw.ok ? hIt('Ana ekran ve bildirim dosyaları', 'Yerinde', 'ok')
+    : hIt('Ana ekran ve bildirim dosyaları', (mf.ok ? '' : 'manifest ') + (sw.ok ? '' : 'sw-push ') + 'açılmıyor', 'bad', 'Ana ekrana ekleme ya da telefon bildirimi çalışmaz'));
+  return { web, link: hLinkItem(al), live };
+}
+/* Sunucu verisinden gelen iki satır: oyuncuların sürümü ve cihaz hataları */
+function hPlayers(d, live) {
+  const web = [];
+  {
+    const vs = Object.entries(d.versions || {}).filter(([v]) => /^\d/.test(v)).sort((a, b) => vcmp(b[0], a[0])), tot = vs.reduce((a, x) => a + Number(x[1]), 0);
+    const cur = live ? vs.filter(([v]) => vcmp(v, live) >= 0).reduce((a, x) => a + Number(x[1]), 0) : 0;
+    web.push(hIt('Oyuncuların web sürümü (24 sa)', tot ? cur + ' / ' + tot + ' oyuncu güncel sürümde' : 'Sürüm bildiren oyuncu yok', 'info',
+      (vs.length ? vs.slice(0, 6).map(([v, n]) => v + ': ' + n).join(', ') + '. ' : '') + 'Eski sürümdeki oyuncu oyunu açınca kendiliğinden güncellenir.'));
+    const ce = d.client_errors || {};
+    web.push(hIt('Oyuncu cihazlarından gelen hata (24 sa)', Number(ce.n || 0) ? ce.n + ' çeşit, ' + ce.hits + ' kez' : 'Yok', Number(ce.n || 0) ? 'warn' : 'ok', Number(ce.n || 0) ? 'Ayrıntısı aşağıda, "Son 24 saatin hataları" tablosunda' : ''));
+  }
+  return web;
+}
+function hLinkItem(al) {
+  return !HMAIN ? hIt('Uygulama ile site bağlantısı', 'Bu adresten bakılamıyor', 'info', 'Bu kontrol yalnızca panelin asıl adresinden yapılır')
+    : al && al.ok && String(al.body).includes(HPKG) ? hIt('Uygulama ile site bağlantısı', 'Doğrulama dosyası yerinde', 'ok')
+    : hIt('Uygulama ile site bağlantısı', al && al.ok ? 'Dosyada uygulama kaydı yok' : 'Doğrulama dosyası açılmıyor', 'bad', 'Bu dosya olmazsa Play uygulaması oyunu adres çubuğuyla açar (assetlinks.json: ' + (al && !al.ok ? hWhy(al) : 'içerik eksik') + ')');
+}
+async function renderHealth(c, force) {
+  let d = null, srvErr = null, apiMs = null;
+  const [site] = await Promise.all([hSite(force === true).catch(() => null), (async () => {
+    try { d = (await rpc('admin_health')).data || null; const t0 = performance.now(); await rpc('admin_pulse'); apiMs = Math.round(performance.now() - t0); } catch (e) { srvErr = e.message || String(e); }
+  })()]);
+  if (S.page !== 'health') return;
+  const s2 = site ? { link: site.link, web: [...site.web, ...(d ? hPlayers(d, site.live) : [])] } : null;
+  const groups = [
+    { t: 'Play uygulaması', items: [...(d ? d.play || [] : []), ...(s2 ? [s2.link] : [])] },
+    { t: 'Web sitesi', items: s2 ? s2.web : [hIt('Site kontrolleri', 'Yapılamadı', 'warn')] },
+    { t: 'Sunucu ve panel', items: [...(srvErr ? [hIt('Sunucu', 'Durum verisi alınamadı', 'bad', srvErr)] : []),
+      ...(apiMs != null ? [hIt('Panel ile sunucu arası yanıt süresi', num(apiMs) + ' ms', apiMs > 5000 ? 'bad' : apiMs > 2000 ? 'warn' : 'ok', apiMs > 2000 ? 'Yavaş: internet bağlantın ya da sunucu yoğun olabilir' : '')] : []), ...(d ? d.server || [] : [])] },
+    { t: 'Oyun verileri', items: d ? d.data || [] : [] }
+  ].filter((g) => g.items.length);
+  const all = groups.flatMap((g) => g.items.map((it) => ({ ...it, g: g.t })));
+  const bad = all.filter((x) => x.s === 'bad'), warn = all.filter((x) => x.s === 'warn');
+  const lvl = bad.length ? 'bad' : warn.length ? 'warn' : 'ok';
+  const title = lvl === 'ok' ? 'Her şey yolunda' : [bad.length ? bad.length + ' sorun' : '', warn.length ? warn.length + ' uyarı' : ''].filter(Boolean).join(', ') + ' var';
+  const dot = (s) => `<span class="hdot hd-${HLBL[s] ? s : 'info'}" title="${esc((HLBL[s] || HLBL.info)[1])}">${(HLBL[s] || HLBL.info)[0]}</span>`;
+  const row = (it) => `<div class="hrow">${dot(it.s)}<div class="hk">${esc(it.k)}</div>
+    <div class="hv">${esc(it.v)}${it.t ? `<div class="muted small" title="${esc(dt(it.t))}">${esc(hAgo(it.t))}</div>` : ''}</div>${it.d ? `<div class="hdt muted small">${esc(it.d)}</div>` : ''}</div>`;
+  const gBadge = (g) => { const b = g.items.filter((x) => x.s === 'bad').length, w = g.items.filter((x) => x.s === 'warn').length;
+    return b ? `<span class="badge danger">${b} sorun</span>` : w ? `<span class="badge warn">${w} uyarı</span>` : '<span class="badge ok">Sorun yok</span>'; };
+  const card = (g) => `<section class="card"><div class="hhead"><h3>${esc(g.t)}</h3>${gBadge(g)}</div>${g.items.map(row).join('')}</section>`;
+  const cron = d ? d.cron || [] : [], cBad = (j) => j.st === 'failed' || j.late || Number(j.f || 0) > 0;
+  const cSt = (j) => (!j.a ? '<span class="badge muted">Kapalı</span>' : j.st === 'failed' ? '<span class="badge danger">Son çalışma hatalı</span>' : j.late ? '<span class="badge warn">Gecikmiş</span>'
+    : j.st === 'succeeded' ? '<span class="badge ok">Başarılı</span>' : j.st === 'running' || j.st === 'starting' ? '<span class="badge blue">Çalışıyor</span>' : '<span class="badge muted">Henüz çalışmadı</span>');
+  const cCols = [{ label: 'İş', html: (j) => `${esc(HJOB[j.n] || j.n)}<div class="muted small mono">${esc(j.n)}</div>` }, { label: 'Sıklık', get: (j) => hSched(j.c), cls: 'hide-sm' },
+    { label: 'Son çalışma', html: (j) => (j.t ? `<span title="${esc(dt(j.t))}">${esc(hAgo(j.t))}</span>` : '—') }, { label: 'Durum', html: cSt }, { label: '24 sa hata', get: (j) => num(j.f || 0), cls: 'num' }];
+  const cProb = cron.filter(cBad).map((j) => hIt(HJOB[j.n] || j.n, j.st === 'failed' ? 'Son çalışma hatalı' : j.late ? 'Gecikmiş' : j.f + ' hata, son çalışma başarılı', j.st === 'failed' ? 'bad' : 'warn',
+    j.n + ', ' + hSched(j.c).toLocaleLowerCase('tr-TR') + (j.msg ? '. Son hata: ' + j.msg : ''), j.t));
+  const errs = d ? d.errors || [] : [];
+  c.innerHTML = `
+    <div class="page-head"><h2>Sistem Durumu</h2><div class="actions"><button class="btn" id="hRefresh">Yenile</button></div></div>
+    <section class="card hsum hs-${lvl}"><div class="hsum-t">${esc(title)}</div>
+      <div class="muted small">Son kontrol ${esc(new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul' }))}. Sayfa açıkken dakikada bir kendiliğinden yenilenir.</div>
+      ${bad.length + warn.length ? `<ul>${[...bad, ...warn].map((x) => `<li>${dot(x.s)}<b>${esc(x.g)}: ${esc(x.k)}</b> ${esc(x.v)}${x.d ? `<div class="muted small">${esc(x.d)}</div>` : ''}</li>`).join('')}</ul>` : ''}
+    </section>
+    <div class="grid2">${groups.slice(0, 2).map(card).join('')}</div>
+    <div class="grid2">${groups.slice(2, 4).map(card).join('')}</div>
+    ${d ? `<section class="card"><div class="hhead"><h3>Zamanlanmış işler</h3>${cProb.length ? `<span class="badge warn">${cProb.length} işe bakılmalı</span>` : '<span class="badge ok">Sorun yok</span>'}</div>
+      <p class="muted small" style="margin-top:0">Sunucuda kendiliğinden çalışan ${esc(cron.length)} iş: sıralama, sezon, yedek, bildirim, botlar. Hata sayısı son 24 saate aittir.</p>
+      ${cProb.map(row).join('')}
+      <details class="hcron" id="hCronAll" ${S.hCronOpen ? 'open' : ''}><summary>Bütün işleri göster (${esc(cron.length)})</summary>${tbl(cCols, cron)}</details></section>
+    <section class="card"><div class="hhead"><h3>Son 24 saatin hataları</h3>${errs.length ? `<span class="badge warn">${errs.length} kayıt</span>` : '<span class="badge ok">Kayıt yok</span>'}</div>
+      <p class="muted small" style="margin-top:0">Botların, derin testin, zamanlanmış işlerin ve oyuncu cihazlarının bildirdiği hatalar.</p>
+      ${errs.length ? errs.map((e) => row(hIt((e.a === 'istemci' ? 'Oyuncu cihazı' : e.a === 'zamanlanmış iş' ? 'Zamanlanmış iş' : e.a) + (e.k === 'friction' ? ' (bulgu)' : ''), num(e.h) + ' kez', e.k === 'friction' ? 'info' : 'warn', e.m, e.t))).join('')
+    : '<div class="empty">Son 24 saatte hata kaydı yok</div>'}</section>` : ''}`;
+  $('#hRefresh').addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { await renderHealth(c, true); } catch (err) { toast(err.message, 'error'); } });
+  const dl = $('#hCronAll'); if (dl) dl.addEventListener('toggle', () => { S.hCronOpen = dl.open; });
+}
 /* ---------------- Oyun sürümleri: oyuncuların web sürümü güncel mi ---------------- */
 const PLAT = { 'android-play': '▶️ Google Play uygulaması', 'ios-app': '📱 iPhone · ana ekran', 'ios-safari': '🧭 iPhone · Safari', 'android-app': '🤖 Android · ana ekran', 'android-browser': '🌐 Android · tarayıcı', desktop: '💻 Bilgisayar' };
 const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0);
