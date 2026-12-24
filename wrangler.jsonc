@@ -1,0 +1,6 @@
+{
+  // Cloudflare kopyası: oyun dosyaları olduğu gibi yayınlanır, sunucu kodu yok.
+  "name": "holding-arenasi",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}

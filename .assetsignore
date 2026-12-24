@@ -1,0 +1,9 @@
+.git
+.github
+.wrangler
+.nojekyll
+.assetsignore
+wrangler.jsonc
+README.md
+android
+node_modules
