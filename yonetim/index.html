@@ -2230,6 +2230,30 @@ const CFG_FIELDS = [
   { name: 'maintenance_message', label: 'Bakım mesajı', type: 'textarea' },
   { name: 'announcement', label: 'Sunucu duyurusu', type: 'textarea' }
 ];
+const SEASON_CFG_FIELDS = [
+  { name: 'leagues_on', label: 'Haftalık ligler açık', type: 'bool' },
+  { name: 'duel_on', label: 'Haftalık düello açık', type: 'bool' },
+  { name: 'overtake_on', label: '“Geçildin” bildirimi açık', type: 'bool' },
+  { name: 'summary_on', label: 'Sezon sonu özet kartı açık', type: 'bool' },
+  { name: 'days', label: 'Sezon süresi (gün)', step: '1', hint: 'Bir sonraki sezondan itibaren geçerli olur' },
+  { name: 'duel_reward', label: 'Düello ödülü (elmas)', step: '1', hint: 'Kazanan alır; beraberlikte yarısı' },
+  { name: 'duel_min_points', label: 'Düello ödülü için en az sezon puanı', step: '1', hint: 'Bunun altında kalan kazanan elmas almaz; 0 = şart yok' },
+  { name: 'duel_max_gap', label: 'Düelloda en fazla seviye farkı', step: '1' },
+  { name: 'overtake_max_per_day', label: '“Geçildin” bildirimi: günde en çok', step: '1' },
+  { name: 'overtake_gap_min', label: '“Geçildin” bildirimi: en az ara (dk)', step: '1' }
+];
+const INVITE_CFG_FIELDS = [
+  { name: 'on', label: 'Arkadaş daveti açık', type: 'bool' },
+  { name: 'reward', label: 'Davet ödülü (elmas)', step: '1', hint: 'Davet edilen oyuncu Sv.2 olunca iki tarafa verilir' },
+  { name: 'max_rewards', label: 'Bir oyuncunun ödül alabileceği en çok davet', step: '1' },
+  { name: 'window_days', label: 'Kayıttan sonra kod girme süresi (gün)', step: '1' }
+];
+const CITYLEAD_CFG_FIELDS = [
+  { name: 'leaders_on', label: 'İl liderliği açık', type: 'bool' },
+  { name: 'leader_reward', label: 'Lider olunan her il için ödül (elmas)', step: '1', hint: 'Hafta sonunda verilir' },
+  { name: 'leader_min', label: 'Lider sayılmak için en az bina', step: '1' },
+  { name: 'leader_cap', label: 'Ödülde sayılan en fazla il', step: '1' }
+];
 const QUEST_FIELDS = [
   { name: 'title_tr', label: 'Başlık', type: 'text' },
   { name: 'period', label: 'Dönem', type: 'select', options: [['daily', 'Günlük'], ['weekly', 'Haftalık'], ['special', 'Özel']] },
@@ -2249,6 +2273,14 @@ async function renderGame(c) {
   if (can('system.config')) {
     cfgCard = configCard('Bakım, sürüm ve duyuru', 'Bakım modunda oyuncular para işlemi yapamaz; yönetici hesapları oynamaya devam eder.', 'app.', CFG_FIELDS, cfg);
     parts.push(cfgCard.html);
+  }
+  /* Rekabet ayarları: sunucudaki season.*, invite.* ve city.* anahtarları */
+  const compCards = [];
+  if (can('economy.settings')) {
+    compCards.push(configCard('Sezon, lig ve düello', 'Haftalık yarışın, düellonun ve sezon bildirimlerinin kuralları. Değişiklik hemen geçerli olur.', 'season.', SEASON_CFG_FIELDS, cfg));
+    compCards.push(configCard('Arkadaş daveti', '', 'invite.', INVITE_CFG_FIELDS, cfg));
+    compCards.push(configCard('İl liderliği', '', 'city.', CITYLEAD_CFG_FIELDS, cfg));
+    for (const k of compCards) parts.push(k.html);
   }
   if (S.role === 'owner') {
     parts.push(`<section class="card"><h3>Tüm oyunculara ödül</h3>
@@ -2307,6 +2339,7 @@ async function renderGame(c) {
   c.innerHTML = parts.join('');
 
   if (cfgCard) cfgCard.bind();
+  compCards.forEach((k) => k.bind());
   const ga = $('#gaForm');
   if (ga) ga.addEventListener('submit', async (e) => {
     e.preventDefault();
