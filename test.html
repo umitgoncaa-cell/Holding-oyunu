@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2460,7 +2460,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.96.0'
+  version: '2.96.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3612,13 +3612,13 @@ function recapHtml(m) {
   const row = (ico, t, s, chip) => `<div class="rcp"><span class="ri">${ico}</span><div class="grow"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>${chip ? `<span class="chip acc">${chip}</span>` : ''}</div>`;
   const dia = (n) => (Number(n) > 0 ? '+' + esc(nf0.format(n)) + ' 💎' : '');
   const pts = '⭐ ' + esc(nf0.format(Math.round(Number(m.points || 0)))) + ' puan';
-  const out = [];
+  const out = [], dmin = Number(cfg('season.duel_min_points', 0)) || 0;
   if (m.league && m.league.rank) out.push(row('🏆', `${esc(m.league.name || 'Lig')}: ${esc(m.league.rank)}. sıra`, `${esc(m.league.of)} holding içinde${m.rank ? ' · genel sıralamada ' + esc(m.rank) + '.' : ''} · ${pts}`, dia(m.league.reward)));
   else if (m.rank) out.push(row('🏆', `Genel sıralamada ${esc(m.rank)}. oldun`, pts, ''));
   else out.push(row('🏆', 'Bu sezon puan almadın', 'Proje teslim ederek ve ihale kazanarak puan toplarsın.', ''));
   if (m.champion) out.push(row('👑', `“${esc(m.champion_title || 'En Büyük Holding')}” unvanı senin`, 'Gelecek sezonun sonuna kadar adının yanında görünür.', ''));
   if (m.duel) out.push(row('⚔️', m.duel.draw ? `Düello berabere: ${esc(m.duel.rival)}` : m.duel.won ? `Düelloyu kazandın: ${esc(m.duel.rival)}` : `Düelloyu ${esc(m.duel.rival)} kazandı`,
-    `Sen ${esc(nf0.format(Math.round(Number(m.duel.my || 0))))} · rakibin ${esc(nf0.format(Math.round(Number(m.duel.their || 0))))} puan`, dia(m.duel.reward)));
+    `Sen ${esc(nf0.format(Math.round(Number(m.duel.my || 0))))} · rakibin ${esc(nf0.format(Math.round(Number(m.duel.their || 0))))} puan${(m.duel.won || m.duel.draw) && !(Number(m.duel.reward) > 0) && dmin > 0 && Number(m.duel.my || 0) < dmin ? ` · elmas ödülü için en az ${esc(nf0.format(dmin))} puan gerekir` : ''}`, dia(m.duel.reward)));
   if (m.cities) out.push(row('📍', m.cities.count ? `${esc(m.cities.count)} ilde lider oldun` : 'İl liderliği ödülü', 'Bir ilde o hafta en çok bina başlatan holding lider olur.', dia(m.cities.reward)));
   const tot = Number(m.diamonds) > 0 ? `<div class="rcptot"><small>Bu sezonun toplam ödülü</small><b>+${esc(nf0.format(m.diamonds))} 💎</b></div>` : '';
   const nx = m.next ? `<p class="muted small" style="margin:10px 0 0">${esc(m.next.name)} başladı${m.next.league ? ' · ligin: ' + esc(m.next.league) : ''}${m.next.rival ? ' · yeni düello rakibin: ' + esc(m.next.rival) : ''}. Puanlar sıfırlandı, herkes baştan yarışıyor.</p>` : '';
@@ -6552,7 +6552,7 @@ function duelSheet(du) {
   const r = du.rival, my = Number(du.my_points || 0), th = r ? Number(r.points || 0) : 0, tot = Math.max(1, my + th), L = du.last;
   sheet({ title: '⚔️ Haftalık düello', submit: null, body: `${r ? `<div class="duvs"><div class="dus ${my >= th ? 'lead' : ''}"><small>SEN</small><b>⭐ ${esc(nf0.format(my))}</b></div><span>VS</span><div class="dus ${th > my ? 'lead' : ''}"><small>${emb(r.name)}${esc(r.name)} · ${esc(TIER[Number(r.tier) - 1] || '')}</small><b>⭐ ${esc(nf0.format(th))}</b></div></div>
       <i class="dubar"><u style="width:${(my / tot * 100).toFixed(1)}%"></u></i>
-      <p style="margin:0">${my > th ? `Öndesin: fark <b>${esc(nf0.format(Math.floor(my - th)))} puan</b>.` : my < th ? `Geridesin: geçmek için <b>${esc(nf0.format(Math.ceil(th - my) + 1))} puan</b> gerek.` : 'Şu an berabere.'} Hafta bitince puanı yüksek olan <b>${esc(nf0.format(du.reward || 0))} 💎</b> kazanır; beraberlikte ödül paylaşılır.</p>
+      <p style="margin:0">${my > th ? `Öndesin: fark <b>${esc(nf0.format(Math.floor(my - th)))} puan</b>.` : my < th ? `Geridesin: geçmek için <b>${esc(nf0.format(Math.ceil(th - my) + 1))} puan</b> gerek.` : 'Şu an berabere.'} Hafta bitince puanı yüksek olan <b>${esc(nf0.format(du.reward || 0))} 💎</b> kazanır; beraberlikte ödül paylaşılır.${Number(du.min_points) > 0 ? ` Elmas ödülü için haftada en az <b>${esc(nf0.format(du.min_points))} puan</b> gerekir${my >= th && my < Number(du.min_points) ? `; sana <b>${esc(nf0.format(Math.ceil(Number(du.min_points) - my)))} puan</b> daha gerek` : ''}.` : ''}</p>
       <p class="muted small" style="margin:0">Bitişe <span data-kald="${esc(du.season.ends_at)}">${esc(dur(new Date(du.season.ends_at) - Date.now()))} kaldı</span> · puan, haftalık yarıştaki puanınla aynıdır.${du.preview ? ' Önizleme: düello açıldığında rakibin hafta başında belirlenir.' : ''}</p>`
       : '<p style="margin:0">Bu hafta için uygun rakip henüz yok. Seviyene yakın bir holding oyuna girdiğinde eşleşirsin.</p>'}
     ${L ? `<div class="dulast">Geçen hafta (${esc(L.season)}): ${esc(L.rival || 'rakip')} karşısında <b class="${L.won ? 'green' : L.draw ? '' : 'red'}">${L.won ? 'kazandın' : L.draw ? 'berabere' : 'kaybettin'}</b> · ${esc(nf0.format(L.my || 0))} – ${esc(nf0.format(L.their || 0))}${Number(L.reward) ? ' · +' + esc(nf0.format(L.reward)) + ' 💎' : ''}</div>` : ''}` });
@@ -8900,6 +8900,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.96.1', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
   { v: '2.95.0', d: '24 Aralık 2026', items: ['Sezon bitince sonuç kartı: lig sıran, düello sonucun, il liderliği ve kazandığın toplam elmas tek ekranda', '“Geçildin” bildirimi: liginde biri seni geçince ya da düelloda rakibin öne geçince haber gelir (günde en çok 2)', 'Holding amblemi: Profil’den simge ve renk seç; sıralamada, düelloda ve il liderliğinde adının yanında görünür', 'Arkadaş daveti: Profil’deki davet kodunu paylaş; arkadaşın Sv.2 olunca ikiniz de 25 elmas kazanırsınız'] },
   { v: '2.94.2', d: '23 Aralık 2026', items: ['İlk gün görevlerine iki ara adım: 5. binayı teslim edince 300 B ₺ ve 5 elmas, 10. binada 500 B ₺ ve 5 elmas; zincir artık 7 adım', 'Sv.1 şantiye sınırı 2’den 3’e çıktı', 'Şantiye sınırı doluyken il müdürleri yeni arsa almaz, raporunda “şantiye sınırı dolu” yazar'] },
