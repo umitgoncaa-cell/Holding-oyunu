@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2460,7 +2460,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.96.2'
+  version: '2.96.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5711,11 +5711,13 @@ function drawList() {
 }
 function buyLand(pl) {
   const price = plotValue(pl);
+  /* 2.96.3: şantiye sınırı arsa alırken de görünür (kural sunucuda: start_project) */
+  const sl = siteLimit(), sa = sl != null ? siteActive() : 0, sfull = sl != null && sa >= sl;
   sheet({
     title: 'Arsa satın al', submit: 'Satın al',
-    body: `<div class="kv"><span>Konum</span><span>${esc(plotPlace(pl))}</span><span>İmar</span><span>${esc(ZONING[pl.zoning] || pl.zoning)}</span>
+    body: `${sfull ? alertCard({ tone: 'warn', title: 'Şantiye sınırın dolu', text: 'Sv.' + myTier() + ' seviyesinde aynı anda en fazla ' + sl + ' inşaat sürebilir. Arsayı alabilirsin; inşaata, biri bitince ya da hızlandırınca başlarsın.' }) : ''}<div class="kv"><span>Konum</span><span>${esc(plotPlace(pl))}</span><span>İmar</span><span>${esc(ZONING[pl.zoning] || pl.zoning)}</span>
       <span>Alan</span><span>${esc(nf0.format(pl.area_m2))} m²</span><span>Kat sınırı</span><span>${esc(trOn() ? plotImar(pl) + (pl.kule ? ' (kule imarlı)' : '') : pl.max_floors)}</span><span>Fiyat</span><span>${esc(full(price))}</span>
-      <span>Kalan bakiye</span><span>${esc(full(G.profile.cash - price))}</span></div>
+      <span>Kalan bakiye</span><span>${esc(full(G.profile.cash - price))}</span>${sl != null ? `<span>Şantiye sınırı</span><span class="${sfull ? 'red' : ''}">${esc(sa)}/${esc(sl)}${sfull ? ' · dolu' : ''}</span>` : ''}</div>
       <p class="muted small" style="margin:0">Üzerinde proje olmayan arsayı istediğin zaman piyasa değerinin %${esc(Math.round(cfg('economy.land_sell_ratio', 0.9) * 100))}'ına satabilirsin.</p>`,
     onSubmit: async () => { await call('buy_plot', { p_plot: pl.id }); await loadAll(); return true; }
   }).then((ok) => {
@@ -8905,6 +8907,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.96.3', d: '25 Aralık 2026', items: ['Arsa satın alırken şantiye sınırın görünür; sınır doluysa satın almadan önce uyarı çıkar'] },
   { v: '2.96.2', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir', 'Mağaza: Google Play fiyatları alınamasa da satın alma denenebilir; sorun olursa nedeni ekranda yazar'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
   { v: '2.95.0', d: '24 Aralık 2026', items: ['Sezon bitince sonuç kartı: lig sıran, düello sonucun, il liderliği ve kazandığın toplam elmas tek ekranda', '“Geçildin” bildirimi: liginde biri seni geçince ya da düelloda rakibin öne geçince haber gelir (günde en çok 2)', 'Holding amblemi: Profil’den simge ve renk seç; sıralamada, düelloda ve il liderliğinde adının yanında görünür', 'Arkadaş daveti: Profil’deki davet kodunu paylaş; arkadaşın Sv.2 olunca ikiniz de 25 elmas kazanırsınız'] },
