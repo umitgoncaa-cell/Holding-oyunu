@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2460,7 +2460,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.96.3'
+  version: '2.96.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4476,7 +4476,7 @@ function viewCompanies(v) {
 function createCompanySheet() {
   sheet({
     title: 'Şirket kur', submit: 'Kur',
-    body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Örn. Kuzey İnşaat" required></label>
+    body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Şirketinin adını yaz" required></label>
       <div class="kv"><span>Kuruluş ücreti</span><span>${esc(full(cfg('economy.company_fee', 250000)))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
       <p class="muted small" style="margin:0">Şirketin, kademen yükseldikçe şahıs firmasından limited ve anonim şirkete dönüşür.</p>`,
     onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await loadAll(); return true; }
@@ -8923,6 +8923,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.96.4', d: '25 Aralık 2026', items: ['Aynı adla ikinci şirket kurulamaz; yanlışlıkla iki kez kuruluş ücreti ödenmez', 'Şirket adı kutusundaki örnek ad kaldırıldı; kendi adını yazarsın'] },
   { v: '2.96.3', d: '25 Aralık 2026', items: ['Şantiye sınırı artık her seviyede 6: aynı anda en fazla 6 inşaat sürer (kamu ihalesi işleri sayılmaz)', 'Arsa satın alırken şantiye sınırın görünür; sınır doluysa satın almadan önce uyarı çıkar', 'Şantiye sınırı doluyken proje başlatmak istersen daha ilk adımda haber verilir'] },
   { v: '2.96.2', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir', 'Mağaza: Google Play fiyatları alınamasa da satın alma denenebilir; sorun olursa nedeni ekranda yazar'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
