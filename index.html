@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.96.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.97.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -1817,6 +1817,10 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .pf-grid.site.pffitg .pf-scene{height:100%}.pf-grid.site .pf-sitecol{min-height:220px}
 .pf-sum{padding:10px 16px}.pf-total b{font-size:24px}
 /* 2.74.0 Işık kapısı: yükleme ve giriş ekranı (3D yok; yalnızca transform/opacity hareketi) */
+.opt-seg.col{grid-template-columns:1fr}.opt-seg.col button{text-align:left;padding:11px 12px;font-size:14.5px;line-height:1.3}
+.sv-q{margin-top:14px}.sv-q>b{display:block;font-size:14.5px;line-height:1.35;margin-bottom:8px}.sv-text{min-height:76px}
+.card.survey{border-color:#3a5f8f;background:linear-gradient(160deg,#16294a,var(--bg2) 70%)}
+.sb-offer{margin-top:12px;border:1px solid var(--line2);border-radius:14px;padding:12px;background:var(--card)}.sb-offer .row{gap:10px;align-items:center}.sb-offer .btn{white-space:nowrap}
 .opt-seg.four{grid-template-columns:repeat(4,1fr)}.opt-seg.four button{display:flex;flex-direction:column;align-items:center;gap:3px}.opt-seg.four i{font-style:normal;font-size:19px;line-height:1}
 .opt-sec.opt-top{border-color:#c49a3c88;background:linear-gradient(160deg,#2b27134d,#10212a)}
 .scene{background:radial-gradient(60% 75% at 50% 46%,#4a2a8c 0,#231560 34%,#0d0a36 66%,#05041a 100%)}
@@ -2460,7 +2464,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.96.3'
+  version: '2.97.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3747,19 +3751,57 @@ async function inviteAuto() {
 }
 (() => { try { const d = new URLSearchParams(location.search).get('d'); if (d && /^[A-Za-z0-9]{6}$/.test(d)) localStorage.setItem('hs_inv_code', d.toUpperCase()); } catch (_) { /* yok */ } })();
 /* ---------- 2.94.1: seviyeye göre şantiye sınırı (kural sunucuda: build.site_limits; burada yalnızca sayaç) ---------- */
-const siteLimit = () => { const l = cfg('build.site_limits', null); const n = cfg('build.site_limit_on', false) === true && Array.isArray(l) ? Number(l[Math.max(1, Math.min(8, myTier())) - 1]) : NaN; return Number.isFinite(n) ? n : null; };
+/* 2.97.0: sınır = seviye sınırı + VIP eki + elmasla açılan ek şantiye (kural sunucuda: site_limit; burada sayaç ve teklif) */
+const siteBase = () => { const l = cfg('build.site_limits', null); const n = cfg('build.site_limit_on', false) === true && Array.isArray(l) ? Number(l[Math.max(1, Math.min(8, myTier())) - 1]) : NaN; return Number.isFinite(n) ? n : null; };
+const siteVipBonus = () => Math.max(0, Math.floor(Number(cfg('build.site_vip_bonus', 0)) || 0));
+const siteBoostLeft = () => { const s = GROW.siteUid === G.uid ? GROW.site : null, t = s && s.boost_until ? new Date(s.boost_until) - Date.now() : 0; return t > 0 ? t : 0; };
+const siteBoostSlots = () => (siteBoostLeft() > 0 ? Math.max(0, Math.floor(Number(GROW.site.boost_slots) || 0)) : 0);
+const siteLimit = () => { const b = siteBase(); return b == null ? null : b + (isVip() ? siteVipBonus() : 0) + siteBoostSlots(); };
+const siteLimitText = () => { const sl = siteLimit(), v = isVip() ? siteVipBonus() : 0, x = siteBoostSlots();
+  return v || x ? 'Aynı anda en fazla ' + sl + ' inşaat sürebilir (Sv.' + myTier() + ' sınırı ' + siteBase() + (v ? ', VIP +' + v : '') + (x ? ', ek şantiye +' + x : '') + ').' : 'Sv.' + myTier() + ' seviyesinde aynı anda en fazla ' + sl + ' inşaat sürebilir.'; };
+async function siteLoad(force) {
+  if (!force && GROW.siteUid === G.uid && Date.now() - (GROW.siteAt || 0) < 60000) return GROW.site;
+  try { const uid = G.uid, r = await call('site_status'); if (uid === G.uid && r) { GROW.site = r; GROW.siteUid = uid; GROW.siteAt = Date.now(); } } catch (_) { /* alınamazsa sayaç seviye sınırıyla sürer; kural sunucuda */ }
+  return GROW.siteUid === G.uid ? GROW.site : null;
+}
 const siteActive = () => G.projects.filter((p) => p.status === 'insaat' && !p.tender_id && new Date(p.finish_at) > Date.now()).length;
 const siteFull = () => { const l = siteLimit(); return l != null && siteActive() >= l; };
 /* 2.96.3: sınır doluysa proje adımlarına girmeden haber verir; true dönerse çağıran durur (kural sunucuda: start_project) */
-function siteFullStop() {
+/* 2.97.0: pencerede elmasla ek şantiye açılabilir; açılınca yarım kalan proje başlatma (retry) kaldığı yerden sürer */
+function siteFullStop(retry) {
   if (!siteFull()) return false;
   const sl = siteLimit();
   const act = G.projects.filter((p) => p.status === 'insaat' && !p.tender_id && new Date(p.finish_at) > Date.now()).sort((a, b) => new Date(a.finish_at) - new Date(b.finish_at));
+  const bOn = cfg('build.site_boost_on', false) === true, cost = Math.max(0, Number(cfg('build.site_boost_cost', 25)) || 0),
+    slots = Math.max(1, Math.floor(Number(cfg('build.site_boost_slots', 2)) || 2)), hours = Math.max(1, Math.floor(Number(cfg('build.site_boost_hours', 24)) || 24));
+  const left = siteBoostLeft(), dia = Number(G.profile.diamonds || 0), vb = siteVipBonus();
+  const offer = !bOn ? '' : `<div class="sb-offer"><div class="row"><div class="grow"><b>${left > 0 ? 'Ek şantiyen açık' : 'Ek şantiye aç'}</b>
+      <div class="muted small">${left > 0 ? '+' + esc(siteBoostSlots()) + ' şantiye sınırına eklendi · kalan ' + esc(dur(left)) : '+' + esc(slots) + ' şantiye · ' + esc(hours) + ' saat'}</div></div>
+      <button type="button" class="btn primary sm" id="sbBuy">${left > 0 ? 'Süreyi uzat' : 'Aç'} · ${esc(nf0.format(cost))} 💎</button></div>
+    <div class="muted small" style="margin-top:8px">${dia < cost ? 'Elmasın yetmiyor: ' + esc(nf0.format(dia)) + ' elmasın var.' : 'Elmasın: ' + esc(nf0.format(dia)) + '.'}${!isVip() && vb > 0 ? ' VIP üyelikte sınır +' + esc(vb) + ' şantiye artar.' : ''}</div></div>`;
   sheet({
     title: 'Proje başlat', submit: 'Projelere git',
     body: alertCard({ tone: 'warn', title: 'Şantiye sınırın dolu',
-      text: 'Sv.' + myTier() + ' seviyesinde aynı anda en fazla ' + sl + ' inşaat sürebilir. Biri bitince ya da hızlandırınca yenisini başlatabilirsin.',
-      stats: [['Süren inşaat', act.length + '/' + sl]].concat(act.length ? [['En yakın teslim', dur(new Date(act[0].finish_at) - Date.now())]] : []) })
+      text: siteLimitText() + ' Biri bitince ya da hızlandırınca yenisini başlatabilirsin.',
+      stats: [['Süren inşaat', act.length + '/' + sl]].concat(act.length ? [['En yakın teslim', dur(new Date(act[0].finish_at) - Date.now())]] : []) }) + offer,
+    onOpen: (form, close) => {
+      let done = false;
+      const go = (msg) => { if (done) return; done = true; close(null); if (msg) toast(msg, 'ok'); if (retry && !siteFull()) setTimeout(retry, 120); else softRender(); };
+      const b = $('#sbBuy', form);
+      if (b) b.addEventListener('click', async () => {
+        if (done) return;
+        if (Number(G.profile.diamonds || 0) < cost) { done = true; close(null); toast('Elmasın yetmiyor.', 'err'); return storeSheet(); }
+        b.disabled = true; $('.form-err', form).textContent = '';
+        try {
+          const r = await call('buy_site_boost');
+          if (r) { GROW.site = r; GROW.siteUid = G.uid; GROW.siteAt = Date.now(); }
+          await loadAll(); renderHud();
+          go('Ek şantiye açıldı: +' + nf0.format(Number(r && r.boost_slots) || slots) + ' şantiye · ' + hours + ' saat');
+        } catch (err) { $('.form-err', form).textContent = errText(err); b.disabled = false; }
+      });
+      /* başka cihazda açılmış ek şantiye ya da yeni VIP: güncel sınır dolu değilse pencere kapanır, proje başlatma sürer */
+      siteLoad(true).then(() => { if (!done && !siteFull()) go('Şantiye sınırın güncellendi; projeye başlayabilirsin'); });
+    }
   }).then((ok) => { if (ok) setTab('projects'); });
   return true;
 }
@@ -3805,6 +3847,7 @@ function viewHome(v) {
     ${quickTilesHtml()}
     <div id="hxSlot"></div>
     ${banners()}
+    <div id="surveySlot">${surveyHtml()}</div>
     <div class="${active.length ? 'dash' : ''}">${active.length ? `<div class="stack" style="gap:14px;min-width:0">
       <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}${siteLimit() != null ? ` · şantiye ${esc(siteActive())}/${esc(siteLimit())}` : ''}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
       <div class="pstrip">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
@@ -4476,7 +4519,7 @@ function viewCompanies(v) {
 function createCompanySheet() {
   sheet({
     title: 'Şirket kur', submit: 'Kur',
-    body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Örn. Kuzey İnşaat" required></label>
+    body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Şirketinin adını yaz" required></label>
       <div class="kv"><span>Kuruluş ücreti</span><span>${esc(full(cfg('economy.company_fee', 250000)))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
       <p class="muted small" style="margin:0">Şirketin, kademen yükseldikçe şahıs firmasından limited ve anonim şirkete dönüşür.</p>`,
     onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await loadAll(); return true; }
@@ -4664,7 +4707,7 @@ function projectWizard(c, plot) {
         tip: Number(G.profile.cash) < (minP || 0) ? 'Bütçen şu an arsaya yetmiyor: kamu ihalelerine girerek ya da süren projelerini teslim ederek para biriktir.' : null })
     }).then((ok) => { if (ok) { G.landTab = 'market'; setTab('land'); } });
   }
-  if (siteFullStop()) return;
+  if (siteFullStop(() => projectWizard(c, plot))) return;
   /* 2.61: bütün proje başlatmaları adım adım akıştan geçer */
   if (!window.__oldWizard) return pflowStart(plot || plots[0]);
   const W = { co: co.id, plot: plot ? plot.id : plots[0].id, type: null, floors: 1, quality: 'standart', mode: 'satis', quote: null, seq: 0 };
@@ -5730,7 +5773,7 @@ function buyLand(pl) {
   const sl = siteLimit(), sa = sl != null ? siteActive() : 0, sfull = sl != null && sa >= sl;
   sheet({
     title: 'Arsa satın al', submit: 'Satın al',
-    body: `${sfull ? alertCard({ tone: 'warn', title: 'Şantiye sınırın dolu', text: 'Sv.' + myTier() + ' seviyesinde aynı anda en fazla ' + sl + ' inşaat sürebilir. Arsayı alabilirsin; inşaata, biri bitince ya da hızlandırınca başlarsın.' }) : ''}<div class="kv"><span>Konum</span><span>${esc(plotPlace(pl))}</span><span>İmar</span><span>${esc(ZONING[pl.zoning] || pl.zoning)}</span>
+    body: `${sfull ? alertCard({ tone: 'warn', title: 'Şantiye sınırın dolu', text: siteLimitText() + ' Arsayı alabilirsin; inşaata, biri bitince ya da hızlandırınca başlarsın.' }) : ''}<div class="kv"><span>Konum</span><span>${esc(plotPlace(pl))}</span><span>İmar</span><span>${esc(ZONING[pl.zoning] || pl.zoning)}</span>
       <span>Alan</span><span>${esc(nf0.format(pl.area_m2))} m²</span><span>Kat sınırı</span><span>${esc(trOn() ? plotImar(pl) + (pl.kule ? ' (kule imarlı)' : '') : pl.max_floors)}</span><span>Fiyat</span><span>${esc(full(price))}</span>
       <span>Kalan bakiye</span><span>${esc(full(G.profile.cash - price))}</span>${sl != null ? `<span>Şantiye sınırı</span><span class="${sfull ? 'red' : ''}">${esc(sa)}/${esc(sl)}${sfull ? ' · dolu' : ''}</span>` : ''}</div>
       <p class="muted small" style="margin:0">Üzerinde proje olmayan arsayı istediğin zaman piyasa değerinin %${esc(Math.round(cfg('economy.land_sell_ratio', 0.9) * 100))}'ına satabilirsin.</p>`,
@@ -6698,7 +6741,7 @@ const NPC_SHEET = [
 ];
 function npcFor(title) { for (const [re, id, say] of NPC_SHEET) if (re.test(title)) return id ? [id, say] : null; return ['asistan', '']; }
 const NPC_NOTE = [
-  [/^İl müdürü|^Genel müdür/, 'mudur', 'managers', 'Müdürler'], [/^Şantiyede karar/, 'usta', 'projects', 'Karar ver'], [/teslim edildi|Bina yıkıldı|Hava uyarısı|hasar|İnşaat/i, 'usta', 'projects', 'Projeler'],
+  [/^İl müdür|^Genel müdür/, 'mudur', 'managers', 'Müdürler'], [/^Şantiyede karar/, 'usta', 'projects', 'Karar ver'], [/teslim edildi|Bina yıkıldı|Hava uyarısı|hasar|İnşaat/i, 'usta', 'projects', 'Projeler'],
   [/Bina satıldı|arsa/i, 'emlak', 'land', 'Arsalar'], [/İhale|ihale|Belediye|mühür/, 'belediye', 'tpub', 'İhaleler'], [/Denetim|Kalite|Kiracı|şikâyet/, 'mufettis', 'projects', 'Projeler'],
   [/Kredi|taksit|Borsa|faiz/i, 'banka', 'bank', 'Banka'], [/Yıldız yönetici|Holding yükseldi/, 'asistan', 'holding', 'Holding'], [/Ortaklık/, 'asistan', 'guild', 'Ortaklık'], [/sezon|Sıralama|birinci/i, 'asistan', 'rank', 'Sıralama']
 ];
@@ -7128,6 +7171,7 @@ async function startGame(isNew) {
     }
     if (G.loans.some((l) => l.status !== 'aktif')) toast('Ödenmemiş kredi taksitin var. Finans sekmesine bak.', 'err');
     netWorthLoad(true);
+    siteLoad(true).then(() => { if (siteBoostLeft() > 0 && G.tab === 'home') softRender(); }, () => {});
   } catch (err) {
     arriveWorld();
     showAuth('login', errText(err));
@@ -8084,6 +8128,12 @@ function bindGm(v) {
   }
 }
 /* ---------- Müdürler sekmesi: il müdürleri (genel müdür kaldırıldı) ---------- */
+/* 2.97.0: oyuncu uzun süre girmezse müdürler yeni iş başlatmaz (kural sunucuda: manager.offline_hours) */
+function cmOffNote() {
+  const oh = Math.floor(Number(cfg('manager.offline_hours', 0)) || 0), ohv = Math.max(oh, Math.floor(Number(cfg('manager.offline_hours_vip', 0)) || 0));
+  if (oh <= 0) return '';
+  return ` Oyuna <b>${esc(isVip() ? ohv : oh)} saat</b> girmezsen${!isVip() && ohv > oh ? ' (VIP’te ' + esc(ohv) + ' saat)' : ''} yeni iş başlatmayı bırakırlar; girdiğinde kaldıkları yerden devam ederler.`;
+}
 const cmBonus = (m) => Math.min(0.20, 0.03 + Number(m.skill) * 0.0005 + (Number(m.level) - 1) * 0.01);
 const CM_RES = [0, 1e6, 2e6, 5e6, 1e7, 2.5e7, 5e7, 1e8, 2.5e8, 1e9];
 const CM_Q = [['ekonomik', 'Ekonomik', 'Ucuz, hızlı, kalite düşük'], ['standart', 'Standart', 'Dengeli'], ['luks', 'Lüks', 'Pahalı, kaliteli, daha değerli']];
@@ -8137,7 +8187,7 @@ function viewManagers(v) {
   };
   v.innerHTML = `${banners()}<div class="hold">
     <div class="card cm-over"><div class="h-head"><h3>İl müdürleri</h3><span class="chip">Görevde ${esc(list.length)} / ${esc(slots)}</span></div>
-      <p class="muted small" style="margin:0 0 10px">İl müdürleri illerini senin yerine yönetir (15 dakikada bir). <b>Sen oyundayken</b> arsa alır ve boş arsalara proje başlatırlar; onarım ve şantiye kararları sende kalır. <b>Oyundan çıkınca</b> birkaç dakika içinde bunları da üstlenirler. Ayrıca o ilde kira ve satış gelirini artırır, inşaatı hızlandırır, kamu ihalelerinde teklifine puan ekler. Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
+      <p class="muted small" style="margin:0 0 10px">İl müdürleri illerini senin yerine yönetir (15 dakikada bir). <b>Sen oyundayken</b> arsa alır ve boş arsalara proje başlatırlar; onarım ve şantiye kararları sende kalır. <b>Oyundan çıkınca</b> birkaç dakika içinde bunları da üstlenirler.${cmOffNote()} Ayrıca o ilde kira ve satış gelirini artırır, inşaatı hızlandırır, kamu ihalelerinde teklifine puan ekler. Holding seviyen kadar il müdürü çalıştırabilirsin.</p>
       <div class="cm-kpis"><div><b>${esc(working)} / ${esc(list.length)}</b><span>ili yönetiyor</span></div><div><b>${esc(acts24)}</b><span>iş · son 24 saat</span></div><div><b>${esc(avgSkill || '—')}</b><span>ortalama yetenek</span></div><div><b class="red">${esc(money(salary))}</b><span>toplam maaş/ay</span></div><div><b>${esc(free.length)}</b><span>müdürsüz il</span></div></div></div>
     ${list.length ? `<div class="cm-grid">${list.slice().sort((a, b) => Number(b.level) - Number(a.level) || Number(b.skill) - Number(a.skill)).map(card).join('')}</div>` : '<div class="card empty">Henüz il müdürün yok. Aşağıdan açık illerine müdür atayabilirsin.</div>'}
     ${free.length ? `<div class="card"><div class="h-head"><h3>Müdürsüz iller</h3>${full_ ? `<span class="chip">Holding Sv.${esc(tier + 1)} ile +1 yer</span>` : `<span class="chip green">${esc(slots - list.length)} boş yer</span>`}</div><div class="cm-freelist">${free.map(freeRow).join('')}</div></div>` : ''}
@@ -8751,7 +8801,7 @@ function pflowStart(pl) {
   if (!G.companies.length) return createCompanySheet();
   if (!pl || !G.plots.some((x) => x.id === pl.id)) return toast('Bu arsa sana ait değil', 'err');
   { const busy = plotBusy(pl); if (busy) { const pr = G.projects.find((p) => p.plot_id === pl.id && ['insaat', 'kirada', 'hasarli', 'satista'].includes(p.status)); if (pr) return pflowOpenSite(pr); return toast(busy, 'err'); } }
-  if (siteFullStop()) return;
+  if (siteFullStop(() => pflowStart(pl))) return;
   const fits = G.types.filter((t) => t.zonings.includes(pl.zoning) && !t.zonings.includes('kamu'));
   const ok = fits.find((t) => !areaBlock(t, pl) && !trBlock(t, pl) && myTier() >= Number(t.min_tier || 1));
   if (!ok) return toast('Bu arsaya holding seviyene uygun proje türü yok', 'err');
@@ -8923,6 +8973,8 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.97.0', d: '25 Aralık 2026', items: ['Şantiye sınırın dolunca elmasla ek şantiye açabilirsin: +2 şantiye, 24 saat', 'VIP üyelerde şantiye sınırı 2 fazla', 'İl müdürleri: oyuna 24 saat (VIP’te 48 saat) girmezsen yeni iş başlatmazlar; girdiğinde kaldıkları yerden sürdürürler', 'Müdür raporları ve “sen yokken teslim edildi” bildirimleri günde tek bildirimde toplanır', 'Lig sıralaması ve ödülleri son 3 günde oyuna girenler arasında hesaplanır', 'Kısa anket: 3 soruyu yanıtla, 15 elmas kazan', 'Sv.6-8 seviye ekranından kapalı olan dünya projesi satırları çıkarıldı'] },
+  { v: '2.96.4', d: '25 Aralık 2026', items: ['Aynı adla ikinci şirket kurulamaz; yanlışlıkla iki kez kuruluş ücreti ödenmez', 'Şirket adı kutusundaki örnek ad kaldırıldı; kendi adını yazarsın'] },
   { v: '2.96.3', d: '25 Aralık 2026', items: ['Şantiye sınırı artık her seviyede 6: aynı anda en fazla 6 inşaat sürer (kamu ihalesi işleri sayılmaz)', 'Arsa satın alırken şantiye sınırın görünür; sınır doluysa satın almadan önce uyarı çıkar', 'Şantiye sınırı doluyken proje başlatmak istersen daha ilk adımda haber verilir'] },
   { v: '2.96.2', d: '24 Aralık 2026', items: ['Düello elmas ödülü için haftada en az 100 sezon puanı gerekir; şart düello penceresinde yazar', 'Sezon bitince sonucun telefona bildirim olarak da gelir', 'Mağaza: Google Play fiyatları alınamasa da satın alma denenebilir; sorun olursa nedeni ekranda yazar'] },
   { v: '2.96.0', d: '24 Aralık 2026', items: ['Yeni yükleniyor ekranı: yükleme ilerledikçe kule kat kat yükselir, 12. katta oyun açılır', 'Yeni giriş ekranı: Türkiye haritasında lideri olan iller altın rengi yanar, il liderlerinin adı ve sezonun bitişine kalan süre canlı görünür'] },
@@ -9560,9 +9612,60 @@ function bindGuide(root) {
     catch (err) { toast(errText(err), 'err'); c.disabled = false; }
   });
 }
+/* ---------- 2.97.0: oyun içi kısa anket (sorular ve ödül sunucuda: survey.active) ---------- */
+const surveyNow = () => (GROW.surveyUid === G.uid && G.profile && Date.now() - new Date(G.profile.created_at) > 864e5 ? GROW.survey : null);
+async function surveyLoad(force) {
+  if (!force && GROW.surveyUid === G.uid && Date.now() - (GROW.surveyAt || 0) < 600000) return surveyNow();
+  try { const uid = G.uid, r = await call('survey_status'); if (uid === G.uid) { GROW.survey = r && Array.isArray(r.questions) && r.questions.length ? r : null; GROW.surveyUid = uid; GROW.surveyAt = Date.now(); } } catch (_) { /* anket isteğe bağlı */ }
+  return surveyNow();
+}
+function surveyHtml() {
+  const s = surveyNow();
+  if (!s) return '';
+  const rw = Math.max(0, Number(s.reward) || 0);
+  return `<div class="card survey">${cardHead('itibar', '#7cb6ff', '📝 ' + (s.title || 'Kısa anket'), esc(s.questions.length) + ' soru, bir dakika' + (rw > 0 ? ' · ödül +' + esc(rw) + ' elmas' : ''), rw > 0 ? `<span class="chip green">+${esc(rw)} 💎</span>` : '')}
+    <button type="button" class="btn primary block" style="margin-top:10px" id="surveyGo">Ankete başla</button></div>`;
+}
+function surveySlotFill() {
+  const b = $('#surveySlot');
+  if (!b || G.tab !== 'home') return;
+  b.innerHTML = surveyHtml();
+  const go = $('#surveyGo', b);
+  if (go) go.addEventListener('click', surveySheet);
+}
+function surveySheet() {
+  const s = surveyNow();
+  if (!s) return;
+  const ans = {};
+  sheet({
+    title: s.title || 'Kısa anket', submit: 'Gönder', cancel: 'Sonra',
+    body: (s.intro ? `<p class="muted small" style="margin:0">${esc(s.intro)}</p>` : '') + s.questions.map((qq, i) => `<div class="sv-q"><b>${esc((i + 1) + '. ' + qq.text)}</b>${Array.isArray(qq.options)
+      ? `<div class="opt-seg col">${qq.options.map((o, k) => `<button type="button" data-svq="${esc(qq.id)}" data-svo="${k}">${esc(o)}</button>`).join('')}</div>`
+      : `<textarea class="fb-text sv-text" data-svt="${esc(qq.id)}" maxlength="500" rows="3" placeholder="İstersen boş bırakabilirsin"></textarea>`}</div>`).join(''),
+    onOpen: (form) => {
+      $$('[data-svq]', form).forEach((b) => b.addEventListener('click', () => {
+        ans[b.dataset.svq] = Number(b.dataset.svo);
+        $$('[data-svq]', form).forEach((x) => { if (x.dataset.svq === b.dataset.svq) x.classList.toggle('on', x === b); });
+        $('.form-err', form).textContent = '';
+      }));
+    },
+    onSubmit: async (_v, form) => {
+      const out = {};
+      for (const qq of s.questions) {
+        if (Array.isArray(qq.options)) { if (ans[qq.id] == null) throw new Error('Lütfen bütün soruları yanıtla'); out[qq.id] = ans[qq.id]; }
+        else { const t = $$('[data-svt]', form).find((x) => x.dataset.svt === String(qq.id)); out[qq.id] = t ? String(t.value || '').trim().slice(0, 500) : ''; }
+      }
+      const r = await call('survey_submit', { p_answers: out });
+      GROW.survey = null; GROW.surveyAt = Date.now();
+      await loadAll();
+      return r || {};
+    }
+  }).then((r) => { if (!r) return; render(); toast(Number(r.reward) > 0 ? 'Teşekkürler! +' + nf0.format(Number(r.reward)) + ' elmas hesabına eklendi.' : 'Teşekkürler! Yanıtların bize ulaştı.', 'ok'); });
+}
 async function homeGrowSlots() {
   const gs = $('#guideSlot'), ts = $('#testerSlot');
   if (ts) ts.innerHTML = testerHtml();
+  surveySlotFill(); surveyLoad().then(surveySlotFill, () => {});
   if (!gs) return;
   const g = await loadGuide();
   const box = $('#guideSlot');
