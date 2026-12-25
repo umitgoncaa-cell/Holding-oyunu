@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.98.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.98.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2466,7 +2466,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.98.0'
+  version: '2.98.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3258,6 +3258,7 @@ function banners() {
     if (cfg('app.announcement_active', false) && at && !hid.includes('ann:' + at.slice(0, 80))) out.push(alertCard({ tone: 'info', emoji: '📣', title: 'Duyuru', text: at, close: 'ann:' + at.slice(0, 80) }));
     /* 2.75.0: duyurular tek satır; eski sürüm duyuruları gösterilmez */
     const evs = homeEvents(hid);
+    if (playInviteOn() && !hid.includes('playtest')) out.push(alertCard({ tone: 'info', emoji: '📲', title: 'Oyun Google Play’de', text: 'Teste katıl, sonra uygulamayı Play Store’dan yükle. Test listesindeki Google hesabını kullan; aynı oyun hesabıyla girersen kaldığın yerden devam edersin.', close: 'playtest', html: '<button type="button" class="btn sm primary" data-playtest>Google Play testine katıl</button>' }));
     if (evs.length) out.push(alertCard({ tone: 'event', emoji: '🎉', title: evs[0].title, text: evs[0].description || '', close: 'ev:' + evs[0].id, html: evs.length > 1 ? `<button type="button" class="annmore" data-annall>+${evs.length - 1} duyuru daha</button>` : '' }));
   }
   if (G.profile.delete_requested_at) out.push(`<div class="banner red">🗑️ Hesabın ${esc(dt(new Date(new Date(G.profile.delete_requested_at).getTime() + 7 * 864e5)))} tarihinde silinecek. Vazgeçmek için Profil sekmesine git.</div>`);
@@ -7634,6 +7635,12 @@ function openPlayStore() {
   location.href = 'intent://details?id=' + PLAY_PKG + '#Intent;scheme=market;package=com.android.vending;end';
   setTimeout(() => { document.removeEventListener('visibilitychange', off); if (!left && !document.hidden) toast('Google Play açılmadı. Play Store uygulamasını açıp “Holding” oyununu oradan güncelle.', 'err'); }, 3500);
 }
+/* 2.98.1: Android tarayıcısından oynayanlar Play test uygulamasına yönlendirilir (1.1.0 Play'de yayına girince açılır) */
+function playInviteOn() {
+  const latest = String(cfg('app.latest_app_version', '') || '');
+  return IS_ANDROID && !isPlayApp() && !!latest && !newer('1.1.0', latest);
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-playtest]')) window.open('https://play.google.com/apps/testing/' + PLAY_PKG, '_blank', 'noopener'); });
 function playUpdateCheck() {
   if (!isPlayApp() || !G.config) return;
   const cur = playAppVersion(), latest = String(cfg('app.latest_app_version', '') || ''), min = String(cfg('app.min_app_version', '') || '');
@@ -9032,6 +9039,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.98.1', d: '25 Aralık 2026', items: ['Android tarayıcısından oynayanlar için Google Play testine katılma kartı'] },
   { v: '2.98.0', d: '25 Aralık 2026', items: ['İlk 3 Gün: yeni oyuncular üç ayrı günde hedefleri tamamlayıp toplam 50 elmas, 1 ücretsiz hızlandırma ve “Sağlam Başlangıç” başarımı kazanır'] },
   { v: '2.97.0', d: '25 Aralık 2026', items: ['Şantiye sınırın dolunca elmasla ek şantiye açabilirsin: +2 şantiye, 24 saat', 'VIP üyelerde şantiye sınırı 2 fazla', 'İl müdürleri: oyuna 24 saat (VIP’te 48 saat) girmezsen yeni iş başlatmazlar; girdiğinde kaldıkları yerden sürdürürler', 'Müdür raporları ve “sen yokken teslim edildi” bildirimleri günde tek bildirimde toplanır', 'Lig sıralaması ve ödülleri son 3 günde oyuna girenler arasında hesaplanır', 'Kısa anket: 3 soruyu yanıtla, 15 elmas kazan', 'Sv.6-8 seviye ekranından kapalı olan dünya projesi satırları çıkarıldı'] },
   { v: '2.96.4', d: '25 Aralık 2026', items: ['Aynı adla ikinci şirket kurulamaz; yanlışlıkla iki kez kuruluş ücreti ödenmez', 'Şirket adı kutusundaki örnek ad kaldırıldı; kendi adını yazarsın'] },
