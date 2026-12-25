@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.98.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.99.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -2466,7 +2466,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.98.1'
+  version: '2.99.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3515,6 +3515,7 @@ const starterPrize = (s) => '+' + money(s.cash) + (Number(s.diamonds) > 0 ? ' ve
 const landGo = () => { G.landFilter = { zoning: 'konut', maxSel: '-1', maxPrice: G.profile.cash, view: 'map' }; G.landTab = 'market'; setTab('land'); };
 /* Adımın düğme adı ve yapacağı iş tek yerde: ad ile davranış ayrışmasın */
 function starterGo(k) {
+  if ((k === 'plot' || k === 'project') && firstQuickOn()) return ['İlk binanı başlat', firstQuickSheet];
   if (k === 'plot') return G.companies.length ? ['Arsalara git', landGo] : ['Şirket kur', () => createCompanySheet()];
   if (k === 'project') return ['Proje başlat', () => projectWizard()];
   if (k === 'deliver') return ['Projelere git', () => setTab('projects')];
@@ -4576,7 +4577,31 @@ function createCompanySheet() {
       <div class="kv"><span>Kuruluş ücreti</span><span>${esc(full(cfg('economy.company_fee', 250000)))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
       <p class="muted small" style="margin:0">Şirketin, kademen yükseldikçe şahıs firmasından limited ve anonim şirkete dönüşür.</p>`,
     onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await loadAll(); return true; }
-  }).then((r) => { if (r) { toast('Şirket kuruldu! +100 XP', 'ok'); render(); } });
+  }).then((r) => { if (r) { toast('Şirket kuruldu! +100 XP', 'ok'); render(); if (firstQuickOn()) setTimeout(firstQuickSheet, 400); } });
+}
+/* ---------- 2.99: tek dokunuşla ilk bina (hediye arsa; kural ve seçim sunucuda: first_build_go) ---------- */
+const firstQuickOn = () => cfg('first_build.quick_on', false) === true && G.companies.length > 0 && !G.projects.length && !(Number(G.profile.prestige) > 0) && !(FQ.no === G.uid);
+const FQ = { busy: false, no: null };
+async function firstQuickSheet() {
+  if (FQ.busy || !firstQuickOn()) return;
+  FQ.busy = true;
+  let o = null;
+  try { o = await call('first_build_go', { p_dry: true }); }
+  catch (err) { FQ.no = G.uid; FQ.busy = false; render(); toast(errText(err), 'err'); return; }
+  FQ.busy = false;
+  if ($('.sheet-back')) return;
+  const mins = Math.max(1, Math.ceil(Number(o.minutes) || 1));
+  sheet({
+    title: 'İlk binanı dikelim', submit: 'İnşaata başla', cancel: 'Kendim seçeceğim',
+    body: `<p style="margin:0">${o.gift ? `<b>${esc(o.district)}, ${esc(o.city)}</b> ilçesinde ${esc(nf0.format(o.area))} m² arsa <b class="green">bizden hediye</b>.` : `<b>${esc(o.district)}, ${esc(o.city)}</b> ilçesindeki ${esc(nf0.format(o.area))} m² arsanı kullanalım.`} Üstüne ${esc(o.floors)} katlı bir apartman yapıyoruz.</p>
+      <div class="kv"><span>Arsa</span><span class="${o.gift ? 'green' : ''}">${o.gift ? 'Hediye' : 'Senin'}</span><span>İnşaat bedeli</span><span>${esc(full(o.cost))}</span><span>Satınca kasana girer</span><span class="green">${esc(full(o.revenue))}</span><span>Süre</span><span>${esc(mins)} dakika</span></div>`,
+    onSubmit: async () => { const r = await call('first_build_go', { p_dry: false, p_plot: o.plot }); await loadAll(); return r; }
+  }).then((r) => {
+    if (!r) return;
+    setTab('projects'); renderHud();
+    toast('İnşaat başladı! ' + mins + ' dakika sonra binanı teslim edebilirsin.', 'ok');
+    setTimeout(() => pushAsk(r.project), 1500);
+  });
 }
 function viewCompany(v, id) {
   const c = companyOf(id || G.openCompany);
@@ -9039,6 +9064,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.99.0', d: '25 Aralık 2026', items: ['Yeni oyuncular: şirketini kurunca başlangıç ilinde hediye bir arsa ve tek dokunuşla ilk bina; bina 1 dakikada biter'] },
   { v: '2.98.1', d: '25 Aralık 2026', items: ['Android tarayıcısından oynayanlar için Google Play testine katılma kartı'] },
   { v: '2.98.0', d: '25 Aralık 2026', items: ['İlk 3 Gün: yeni oyuncular üç ayrı günde hedefleri tamamlayıp toplam 50 elmas, 1 ücretsiz hızlandırma ve “Sağlam Başlangıç” başarımı kazanır'] },
   { v: '2.97.0', d: '25 Aralık 2026', items: ['Şantiye sınırın dolunca elmasla ek şantiye açabilirsin: +2 şantiye, 24 saat', 'VIP üyelerde şantiye sınırı 2 fazla', 'İl müdürleri: oyuna 24 saat (VIP’te 48 saat) girmezsen yeni iş başlatmazlar; girdiğinde kaldıkları yerden sürdürürler', 'Müdür raporları ve “sen yokken teslim edildi” bildirimleri günde tek bildirimde toplanır', 'Lig sıralaması ve ödülleri son 3 günde oyuna girenler arasında hesaplanır', 'Kısa anket: 3 soruyu yanıtla, 15 elmas kazan', 'Sv.6-8 seviye ekranından kapalı olan dünya projesi satırları çıkarıldı'] },
