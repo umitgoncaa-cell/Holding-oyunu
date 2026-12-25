@@ -2390,6 +2390,7 @@ async function renderGame(c) {
     compCards.push(configCard('İl liderliği', '', 'city.', CITYLEAD_CFG_FIELDS, cfg));
     compCards.push(siteLimitCard(cfg));
     compCards.push(rangeCard('cf_siteboost', 'Ek şantiye ve VIP şantiyesi', 'Sınırı dolan oyuncunun elmasla açtığı geçici şantiyeler ve VIP üyelere verilen ek şantiye. Değişiklik hemen geçerli olur; açık olan ek şantiyeler süresi bitene kadar sürer.', 'build.', SITEBOOST_CFG_FIELDS, cfg));
+    compCards.push(rangeCard('cf_ilkbina', 'Tek dokunuşla ilk bina', 'Şirketini yeni kuran oyuncuya başlangıç ilinde hediye arsa ve hazır 4 katlı apartman önerilir. Hesap başına bir kez.', 'first_build.', [{ name: 'quick_on', label: 'Hediye arsalı ilk bina açık', type: 'bool' }, { name: 'minutes', label: 'İlk binanın süresi (dakika)', min: 1, max: 60 }], cfg));
     compCards.push(rangeCard('cf_first3', 'İlk 3 Gün yolu', 'Yeni oyuncunun üç ayrı günde tamamladığı hedeflerin ödülleri. Kaç kişinin hangi günde bıraktığı Oyuncu yolculuğu sayfasında.', 'first3.', FIRST3_CFG_FIELDS, cfg));
     compCards.push(rangeCard('cf_mgroff', 'İl müdürleri: oyuna girmeyen oyuncu', 'Oyuncu bu süre boyunca oyuna girmezse il müdürleri yeni iş başlatmaz; oyuna girince kaldıkları yerden sürdürürler. Süren inşaatlar ve gelir etkilenmez.', 'manager.', MGR_OFF_CFG_FIELDS, cfg));
     for (const k of compCards) parts.push(k.html);
