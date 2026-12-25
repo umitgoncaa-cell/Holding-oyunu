@@ -130,6 +130,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
 .player-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .player-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .change-list{margin:0 0 14px;padding-left:18px}
+.sv-res{margin-top:16px}.sv-list{margin:8px 0 0;padding-left:18px;font-size:13px}.sv-list li{margin-top:4px;overflow-wrap:anywhere}.sv-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,140px) 78px;gap:10px;align-items:center;margin-top:6px;font-size:13px}
+.sv-bar{height:8px;border-radius:8px;background:#1b2a45;overflow:hidden}.sv-bar i{display:block;height:100%;background:#7cb6ff;border-radius:8px}.sv-n{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Pencere ve bildirim */
 .modal-back{position:fixed;inset:0;background:#02050acc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -399,7 +401,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_health', 'admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_survey_results', 'admin_health', 'admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -2255,6 +2257,76 @@ function siteLimitCard(cfg) {
     })
   };
 }
+/* 2.97.0: aralık denetimli ayar kartı (tam sayı alanları + aç/kapa); kayıt saveConfig ile, alan başına denetim kaydı */
+function rangeCard(id, title, desc, prefix, fields, cfg) {
+  const row = {};
+  for (const f of fields) row[f.name] = cfg[prefix + f.name];
+  return {
+    html: `<section class="card"><h3>${esc(title)}</h3>${desc ? `<p class="info">${esc(desc)}</p>` : ''}
+      <form id="${id}" class="form-grid" method="post" novalidate>${fields.map((f) => (f.type === 'bool'
+        ? `<label class="check" style="grid-column:1/-1"><input type="checkbox" name="${f.name}" ${row[f.name] === true ? 'checked' : ''}> ${esc(f.label)}</label>`
+        : `<label>${esc(f.label)}<input name="${f.name}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" step="1" value="${esc(row[f.name] ?? '')}">${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`)).join('')}
+        <div class="form-actions"><button class="btn primary" type="submit">Değişiklikleri kaydet</button></div></form></section>`,
+    bind: () => $('#' + id).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const el = e.target.elements, ch = {};
+      for (const f of fields) {
+        if (f.type === 'bool') { if (el[f.name].checked !== (row[f.name] === true)) ch[f.name] = el[f.name].checked; continue; }
+        const raw = el[f.name].value.trim(), n = Number(raw);
+        if (raw === '' || !Number.isInteger(n) || n < f.min || n > f.max) { toast(f.label + ': ' + f.min + ' ile ' + f.max + ' arasında tam sayı gir', 'error'); return; }
+        if (n !== Number(row[f.name])) ch[f.name] = n;
+      }
+      saveConfig(ch, prefix, fields, row, true).catch((err) => toast(err.message, 'error'));
+    })
+  };
+}
+const SITEBOOST_CFG_FIELDS = [
+  { name: 'site_boost_on', label: 'Elmasla ek şantiye açık', type: 'bool' },
+  { name: 'site_boost_cost', label: 'Ek şantiye bedeli (elmas)', min: 0, max: 10000 },
+  { name: 'site_boost_slots', label: 'Eklenen şantiye sayısı', min: 1, max: 20 },
+  { name: 'site_boost_hours', label: 'Ek şantiye süresi (saat)', min: 1, max: 720 },
+  { name: 'site_vip_bonus', label: 'VIP üyelere ek şantiye', min: 0, max: 20, hint: '0 = VIP eki yok' }
+];
+const MGR_OFF_CFG_FIELDS = [
+  { name: 'offline_hours', label: 'Kaç saat girmezse müdürler dursun', min: 0, max: 720, hint: '0 = kural kapalı' },
+  { name: 'offline_hours_vip', label: 'VIP üyelerde süre (saat)', min: 0, max: 720, hint: 'Normal süreden kısaysa normal süre geçerli olur' }
+];
+/* 2.97.0: oyun içi anket: aç/kapa ve sonuçlar (survey.active, admin_survey_results) */
+function surveyCard(cfg, res, err) {
+  const s = (res && res.survey) || cfg['survey.active'] || null;
+  if (!s || typeof s !== 'object') return { html: '', bind: () => {} };
+  const qs = Array.isArray(s.questions) ? s.questions : [], n = Number(res && res.n) || 0, pl = Number(res && res.players) || 0;
+  const counts = (res && res.counts) || {}, ans = Array.isArray(res && res.answers) ? res.answers : [];
+  const canSet = can('economy.settings') || can('system.config');
+  const choice = qs.filter((q) => Array.isArray(q.options)).map((q) => {
+    const c = Array.isArray(counts[q.id]) ? counts[q.id] : [], tot = c.reduce((a, b) => a + (Number(b) || 0), 0);
+    return `<div class="sv-res"><strong>${esc(q.text)}</strong>${q.options.map((o, i) => { const k = Number(c[i]) || 0, pc = tot ? Math.round(k / tot * 100) : 0;
+      return `<div class="sv-row"><span>${esc(o)}</span><span class="sv-bar"><i style="width:${pc}%"></i></span><span class="sv-n">${k} · %${pc}</span></div>`; }).join('')}</div>`;
+  }).join('');
+  const free = qs.filter((q) => !Array.isArray(q.options)).map((q) => {
+    const rows = ans.filter((a) => a && a.answers && String(a.answers[q.id] ?? '').trim());
+    return `<div class="sv-res"><strong>${esc(q.text)}</strong>${rows.length ? `<ul class="sv-list">${rows.map((a) => `<li><strong>${esc(a.name || '—')}</strong> (Sv.${esc(a.tier ?? '?')}): ${esc(a.answers[q.id])}</li>`).join('')}</ul>` : '<p class="hint">Henüz yazılı yanıt yok.</p>'}</div>`;
+  }).join('');
+  return {
+    html: `<section class="card" id="surveyCard"><h3>Oyun içi anket</h3><p class="info">${esc(s.title || 'Anket')} · ${s.on ? 'açık' : 'kapalı'} · ödül ${esc(s.reward || 0)} elmas. Ana ekranda kart olarak görünür; her oyuncu bir kez yanıtlar. Test botları ve bir günden yeni hesaplar görmez.</p>
+      ${err ? `<p class="hint">Sonuçlar alınamadı: ${esc(err)}</p>` : `<p style="margin:0"><strong>${n}</strong> yanıt / ${pl} oyuncu${pl ? ' (%' + Math.round(n / pl * 100) + ')' : ''}</p>${choice}${free}`}
+      ${canSet ? `<div class="form-actions" style="margin-top:14px"><button class="btn" type="button" id="svToggle">${s.on ? 'Anketi kapat' : 'Anketi aç'}</button></div>` : ''}</section>`,
+    bind: () => {
+      const b = $('#svToggle');
+      if (b) b.addEventListener('click', async () => {
+        try {
+          const ok = await openModal({
+            title: s.on ? 'Anketi kapat' : 'Anketi aç', submitText: s.on ? 'Kapat' : 'Aç',
+            body: `<p>${s.on ? 'Anket kartı oyunculardan kalkar; toplanan yanıtlar saklanır.' : 'Anket kartı, yanıtlamamış oyunculara yeniden görünür.'}</p>${reasonField}`,
+            note: 'Denetim kaydına yazılır ve Denetim Kaydı sayfasından geri alınabilir.',
+            onSubmit: async (v) => { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'survey.active', p_changes: { value: Object.assign({}, s, { on: !s.on }) }, p_reason: v.reason }); return true; }
+          });
+          if (ok) { toast('Kaydedildi', 'ok'); navigate(S.page); }
+        } catch (e2) { toast(e2.message, 'error'); }
+      });
+    }
+  };
+}
 const SEASON_CFG_FIELDS = [
   { name: 'leagues_on', label: 'Haftalık ligler açık', type: 'bool' },
   { name: 'duel_on', label: 'Haftalık düello açık', type: 'bool' },
@@ -2264,6 +2336,7 @@ const SEASON_CFG_FIELDS = [
   { name: 'duel_reward', label: 'Düello ödülü (elmas)', step: '1', hint: 'Kazanan alır; beraberlikte yarısı' },
   { name: 'duel_min_points', label: 'Düello ödülü için en az sezon puanı', step: '1', hint: 'Bunun altında kalan kazanan elmas almaz; 0 = şart yok' },
   { name: 'duel_max_gap', label: 'Düelloda en fazla seviye farkı', step: '1' },
+  { name: 'active_days', label: 'Lig için son kaç günde oyuna girmiş olmalı', step: '1', hint: 'Lig sıralaması ve ödülü yalnızca bu sürede oyuna girenler arasında hesaplanır; 0 = şart yok' },
   { name: 'overtake_max_per_day', label: '“Geçildin” bildirimi: günde en çok', step: '1' },
   { name: 'overtake_gap_min', label: '“Geçildin” bildirimi: en az ara (dk)', step: '1' }
 ];
@@ -2292,6 +2365,7 @@ async function renderGame(c) {
     selectAll(v2().from('quests').select('*').order('period').order('id')),
     selectAll(sb.from('game_events').select('*').order('id', { ascending: false }).limit(50))
   ]);
+  const svRes = can('player.view') ? await rpc('admin_survey_results').catch((e) => ({ __err: e.message })) : null;
   if (S.page !== 'game') return;
   const parts = ['<div class="page-head"><h2>Oyun Kontrolü</h2></div>'];
   let cfgCard = null;
@@ -2306,7 +2380,13 @@ async function renderGame(c) {
     compCards.push(configCard('Arkadaş daveti', '', 'invite.', INVITE_CFG_FIELDS, cfg));
     compCards.push(configCard('İl liderliği', '', 'city.', CITYLEAD_CFG_FIELDS, cfg));
     compCards.push(siteLimitCard(cfg));
+    compCards.push(rangeCard('cf_siteboost', 'Ek şantiye ve VIP şantiyesi', 'Sınırı dolan oyuncunun elmasla açtığı geçici şantiyeler ve VIP üyelere verilen ek şantiye. Değişiklik hemen geçerli olur; açık olan ek şantiyeler süresi bitene kadar sürer.', 'build.', SITEBOOST_CFG_FIELDS, cfg));
+    compCards.push(rangeCard('cf_mgroff', 'İl müdürleri: oyuna girmeyen oyuncu', 'Oyuncu bu süre boyunca oyuna girmezse il müdürleri yeni iş başlatmaz; oyuna girince kaldıkları yerden sürdürürler. Süren inşaatlar ve gelir etkilenmez.', 'manager.', MGR_OFF_CFG_FIELDS, cfg));
     for (const k of compCards) parts.push(k.html);
+  }
+  if (can('player.view')) {
+    const k = surveyCard(cfg, svRes && !svRes.__err ? svRes : null, svRes && svRes.__err);
+    compCards.push(k); parts.push(k.html);
   }
   if (S.role === 'owner') {
     parts.push(`<section class="card"><h3>Tüm oyunculara ödül</h3>
