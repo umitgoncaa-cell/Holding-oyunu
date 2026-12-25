@@ -1,0 +1,36 @@
+name: iPhone uygulaması (deneme)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios]
+permissions:
+  contents: read
+concurrency: ios-build
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Oyun dosyalarını uygulamaya koy
+        working-directory: ios-app
+        run: npm ci && npm run sync && xcodebuild -version
+      - name: Derle
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60
+      - name: Simülatörde aç ve görüntü al
+        run: |
+          APP=$(find ios-app/ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1); echo "$APP"; du -sh "$APP"
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x) for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(l[-1][1]['name'],file=sys.stderr);print(l[-1][1]['udid'])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b; mkdir -p shots
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch --console-pty "$ID" com.umitgonca.holdingarenasi > shots/konsol.txt 2>&1 &
+          for t in 3 10 25 45; do sleep $t; xcrun simctl io "$ID" screenshot "shots/ekran-$t.png"; done
+          xcrun simctl spawn "$ID" log show --last 3m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|JS|console" | tail -60 > shots/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-goruntuleri, path: shots }
