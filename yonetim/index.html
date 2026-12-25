@@ -401,7 +401,7 @@ async function reauth() {
 }
 
 /* Oyun verisi 2.0'da v2 bölümünde. Bu fonksiyonlar oradaki karşılıklarına gider; diğerleri (roller, denetim, güvenlik, yedek) public'te kalır. */
-const V2_FNS = new Set(['admin_survey_results', 'admin_health', 'admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
+const V2_FNS = new Set(['admin_first3_stats', 'admin_survey_results', 'admin_health', 'admin_new_features', 'admin_pulse', 'admin_announce_version', 'admin_client_versions', 'admin_live_event', 'admin_holding_stats', 'admin_region_unlocks', 'admin_update_record', 'admin_list_records', 'admin_dashboard', 'admin_search_players', 'admin_player_detail', 'admin_player_extra',
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
@@ -769,7 +769,7 @@ const HJOB = { 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanı
   'v2-otomatik-gelir': 'Otomatik gelir', 'v2-oto-teslim': 'Otomatik teslim', 'v2-canli-ihale': 'Canlı ihale', 'ihale-kapanis': 'İhale kapanışı', 'v2-kamu-ihaleleri': 'Kamu ihaleleri', 'devlet-ihaleleri': 'Devlet ihaleleri',
   'v2-rakip-holdingler': 'Rakip holdingler', 'v2-il-mudurleri': 'İl müdürleri', 'v2-santiye-kararlari': 'Şantiye kararları', 'v2-sureli-etkinlik': 'Süreli etkinlik', 'v2-hesap-silme': 'Hesap silme istekleri',
   'v2-arsa-arzi': 'Arsa arzı', 'v2-baslangic-arsa': 'Başlangıç arsaları', 'v2-bot-ilerleme': 'Bot ilerlemesi', 'v2-deprem-ve-bolge': 'Deprem ve bölge', 'v2-haftalik-liderlik': 'Haftalık liderlik',
-  'v2-is-kaydi-temizlik': 'İş kaydı temizliği', 'v2-kalite-riskleri': 'Kalite riskleri', 'v2-kayit-ozeti': 'Kayıt özeti', 'v2-eski-kayit-temizligi': 'Eski kayıt temizliği', 'v2-kira-denge': 'Kira dengesi', 'v2-malzeme-fiyatlari': 'Malzeme fiyatları',
+  'v2-is-kaydi-temizlik': 'İş kaydı temizliği', 'v2-kalite-riskleri': 'Kalite riskleri', 'v2-kayit-ozeti': 'Kayıt özeti', 'v2-eski-kayit-temizligi': 'Eski kayıt temizliği', 'v2-ilk-uc-gun': 'İlk 3 Gün hatırlatması', 'v2-kira-denge': 'Kira dengesi', 'v2-malzeme-fiyatlari': 'Malzeme fiyatları',
   'v2-ortaklik-haftalik': 'Haftalık ortaklık', 'v2-pazar-suresi': 'Pazar süresi', 'piyasa-fiyatlari': 'Piyasa fiyatları', 'piyasa-olaylari': 'Piyasa olayları' };
 const hIt = (k, v, s, d, t) => ({ k, v, s, d, t });
 const hAgo = (v) => { if (!v) return ''; const m = Math.round((Date.now() - new Date(v)) / 60000); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
@@ -892,6 +892,7 @@ const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; 
 /* ---------------- Botlar ve yeni özellikler (2.62) ---------------- */
 async function renderJourney(c) {
   const r0 = await rpc('admin_player_journey', {}); const d = r0.data || r0 || {};
+  const f3 = await rpc('admin_first3_stats').catch(() => null);
   if (S.page !== 'journey') return;
   const st = d.steps || [], tot = Number((st[0] || {}).n || 0), pc = (n, o) => (o ? '%' + Math.round(n / o * 100) : '—');
   const dur = (m) => (m == null ? '—' : m < 1 ? '1 dk altı' : m < 90 ? Math.round(m) + ' dk' : m < 2880 ? (m / 60).toFixed(1).replace('.', ',') + ' sa' : (m / 1440).toFixed(1).replace('.', ',') + ' gün');
@@ -905,6 +906,7 @@ async function renderJourney(c) {
       <div class="kpi"><div class="kpi-label">Parası yetip yükseltmeyen</div><div class="kpi-value">${esc(num(d.can_upgrade))}</div></div>
     </div></section>
     <section class="card"><h3>İlk adımlar</h3><div class="table-wrap"><table><thead><tr><th>Adım</th><th>Oyuncu</th><th>Oran</th><th>Ortanca süre</th></tr></thead><tbody>${st.map((x, i) => `<tr><td>${esc(x.name)}</td><td><b>${esc(num(x.n))}</b></td><td>${esc(pc(x.n, tot))}</td><td>${i ? esc(dur(x.min)) : '—'}</td></tr>`).join('')}</tbody></table></div></section>
+    ${f3 && f3.n != null ? `<section class="card" id="f3Card"><h3>İlk 3 Gün yolu</h3><div class="table-wrap"><table><thead><tr><th>Aşama</th><th>Oyuncu</th><th>Oran</th></tr></thead><tbody>${[['Kayıt oldu', f3.n], ['İlk binasını teslim etti', f3.del1], ['1. gün ödülünü aldı', f3.c1], ['İkinci bir gün döndü', f3.back2], ['2. gün ödülünü aldı', f3.c2], ['Üçüncü bir gün döndü', f3.back3], ['3. gün ödülünü aldı', f3.c3], ['Ücretsiz hızlandırmayı kullandı', f3.ticket]].map((x) => `<tr><td>${esc(x[0])}</td><td><b>${esc(num(x[1]))}</b></td><td>${esc(pc(Number(x[1]), Number(f3.n)))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">${esc(String(f3.since || '').split('-').reverse().join('.'))} ve sonrasında kayıt olanlar. Gönderilen hatırlatma: ${esc(num(f3.remind))}. Ayarlar Oyun Kontrolü sayfasında.</p></section>` : ''}
     <section class="card"><h3>Geri dönenler</h3><div class="table-wrap"><table><thead><tr><th>Kayıttan sonra</th><th>Dönen</th><th>Süresi dolan oyuncu</th><th>Oran</th></tr></thead><tbody>${(d.ret || []).map((x) => `<tr><td>${esc(x.name)}</td><td><b>${esc(num(x.n))}</b></td><td>${esc(num(x.of))}</td><td>${esc(pc(x.n, x.of))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">Yalnızca o gün tamamen geçmiş oyuncular sayılır. 22 Aralık 2026 öncesi günler oyuncuların işlemlerinden çıkarıldı.</p></section>
     <section class="card"><h3>Görev sandıkları (7 gün)</h3><p>Açan oyuncu: <b>${esc(num((d.chests7 || {}).p))}</b> · Günlük sandık: <b>${esc(num((d.chests7 || {}).d))}</b> · Haftalık sandık: <b>${esc(num((d.chests7 || {}).w))}</b> · Dağıtılan elmas: <b>${esc(num((d.chests7 || {}).dia))}</b></p></section>
     <section class="card"><h3>“Siz yokken” tablosu</h3><p>Son 7 günde gören oyuncu: <b>${esc(num((d.away || {}).n))}</b> · Ortanca uzak kalma: <b>${esc(dur((d.away || {}).med))}</b></p><p class="muted small">En az 15 dakika sonra dönen oyuncuya satış ve kira gelirleri bina bina gösterilir (2.68.0 ve sonrası).</p></section>
@@ -2287,6 +2289,13 @@ const SITEBOOST_CFG_FIELDS = [
   { name: 'site_boost_hours', label: 'Ek şantiye süresi (saat)', min: 1, max: 720 },
   { name: 'site_vip_bonus', label: 'VIP üyelere ek şantiye', min: 0, max: 20, hint: '0 = VIP eki yok' }
 ];
+const FIRST3_CFG_FIELDS = [
+  { name: 'on', label: 'İlk 3 Gün yolu açık', type: 'bool' },
+  { name: 'd1', label: '1. gün ödülü (elmas)', min: 0, max: 1000 },
+  { name: 'd2', label: '2. gün ödülü (elmas)', min: 0, max: 1000, hint: 'Yanında 1 ücretsiz hızlandırma' },
+  { name: 'd3', label: '3. gün ödülü (elmas)', min: 0, max: 1000, hint: 'Yanında Sağlam Başlangıç başarımı' },
+  { name: 'window_days', label: 'Kayıttan sonra geçerli gün', min: 3, max: 60 }
+];
 const MGR_OFF_CFG_FIELDS = [
   { name: 'offline_hours', label: 'Kaç saat girmezse müdürler dursun', min: 0, max: 720, hint: '0 = kural kapalı' },
   { name: 'offline_hours_vip', label: 'VIP üyelerde süre (saat)', min: 0, max: 720, hint: 'Normal süreden kısaysa normal süre geçerli olur' }
@@ -2381,6 +2390,7 @@ async function renderGame(c) {
     compCards.push(configCard('İl liderliği', '', 'city.', CITYLEAD_CFG_FIELDS, cfg));
     compCards.push(siteLimitCard(cfg));
     compCards.push(rangeCard('cf_siteboost', 'Ek şantiye ve VIP şantiyesi', 'Sınırı dolan oyuncunun elmasla açtığı geçici şantiyeler ve VIP üyelere verilen ek şantiye. Değişiklik hemen geçerli olur; açık olan ek şantiyeler süresi bitene kadar sürer.', 'build.', SITEBOOST_CFG_FIELDS, cfg));
+    compCards.push(rangeCard('cf_first3', 'İlk 3 Gün yolu', 'Yeni oyuncunun üç ayrı günde tamamladığı hedeflerin ödülleri. Kaç kişinin hangi günde bıraktığı Oyuncu yolculuğu sayfasında.', 'first3.', FIRST3_CFG_FIELDS, cfg));
     compCards.push(rangeCard('cf_mgroff', 'İl müdürleri: oyuna girmeyen oyuncu', 'Oyuncu bu süre boyunca oyuna girmezse il müdürleri yeni iş başlatmaz; oyuna girince kaldıkları yerden sürdürürler. Süren inşaatlar ve gelir etkilenmez.', 'manager.', MGR_OFF_CFG_FIELDS, cfg));
     for (const k of compCards) parts.push(k.html);
   }
