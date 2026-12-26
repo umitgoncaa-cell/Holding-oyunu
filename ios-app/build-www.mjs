@@ -2,7 +2,7 @@
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const src = '..', out = 'www';
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
-const files = ['index.html','app-icon.png','apple-touch-icon.png','bina3d.js','favicon.png','fonts','gizlilik.html','harita.js','hesap-silme.html','i18n.js','manifest.webmanifest','santiye-1.svg','santiye-2.svg','santiye-3.svg','santiye-4.svg','santiye.svg','supabase-2.121.0.js','surum.json','three.min.js','yukleme.webp'];
+const files = ['index.html','app-icon.png','apple-touch-icon.png','bina3d.js','favicon.png','fonts','gizlilik.html','harita.js','hesap-silme.html','i18n.js','manifest.webmanifest','santiye-1.svg','santiye-2.svg','santiye-3.svg','santiye-4.svg','santiye.svg','supabase-2.121.0.js','surum.json','three.min.js','umitapp.webp','yukleme.webp'];
 for (const f of files) cpSync(`${src}/${f}`, `${out}/${f}`, { recursive: true });
 const rep = (s, a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error(`beklenen 1 eşleşme, bulunan ${n}: ${a.slice(0, 60)}`); return s.replace(a, () => b); };
 // Mağaza adları: ünlü uyumu ekleriyle birlikte
