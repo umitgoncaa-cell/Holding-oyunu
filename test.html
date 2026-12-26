@@ -2191,6 +2191,21 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
   #auth .auth-card:not(.forms){max-width:340px!important}#auth .auth-card.forms{align-self:center}
 }
 @media (prefers-reduced-motion:reduce){.sc-site .fl *,.sc-hook *,.sc-lamp{transition:none!important;animation:none!important}}
+
+/* 3.1.1 yeni oyuncu rehberi */
+.gd{position:fixed;inset:0;z-index:850;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gd-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #ffd877,0 0 26px 8px #f4c24daa,0 0 0 3000px #03090ccc;animation:gdp 1.3s ease-in-out infinite;pointer-events:none}
+@keyframes gdp{50%{box-shadow:0 0 0 6px #ffd877,0 0 40px 14px #f4c24d,0 0 0 3000px #03090ccc}}
+.gd-box{position:absolute;width:min(330px,calc(100% - 24px));background:linear-gradient(160deg,#21414c,#14262d);border:1.5px solid #f4c24d;border-radius:18px;padding:13px 16px;box-shadow:0 18px 40px #000c;cursor:default}
+.gd-box b{font-size:17px;display:block}.gd-box p{margin:4px 0 10px;font-size:14.5px;line-height:1.4;color:#d5e2e5}
+.gd-dots{display:flex;gap:5px;margin-bottom:8px}.gd-dots i{width:22px;height:4px;border-radius:3px;background:#ffffff2a}.gd-dots i.on{background:var(--acc)}
+.gd-act{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}.gd-act .gd-go{min-width:96px;margin-left:auto}.gd-tap{color:#ffd98a;font-weight:700;font-size:13.5px}
+.gd-skip{background:none;border:0;color:#a9bdc2;font:inherit;font-size:13.5px;text-decoration:underline;padding:10px 6px 10px 0;cursor:pointer}
+.gd-box.sal{animation:gds .35s}@keyframes gds{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.gd-tip{position:fixed;z-index:690;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 130px));display:flex;align-items:center;gap:10px;background:#1c3842f5;border:1.5px solid #4fd1a188;border-radius:16px;padding:8px 10px 8px 14px;box-shadow:0 14px 34px #000b}
+.gd-tip p{margin:0;font-size:14px;line-height:1.35}.gd-tip .btn{flex:none}
+@media (orientation:portrait) and (max-width:719px){.gd-tip{bottom:calc(76px + var(--safe-b));max-width:calc(100% - 24px)}}
+@media (prefers-reduced-motion:reduce){.gd-hole,.gd-box.sal{animation:none}}
 </style>
 </head>
 <body>
@@ -2475,7 +2490,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '3.1.0'
+  version: '3.1.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3447,6 +3462,99 @@ function updatesSheet() {
   sheet({ title: '🆕 Güncellemeler', body: '<div class="upd-box"></div>', onOpen: (form) => { renderUpdBox(); const d = $('.upd-box details', form); if (d) d.open = true; } });
 }
 $$('[data-more]').forEach((b) => b.addEventListener('click', moreSheet));
+/* ---------- 3.1.1: yeni oyuncu rehberi ----------
+   4 kısa adım: ekran kararır, yalnız basılacak tuş parlar. İstenince geçilir. Sonrasında her ekran ilk açıldığında bir cümlelik ipucu çıkar. */
+const GD = { el: null, n: -1, pv: false, shown: {}, wait: 0, tip: null };
+const gdNew = () => cfg('starter.guide_on', FEAT_TEST) === true && G.profile && G.uid && !(Number(G.profile.prestige) > 0) && Date.now() - new Date(G.profile.created_at) < 7 * 864e5;
+const gdKey = () => 'hs_rehber_' + G.uid;
+const gdOn = () => gdNew() && myTier() === 1 && starterDelivered() < 2 && lsGet(gdKey()) !== 'bitti';
+const gdVis = (q) => $$(q).find((e) => { const b = e.getBoundingClientRect(); return b.width > 4 && b.height > 4; }) || null;
+const GD_STEPS = [
+  () => { const b = gdVis('#starterBtn'), k = b ? b.dataset.act + ':' + b.dataset.k + ':' + b.textContent : '';
+    if (GD.pv) return { el: b || gdVis('.goalcard,.qtile'), k: 'pv', t: 'Buradan başla', s: 'Sıradaki işin hep burada yazar. Tuşa dokunman yeterli.' };
+    if (!b || G.tab !== 'home') return null;
+    const x = b.dataset.act === 'claim' ? ['Ödülün hazır', 'Görevini tamamladın. Ödülünü almak için dokun.']
+      : !G.companies.length ? ['Önce şirketini kur', 'Arsa alıp bina yapmak için bir inşaat şirketin olmalı. Kurmak için dokun.']
+      : firstQuickOn() ? ['Buradan başla', 'Dokun, ilk binanı birlikte dikelim.']
+      : b.dataset.k === 'plot' ? ['İlk arsanı al', 'Dokun, haritada kasana uyan bir arsa seç. Yeşil iller ucuzdur.']
+      : ['İlk binanı başlat', 'Arsan hazır. Binanı başlatmak için dokun.'];
+    return { el: b, k, t: x[0], s: x[1], act: true }; },
+  () => ({ el: gdVis('.tb-cash'), k: 'kasa', t: 'Bu senin kasan', s: 'Binan bitip satılınca para buraya eklenir.' }),
+  () => ({ el: gdVis('#sidenav [data-tab="projects"],#tabbar [data-tab="projects"]'), k: 'proje', t: 'İnşaatını buradan izle', s: 'Kalan süreyi burada görürsün. Biten binanı da burada bulursun.' }),
+  () => ({ el: gdVis('#sidenav [data-tab="home"],#tabbar [data-tab="home"]'), k: 'son', t: 'Sıradaki görevin ana ekranda', s: 'Her görevin bir ödülü var. Takıldığın ekranda üstteki ? tuşuna dokun.' })
+];
+const GD_BUSY = '.sheet-back,.askback,.startpick,.pf-head,.notepop,.pu-block,.projpop';
+function gdRect(el) { /* ekran koordinatını, yakınlaştırma ve döndürülmüş iPhone görünümüne çevirir */
+  const b = el.getBoundingClientRect(), z = uiScale(), f = FL.isOn();
+  return f ? { x: b.top / z, y: (window.innerWidth - b.right) / z, w: b.height / z, h: b.width / z, W: window.innerHeight / z, H: window.innerWidth / z }
+    : { x: b.left / z, y: b.top / z, w: b.width / z, h: b.height / z, W: window.innerWidth / z, H: window.innerHeight / z };
+}
+function gdHide() { if (GD.el) { GD.el.remove(); GD.el = null; } GD.cur = null; }
+function gdEnd() { const pv = GD.pv; gdHide(); GD.pv = false; GD.n = -1; if (!pv) lsSet(gdKey(), 'bitti'); GD.wait = Date.now() + 1500; }
+function gdNext() { gdHide(); if (GD.n >= GD_STEPS.length - 1) return gdEnd(); GD.n++; if (!GD.pv) lsSet(gdKey(), String(GD.n)); gdTick(); }
+function gdPlace() {
+  const c = GD.cur; if (!c || !GD.el) return;
+  if (!c.el.isConnected) return gdHide();
+  const q = gdRect(c.el), p = 5, box = $('.gd-box', GD.el), hole = $('.gd-hole', GD.el);
+  hole.style.cssText = `left:${q.x - p}px;top:${q.y - p}px;width:${q.w + 2 * p}px;height:${q.h + 2 * p}px`;
+  const bw = box.offsetWidth, bh = box.offsetHeight, m = 12;
+  let x, y;
+  if (q.x + q.w + bw + 2 * m < q.W && q.x < q.W * 0.3) { x = q.x + q.w + p + m; y = q.y + q.h / 2 - bh / 2; } /* sol menü: kutu sağında */
+  else { x = q.x + q.w / 2 - bw / 2; y = q.y + q.h + p + m + bh < q.H ? q.y + q.h + p + m : q.y - p - m - bh; }
+  box.style.left = Math.max(m, Math.min(q.W - bw - m, x)) + 'px'; box.style.top = Math.max(m, Math.min(q.H - bh - m, y)) + 'px';
+}
+function gdShow(c) {
+  GD.cur = c; gdTipHide(); hideTip();
+  const o = document.createElement('div'); o.className = 'gd'; const son = GD.n === GD_STEPS.length - 1;
+  o.innerHTML = `<div class="gd-hole"></div><div class="gd-box" role="dialog" aria-label="Rehber"><div class="gd-dots">${GD_STEPS.map((_, i) => `<i class="${i <= GD.n ? 'on' : ''}"></i>`).join('')}</div><b>${esc(c.t)}</b><p>${esc(c.s)}</p>
+    <div class="gd-act"><button type="button" class="gd-skip">${son ? '' : 'Rehberi geç'}</button>${c.act ? '<span class="gd-tap">👆 Parlayan tuşa dokun</span>' : `<button type="button" class="btn primary sm gd-go">${son ? 'Tamam' : 'Devam'}</button>`}</div></div>`;
+  if (son) $('.gd-skip', o).remove();
+  document.body.appendChild(o); GD.el = o;
+  const r0 = c.el.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > window.innerHeight) c.el.scrollIntoView({ block: 'center' });
+  gdPlace(); requestAnimationFrame(gdPlace);
+  o.addEventListener('click', (e) => {
+    if (e.target.closest('.gd-skip')) return gdEnd();
+    if (e.target.closest('.gd-go')) return gdNext();
+    const b = c.el.getBoundingClientRect(), hit = e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6;
+    if (hit && c.act) { GD.shown[c.k] = (GD.shown[c.k] || 0) + 1; gdHide(); GD.wait = Date.now() + 2500; c.el.click(); return; }
+    if (hit) return gdNext();
+    if (!e.target.closest('.gd-box')) { const x = $('.gd-box', o); x.classList.remove('sal'); void x.offsetWidth; x.classList.add('sal'); }
+  });
+}
+function gdTick() {
+  if (document.hidden || !G.profile || $('#app').classList.contains('hidden')) return;
+  if (!GD.pv && !gdOn()) { if (GD.el) gdHide(); return gdTipTick(); }
+  if ($(GD_BUSY)) { if (GD.el) gdHide(); return; }
+  if (GD.el) return gdPlace();
+  if (Date.now() < GD.wait) return;
+  if (!GD.pv) { const s = Number(lsGet(gdKey())) || 0; GD.n = G.projects.length ? Math.max(1, s) : 0; }
+  const c = GD_STEPS[GD.n](); if (!c || !c.el) return;
+  if (c.act && (GD.shown[c.k] || 0) >= 2) return; /* aynı adım iki kez gösterilip vazgeçildiyse ısrar etmez */
+  gdShow(c);
+}
+function gdPreview() { gdHide(); setTab('home'); GD.pv = true; GD.n = 0; GD.wait = Date.now() + 700; }
+/* Her ekranın ilk açılışında tek cümlelik ipucu (ekranı kilitlemez) */
+const GD_TIPS = {
+  land: 'Yeşil iller ucuz, kırmızılar pahalıdır. Bir ile dokun ve kasana uyan arsayı seç.',
+  projects: 'Süren ve biten bütün binaların burada. Ayrıntısını görmek için birine dokun.',
+  tenders: 'Kamu ihalesinde arsa gerekmez. Teklif ver, kazanırsan inşaatı yapıp hakedişini al.',
+  holding: 'Holding seviyeni buradan yükseltirsin. Her seviye daha büyük arsa ve yeni bölümler açar.',
+  team: 'Usta başı ve mühendis inşaatlarını hızlandırır, kaliteyi artırır.',
+  bank: 'Kredi çekip hızlanabilir, hisse alıp satabilirsin. Taksitler her gün kasandan ödenir.',
+  rank: 'Bina teslim ettikçe ve ihale kazandıkça puan toplarsın. Haftanın ilk üçü elmas kazanır.'
+};
+function gdTipHide() { if (GD.tip) { GD.tip.remove(); GD.tip = null; GD.tipTab = null; } }
+function gdTipTick() {
+  const tab = { companies: 'team', company: 'team', tpub: 'tenders' }[G.tab] || G.tab;
+  if (GD.tip && GD.tipTab !== tab) gdTipHide();
+  if (GD.tip || !GD_TIPS[tab] || !gdNew() || myTier() > 2 || tipsOff() || $(GD_BUSY) || G.projOpen || lsGet('hs_ip_' + tab + G.uid) === '1' || navLocked(tab)) return;
+  if (GD.tabAt !== tab) { GD.tabAt = tab; return; } /* ekran yerleşsin, hızlı geçişte çıkmasın */
+  lsSet('hs_ip_' + tab + G.uid, '1'); hideTip();
+  const o = document.createElement('div'); o.className = 'gd-tip'; o.setAttribute('role', 'status');
+  o.innerHTML = `<span>💡</span><p>${esc(GD_TIPS[tab])}</p><button type="button" class="btn sm">Tamam</button>`;
+  $('button', o).addEventListener('click', gdTipHide); document.body.appendChild(o); GD.tip = o; GD.tipTab = tab;
+}
+setInterval(gdTick, 600); window.addEventListener('resize', () => setTimeout(gdPlace, 200));
 /* ---------- 2.52 Yeni başlayanlar: tanıtım kartları ve gelişim yolu ---------- */
 const INTRO = {
   home: { t: 'Holdingini nasıl büyütürsün?', s: [['🗺️', 'Arsa al', 'Arsalar’dan kasana yeten bir arsa seç. Ucuz illerden başlamak kolaydır.'], ['🏗️', 'Proje başlat', 'Arsanın imarına uygun binayı kur. İnşaat birkaç saatte biter.'], ['💰', 'Sat ya da kirala', 'Satarsan para hemen gelir, kiralarsan her gün gelir.'], ['⬆️', 'Holding’ini yükselt', 'Biriken parayla Holding seviyeni artır; yeni bölümler açılır.']], go: ['land', 'Arsalar’a git'] },
@@ -3473,7 +3581,7 @@ function introMount(v) {
   const tab = { companies: 'team', company: 'team', tpub: 'tenders' }[G.tab] || G.tab, it = INTRO[tab];
   const hb = $('#tbHelp');
   if (hb) { hb.classList.toggle('hidden', !it || !!G.projOpen || tab === 'home'); hb.classList.toggle('new', !!it && myTier() <= 3 && lsGet('hs_intro_' + tab) !== '1'); hb.dataset.t = tab; }
-  if (tab !== 'home') return;
+  if (tab !== 'home' || gdNew()) return; /* yeni oyuncuda bu kartın yerini rehber aldı */
   if (!it || !G.profile || myTier() > 3 || lsGet('hs_intro_' + tab) === '1' || $('.intro-card', v) || G.projOpen) return;
   v.insertAdjacentHTML('afterbegin', `<div class="card intro-card"><div class="intro-h"><span>👋 Yeni başlayanlar için</span><button type="button" class="intro-x" aria-label="Kapat">✕</button></div>
     <h3>${esc(it.t)}</h3><div class="intro-steps">${it.s.map(([e, a, b], i) => `<div><i>${tab === 'home' ? i + 1 : e}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></div>`).join('')}</div>
@@ -7885,7 +7993,7 @@ function showTip(i) {
   $('[data-toff]', el).addEventListener('click', (e) => { e.preventDefault(); try { localStorage.setItem('tipsOff', '1'); } catch (_) { /* yok */ } hideTip(); toast('Gelişim ipuçları kapatıldı. Ayarlardan yeniden açabilirsin.'); });
 }
 setInterval(() => {
-  if (!G.profile || tipsOff() || GTIP.el || document.hidden) return;
+  if (!G.profile || tipsOff() || GTIP.el || document.hidden || GD.el || GD.tip) return;
   if ($('#app').classList.contains('hidden') || $('.sheet-back') || $('.startpick') || $('.pf-head')) return;
   const now = Date.now();
   if (now - GTIP.last < IDLE_MS || now - GTIP.shownAt < TIP_GAP_MS) return;
@@ -9334,6 +9442,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '3.1.1', d: '26 Aralık 2026', items: ['Yeni oyuncu rehberi: 4 kısa adımda basılacak tuş parlar, istenince geçilir', 'Yeni oyuncu bir ekranı ilk açtığında tek cümlelik ipucu görür', 'Rehberi yeniden görmek için: Seçenekler > Rehberi baştan göster'] },
   { v: '3.1.0', d: '26 Aralık 2026', items: ['Sezon kartı: Sıralama’da yeni sekme. Oynadıkça 10 basamak açılır; ücretsiz yol herkese, 80 elmaslık altın yolda daha büyük ödüller, hızlandırma hakları ve ücretsiz bina görünümü', 'Proje tasarlarken kat sayısı kasana göre ayarlanır; paran yetmezse tek tuşla proje kasana uygun hale gelir', 'Yeni oyuncular: hediye arsalı ilk bina her ilde çalışır', 'Binalar yakından daha ayrıntılı: giriş saçakları, kat silmeleri, balkon eşyaları, dükkân tabelaları, çatı cihazları'] },
   { v: '3.0.1', d: '26 Aralık 2026', items: ['Kayıt ekranı: e-posta adresin yanlış yazılmış görünürse doğrusu önerilir', 'Günün fırsatı her sabah 08:00’de bildirimlerine gelir'] },
   { v: '3.0.0', d: '26 Aralık 2026', items: ['Bina görünümü: kiradaki binana elmasla özel cephe ver (Beyaz mermer, Yeşil cephe, Gece ışıkları, Siyah granit, Neon, Altın kule). Yalnızca görsel, gelirini değiştirmez', 'Özel görünümlü binalar vitrini: Sıralama > Tüm sezon', 'Günün fırsatı: her sabah 08:00’de bir il seçilir; o gün orada başlattığın ilk 3 binada kira ve satış kârı %20 fazla', 'Paylaşım kartı: binanı, seviyeni ya da sıranı hikâye boyunda görselle paylaş; kartta davet kodun da var'] },
@@ -9827,7 +9936,7 @@ function optionsSheet() {
         <span class="muted small">Seçince hemen uygulanır.</span></div>
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
-      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir. Günde en çok 3 bildirim; 23:00–08:00 arası gönderilmez.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}${row('badge', 'Bildirim sayacı', true)}</div>
+      <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir. Günde en çok 3 bildirim; 23:00–08:00 arası gönderilmez.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}<button type="button" class="btn sm block" id="optGuide">Rehberi baştan göster</button>${row('badge', 'Bildirim sayacı', true)}</div>
       
       <div class="opt-sec"><h4>Ekran</h4>${row('g3d', '3D bina görselleri', true)}<span class="muted small">Binalar ışık ve gölgeyle 3D çizilir. Telefonun zorlanırsa kapat.</span>${row('awake', 'Oyundayken ekran açık kalsın', true)}<span class="muted small">Ekrana dokunmasan da telefon ışığı kısmaz ve kilitlenmez.</span></div>
       <div class="opt-sec"><h4>Destek</h4><button type="button" class="btn sm block" data-feedback="hata">💬 Geri bildirim gönder</button><span class="muted small">Hata ya da önerini doğrudan ekibe ilet.</span></div>
@@ -9839,6 +9948,7 @@ function optionsSheet() {
         <button type="button" data-optmoney="full" class="${money === 'full' ? 'on' : ''}">Tam · ${esc(nf0.format(26350000))} ₺</button></div></div>
     </div>`,
     onOpen: (form) => {
+      $('#optGuide', form).addEventListener('click', () => { const sb = form.closest('.sheet-back'), x = sb && $('[data-close]', sb); if (x) x.click(); else if (sb) sb.remove(); setTimeout(gdPreview, 250); });
       $$('[data-optlang]', form).forEach((b) => b.addEventListener('click', () => setLang(b.dataset.optlang)));
       $$('[data-optui]', form).forEach((b) => b.addEventListener('click', () => {
         OPT.ui = b.dataset.optui; saveOpts();
