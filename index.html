@@ -240,14 +240,30 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .chlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.chrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card2)}.chrow .ci{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0005;flex:none}.chrow b{display:block}.chrow small{display:block;color:#c2d3d8}.chrow.ok{opacity:.7}.chrow.ok .ci{background:var(--green);color:#03210f}.chrow.rdy{outline:1px solid #f0c46c88}
 .vipchip.up{background:linear-gradient(135deg,#f0c46c,#fbd98a);color:#2a1c02;cursor:pointer;animation:chPulse 1.6s ease-in-out infinite}
 .sidenav button .nup,.tabbar button .nup{position:absolute;top:2px;left:calc(50% + 8px);width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:max(10px,var(--fmin,0px));font-style:normal;font-weight:900;line-height:1;background:#f0c46c;color:#2a1c02;animation:chPulse 1.6s ease-in-out infinite}
-.emb{display:inline-block;width:1.4em;height:1.4em;line-height:1.4em;text-align:center;margin:-.35em 0;border-radius:.38em;font-size:.8em;vertical-align:middle;box-shadow:inset 0 0 0 1px #0004;flex:none;font-weight:400;overflow:hidden}
-.emb.lg{width:38px;height:38px;line-height:38px;margin:0;font-size:21px;border-radius:11px}.emb.xl{width:52px;height:52px;line-height:52px;margin:0;font-size:29px;border-radius:14px}
-.avatar.embav{font-size:22px;box-shadow:inset 0 0 0 1px #0004}
-.embprev{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card2);margin-bottom:10px}.embprev b{display:block;font-size:16px}.embprev small{display:block;color:#c2d3d8;line-height:1.35}
-.embgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
-.embc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;border:1px solid var(--line2);background:#14262d;color:inherit;font:inherit;cursor:pointer}.embc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
-.embc small{font-size:12px;line-height:1.2}.embc i{font-style:normal;font-size:max(11px,var(--fmin,0px));color:#fbd98a;white-space:nowrap}.embc i.free{color:#9fb4ba}.embc i.ok{color:#7ee2a8}
-.embk{font-size:12px;color:var(--muted);margin:12px 0 6px}.embcols{display:flex;flex-wrap:wrap;gap:8px}.embcols button{width:34px;height:34px;border-radius:50%;border:2px solid #0006;cursor:pointer;padding:0}.embcols button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+/* amblem 2 */
+.ama{display:inline-block;width:1.36em;height:1.36em;margin:-.35em 0;vertical-align:middle;flex:none;overflow:visible}
+.amb{display:block;flex:none;overflow:visible}
+.avatar.amav,#pbAv.amav{background:none!important;box-shadow:none!important;overflow:visible}.amav .amb{width:100%;height:100%}
+.amprof{width:64px;height:64px;flex:none}.amprof .amb{width:100%;height:100%}
+.hname .ama{width:26px;height:26px;margin:0 2px 0 0}
+.sheet-back:has(.amed){align-items:center!important;padding:6px!important}.sheet-back:has(.amed) .sh-npc,.sheet:has(.amed) .sh-who,.sheet:has(.amed) .sh-say{display:none}
+.sheet:has(.amed){max-width:980px!important;width:min(980px,calc(var(--appW,100vw) - 16px))!important;height:calc(var(--appH,100dvh) - 12px);max-height:560px!important;border-radius:20px!important;border-bottom:1px solid var(--line2)!important}
+.sheet:has(.amed) .sheet-head{padding-top:6px;padding-bottom:6px}.sheet:has(.amed) .sheet-foot{padding-top:7px;padding-bottom:7px}
+.sheet:has(.amed) .sheet-body{flex:1;min-height:0;padding:8px 14px;gap:0;overflow:hidden}.sheet:has(.amed) .form-err{margin:0}.sheet:has(.amed) .form-err:empty{display:none}
+.amed{flex:1 1 0!important;min-height:0;display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px}
+.amleft{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;min-height:0;overflow:hidden}
+.ambig{flex:1 1 0;min-height:90px;width:100%;display:flex;align-items:center;justify-content:center;border-radius:16px;background:radial-gradient(circle at 50% 42%,#3b6270 0,#1b343e 58%,#12252c)}.ambig .amb{height:min(100%,176px);width:auto;max-width:100%;aspect-ratio:1}
+.amfr{display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:max(12px,var(--fmin,0px));color:#c2d3d8}.amfr b{color:#fbd98a;font-size:13px}
+.amlist{width:100%}.amlist>small{display:block;font-size:max(11.5px,var(--fmin,0px));color:#9fb4ba;margin:0 0 3px 4px}.amlist .rkr{min-height:38px;grid-template-columns:28px minmax(0,1fr)}.amlist .rknm{min-width:0}.amlist .rknm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#amRnd{width:100%;min-height:43px}.amhb .btn{min-height:43px!important;min-width:52px}.sheet:has(.amed) .sheet-head .x{min-width:44px!important;min-height:44px!important}
+.amright{display:flex;flex-direction:column;min-width:0;min-height:0}
+.amtabs{display:flex;gap:6px;margin-bottom:7px}.amtabs button{flex:1;min-height:43px;border-radius:11px;border:1px solid var(--line2);background:#14262d;color:#c2d3d8;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.amtabs button.on{background:#2b4651;color:#fff;border-color:var(--acc)}
+.amgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;align-content:start;padding:2px}
+.amopt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px 6px;border-radius:12px;border:1px solid var(--line2);background:#14262d;color:inherit;font:inherit;cursor:pointer;min-width:0}.amopt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:#2a2a1a}
+.amopt small{font-size:max(12px,var(--fmin,0px));line-height:1.2;text-align:center}.amopt i{font-style:normal;font-size:max(11px,var(--fmin,0px));color:#fbd98a;white-space:nowrap}.amopt i.ok{color:#7ee2a8}
+.amgrid.harf{display:block}.amgrid.harf input{font-weight:800;font-size:24px;letter-spacing:.2em;text-align:center;text-transform:none;max-width:200px;display:block;margin-top:6px}.amhb{display:flex;gap:8px;margin-top:12px}
+.amnote{margin:6px 0 0!important;font-size:max(12px,var(--fmin,0px));color:#c2d3d8;line-height:1.3;min-height:1.3em}
+@media (orientation:portrait){.amed{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.sheet:has(.amed){max-height:none!important}.ambig{flex:none;height:150px}}
 .invcode{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#14262d;border:1px dashed var(--acc)}.invcode .k{font-size:12px;color:var(--muted)}.invcode b{font-size:22px;letter-spacing:.18em;font-weight:900}
 .invby{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--card2);font-size:13px}.invinp{text-transform:uppercase;letter-spacing:.2em;font-weight:800}
 .rcplist{display:flex;flex-direction:column;gap:8px}.rcp{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card2)}.rcp .ri{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#0005;flex:none}.rcp b{display:block}.rcp small{display:block;color:#c2d3d8;line-height:1.35}.rcp .chip{white-space:nowrap}
@@ -2305,6 +2321,36 @@ html body .pf-tabs button.on,html body .pf-mode button.on,html body .seg button.
 .pf-duz svg{position:absolute;inset:0;width:100%;height:100%}
 .pjt{position:relative}.pjt svg,.pja svg{z-index:0}.pjt .b3dimg{border-radius:inherit}.pja .b3dimg{z-index:1}.pja::after{z-index:1}.pja>.pjh{z-index:2}
 .tasl{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#7cc8ff26;color:#a9dcff;border:1px solid #7cc8ff77;font-size:max(11px,var(--fmin,0px));font-weight:750}
+/* ===== dönüş paketi: yarın satırı, ana ekranda binalar, sakin kısayollar ===== */
+#waitSlot:empty,#first3Slot:empty{display:none}
+#starterSlot>.goalcard,#waitSlot>.goalcard,#first3Slot>.goalcard,.view>.duo{margin-bottom:0}
+.goalcard:has(.dnbs){overflow:hidden;padding-top:0!important;padding-bottom:0!important;min-height:80px!important}
+.goalcard:has(.dnbs)>.grow{padding:8px 0;min-width:min(290px,42%)}
+.dnbs{flex:0 1 auto;align-self:stretch;display:flex;min-width:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 40%,#000 94%,#0000);mask-image:linear-gradient(90deg,#0000,#000 40%,#000 94%,#0000)}
+.dnb{position:relative;flex:0 1 150px;width:150px;min-width:72px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:#16303a;overflow:hidden;cursor:pointer;font:inherit;color:#fff;box-shadow:none}
+.dnb+.dnb{border-left:2px solid #0d1f28}
+.dnb .dnba,.dnb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dnba .b3dimg{z-index:1;object-position:50% 60%}.dnb em{position:absolute;z-index:2;right:8px;bottom:5px;font-style:normal;font-weight:800;font-size:max(11.5px,var(--fmin,0px));line-height:1.3;padding:1px 7px;border-radius:8px;background:#0b171ccc;color:#ffe2a0}.dnb.kira em{color:#8fe8b0}.dnb.sat em{color:#d3dfe3}
+.dnline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:5px 14px;border-radius:14px;border:1px solid #2f4d57;background:#1c343d;color:#dbe6e9;font:inherit;font-size:max(13.5px,var(--fmin,0px));text-align:left;cursor:pointer}
+.dnline .dntx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dnline b{color:#ffd98a;font-weight:800;flex:none}.dnline i{font-style:normal;color:#f0c46c;font-size:18px;line-height:1}
+.dash.toprow>.stack{gap:8px}
+.dnic{width:22px;height:22px;flex:none;fill:none;stroke:#f0c46c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.view .qtiles{gap:8px;padding:0;margin:0}
+.view .qtiles .qtile.dnq{flex:1 0 auto;width:auto;min-width:104px;height:56px;min-height:56px;flex-direction:row;gap:9px;padding:0 12px;border-radius:14px;border:1px solid #2f4d57;background:#1c343d;box-shadow:none;color:#eaf1f3}
+.view .qtiles .qtile.dnq b{font-size:14px;font-weight:700;white-space:nowrap}
+.view .qtiles .dnq .qbadge{position:static;background:#f0c46c;color:#2b1c00;box-shadow:none;flex:none}
+.dnnot{font-size:max(12.5px,var(--fmin,0px));line-height:1.35;color:#a9bdc2;padding:0 4px}
+.qcard{scroll-margin-top:calc(64px + var(--safe-t))}
+.dnrows{display:flex;flex-direction:column;gap:7px}
+.dnrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:13px;border:1px solid #2f4d57;background:#1c343d}
+.dnrow .grow{min-width:0}.dnrow b{display:block;font-size:15px;line-height:1.25;color:#fff}.dnrow small{display:block;font-size:max(13px,var(--fmin,0px));line-height:1.4;color:#bfd0d5}.dnrow small .dnp{display:inline-block;margin-right:12px}.dnrow small u{text-decoration:none;color:#ffd98a;font-weight:700;white-space:nowrap}
+.dnpush{margin:2px 0 0;font-size:max(12.5px,var(--fmin,0px));line-height:1.4;color:#a9bdc2}
+.dnsec{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media (max-width:700px){.dnbs .dnb:nth-last-child(n+3){display:none}.view .qtiles .qtile.dnq{flex:1 1 0;flex-direction:column;justify-content:center;padding:0 3px;gap:3px;min-width:84px}.view .qtiles .qtile.dnq b{font-size:max(12.5px,var(--fmin,0px));line-height:1.1}.dnq .dnic{width:21px;height:21px}.view .qtiles .dnq .qbadge{position:absolute;top:4px;right:5px}}
+@media (orientation:portrait) and (max-width:719px){.goalcard:has(.dnbs){flex-wrap:wrap;padding-bottom:12px!important}.dnbs{order:9;flex:1 1 100%;height:84px}.dnb{flex:1 1 0}}
+
+/* 3.5.0 */
+.kut-amb{display:flex;justify-content:center;margin:0 0 4px}.kut-amb svg{width:clamp(56px,20vh,110px);height:auto}
 </style>
 </head>
 <body>
@@ -2589,7 +2635,7 @@ html body .pf-tabs button.on,html body .pf-mode button.on,html body .seg button.
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '3.4.0'
+  version: '3.5.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2713,6 +2759,7 @@ const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Tu
 const xpFor = (l) => 250 * (l - 1) * (l - 1);
 
 function toast(msg, type = '') {
+  if (type === 'err' && typeof sfx === 'function') sfx('hata');
   if (type !== 'err' && document.querySelector('.gd')) { setTimeout(() => toast(msg, type), 1500); return; } /* rehber açıkken bekler */
   for (const t of $$('#toasts .toast')) if (t.dataset.msg === msg) { clearTimeout(t._tm); t._tm = setTimeout(() => t.remove(), type === 'err' ? 9000 : 4200); return; }
   const el = document.createElement('div');
@@ -2839,6 +2886,7 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
         close(r === undefined ? true : r);
       } catch (err) {
         $('.form-err', form).textContent = errText(err);
+        if (typeof sfx === 'function') sfx('hata');
         if (btn) btn.disabled = false;
       }
     });
@@ -3353,8 +3401,7 @@ function weatherSheet() {
 
 function renderHud() {
   const p = G.profile;
-  $('#hudAvatar').textContent = (p.username || '?').slice(0, 1).toUpperCase();
-  $('#pbAv').textContent = (p.username || '?').slice(0, 1).toUpperCase();
+  amAvatar();
   $('#hudName').textContent = p.username;
   $('#hudLevel').innerHTML = 'Holding Sv.' + esc(myTier()) + (Number(p.prestige) ? '<span class="vipchip pres">✨' + esc(p.prestige) + '</span>' : '') + (isVip() ? '<span class="vipchip">VIP</span>' : '') + (nudgeOn() && (tierProgress() || {}).pct >= 1 ? '<span class="vipchip up">⬆ Sv.' + esc(myTier() + 1) + '</span>' : '');
   tierNudgeSoon();
@@ -3734,11 +3781,13 @@ function kutIhale(q) {
   KUT.go = { pr: () => setTab('projects'), tm: () => {} };
   kutAc(`<div class="kut-yazi tek"><div class="kut-ikon">🏛️</div><h3>İhaleyi kazandın!</h3><p>${esc(q.body)}</p><div class="kut-tus"><button type="button" class="btn alt" data-kg="tm">Harika</button><button type="button" class="btn primary" data-kg="pr">Projeyi gör</button></div><small class="kut-not">Bu haberi 🔔 Bildirimler’de de bulursun.</small></div>`, 'k-iha', 12000); kutSes('ihale');
 }
+/* seviye atlayınca amblemin yeni çerçevesiyle görünür */
+function kutAmb(tier) { try { const m = embMine(); const s = m ? embBuyuk(Object.assign({}, m, { lv: tier }), 120) : ''; return s ? `<div class="kut-amb">${s}</div>` : ''; } catch (_) { return ''; } }
 function kutSeviye(r, eski) {
   const u = goalUnlocks(Number(r.tier)), lv = hlvOf(Number(r.tier)) || {}, types = G.types.filter((x) => Number(x.min_tier || 1) === Number(r.tier) && !x.zonings.includes('kamu')).map((x) => x.name);
   const ac = [Number(lv.max_plot) >= 1e6 ? ['🗺️', 'Arsa sınırı kalktı'] : lv.max_plot ? ['🗺️', nf0.format(lv.max_plot) + ' m²’ye kadar arsa'] : null, types.length ? ['🏗️', 'Yeni binalar: ' + types.slice(0, 3).join(', ')] : null, u.length ? ['🔓', 'Açılan bölümler: ' + u.slice(0, 3).join(', ')] : null, ['🏛️', 'Sv.' + r.tier + ' kamu ihaleleri']].filter(Boolean).slice(0, 3);
   KUT.go = { pay: () => shareCard({ kind: 'seviye', tier: Number(r.tier), name: r.name }), tm: () => {} };
-  kutAc(`<div class="kut-yazi tek"><div class="kut-eski">${esc(eski)}</div><div class="kut-sv">SV.${esc(r.tier)}</div><h2>${esc(r.name)}</h2><div class="kut-acl">${ac.map(([i, t]) => `<div><i>${i}</i><span>${esc(t)}</span></div>`).join('')}</div>
+  kutAc(`<div class="kut-yazi tek">${kutAmb(Number(r.tier))}<div class="kut-eski">${esc(eski)}</div><div class="kut-sv">SV.${esc(r.tier)}</div><h2>${esc(r.name)}</h2><div class="kut-acl">${ac.map(([i, t]) => `<div><i>${i}</i><span>${esc(t)}</span></div>`).join('')}</div>
     <div class="kut-tus"><button type="button" class="btn alt" data-kg="pay">Paylaş</button><button type="button" class="btn primary" data-kg="tm">Devam</button></div></div>`, 'k-sev', 0); kutSes('seviye');
 }
 function kutTick() {
@@ -3935,7 +3984,7 @@ const goalState = () => nowList()[0] || null;
 function goalHtml() {
   let o = null; try { o = goalState(); } catch (_) { return ''; }
   if (!o) return '';
-  return `<div class="goalcard ${o.k}" id="goalCard"><span class="gi">${o.ico}</span><div class="grow"><div class="chtop"><span class="chlbl">ŞİMDİ YAP</span></div><b>${esc(o.t)}</b><small>${esc(o.s)}</small>${o.pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(o.pct * 100))}%"></i></div>` : ''}</div><button type="button" class="btn primary" id="goalBtn" data-ga="${o.act}">${esc(o.b)}</button></div>`;
+  return `<div class="goalcard ${o.k}" id="goalCard"><span class="gi">${o.ico}</span><div class="grow"><div class="chtop"><span class="chlbl">ŞİMDİ YAP</span></div><b>${esc(o.t)}</b><small>${esc(o.s)}</small>${o.pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(o.pct * 100))}%"></i></div>` : ''}</div>${dnBina()}<button type="button" class="btn primary" id="goalBtn" data-ga="${o.act}">${esc(o.b)}</button></div>`;
 }
 function nowGo(a) { if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
 function goalBind(v) {
@@ -3999,7 +4048,7 @@ function starterHtml() {
       <div class="chtop"><span class="chlbl">İLK GÜN GÖREVLERİ</span><span class="chdots">${dots}</span></div>
       <b>${ready ? 'Ödülün hazır: ' : ''}${esc(d[1])}</b><small>${ready ? esc(starterPrize(cur)) + ' kasana eklenecek.' : esc(sub) + ' <em>Ödül: ' + esc(starterPrize(cur)) + '</em>'}</small>
       ${pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(pct * 100))}%"></i></div>` : ''}</div>
-    <button type="button" class="btn primary" id="starterBtn" data-n="${esc(cur.n)}" data-k="${esc(cur.k)}" data-act="${ready ? 'claim' : 'go'}">${ready ? '🎁 Ödülü al' : esc(go[0])}</button></div>`;
+    ${dnBina()}<button type="button" class="btn primary" id="starterBtn" data-n="${esc(cur.n)}" data-k="${esc(cur.k)}" data-act="${ready ? 'claim' : 'go'}">${ready ? '🎁 Ödülü al' : esc(go[0])}</button></div>`;
 }
 /* Önizleme şeridi: yalnız test sayfasında ve gerçek zinciri göremeyen (rehberi bitirmiş) hesapta */
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
@@ -4039,7 +4088,7 @@ async function starterClaim(n, btn) {
   try {
     const r = await call('starter_claim', { p_step: n });
     if (r && r.status) { STARTER.st = r.status; STARTER.at = Date.now(); }
-    toast('🎁 Görev ödülü: +' + money(r.cash) + (Number(r.diamonds) > 0 ? ' ve +' + nf0.format(r.diamonds) + ' elmas' : ''), 'ok');
+    sfx('odul'); toast('🎁 Görev ödülü: +' + money(r.cash) + (Number(r.diamonds) > 0 ? ' ve +' + nf0.format(r.diamonds) + ' elmas' : ''), 'ok');
     STARTER.busy = false;
     await refresh();
   } catch (err) { STARTER.busy = false; STARTER.at = 0; toast(errText(err), 'err'); if (btn) btn.disabled = false; starterRefresh(); }
@@ -4074,7 +4123,7 @@ function starterBind(v) {
 /* ---------- 2.99.2: İnşaat sürerken (yeni oyuncu ilk binalarını beklerken o an yapabileceği tek bir işi önerir) ---------- */
 const WAIT = { pv: 0 };
 const WAIT_DEF = {
-  staff: ['👷', 'Personel işe al', 'Usta başı ve mühendis inşaatı hızlandırır', 'Personel', () => setTab('team')],
+  staff: ['👷', 'Personel işe al', 'Usta başı ve mühendis inşaatı hızlandırır', 'Personel al', () => dnPersonel()],
   build: ['🏘️', 'Bir inşaat daha başlat', 'Boş arsan hazır; iki şantiye kasanı daha hızlı büyütür', 'Proje başlat', () => projectWizard()],
   tender: ['📋', 'Kamu ihalesine teklif ver', 'Arsa gerektirmez; kazanırsan hakediş alırsın', 'İhaleler', () => setTab('tenders')],
   daily: ['📅', 'Günlük ödülünü al', 'Her gün gel, serin büyüsün', 'Ödül', () => { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }],
@@ -4159,7 +4208,7 @@ async function first3Claim(n, btn) {
     const r = await call('first3_claim', { p_day: n });
     F3.st = r.status || null; F3.uid = G.uid; F3.at = Date.now(); F3.busy = false;
     await refresh();
-    toast('🎁 ' + n + '. gün ödülü: +' + nf0.format(Number(r.diamonds) || 0) + ' elmas' + (r.ticket ? ' ve 1 ücretsiz hızlandırma' : '') + (r.badge ? ' ve “Sağlam Başlangıç” başarımı' : ''), 'ok');
+    sfx('odul'); toast('🎁 ' + n + '. gün ödülü: +' + nf0.format(Number(r.diamonds) || 0) + ' elmas' + (r.ticket ? ' ve 1 ücretsiz hızlandırma' : '') + (r.badge ? ' ve “Sağlam Başlangıç” başarımı' : ''), 'ok');
   } catch (err) { F3.busy = false; toast(errText(err), 'err'); if (btn) btn.disabled = false; first3Load(true).then(first3Paint, () => {}); }
 }
 /* ---------- 2.95: sezon sonu özeti (sezon bitince bir kez açılan sonuç kartı; sunucu: season_summary) ---------- */
@@ -4208,51 +4257,278 @@ const RECAP_MOCK = { season: { id: 0, name: 'Sezon 1', ended_at: new Date().toIS
   duel: { rival: 'Türk İnşaat', my: 4383, their: 1779, won: true, draw: false, reward: 30 }, cities: { count: 3, reward: 15 }, diamonds: 145,
   next: { name: 'Sezon 2', league: 'Holding Ligi', rival: 'Prestij Park' } };
 /* ---------- 2.95: holding amblemi (yalnızca görsel; sunucu: emblem_status / emblem_set / emblem_map) ---------- */
-const EMB = { map: null, at: 0, busy: false };
+/* ---------- amblem 2: çizim motoru (hepsi kodla çizilir, özgün; yalnızca görsel) ----------
+   Tasarım metni: "sekil.desen.simge.renk.HARF" + isteğe bağlı "@seviye"  ör. kalkan.isin.kule.lacivert.ABC@5
+   Simge parçaları [tür, yol, kalınlık]: f=vurgu dolgu, t=vurgu çizgi, d=koyu dolgu, e=koyu çizgi, s=gölge, h=ışık; '-' ile başlayan küçük boyda çizilmez */
+const AM_SHAPE = { /* n ad, p dış yol, c simge ortası+ölçek, l harfliyken simge, y harf satırı */
+  kalkan: { n: 'Kalkan', p: 'M50 6C39 13 26 15 12 14V47C12 70 28 85 50 95C72 85 88 70 88 47V14C74 15 61 13 50 6Z', c: [50, 47, .92], l: [50, 38, .74], y: 72 },
+  arma: { n: 'Arma', p: 'M10 11L22 7H78L90 11V60C90 75 80 81 68 84C59 86 53 89 50 95C47 89 41 86 32 84C20 81 10 75 10 60Z', c: [50, 46, .96], l: [50, 37, .78], y: 71 },
+  altigen: { n: 'Altıgen', p: 'M50 4L91 27V73L50 96L9 73V27Z', c: [50, 50, .9], l: [50, 40, .74], y: 73 },
+  sekizgen: { n: 'Sekizgen', p: 'M31 6H69L94 31V69L69 94H31L6 69V31Z', c: [50, 50, .98], l: [50, 40, .82], y: 76 },
+  muhur: { n: 'Mühür', p: '', c: [50, 50, .84], l: [50, 41, .7], y: 73 },
+  baklava: { n: 'Baklava', p: 'M44.5 6Q50 1 55.5 6L94 44.5Q99 50 94 55.5L55.5 94Q50 99 44.5 94L6 55.5Q1 50 6 44.5Z', c: [50, 50, .74], l: [50, 41, .66], y: 69 },
+  kule: { n: 'Burç', p: 'M10 8H26V16H41V8H59V16H74V8H90V80Q90 93 77 93H23Q10 93 10 80Z', c: [50, 54, .9], l: [50, 45, .72], y: 77 },
+  sancak: { n: 'Sancak', p: 'M12 7H88V94L50 80L12 94Z', c: [50, 43, .92], l: [50, 34, .72], y: 65 },
+  kemer: { n: 'Kapı', p: 'M12 93V45C12 21 29 6 50 6C71 6 88 21 88 45V93Z', c: [50, 53, .94], l: [50, 44, .76], y: 78 },
+  kare: { n: 'Modern', p: 'M50 6C84 6 94 16 94 50C94 84 84 94 50 94C16 94 6 84 6 50C6 16 16 6 50 6Z', c: [50, 50, .98], l: [50, 40, .8], y: 75 }
+};
+{ let d = ''; const N = 16; for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI, m = (a + b) / 2, P = (t, r) => (50 + r * Math.sin(t)).toFixed(1) + ' ' + (50 - r * Math.cos(t)).toFixed(1); d += (i ? '' : 'M' + P(a, 42)) + 'Q' + P(m, 49.5) + ' ' + P(b, 42); } AM_SHAPE.muhur.p = d + 'Z'; }
+const AM_PAT = { /* k: koyu ton, a: açık ton */
+  duz: { n: 'Düz', d: () => '' },
+  bolme: { n: 'İki renk', d: (k) => `<path fill="${k}" d="M50 0H100V100H50Z"/>` },
+  ceyrek: { n: 'Dörde bölünmüş', d: (k) => `<path fill="${k}" d="M50 0H100V50H50ZM0 50H50V100H0Z"/>` },
+  serit: { n: 'Şerit', d: (k) => `<path stroke="${k}" stroke-width="9" fill="none" d="M-10 30L30 -10M-10 66L66 -10M-10 102L102 -10M-2 130L130 -2M34 130L130 34M70 130L130 70"/>` },
+  sivri: { n: 'Çatı', d: (k, a) => `<path stroke="${k}" stroke-width="10" fill="none" d="M-5 46L50 8L105 46M-5 76L50 38L105 76M-5 106L50 68L105 106"/><path stroke="${a}" stroke-width="1" fill="none" d="M-5 39.6L50 1.6L105 39.6M-5 69.6L50 31.6L105 69.6M-5 99.6L50 61.6L105 99.6"/>` },
+  isin: { n: 'Işın', d: (k) => { let d = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .13, b = a + Math.PI / 12; d += `M50 50L${(50 + 80 * Math.cos(a)).toFixed(1)} ${(50 + 80 * Math.sin(a)).toFixed(1)}L${(50 + 80 * Math.cos(b)).toFixed(1)} ${(50 + 80 * Math.sin(b)).toFixed(1)}Z`; } return `<path fill="${k}" d="${d}"/>`; } },
+  tugla: { n: 'Tuğla', d: (k, a) => { let d = '', e = ''; for (let r = 0; r < 10; r++) { const y = r * 11 - 3; d += `M0 ${y}H100`; for (let c = 0; c < 6; c++) d += `M${c * 22 + (r % 2 ? 11 : 0) - 5} ${y}v11`; e += `M0 ${y + 1.6}H100`; } return `<path stroke="${k}" stroke-width="2.2" fill="none" d="${d}"/><path stroke="${a}" stroke-width=".7" fill="none" d="${e}"/>`; } },
+  ufuk: { n: 'Şehir', d: (k, a) => `<path fill="${k}" d="M0 100V50H15V36H23V60H29V24H34V17H36V24H41V44H49V34H58V52H64V22H67V13H69V22H74V46H79V32H87V54H100V100Z"/><path stroke="${a}" stroke-width="1" fill="none" d="M0 50H15V36H23M29 60V24H34V17M49 44V34H58M64 52V22H67V13M79 46V32H87M17 42H21M17 47H21M31 30H34M36 30H39M31 36H34M66 28H69M66 34H69M81 38H85M81 44H85"/>` }
+};
+const AM_PAIR = { /* m ana, a vurgu, o eski renk karşılığı */
+  altin: { n: 'Altın', m: '#F2B705', a: '#33210A', o: '#F2B705' },
+  kizil: { n: 'Kızıl', m: '#BF3A1D', a: '#FFF1D0', o: '#E4572E' },
+  mavi: { n: 'Mavi', m: '#1F6D93', a: '#F6FBFF', o: '#2E86AB' },
+  yesil: { n: 'Yeşil', m: '#1C7A49', a: '#FFF4C4', o: '#3BB273' },
+  mor: { n: 'Mor', m: '#6B3DBD', a: '#FFE7A0', o: '#8E5BD9' },
+  pembe: { n: 'Pembe', m: '#B92C69', a: '#FFF0F5', o: '#E84A8A' },
+  turkuaz: { n: 'Turkuaz', m: '#0C716A', a: '#EFFFFB', o: '#1FB5A8' },
+  gumus: { n: 'Gümüş', m: '#C0C7D1', a: '#172A40', o: '#C0C7D1' },
+  gece: { n: 'Gece', m: '#1F2937', a: '#F5C451', o: '#1F2937' },
+  bronz: { n: 'Bronz', m: '#875C0A', a: '#FFF3CB', o: '#B8860B' },
+  lacivert: { n: 'Lacivert', m: '#17377A', a: '#FFD76B', o: '#2E86AB' },
+  krem: { n: 'Krem', m: '#F1E6CC', a: '#8F1D1D', o: '#C0C7D1' }
+};
+const AM_SYM = (() => {
+  const mir = (...a) => a.map(([t, d, w]) => [t, d, w, 1]), pol = (cx, cy, r, a) => (cx + r * Math.sin(a)).toFixed(2) + ' ' + (cy - r * Math.cos(a)).toFixed(2), C = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  let gear = '', sun = '', st = '', stS = '', T = Math.PI * 2;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * T; for (const [o, r] of [[-.24, 21], [-.17, 29], [.17, 29], [.24, 21]]) gear += (gear ? 'L' : 'M') + pol(32, 32, r, a + o); } gear += 'Z';
+  for (let i = 0; i < 12; i++) { const a = i / 12 * T, r = i % 2 ? 25 : 30; sun += `M${pol(32, 32, 17, a - .19)}L${pol(32, 32, r, a)}L${pol(32, 32, 17, a + .19)}Z`; }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * T, b = a + T / 10; st += (i ? 'L' : 'M') + pol(32, 34, 29, a) + 'L' + pol(32, 34, 12.6, b); stS += `M32 34L${pol(32, 34, 29, a)}L${pol(32, 34, 12.6, b)}Z`; } st += 'Z';
+  return {
+    kule: { n: 'Kule', id: 'e_kule', p: [['f', 'M23 58V19L32 5L41 19V58ZM11 58V33H20.5V58ZM43.5 58V27H53V58ZM7 59.5H57V63H7Z'], ['s', 'M32 5L41 19V58H32ZM48 27H53V58H48ZM16 33H20.5V58H16Z'], ['d', 'M27 23H37V27H27ZM27 32H37V36H27ZM27 41H37V45H27ZM27 50H37V58H27Z'], ['-d', 'M13.5 38H18V41H13.5ZM13.5 45H18V48H13.5ZM46 32H50.5V35H46ZM46 39H50.5V42H46ZM46 46H50.5V49H46Z']] },
+    vinc: { n: 'Vinç', id: 'e_vinc', p: [['f', 'M19 21H28V58H19ZM4 15H60V21.5H4ZM12 58H35V63H12ZM6 21.5H15V31H6ZM41 36H57V48H41ZM19 15L23.5 3L28 15Z'], ['t', 'M23.5 5L56 16M23.5 5L7 16M49 21V37', 2.2], ['-e', 'M19 24L28 30L19 36L28 42L19 48L28 54', 1.9], ['s', 'M4 18.5H60V21.5H4ZM41 42H57V48H41ZM12 60.5H35V63H12Z'], ['-e', 'M46.3 36V48M51.6 36V48', 1.4]] },
+    sehir: { n: 'Şehir', id: 'e_sehir', p: [['f', 'M4 60V37H14V60ZM16 60V22L27 17V60ZM29.5 60V9H38L43 15V60ZM45.5 60V30H53V60ZM55 60V42H61V60ZM33 9V2H35.4V9Z'], ['s', 'M22 19.3L27 17V60H22ZM38 9L43 15V60H38ZM10 37H14V60H10Z'], ['d', 'M19 27H24V30H19ZM19 35H24V38H19ZM19 43H24V46H19ZM33 17H39V20.4H33ZM33 26H39V29.4H33ZM33 35H39V38.4H33ZM33 44H39V47.4H33Z'], ['-d', 'M7 42H11V45H7ZM7 49H11V52H7ZM48 35H51V38H48ZM48 42H51V45H48ZM48 49H51V52H48Z']] },
+    saray: { n: 'Saray', id: 'e_saray', p: [['f', 'M32 4L60 20V25H4V20ZM9 28H17V48H9ZM21.5 28H29.5V48H21.5ZM34.5 28H42.5V48H34.5ZM47 28H55V48H47ZM7 50.5H57V55H7ZM3 57H61V62H3Z'], ['s', 'M14 28H17V48H14ZM26.5 28H29.5V48H26.5ZM39.5 28H42.5V48H39.5ZM52 28H55V48H52ZM4 22.5H60V25H4ZM3 60H61V62H3Z'], ['d', C(32, 15.5, 4)]] },
+    tugla: { n: 'Tuğla', id: 'e_tugla', p: [['f', 'M5 13H29V26H5ZM32 13H59V26H32ZM5 29H17V42H5ZM20 29H44V42H20ZM47 29H59V42H47ZM5 45H29V58H5ZM32 45H59V58H32Z'], ['s', 'M5 22.5H29V26H5ZM32 22.5H59V26H32ZM5 38.5H17V42H5ZM20 38.5H44V42H20ZM47 38.5H59V42H47ZM5 54.5H29V58H5ZM32 54.5H59V58H32Z'], ['h', 'M5 13H29V15H5ZM32 13H59V15H32ZM5 29H17V31H5ZM20 29H44V31H20ZM47 29H59V31H47ZM5 45H29V47H5ZM32 45H59V47H32Z']] },
+    kopru: { n: 'Köprü', id: 'e_kopru', p: [['t', 'M16.5 12Q32 56 47.5 12M16.5 12Q13 34 1 41M47.5 12Q51 34 63 41', 3], ['-t', 'M23 26V43M28 32V43M32 33V43M36 32V43M41 26V43M10 33V43M54 33V43', 1.5], ['f', 'M13 7H20V56H13ZM44 7H51V56H44ZM10 56H23V60H10ZM41 56H54V60H41Z'], ['f', 'M1 41.5H63V47.5H1Z'], ['s', 'M17.5 7H20V56H17.5ZM48.5 7H51V56H48.5ZM1 45H63V47.5H1Z']] },
+    ates: { n: 'Ateş', id: 'e_ates', p: [['f', 'M35 2C37 15 53 22 53 41C53 54 43 62 32 62C20 62 11 54 11 41C11 31 17 26 19 16C24 19 27 24 27 30C33 24 36 14 35 2Z'], ['s', 'M35 2C37 15 53 22 53 41C53 54 43 62 32 62C46 56 48 44 43 35C38 27 36 18 35 2Z'], ['d', 'M33 56C25 56 21 51 21 45C21 38 28 35 30 27C36 32 43 38 43 46C43 52 39 56 33 56Z'], ['f', 'M32.5 56C28 56 26 53 26 49.5C26 45 31 43 32 38C35 42 38.5 45 38.5 49.5C38.5 53.5 36 56 32.5 56Z']] },
+    simsek: { n: 'Şimşek', id: 'e_simsek', p: [['f', 'M39 2L12 36H28L22 62L53 25H35.5Z'], ['s', 'M35.5 25H53L22 62L28 36L33 33Z'], ['h', 'M39 2L12 36H16L37 9Z']] },
+    aslan: { n: 'Aslan', id: 'e_aslan', p: [...mir(['f', 'M32.3 1L22 3L23 6L12 9L14 13L5 20L9 23L2 33L7 35L3 46L11 46L10 56L18 54L21 62L27 58L32.3 64Z'], ['s', 'M12 9L14 13L20 16ZM5 20L9 23L16 25ZM2 33L7 35L15 33ZM3 46L11 46L18 42ZM10 56L18 54L22 48ZM21 62L27 58L27 52Z'], ['d', 'M32.3 11L25 14L20 11L13 16L15 24L14 33L19 44L25 52L32.3 56Z'], ['f', 'M32.3 14.5L25.5 17L20.5 14.5L16.5 17.5L18.5 24L17.5 32L22 42L27 48.5L32.3 52Z'], ['s', 'M17.5 32L22 42L27 48.5L26 40L20 31Z'], ['d', 'M20 25.5L28.5 29.5L27.5 32.5L21.5 31ZM25.5 37H32.3V44Z'], ['e', 'M32.3 42V46.5L27 49', 1.8]), ['-e', 'M29 17V25M35 17V25', 1.6]] },
+    kartal: { n: 'Kartal', id: 'e_kartal', p: [['f', 'M20 19C24 9 34 4 44 7L52 4L51 10L60 12L55 17L62 23L56 26L62 34L56 36L61 45L55 46L58 56L50 54L49 62L41 56L35 61L31 53C35 47 34 42 29 39C26 37 23 37 20 37C24 31 22 25 20 19Z'], ['f', 'M18.5 20C9 20 2 27 3.5 41C6 36 10 35.5 15 36C19 35 21 28 18.5 20Z'], ['s', 'M50 54L49 62L41 56L35 61L31 53C38 52 44 46 45 36L55 46L58 56ZM3.5 41C6 36 10 35.5 15 36L18 32C11 30 6 33 3.5 41Z'], ['d', 'M23 18.5L38 21L33.5 26.5C29 27.5 25.5 25 23 18.5Z'], ['f', C(31, 23.2, 1.7)], ['-e', 'M42 27C46 30 51 30 55 29M41 35C45 39 50 40 55 39M38 43C42 47 47 48 52 48', 1.9], ['-e', 'M9 29.5L13 28.5', 1.6]] },
+    kurt: { n: 'Kurt', id: 'e_kurt', p: [...mir(['f', 'M32.3 16L25 14L12 1L9 21L3 36L12 41L16 50L25 55L28 62L32.3 63Z'], ['s', 'M3 36L12 41L16 50L25 55L22 45L12 34ZM25 14L12 1L18 17Z'], ['d', 'M14 8L22 17L13.5 21.5Z'], ['d', 'M14.5 29.5L27 35.5L25 39L17.5 36.5ZM26 52H32.3V60L29.5 58Z'], ['-e', 'M23 42L27 52', 1.7]), ['h', 'M32 17L28 28L32 50L36 28Z']] },
+    roket: { n: 'Roket', id: 'e_roket', r: 42, p: [['f', 'M32 0C43 9 46 22 45 33V46H19V33C18 22 21 9 32 0Z'], ...mir(['f', 'M17 31L6 44V56L18 49Z'], ['s', 'M12 37L17 31L18 49L12 52.5Z']), ['s', 'M32 0C43 9 46 22 45 33V46H37C40 30 39 12 32 0Z'], ['d', C(32, 23, 6.6)], ['f', C(32, 23, 3.4)], ['f', 'M24 49H40L37 55L32 64L27 55Z'], ['-e', 'M19 40H45', 1.8]] },
+    kalkan: { n: 'Kalkan', id: 'e_kalkan', p: [['f', 'M32 2C24 7 16 9 6 9V30C6 46 17 57 32 63C47 57 58 46 58 30V9C48 9 40 7 32 2Z'], ['d', 'M32 9.5C38 13 45 14.6 51.5 15V31H32ZM32 31V56C20 51 12.5 43 12.5 31Z'], ['s', 'M32 2C40 7 48 9 58 9V30C58 46 47 57 32 63V56C44 51 51.5 43 51.5 30V15C45 14.6 38 13 32 9.5Z']] },
+    elmas: { n: 'Elmas', id: 'e_elmas', p: [['f', 'M16 9H48L62 26L32 60L2 26Z'], ['s', 'M2 26H20L32 60ZM48 9L62 26H44ZM32 60L44 26H62Z'], ['h', 'M16 9H32L20 26ZM32 9L44 26H20Z'], ['e', 'M3 26H61M20 26L32 58L44 26M17 10L20 26L32 10L44 26L47 10', 2.1]] },
+    ejder: { n: 'Ejderha', id: 'e_ejder', p: [['f', 'M2 33L8 27L20 22L27 14L23 3L36 12L42 1L45 12L56 8L52 18L62 21L55 27L63 34L55 37L61 46L53 47L56 58L46 55L41 63L30 57C36 51 36 46 29 43L20 42L15 47L13 41L9 43L7 38L3 38Z'], ['s', 'M45 12L56 8L52 18L62 21L55 27L63 34L55 37L61 46L53 47L56 58L46 55L41 63L30 57C40 53 45 44 42 33C40 25 44 18 45 12Z'], ['d', 'M23 26L35 22L32 29L26 30Z'], ['e', 'M4 35.5L16 35L27 37', 2], ['-d', 'M7.5 29.5L11.5 28L10.5 31Z'], ['-e', 'M43 24L50 27M43 32L51 36M41 41L48 45M37 49L44 53', 1.9]] },
+    tac: { n: 'Taç', id: 'e_tac', p: [['f', 'M5 19L18 31L32 9L46 31L59 19L53 46H11ZM10 49.5H54V58H10Z' + C(5, 16, 4) + C(32, 6.5, 4.6) + C(59, 16, 4)], ['s', 'M32 9L46 31L59 19L53 46H32ZM10 54.5H54V58H10Z'], ['d', 'M32 28L37 36L32 43L27 36Z'], ['-d', C(19, 38.5, 2.6) + C(45, 38.5, 2.6)]] },
+    anahtar: { n: 'Anahtar', id: 'e_anahtar', r: 45, p: [['f', 'M32 -2A14.5 14.5 0 0 1 35.5 26.7V66H28.5V26.7A14.5 14.5 0 0 1 32 -2ZM32 5.5A7 7 0 1 0 32 19.5A7 7 0 1 0 32 5.5ZM35.5 45H46V51H35.5ZM35.5 56H49V63H35.5Z'], ['f', 'M25 28H39V33H25Z'], ['s', 'M32 -2A14.5 14.5 0 0 1 35.5 26.7V66H32V26A14 14 0 0 0 40 12.5A8 8 0 0 0 32 5.5ZM35 48.5H46V51H35ZM35 60H49V63H35Z']] },
+    capa: { n: 'Çapa', id: 'e_capa', p: [['f', 'M32 1A7.5 7.5 0 0 1 35.5 15V19H46V25H35.5V53C44 51.5 49 47 51 41L46 42L55 31L60 45L55.5 43C53 54 43 60 32 63C21 60 11 54 8.5 43L4 45L9 31L18 42L13 41C15 47 20 51.5 28.5 53V25H18V19H28.5V15A7.5 7.5 0 0 1 32 1ZM32 5.5A3 3 0 1 0 32 11.5A3 3 0 1 0 32 5.5Z'], ['s', 'M32 19H46V25H35.5V53C44 51.5 49 47 51 41L55.5 43C53 54 43 60 32 63ZM55 31L60 45L53 39Z']] },
+    yildiz: { n: 'Yıldız', id: 'e_yildiz', p: [['f', st], ['s', stS]] },
+    pusula: { n: 'Pusula', id: 'e_pusula', p: [['t', C(32, 32, 24), 4.6], ['f', 'M32 0L38.5 25.5L64 32L38.5 38.5L32 64L25.5 38.5L0 32L25.5 25.5Z'], ['s', 'M32 0V32L38.5 25.5ZM64 32H32L38.5 38.5ZM32 64V32L25.5 38.5ZM0 32H32L25.5 25.5Z'], ['-f', 'M45 19L40 28L36 24ZM45 45L36 40L40 36ZM19 45L24 36L28 40ZM19 19L28 24L24 28Z'], ['d', C(32, 32, 3.4)]] },
+    cark: { n: 'Çark', id: 'e_cark', p: [['f', gear + C(32, 32, 9)], ['s', 'M32 32m-14.5 0a14.5 14.5 0 1 0 29 0a14.5 14.5 0 1 0 -29 0ZM32 32m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z'], ['h', 'M11 32A21 21 0 0 1 32 11V13.5A18.5 18.5 0 0 0 13.5 32Z']] },
+    sutun: { n: 'Sütun', id: 'e_sutun', p: [['f', 'M8 3H56V9H8ZM21 20H43L45 51H19ZM15 53H49V57H15ZM10 58.5H54V63H10Z' ], ['f', C(14.5, 15.5, 6.8) + C(49.5, 15.5, 6.8)], ['f', 'M14 10.5H50V18H14Z'], ['e', 'M25.8 21L24.7 51M32 21V51M38.2 21L39.3 51', 2], ['d', C(14.5, 15.5, 2.6) + C(49.5, 15.5, 2.6)], ['s', 'M38 20H43L45 51H39.5ZM8 6.5H56V9H8ZM10 61H54V63H10Z']] },
+    kemer: { n: 'Kemer', id: 'e_kemer', p: [['f', 'M4 61V32C4 16 16 5 32 5C48 5 60 16 60 32V61H45V33C45 25 39 20 32 20C25 20 19 25 19 33V61Z'], ['e', 'M4 47H19M4 34H19M7.5 19L21 27M18 8L26 22M46 8L38 22M56.5 19L43 27M45 34H60M45 47H60', 2.1], ['f', 'M26 1H38L35.5 23H28.5Z'], ['s', 'M32 1H38L35.5 23H32ZM53 61V32C53 24 50 14 44 9C54 13 60 22 60 32V61Z']] },
+    gunes: { n: 'Güneş', id: 'e_gunes', p: [['f', sun + C(32, 32, 13.5)], ['s', 'M32 45.5A13.5 13.5 0 0 0 45.5 32A13.5 13.5 0 0 0 40 21A15 15 0 0 1 22 41A13.5 13.5 0 0 0 32 45.5Z'], ['h', 'M22 29A10.5 10.5 0 0 1 32 21.5V23.5A8.5 8.5 0 0 0 24 29.5Z']] },
+    dag: { n: 'Dağ', id: 'e_dag', p: [['f', 'M1 57L25 9L38 33L45 22L63 57Z'], ['s', 'M25 9L38 33L45 22L63 57H30L33 38L26 26Z'], ['d', 'M15.5 28L20 25.5L24 31L28 26L34.5 27.5L37 32L31 33.5L27 37L23.5 41L19 33L12.5 35Z'], ['-d', 'M39.5 31L44 31L46 35L49 31L52 36L49.5 40L46 40L43 37L38.5 38.5L38 33.5Z']] },
+    agac: { n: 'Ağaç', id: 'e_agac', p: [['f', 'M28 38H36V54L45 62H19L28 54Z'], ['f', 'M32 1A12.5 12.5 0 0 1 44.5 13.5A13 13 0 0 1 46 39.5H18A13 13 0 0 1 19.5 13.5A12.5 12.5 0 0 1 32 1Z'], ['s', 'M46 39.5A13 13 0 0 0 44.5 13.5C48 26 38 36 18 39.5ZM32.5 40H36V54L45 62H34Z'], ['e', 'M32 56V26M32 38L22 29M32 34L42 25', 2.6]] },
+    dalga: { n: 'Dalga', id: 'e_dalga', p: [['f', 'M2 45C7 22 21 7 40 8C54 9 62 19 60 31C56 24 50 22 45 24C39 27 39 35 45 39C50 42 57 42 62 39V47C54 52 46 51 40 48C32 53 22 54 14 48C10 46 6 45 2 45Z'], ['s', 'M60 31C56 24 50 22 45 24C39 27 39 35 45 39C35 38 31 28 37 20C44 13 56 17 60 31Z'], ['t', 'M3 55C10 50 15 60 23 58C30 57 32 52 40 56C48 60 54 58 61 54', 4.2], ['-e', 'M12 41C16 28 24 18 35 15M21 45C22 36 25 29 30 24', 2]] },
+    boga: { n: 'Boğa', id: 'e_boga', p: [...mir(['f', 'M32.3 17H25L20 20C11 20 7 14 9 4C1 11 0 23 8 29C12 31.5 16 30 19 29L21 41L25 50V57L29 62H32.3Z'], ['f', 'M18 31L6 33L11 40L19.5 38Z'], ['s', 'M9 4C1 11 0 23 8 29C12 31.5 16 30 19 29L20 25C10 27 5 19 9 4ZM21 41L25 50V46L22 34Z'], ['d', 'M21.5 32L29 36L28 39.5L23 38Z'], ['d', 'M26.5 52.5L30.5 54V57.5L27.5 56.5Z']), ['h', 'M32 18L26 26L32 44L38 26Z'], ['-e', 'M25.5 48C29 46 35 46 38.5 48', 1.8]] },
+    kanat: { n: 'Şahin kanadı', id: 'e_kanat', p: [['f', 'M4 12C18 2 44 4 62 2C60 11 54 16 46 18H59C56 26 49 30 41 30.5H52C49 38 42 42 34 42H43C39 50 32 53 25 52.5H32C26 61 13 62 6 54C1 46 9 40 9 32C9 25 7 20 4 12Z'], ['e', 'M46 18C37 20 29 20 22 17M41 30.5C33 32 26 31 20 27M34 42C28 42.5 23 41 18 37M25 52.5C20 52 17 50 15 46', 2.4], ['s', 'M4 12C8 22 14 26 13 35C12 43 8 48 14 58C9 58 6 55 6 54C1 46 9 40 9 32C9 25 7 20 4 12ZM62 2C60 11 54 16 46 18C38 19 30 17 25 13C38 14 52 11 62 2Z']] },
+    cekic: { n: 'Çekiç', id: 'e_cekic', r: 40, p: [['f', 'M27.5 22H36.5L38 66H26ZM10 4H42C50 4 55 8 58 16L45 14V22H10Z'], ['s', 'M32 24H36.5L38 66H32ZM10 15H45V22H10ZM58 16C55 8 50 4 42 4V8C49 9 53 12 58 16Z'], ['e', 'M17.5 4V22', 2.2], ['-e', 'M27 50H37M26.7 55H37.3M26.5 60H37.5', 1.7]] },
+    tokalasma: { n: 'El sıkışma', id: 'e_tokalasma', p: [] },
+    kure: { n: 'Küre', id: 'e_kure', p: [['f', C(32, 29, 24) + 'M20 57H44V62H20ZM29 53H35V58H29Z'], ['e', 'M8 29H56M32 5V53M32 5C16 15 16 43 32 53M32 5C48 15 48 43 32 53M12.5 16.5C24 22 40 22 51.5 16.5M12.5 41.5C24 36 40 36 51.5 41.5', 2.3], ['s', 'M46 10A24 24 0 0 1 18 48.5C36 48 50 32 46 10Z']] }
+  };
+})();
+/* El sıkışma: iki kol, kavrayan parmaklar */
+AM_SYM.tokalasma.p = [['f', 'M1 17L12 12L18 33L7 38ZM63 17L52 12L46 33L57 38Z'], ['f', 'M15 15C22 12 27 13 31 16L38 13C43 12 47 14 50 15L45 33L48 37C50 41 46 44 43 42C43 46 39 48 36 46C35 50 31 51 28 48C25 50 21 48 21 45L17 40C15 37 17 34 19 33Z'], ['e', 'M31 16L23 24C22 28 27 30 30 27L34 24L48 37M31.5 33.5L43 42M27 38L36 46M23.5 43L28 48', 2.3], ['s', 'M7 38L18 33L16.5 27.7L5.5 32.5ZM57 38L46 33L47.5 27.7L58.5 32.5Z'], ['-d', 'M8.5 26a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM52.5 26a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z']];
+/* Harfler: yazı tipine bağlı kalmadan, 10x14 kutuda çizgiyle */
+const AM_ABC = { A: 'M0 14L5 0L10 14M2 9H8', B: 'M1 0V14H6A3.7 3.7 0 0 0 6 6.7H1H5.5A3.350 3.350 0 0 0 5.5 0H1', C: 'M9.5 3A5 5 0 0 0 .5 5V9A5 5 0 0 0 9.5 11', D: 'M1 0V14H4.5A5 5 0 0 0 9.5 9V5A5 5 0 0 0 4.5 0Z', E: 'M9 0H1V14H9M1 7H7.5', F: 'M9 0H1V14M1 7H7.5', G: 'M9.5 3A5 5 0 0 0 .5 5V9A5 5 0 0 0 9.5 10V7.5H5.5', H: 'M1 0V14M9 0V14M1 7H9', I: 'M5 0V14', J: 'M8 0V9.5A3.7 3.7 0 0 1 .8 10.5', K: 'M1 0V14M9 0L1 8.5M4 5.5L9.5 14', L: 'M1.5 0V14H9', M: 'M0 14V0L5 8L10 0V14', N: 'M1 14V0L9 14V0', O: 'M5 0A4.5 4.5 0 0 0 .5 4.5V9.5A4.5 4.5 0 0 0 9.5 9.5V4.5A4.5 4.5 0 0 0 5 0Z', P: 'M1 14V0H5.5A4 4 0 0 1 5.5 8H1', R: 'M1 14V0H5.5A3.8 3.8 0 0 1 5.5 7.6H1M5 7.6L9.5 14', S: 'M9 2.5A4.2 4.2 0 0 0 5 0C-1 0 -.5 6 5 7C11 8 10 14 5 14A4.7 4.7 0 0 1 .5 11.3', T: 'M0 0H10M5 0V14', U: 'M1 0V9.5A4 4 0 0 0 9 9.5V0', V: 'M0 0L5 14L10 0', W: 'M-1 0L2 14L5 4L8 14L11 0', X: 'M.5 0L9.5 14M9.5 0L.5 14', Y: 'M0 0L5 7.5L10 0M5 7.5V14', Z: 'M.5 0H9.5L.5 14H9.5' };
+Object.assign(AM_ABC, { Q: AM_ABC.O + 'M6 10.5L10 15', 'Ç': AM_ABC.C + 'M5 14V16.5L3.5 17.5', 'Ş': AM_ABC.S + 'M5 14V16.5L3.5 17.5', 'Ğ': AM_ABC.G + 'M2.5 -4.5A2.8 2.3 0 0 0 7.5 -4.5', 'İ': AM_ABC.I + 'M5 -4V-3.6', 'Ö': AM_ABC.O + 'M2.5 -3.5V-3.3M7.5 -3.5V-3.3', 'Ü': AM_ABC.U + 'M2.5 -3.5V-3.3M7.5 -3.5V-3.3' });
+/* Çerçeve: holding seviyesiyle kendiliğinden yükselir [ad, açık, orta, koyu, iç çizgi, küçük boy rengi] */
+const AM_TIER = [
+  ['Çelik', '#C3CDD4', '#7F8D97', '#46525B', '', '#93A1AB'], ['Perçinli çelik', '#DCE5EB', '#8D9CA7', '#4B5963', '#C3CDD4', '#A9B7C0'],
+  ['Bakır', '#F4B48A', '#B5673A', '#6B3416', '', '#C9774A'], ['Bronz', '#F1CB8F', '#A97532', '#5F3C10', '#F1CB8F', '#C48F47'],
+  ['Gümüş', '#FFFFFF', '#AEBBC7', '#5E6E7D', '#FFFFFF', '#DCE6EE'], ['Gümüş ve altın', '#FFFFFF', '#AEBBC7', '#5E6E7D', '#FFD35C', '#F0E3B4'],
+  ['Altın', '#FFF0B0', '#E0A526', '#8A5606', '#FFE9A0', '#F2BC3C'], ['Defneli altın', '#FFF6C9', '#F0B62E', '#96600A', '#FFF3C0', '#FFCB45']];
+const AM_DEF = { s: 'kare', p: 'duz', i: 'kule', c: 'altin', h: '', lv: 1 };
+/* Eski amblemler: simge kimliği (ya da emoji) + renk -> yeni tasarım. Tek dönüşüm tablosu burasıdır */
+const AM_OLD = { kule: ['kalkan', 'ufuk', '🏢'], vinc: ['altigen', 'sivri', '🏗️'], sehir: ['kemer', 'isin', '🏙️'], saray: ['arma', 'bolme', '🏛️'], tugla: ['kule', 'duz', '🧱'], kopru: ['sekizgen', 'isin', '🌉'], ates: ['muhur', 'isin', '🔥'], simsek: ['altigen', 'bolme', '⚡'], aslan: ['kalkan', 'isin', '🦁'], kartal: ['arma', 'isin', '🦅'], kurt: ['kalkan', 'bolme', '🐺'], roket: ['muhur', 'serit', '🚀'], kalkan: ['kare', 'ceyrek', '🛡️'], elmas: ['sekizgen', 'bolme', '💎'], ejder: ['arma', 'serit', '🐉'], tac: ['kalkan', 'sivri', '👑'] };
+const amHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function amOld(ico, color) {
+  const v = String(ico || ''), k = v.slice(0, 2) === 'e_' && amHas(AM_OLD, v.slice(2)) ? v.slice(2) : Object.keys(AM_OLD).find((x) => AM_OLD[x][2].replace('\uFE0F', '') === v.replace('\uFE0F', '')); if (!k) return null;
+  const C = String(color || '').toUpperCase(), c = Object.keys(AM_PAIR).find((x) => AM_PAIR[x].o.toUpperCase() === C) || 'altin';
+  return { s: AM_OLD[k][0], p: AM_OLD[k][1], i: k, c, h: '', lv: 1 };
+}
+const amLv = (v) => Math.max(1, Math.min(8, Math.floor(Number(v)) || 1));
+/* Metni denetler; tanınmayan her şey null olur (sunucudan gelen değer doğrudan HTML'e yazılmaz) */
+function amParse(v) {
+  if (v && typeof v === 'object') return amHas(AM_SHAPE, v.s) && amHas(AM_PAT, v.p) && amHas(AM_SYM, v.i) && amHas(AM_PAIR, v.c) ? { s: v.s, p: v.p, i: v.i, c: v.c, h: amHarf(v.h), lv: amLv(v.lv) } : null;
+  if (typeof v !== 'string') return null;
+  const at = v.lastIndexOf('@'), lv = at > 0 ? amLv(v.slice(at + 1)) : 1, b = at > 0 ? v.slice(0, at) : v, bar = b.lastIndexOf('|');
+  if (bar > 0) { const o = amOld(b.slice(0, bar), b.slice(bar + 1)); if (o) o.lv = lv; return o; }
+  const t = b.split('.'); return t.length === 5 ? amParse({ s: t[0], p: t[1], i: t[2], c: t[3], h: t[4], lv }) : null;
+}
+const amHarf = (h) => { const t = String(h || '').toLocaleUpperCase('tr-TR'); let o = ''; for (const c of t) if (amHas(AM_ABC, c) && o.length < 3) o += c; return o; };
+const amText = (e) => [e.s, e.p, e.i, e.c, e.h].join('.');
+const amMix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+/* Simge: mini=true ise geçiş ve ince ayrıntı yok */
+function amSym(i, A, D, mini, G2) {
+  const s = AM_SYM[i], o = s.p.map(([t, d, w, m]) => {
+    const skip = t[0] === '-', k = skip ? t[1] : t; if (mini && (skip || k === 's' || k === 'h')) return '';
+    const W = mini && k === 'e' ? w * 1.25 : w, x = k === 'f' ? `fill="${G2 || A}"` : k === 't' ? `fill="none" stroke="${G2 || A}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"` : k === 'd' ? `fill="${D}"` : k === 'e' ? `fill="none" stroke="${D}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"` : k === 's' ? 'fill="#000" fill-opacity=".2"' : 'fill="#fff" fill-opacity=".34"';
+    const e = `<path ${x} fill-rule="evenodd" d="${d}"/>`; return m ? e + `<g transform="matrix(-1 0 0 1 64 0)">${e}</g>` : e;
+  }).join('');
+  return s.r ? `<g transform="rotate(${s.r} 32 32)">${o}</g>` : o;
+}
+const amAt = (c, body) => `<g transform="translate(${c[0]} ${c[1]}) scale(${(c[2]).toFixed(3)}) translate(-32 -32)">${body}</g>`;
+/* Küçük boy (isim yanı): düz renk, tek çerçeve çizgisi, desen ve harf yok */
+function amMini(e, cls, px) {
+  const S = AM_SHAPE[e.s], P = AM_PAIR[e.c], sz = px ? ` width="${px}" height="${px}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls || 'ama'}" viewBox="0 0 100 100"${sz} aria-hidden="true"><path d="${S.p}" fill="${P.m}" stroke="${AM_TIER[e.lv - 1][5]}" stroke-width="7" stroke-linejoin="round"/>${amAt([S.c[0], S.c[1], S.c[2] * 1.12], amSym(e.i, P.a, P.m, true))}</svg>`;
+}
+let amN = 0;
+/* Büyük amblem: e = tasarım metni ya da nesnesi (boşsa oyuncunun kendi amblemi), px = kenar. 30 px altı yalın çizilir */
+function embBuyuk(e, px) {
+  const v = e ? amParse(e) : embMine(); if (!v) return ''; px = Number(px) || 160; if (px < 30) return amMini(v, 'amb', px);
+  const S = AM_SHAPE[v.s], P = AM_PAIR[v.c], [, a, b, c, ic] = AM_TIER[v.lv - 1], id = 'am' + (++amN), u = (x) => `url(#${id}${x})`, big = px >= 72, lv = v.lv;
+  const lum = parseInt(P.m.substr(1, 2), 16) * .3 + parseInt(P.m.substr(3, 2), 16) * .59 + parseInt(P.m.substr(5, 2), 16) * .11, light = lum > 150;
+  const mL = amMix(P.m, '#ffffff', light ? .3 : .22), mD = amMix(P.m, '#000000', light ? .24 : .42), pk = amMix(P.m, '#000000', light ? .19 : .4), pa = amMix(P.m, '#ffffff', light ? .5 : .24), dark = amMix(P.a, '#000000', .5), aIsDark = light;
+  const aL = amMix(P.a, '#ffffff', aIsDark ? .28 : .3), aD = aIsDark ? P.a : amMix(P.a, P.m, .24), har = v.h && px >= 40, at = har ? S.l : S.c;
+  const gold = AM_TIER[6], F = (d, x) => `<path d="${d}" fill="none" stroke-linejoin="round" ${x}/>`;
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" class="amb" viewBox="${lv === 8 ? '-19 -14 138 138' : lv >= 5 ? '-5 -8 110 110' : '-3 -3 106 106'}" width="${px}" height="${px}" aria-hidden="true"><defs>`
+    + `<linearGradient id="${id}m" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".38" stop-color="${b}"/><stop offset=".55" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`
+    + `<linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${a}"/></linearGradient>`
+    + `<radialGradient id="${id}f" cx=".36" cy=".2" r=".95"><stop offset="0" stop-color="${mL}"/><stop offset=".45" stop-color="${P.m}"/><stop offset="1" stop-color="${mD}"/></radialGradient>`
+    + `<linearGradient id="${id}a" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="40" y2="64"><stop offset="0" stop-color="${aL}"/><stop offset=".5" stop-color="${P.a}"/><stop offset="1" stop-color="${aD}"/></linearGradient>`
+    + `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+    + (lv >= 6 ? `<linearGradient id="${id}d" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${gold[1]}"/><stop offset=".5" stop-color="${gold[2]}"/><stop offset="1" stop-color="${gold[3]}"/></linearGradient>` : '')
+    + `<clipPath id="${id}c"><path d="${S.p}"/></clipPath></defs>`;
+  if (lv === 8) o += amLaurel(u('d'), gold[3]);
+  if (big) o += `<path d="${S.p}" transform="translate(0 2.6)" fill="#000" fill-opacity=".38" stroke="#000" stroke-opacity=".38" stroke-width="7" stroke-linejoin="round"/>`;
+  o += `<g clip-path="${u('c')}"><path d="${S.p}" fill="${u('f')}"/><g opacity=".9">${AM_PAT[v.p].d(pk, pa)}</g>`
+    + `<path d="M-5 -5H105V34Q50 58 -5 40Z" fill="${u('g')}" opacity=".62"/>${F(S.p, 'stroke="#000" stroke-opacity=".2" stroke-width="17"')}${F(S.p, 'stroke="#000" stroke-opacity=".28" stroke-width="12.5"')}</g>`;
+  o += F(S.p, `stroke="#0b1216" stroke-width="${big ? 9 : 9.5}"`) + F(S.p, `stroke="${u('m')}" stroke-width="7.4"`) + F(S.p, `stroke="${u('n')}" stroke-width="2.8"`);
+  if (ic) o += `<g clip-path="${u('c')}">${F(S.p, `stroke="${ic}" stroke-width="10.4" stroke-opacity=".95"`)}${F(S.p, `stroke="${u('m')}" stroke-width="7.4"`)}${F(S.p, `stroke="${u('n')}" stroke-width="2.8"`)}</g>`;
+  const sy = amSym(v.i, P.a, amMix(P.m, '#000000', light ? 0 : .3), false, u('a')), sh = `<g fill-opacity=".45">${amSym(v.i, light ? '#5a4a20' : '#000', 'none', true).replace(/fill="none" stroke="none"[^>]*>/g, 'fill="none"/>')}</g>`;
+  o += `<g opacity="${light ? .3 : .42}">${amAt([at[0] + .6, at[1] + 2.2, at[2]], sh)}</g>` + amAt(at, sy);
+  if (har) o += amInit(v.h, S.y, u('m'), a, c, P);
+  o += amStud(v, u, a, c, gold);
+  return o + '</svg>';
+}
+/* Harf plakası */
+function amInit(h, y, M, a, c, P) {
+  const n = h.length, k = .92, gap = 4.6, w = n * 10 * k + (n - 1) * gap, W = w + 15, x = 50 - W / 2;
+  const g = [...h].map((ch, i) => { const t = 'translate(' + (50 - w / 2 + i * (10 * k + gap)).toFixed(2) + ' ' + (y - 6.2) + ') scale(' + k + ')'; return /[ÇŞĞİÖÜ]/.test(ch) ? t + (/[ÇŞ]/.test(ch) ? ' scale(1 .86)' : ' translate(0 3) scale(1 .8)') : t; });
+  const L = (s, sw) => [...h].map((ch, i) => `<path transform="${g[i]}" d="${AM_ABC[ch]}" fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  return `<rect x="${x}" y="${y - 10.5}" width="${W}" height="21.5" rx="4.5" fill="#0b1216"/><rect x="${x + .9}" y="${y - 9.6}" width="${W - 1.8}" height="19.7" rx="3.8" fill="${M}"/><rect x="${x + 2.7}" y="${y - 7.9}" width="${W - 5.4}" height="16.3" rx="2.4" fill="#101a20"/>${L(a, 2.9)}`;
+}
+/* Defne dalı (Sv.8) */
+function amLaurel(M, D) {
+  let l = ''; const R = 57;
+  for (let i = 0; i < 11; i++) { const g = 170 - i * 11.5, t = g * Math.PI / 180, z = 1.12 - i * .035; for (const k of [-1, 1]) l += `<path transform="translate(${(50 - R * Math.sin(t)).toFixed(1)} ${(51 - R * Math.cos(t)).toFixed(1)}) rotate(${(90 - g + k * 38).toFixed(0)}) scale(${z.toFixed(2)})" d="M0 1.5C-5.5 -3 -4.5 -10 0 -15C4.5 -10 5.5 -3 0 1.5Z" fill="${M}" stroke="#3a2503" stroke-width="1"/><path transform="translate(${(50 - R * Math.sin(t)).toFixed(1)} ${(51 - R * Math.cos(t)).toFixed(1)}) rotate(${(90 - g + k * 38).toFixed(0)}) scale(${z.toFixed(2)})" d="M0 0V-11" stroke="${D}" stroke-width=".9"/>`; }
+  return `<g>${l}</g><g transform="matrix(-1 0 0 1 100 0)">${l}</g><path d="M50 108L40 116L38 104ZM50 108L60 116L62 104Z" fill="#C2293C" stroke="#3a0a10" stroke-width="1" stroke-linejoin="round"/><path d="M43 102H57V113H43Z" fill="#E33B4E" stroke="#3a0a10" stroke-width="1"/>`;
+}
+/* Perçin, taş ve tepe süsü: seviyeyle artar */
+function amStud(v, u, a, c, gold) {
+  const lv = v.lv, box = { kalkan: [[12, 14], [88, 14], [12, 47], [88, 47]], arma: [[10, 11], [90, 11], [10, 60], [90, 60]], altigen: [[9, 27], [91, 27], [9, 73], [91, 73]], sekizgen: [[31, 6], [69, 6], [6, 69], [94, 69], [6, 31], [94, 31], [31, 94], [69, 94]], muhur: [[20.3, 20.3], [79.7, 20.3], [20.3, 79.7], [79.7, 79.7]], baklava: [[4, 50], [96, 50], [27, 23.5], [73, 23.5]], kule: [[10, 8], [90, 8], [15, 88], [85, 88]], sancak: [[12, 7], [88, 7], [12, 94], [88, 94]], kemer: [[12, 93], [88, 93], [12, 45], [88, 45]], kare: [[13.5, 13.5], [86.5, 13.5], [13.5, 86.5], [86.5, 86.5]] }[v.s];
+  const top = { kalkan: 7, arma: 7, altigen: 5, sekizgen: 6, muhur: 6, baklava: 5, kule: 16, sancak: 7, kemer: 6, kare: 6 }[v.s]; let o = '';
+  if (lv >= 2) o += box.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${lv >= 4 ? 4 : 3}" fill="#0b1216"/><circle cx="${x}" cy="${y}" r="${lv >= 4 ? 3.2 : 2.3}" fill="${u(lv >= 6 ? 'd' : 'm')}"/><circle cx="${x - .8}" cy="${y - .9}" r=".9" fill="#fff" fill-opacity=".8"/>`).join('');
+  if (lv >= 5) { const G = u(lv >= 6 ? 'd' : 'm'); o += lv >= 7 ? `<g transform="translate(50 ${top})"><path d="M-13 4L-15 -7L-7.5 -2.5L0 -11L7.5 -2.5L15 -7L13 4Z" fill="${G}" stroke="#0b1216" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -4.5L3.2 -.5L0 3.3L-3.2 -.5Z" fill="${lv === 8 ? '#E33B4E' : '#2F8FE0'}" stroke="#0b1216" stroke-width=".7"/><path d="M0 -4.5L-3.2 -.5H0Z" fill="#fff" fill-opacity=".5"/></g>` : `<g transform="translate(50 ${top})"><path d="M0 -6L6.5 0L0 6L-6.5 0Z" fill="${G}" stroke="#0b1216" stroke-width="1.5"/><path d="M0 -3L3.2 0L0 3L-3.2 0Z" fill="${lv === 6 ? '#2F8FE0' : '#5E6E7D'}"/></g>`; }
+  return o;
+}
+/* ---------- amblem 2: oyun bağlantısı (sunucu: emblem_status2 / emblem_set2 / emblem_map2; emblem.v2 kapalıysa eski işlevler) ---------- */
+const EMB = { map: null, at: 0, busy: false, mine: null, uid: null };
 const embOn = () => cfg('emblem.on', false) === true;
 const embList = () => { const l = cfg('emblem.list', []); return Array.isArray(l) ? l : []; };
 const embColors = () => { const l = cfg('emblem.colors', []); return Array.isArray(l) ? l : []; };
-const embCol = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#F2B705');
-const embBadge = (ico, color, cls) => `<span class="emb${cls ? ' ' + cls : ''}" style="background:${embCol(color)}">${esc(ico)}</span>`;
-function embMine() { const p = G.profile || {}, it = embOn() ? embList().find((x) => x.id === p.logo_id) : null; return it ? [it.ico, embCol(p.logo_color), it] : null; }
+const embV2 = () => cfg('emblem.v2', false) === true;
+/* Oyuncunun kendi amblemi; çerçeve her zaman şimdiki holding seviyesinden gelir */
+function embMine() {
+  if (!embOn() || !G.profile) return null;
+  const p = G.profile, e = (embV2() && EMB.uid === G.uid && EMB.mine ? amParse(EMB.mine) : null) || (p.logo_id ? amOld(p.logo_id, p.logo_color) : null);
+  if (e) e.lv = amLv(myTier()); return e;
+}
+/* İsim yanındaki küçük amblem: tek giriş noktası */
 function emb(name, me) {
   if (!embOn()) return '';
-  if (me) { const m = embMine(); return m ? embBadge(m[0], m[1]) + ' ' : ''; }
-  const v = EMB.map && name != null ? EMB.map[name] : null; if (!v || typeof v !== 'string') return '';
-  const i = v.lastIndexOf('|'); return i > 0 ? embBadge(v.slice(0, i), v.slice(i + 1)) + ' ' : '';
+  const e = me ? embMine() : (EMB.map && name != null && amHas(EMB.map, name) ? amParse(EMB.map[name]) : null);
+  return e ? amMini(e) + ' ' : '';
 }
 function embLoad(cb) {
   if (!embOn() || EMB.busy || (EMB.map && Date.now() - EMB.at < 3e5)) return;
-  EMB.busy = true; const first = !EMB.map;
-  call('emblem_map', {}).then((d) => { EMB.map = d && typeof d === 'object' ? d : {}; EMB.at = Date.now(); if (cb && first && Object.keys(EMB.map).length) cb(); })
-    .catch(() => { EMB.map = EMB.map || {}; EMB.at = Date.now(); }).finally(() => { EMB.busy = false; });
+  EMB.busy = true; const first = !EMB.map, v2 = embV2(), uid = G.uid;
+  call(v2 ? 'emblem_map2' : 'emblem_map', {}).then((d) => {
+    const ok = d && typeof d === 'object', m = v2 ? (ok && d.map) : d; EMB.map = m && typeof m === 'object' ? m : {}; EMB.at = Date.now();
+    if (v2 && ok && uid === G.uid) { EMB.mine = d.mine || null; EMB.uid = uid; amAvatar(); }
+    if (cb && first && Object.keys(EMB.map).length) cb();
+  }).catch(() => { EMB.map = EMB.map || {}; EMB.at = Date.now(); }).finally(() => { EMB.busy = false; });
 }
+/* Üst çubuktaki profil yuvarlağı ve yan profil kutusu: amblem varsa amblem, yoksa baş harf */
+function amAvatar() {
+  if (!G.profile) return; const e = embMine(), ch = (G.profile.username || '?').slice(0, 1).toUpperCase(), k = e ? amText(e) + '@' + e.lv : ch;
+  for (const q of ['#hudAvatar', '#pbAv']) { const el = $(q); if (!el || el.dataset.am === k) continue; el.dataset.am = k; el.classList.toggle('amav', !!e); if (e) el.innerHTML = embBuyuk(e, 34); else el.textContent = ch; }
+  if (embV2() && G.profile.logo_id && !EMB.map) embLoad();
+}
+/* Paylaşım kartı için resim */
+const amImg = (px) => { const s = embBuyuk(null, px); return s ? shImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)) : Promise.resolve(null); };
+const AM_TAB = [['s', 'Şekil'], ['p', 'Desen'], ['i', 'Simge'], ['c', 'Renk'], ['h', 'Harf']];
 async function emblemSheet() {
   if (!embOn()) return;
-  let st; try { st = await call('emblem_status', {}); } catch (e) { return toast(errText(e), 'err'); }
-  const owned = new Set((st && st.owned) || []), p = G.profile, list = embList(), cols = embColors();
-  if (!list.length || !cols.length) return toast('Amblem listesi yüklenemedi', 'err');
-  let sel = list.some((x) => x.id === p.logo_id) ? p.logo_id : list[0].id, col = cols.includes(p.logo_color) ? p.logo_color : cols[0];
-  const nm = p.company_name || (G.companies[0] && G.companies[0].name) || p.username;
-  const need = (x) => (Number(x.cost) > 0 && !owned.has(x.id) ? Number(x.cost) : 0);
-  const cell = (x) => `<button type="button" class="embc${x.id === sel ? ' on' : ''}" data-e="${esc(x.id)}">${embBadge(x.ico, col, 'lg')}<small>${esc(x.name)}</small>${Number(x.cost) > 0 ? (owned.has(x.id) ? '<i class="ok">Senin</i>' : `<i>${esc(x.cost)} 💎</i>`) : '<i class="free">Ücretsiz</i>'}</button>`;
+  const v2 = embV2(); let st; try { st = await call(v2 ? 'emblem_status2' : 'emblem_status', {}); } catch (e) { return toast(errText(e), 'err'); }
+  const owned = new Set((st && st.owned) || []), p = G.profile, cols = embColors();
+  /* Fiyat yalnızca sunucudan gelir; listede olmayan simge gösterilmez */
+  const src = v2 ? (st && Array.isArray(st.list) ? st.list : []) : embList(), cost = {};
+  for (const x of src) { const k = String((x && x.id) || '').slice(2); if (amHas(AM_SYM, k)) cost[k] = Number(x.cost) || 0; }
+  const O = { s: v2 ? Object.keys(AM_SHAPE) : [], p: v2 ? Object.keys(AM_PAT) : [], i: Object.keys(AM_SYM).filter((k) => k in cost), c: Object.keys(AM_PAIR).filter((k) => (v2 ? true : cols.includes(AM_PAIR[k].o) && Object.keys(AM_PAIR).find((x) => AM_PAIR[x].o === AM_PAIR[k].o) === k)) };
+  if (!O.i.length || !O.c.length) return toast('Amblem listesi yüklenemedi', 'err');
+  if (v2 && st.mine) { EMB.mine = st.mine; EMB.uid = G.uid; }
+  let e = embMine() || amParse({ s: 'kalkan', p: 'isin', i: O.i[0], c: O.c[0], h: '', lv: myTier() }), tab = v2 ? 's' : 'i';
+  if (!O.i.includes(e.i)) e.i = O.i[0]; if (!O.c.includes(e.c)) e.c = O.c[0];
+  const nm = p.company_name || (G.companies[0] && G.companies[0].name) || p.username, need = (k) => (cost[k] > 0 && !owned.has('e_' + k) ? cost[k] : 0);
+  const fixOld = () => { if (!v2) { const o = amOld('e_' + e.i, AM_PAIR[e.c].o); e.s = o.s; e.p = o.p; e.h = ''; } }; fixOld();
+  const D = { s: AM_SHAPE, p: AM_PAT, i: AM_SYM, c: AM_PAIR }, sug = amHarf(String(nm || '').split(/\s+/).map((w) => w[0] || '').join(''));
   sheet({ title: 'Holding amblemi', submit: 'Kaydet', cancel: 'Vazgeç',
-    body: `<div class="embprev" id="embPrev"></div><div class="embgrid" id="embGrid"></div><div class="embk">Zemin rengi</div><div class="embcols" id="embCols"></div><p class="muted small" id="embNote" style="margin:8px 0 0"></p>`,
+    body: `<div class="amed"><div class="amleft"><div class="ambig" id="amBig"></div><div class="amfr" id="amFr"></div><div class="amlist"><small>Sıralamada böyle görünür</small><div class="rkr me" id="amRow"></div></div><button type="button" class="btn alt sm" id="amRnd">🎲 Rastgele</button></div>
+      <div class="amright"><div class="amtabs" role="tablist">${AM_TAB.filter((t) => v2 || t[0] === 'i' || t[0] === 'c').map(([k, n]) => `<button type="button" role="tab" data-amt="${k}">${n}</button>`).join('')}</div><div class="amgrid" id="amGrid"></div><p class="amnote" id="amNote"></p></div></div>`,
     onOpen: (form) => {
-      const paint = () => {
-        const it = list.find((x) => x.id === sel), c = need(it), have = Number(G.profile.diamonds || 0);
-        $('#embPrev', form).innerHTML = `${embBadge(it.ico, col, 'xl')}<div class="grow"><b>${esc(nm)}</b><small>Sıralamada, düelloda ve il liderliğinde adının yanında görünür</small></div>`;
-        $('#embGrid', form).innerHTML = list.map(cell).join('');
-        $('#embCols', form).innerHTML = cols.map((x) => `<button type="button" data-c="${esc(x)}" class="${x === col ? 'on' : ''}" style="background:${embCol(x)}" aria-label="Renk"></button>`).join('');
-        $('#embNote', form).textContent = c ? (have >= c ? `${it.name} amblemi ${c} elmas. Bir kez alınır, sonra dilediğin zaman ücretsiz kullanırsın. Elmasın: ${nf0.format(have)}.` : `${it.name} amblemi ${c} elmas; elmasın ${nf0.format(have)}. Ücretsiz amblemlerden birini seçebilirsin.`) : 'Renk değiştirmek her zaman ücretsiz.';
-        const sb2 = $('button[type=submit]', form); if (sb2) { sb2.textContent = c ? `${c} 💎 ile al ve kullan` : 'Kaydet'; sb2.disabled = !!c && have < c; }
-        $$('[data-e]', form).forEach((b) => b.addEventListener('click', () => { sel = b.dataset.e; paint(); }));
-        $$('[data-c]', form).forEach((b) => b.addEventListener('click', () => { col = b.dataset.c; paint(); }));
+      const prev = () => {
+        const c = need(e.i), have = Number(G.profile.diamonds || 0), n = AM_SYM[e.i].n, L = e.lv;
+        $('#amBig', form).innerHTML = embBuyuk(e, 160);
+        $('#amFr', form).innerHTML = `<b>Çerçeve: ${esc(AM_TIER[L - 1][0])}</b><span>${L < 8 ? `Sv.${L + 1} olunca: ${esc(AM_TIER[L][0])}` : 'En yüksek çerçeve'}</span>`;
+        $('#amRow', form).innerHTML = `<span class="rkn">•</span><span class="rknm"><b>${amMini(e)} <span data-noi18n>${esc(nm)}</span></b><small>${esc(tierName(L))}</small></span>`;
+        $('#amNote', form).textContent = c ? (have >= c ? `${n} simgesi ${c} elmas. Bir kez alınır, sonra dilediğin zaman ücretsiz kullanırsın. Elmasın: ${nf0.format(have)}.` : `${n} simgesi ${c} elmas; elmasın ${nf0.format(have)}. Ücretsiz simgelerden birini seçebilirsin.`)
+          : tab === 'h' ? 'Harfler büyük amblemde görünür; ismin yanındaki küçük amblemde görünmez.' : tab === 'i' ? 'Aldığın simgeler hep senindir.' : 'Şekil, desen, renk ve harf değiştirmek her zaman ücretsiz.';
+        const b = $('button[type=submit]', form); if (b) { b.textContent = c ? `${c} 💎 ile al ve kullan` : 'Kaydet'; b.disabled = !!c && have < c; }
+        $$('[data-amo]', form).forEach((x) => { const on = x.dataset.amo === e[tab]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        $('.form-err', form).textContent = '';
       };
-      paint();
+      const grid = () => {
+        $$('[data-amt]', form).forEach((b) => { b.classList.toggle('on', b.dataset.amt === tab); b.setAttribute('aria-selected', b.dataset.amt === tab); });
+        const g = $('#amGrid', form); g.classList.toggle('harf', tab === 'h'); g.scrollTop = 0;
+        if (tab === 'h') {
+          g.innerHTML = `<label>Şirket harfleri (en çok 3)<input id="amH" maxlength="3" value="${esc(e.h)}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Harf yok"></label><div class="amhb">${sug ? `<button type="button" class="btn sm" data-amh="${esc(sug)}">${esc(sug)}</button>` : ''}<button type="button" class="btn sm" data-amh="">Harfsiz</button></div>`;
+          const inp = $('#amH', g);
+          inp.addEventListener('input', () => { e.h = amHarf(inp.value); prev(); });
+          inp.addEventListener('blur', () => { inp.value = e.h; });
+          inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } }); /* klavyedeki Tamam tuşu satın alma başlatmaz */
+          $$('[data-amh]', g).forEach((b) => b.addEventListener('click', () => { e.h = amHarf(b.dataset.amh); inp.value = e.h; prev(); }));
+        } else {
+          g.innerHTML = O[tab].map((k) => { const x = Object.assign({}, e, { [tab]: k, h: '', lv: 1 }); if (!v2) { const o = amOld('e_' + x.i, AM_PAIR[x.c].o); x.s = o.s; x.p = o.p; }
+            return `<button type="button" class="amopt" data-amo="${k}">${embBuyuk(x, 56)}<small>${esc(D[tab][k].n)}</small>${tab === 'i' && cost[k] > 0 ? (owned.has('e_' + k) ? '<i class="ok">Senin</i>' : `<i>${esc(cost[k])} 💎</i>`) : ''}</button>`; }).join('');
+          $$('[data-amo]', g).forEach((b) => b.addEventListener('click', () => { e[tab] = b.dataset.amo; fixOld(); prev(); }));
+          const on = $(`[data-amo="${e[tab]}"]`, g); if (on) g.scrollTop = Math.max(0, on.offsetTop - g.offsetTop - 20);
+        }
+        prev();
+      };
+      $$('[data-amt]', form).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.amt; grid(); }));
+      /* Rastgele yalnızca ücretsiz ya da sende olan simgelerden seçer; harflere dokunmaz */
+      $('#amRnd', form).addEventListener('click', () => { const r = (l) => l[Math.floor(Math.random() * l.length)], fr = O.i.filter((k) => !need(k)); if (fr.length) e.i = r(fr); e.c = r(O.c); if (v2) { e.s = r(O.s); e.p = r(O.p); } fixOld(); grid(); });
+      grid();
     },
-    onSubmit: async () => { const r = await call('emblem_set', { p_emblem: sel, p_color: col }); await loadAll(); return r; }
-  }).then((r) => { if (r) { EMB.at = 0; toast(Number(r.paid) > 0 ? `Amblemin hazır · ${r.paid} 💎 harcandı` : 'Amblemin güncellendi', 'ok'); render(); } });
+    onSubmit: async () => {
+      const r = v2 ? await call('emblem_set2', { p_design: amText(e), p_price: need(e.i) }) : await call('emblem_set', { p_emblem: 'e_' + e.i, p_color: AM_PAIR[e.c].o });
+      if (v2) { EMB.mine = (r && r.design) || amText(e); EMB.uid = G.uid; } await loadAll(); return r;
+    }
+  }).then((r) => { if (r) { EMB.at = 0; renderHud(); toast(Number(r.paid) > 0 ? `Amblemin hazır · ${r.paid} 💎 harcandı` : 'Amblemin güncellendi', 'ok'); render(); } });
 }
 /* ---------- 3.0.0: elmasla bina görünümü (yalnızca görsel; sunucu: skin_set / skin_owned / skin_gallery) ---------- */
 const skinOn = () => cfg('skin.on', false) === true && skinList().length > 0;
@@ -4319,7 +4595,7 @@ function passDraw(s) {
       ${it.speed || it.skin ? `<div class="pstd">${it.speed ? `<span class="ok">⚡ ${esc(it.speed)} ücretsiz hızlandırma hakkın var</span>` : ''}${it.skin ? `<span class="ok">✨ ${esc(it.skin)} ücretsiz bina görünümü hakkın var</span>` : ''}</div>` : ''}
       <p class="muted small" style="margin:10px 0 0">Üst sıra herkese açık, alt sıra altın yoldur. Altın yolu sonradan açsan da geçtiğin basamakların ödüllerini alırsın. Sezon bitince almadığın ödüller hesabına kendiliğinden eklenir.</p></div>`;
   const c = $('#psClaim'), b = $('#psBuy');
-  if (c) c.addEventListener('click', async () => { if (PASS.busy) return; PASS.busy = true; c.disabled = true; try { const r = await call('pass_claim'), o = r.got || {}; PASS.st = r.status; PASS.at = Date.now(); await loadAll(); renderHud(); passDraw(PASS.st); toast('🎁 ' + [Number(o.cash) && '+' + money(o.cash), Number(o.diamonds) && '+' + o.diamonds + ' elmas', Number(o.speed) && o.speed + ' hızlandırma hakkı', Number(o.skin) && 'bina görünümü hakkı'].filter(Boolean).join(', '), 'ok'); } catch (e) { toast(errText(e), 'err'); c.disabled = false; } finally { PASS.busy = false; } });
+  if (c) c.addEventListener('click', async () => { if (PASS.busy) return; PASS.busy = true; c.disabled = true; try { const r = await call('pass_claim'), o = r.got || {}; PASS.st = r.status; PASS.at = Date.now(); await loadAll(); renderHud(); passDraw(PASS.st); sfx('odul'); toast('🎁 ' + [Number(o.cash) && '+' + money(o.cash), Number(o.diamonds) && '+' + o.diamonds + ' elmas', Number(o.speed) && o.speed + ' hızlandırma hakkı', Number(o.skin) && 'bina görünümü hakkı'].filter(Boolean).join(', '), 'ok'); } catch (e) { toast(errText(e), 'err'); c.disabled = false; } finally { PASS.busy = false; } });
   if (b) b.addEventListener('click', async () => {
     if (Number(G.profile.diamonds || 0) < s.price) { toast('Altın yol için ' + s.price + ' elmas gerekli; elmasın ' + nf0.format(G.profile.diamonds || 0) + '.', 'err'); return storeSheet(); }
     const ok = await askBox('👑 Altın yolu aç', `${s.price} elmasla ${s.season.name} altın yolu açılır. Sezonun bitmesine ${dur(new Date(s.season.ends_at) - Date.now())} var; yalnızca bu sezon geçerlidir. Elmasın: ${nf0.format(G.profile.diamonds || 0)}.`, { ok: `${s.price} 💎 ile aç` });
@@ -4393,7 +4669,7 @@ async function shareDraw(o, code) {
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0c2a33'); bg.addColorStop(.55, '#0a1c24'); bg.addColorStop(1, '#071317'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const fit = (t, y, w, s, color, max = 940, min = 34) => { g.textAlign = 'center'; g.fillStyle = color; let z = s; g.font = F(w, z); while (g.measureText(t).width > max && z > min) { z -= 2; g.font = F(w, z); } if (g.measureText(t).width > max) { while (t.length > 3 && g.measureText(t + '…').width > max) t = t.slice(0, -1); t += '…'; } g.fillText(t, W / 2, y); };
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const [ic, um] = await Promise.all([shImg('apple-touch-icon.png'), shImg('umitapp.webp')]);
+  const [ic, um] = await Promise.all([shImg('apple-touch-icon.png'), shImg('umitapp.webp')]), amI = await amImg(420);
   if (ic) { g.save(); rr(W / 2 - 60, 250, 120, 120, 28); g.clip(); g.drawImage(ic, W / 2 - 60, 250, 120, 120); g.restore(); }
   fit('HOLDİNG ARENASI', 440, 800, 46, '#f0c46c');
   fit(o.title, 545, 800, 72, '#ffffff');
@@ -4402,8 +4678,9 @@ async function shareDraw(o, code) {
   let im = null; if (o.spec) { try { const m = await b3dLoad(); im = await shImg(await within(m.thumb(o.spec, 960, 640, true), 25000, 'Görsel')); } catch (_) { im = null; } }
   if (im) g.drawImage(im, 60, 660, 960, 640); else { g.font = F(400, 300); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(o.ico || '🏆', W / 2, 1090); }
   g.restore(); g.strokeStyle = '#f0c46c'; g.lineWidth = 5; rr(60, 660, 960, 640, 40); g.stroke();
-  const mine = embMine(), nm = G.profile.company_name || (G.companies[0] || {}).name || G.profile.username;
-  fit((mine ? mine[0] + ' ' : '') + nm, 1390, 800, 60, '#ffffff');
+  const nm = G.profile.company_name || (G.companies[0] || {}).name || G.profile.username;
+  if (amI) g.drawImage(amI, 84, 1064, 212, 212);
+  fit(nm, 1390, 800, 60, '#ffffff');
   const st = (o.stats || []).slice(0, 3), sw = 300, x0 = W / 2 - (st.length * sw + (st.length - 1) * 20) / 2;
   st.forEach(([k, v], i) => { const x = x0 + i * (sw + 20); g.fillStyle = '#17323a'; rr(x, 1430, sw, 120, 24); g.fill(); g.textAlign = 'center'; g.fillStyle = '#9fb4ba'; g.font = F(600, 26); g.fillText(k, x + sw / 2, 1474); g.fillStyle = '#fff'; let z = 40; g.font = F(800, z); while (g.measureText(v).width > sw - 30 && z > 20) { z -= 2; g.font = F(800, z); } g.fillText(v, x + sw / 2, 1526); });
   g.textAlign = 'left'; g.fillStyle = '#c2d3d8'; g.font = F(500, 32); g.fillText(code ? 'Bana katıl, davet kodum:' : 'Sen de şirketini kur, benimle yarış', 70, 1640);
@@ -4575,8 +4852,8 @@ function viewHome(v) {
     <div id="waitSlot">${waitHtml()}</div>
     <div class="duo"><div id="passSlot">${rewSlotHtml()}</div>${dealHtml()}</div>
     <div id="first3Slot">${first3Html()}</div>
-    <div class="dash toprow"><div class="stack" style="min-width:0">${kasaCardHtml()}</div><div class="stack" style="min-width:0" id="perfSlot">${perfCardHtml()}</div></div>
-    ${quickTilesHtml()}
+    <div class="dash toprow"><div class="stack" style="min-width:0">${kasaCardHtml()}${dnLine()}</div><div class="stack" style="min-width:0" id="perfSlot">${perfCardHtml()}</div></div>
+    ${dnTiles()}
     <div id="hxSlot"></div>
     ${banners()}
     <div id="surveySlot">${surveyHtml()}</div>
@@ -4763,7 +5040,7 @@ document.addEventListener('click', async (e) => {
   try {
     const r = await call('claim_quest_chest', { p_period: b.dataset.chest });
     await refresh();
-    toast(`🎁 Sandıktan ${r.diamonds} elmas çıktı!`, 'ok');
+    sfx('odul'); toast(`🎁 Sandıktan ${r.diamonds} elmas çıktı!`, 'ok');
   } catch (err) { toast(errText(err), 'err'); b.disabled = false; }
 });
 async function claimDaily() {
@@ -4772,7 +5049,7 @@ async function claimDaily() {
   try {
     const r = await call('claim_daily_bonus');
     await refresh();
-    toast(`${r.streak}. gün ödülü: +${full(r.amount)}${Number(r.diamonds) ? ' ve ' + r.diamonds + ' elmas' : ''}`, 'ok');
+    sfx(Number(r.diamonds) ? 'odul' : 'para'); toast(`${r.streak}. gün ödülü: +${full(r.amount)}${Number(r.diamonds) ? ' ve ' + r.diamonds + ' elmas' : ''}`, 'ok');
   } catch (err) { toast(errText(err), 'err'); if (b) b.disabled = false; }
 }
 async function claimQuest(b) {
@@ -4780,7 +5057,7 @@ async function claimQuest(b) {
   try {
     const r = await call('claim_quest', { p_quest: b.dataset.quest });
     await refresh();
-    toast('Görev tamamlandı: ' + (Number(r.cash) > 0 ? '+' + full(r.cash) + ' ve ' : '') + '+' + r.xp + ' XP', 'ok');
+    sfx(Number(r.cash) > 0 ? 'para' : 'odul'); toast('Görev tamamlandı: ' + (Number(r.cash) > 0 ? '+' + full(r.cash) + ' ve ' : '') + '+' + r.xp + ' XP', 'ok');
   } catch (err) { toast(errText(err), 'err'); b.disabled = false; }
 }
 function projPct(p) {
@@ -5232,12 +5509,12 @@ function teamSummary() {
   const avgLoy = st.length ? st.reduce((a, s) => a + s.loyalty, 0) / st.length : 0;
   return `<div class="card"><div class="herostats" style="margin-top:0"><div><b>${esc(st.length)}</b><span>çalışan</span></div><div><b>${esc(money(monthlySalaries()))}</b><span>maaş/ay</span></div>
       <div><b class="${avgLoy < 40 ? 'red' : ''}">${esc(nf0.format(avgLoy))}</b><span>ort. sadakat</span></div><div><b>${esc(G.vehicles.length)}</b><span>makine</span></div></div>
-    ${st.length ? `<div class="muted small" style="margin-top:10px">${Object.entries(byRole).map(([r, n]) => `${(ROLES[r] || {}).icon || '👤'} ${esc((ROLES[r] || {}).name || r)} ${n}`).join(' · ')}</div>` : '<div class="muted small" style="margin-top:10px">Henüz çalışanın yok. Bir şirkete girip aday havuzundan işe al.</div>'}</div>`;
+    ${st.length ? `<div class="muted small" style="margin-top:10px">${Object.entries(byRole).map(([r, n]) => `${(ROLES[r] || {}).icon || '👤'} ${esc((ROLES[r] || {}).name || r)} ${n}`).join(' · ')}</div>` : '<div class="muted small" style="margin-top:10px">Henüz çalışanın yok. “Personel al”a dokun, bugünün adaylarından seç.</div>'}</div>`;
 }
 function viewCompanies(v) {
   const list = G.companies;
   v.innerHTML = `${banners()}
-    <div class="secthead"><svg><use href="#i-hat"/></svg><h2>Ekip ve şirketler</h2><button class="btn primary sm" id="newCo">+ Şirket kur</button></div>
+    <div class="secthead"><svg><use href="#i-hat"/></svg><h2>Ekip ve şirketler</h2>${G.companies.length ? '<button type="button" class="btn primary sm" data-dnper>Personel al</button>' : ''}<button class="btn ${G.companies.length ? 'alt' : 'primary'} sm" id="newCo">+ Şirket kur</button></div>
     ${teamSummary()}
     ${list.length ? `<div class="list">${list.map((c) => {
       const pr = myProjects(c.id), b = pr.filter((p) => p.status === 'insaat').length;
@@ -5323,7 +5600,7 @@ async function candidatesSheet(c) {
   try { list = await call('refresh_candidates'); } catch (err) { return toast(errText(err), 'err'); }
   sheet({
     title: 'Aday havuzu',
-    body: `<p class="muted small" style="margin:0">${esc(c.name)} için bugünkü adaylar. İşe alırken bir aylık maaş peşin ödenir.</p>
+    body: `<p class="muted small" style="margin:0">${esc(c.name)} için bugünkü adaylar. İşe alırken bir aylık maaş peşin ödenir.</p>${dnSirketSec(c)}
       ${list.length ? `<div class="list">${list.map((s) => `<div class="item"><div class="ico">${ROLES[s.role] ? ROLES[s.role].icon : '👤'}</div><div class="grow">
         <div class="t">${esc(s.full_name)}</div><div class="s">${esc((ROLES[s.role] || {}).name || s.role)} · yetenek <b>${esc(s.skill)}</b> · sadakat ${esc(s.loyalty)}</div>
         <div class="s dim">${esc(ROLES[s.role] ? ROLES[s.role].eff(s.skill) : '')} · ${esc(money(s.salary_monthly))}/ay</div></div>
@@ -5411,7 +5688,7 @@ function machineSellSheet(c, veh) {
     title: m.name_tr + ' sat', submit: 'Sat', danger: true,
     body: `<p style="margin:0">${esc(c.name)} şirketindeki ${esc(m.name_tr.toLocaleLowerCase('tr'))} <b>${esc(full(pay))}</b> karşılığında satılsın mı?</p>`,
     onSubmit: async () => { await call('sell_machine', { p_vehicle: veh.id }); await loadAll(); return true; }
-  }).then((ok) => { if (ok) { toast(m.name_tr + ' satıldı', 'ok'); G.tab = 'company'; render(c.id); } });
+  }).then((ok) => { if (ok) { sfx('para'); toast(m.name_tr + ' satıldı', 'ok'); G.tab = 'company'; render(c.id); } });
 }
 
 /* ---------- Proje sihirbazı ---------- */
@@ -6588,7 +6865,7 @@ function landMine() {
       title: 'Arsayı sat', submit: 'Sat', danger: true,
       body: `<p style="margin:0">${esc(plotPlace(pl))} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
       onSubmit: async () => { await call('sell_plot', { p_plot: pl.id }); await loadAll(); return true; }
-    }).then((ok) => { if (ok) { toast('Arsa satıldı', 'ok'); render(); } });
+    }).then((ok) => { if (ok) { sfx('para'); toast('Arsa satıldı', 'ok'); render(); } });
   }));
 }
 async function landAuctions() {
@@ -6689,7 +6966,7 @@ async function viewShares() {
     sheet({ title: x.name + ' hissesi sat', submit: 'Sat', body: `<div class="kv"><span>Elindeki</span><span>${esc(nf0.format(n0))} hisse</span><span>Ortalama alış</span><span>${esc(nf2.format(avg))} ₺</span><span>Satış fiyatı</span><span class="${sp >= avg ? 'green' : 'red'}">${esc(nf2.format(sp))} ₺${sp < Number(x.price) ? ' (kazanç sınırı)' : ''}</span><span>Komisyon</span><span>${esc(pct(d.fee))}</span></div>
         <label>Kaç hisse?<input name="n" type="number" inputmode="numeric" min="1" max="${esc(n0)}" value="${esc(n0)}"></label>`,
       onSubmit: async (vals) => { const n = Math.floor(Number(vals.n)); if (!(n >= 1) || n > n0) throw new Error('1 ile ' + nf0.format(n0) + ' arasında bir sayı gir.'); return await call('share_sell', { p_key: x.key, p_shares: n }); } })
-      .then((r) => { if (r) { toast(`${nf0.format(r.shares)} hisse satıldı · kasana ${money(r.got)} · ${Number(r.profit) >= 0 ? 'kâr ' : 'zarar '}${money(Math.abs(Number(r.profit)))}`, Number(r.profit) >= 0 ? 'ok' : 'err'); again(); } }); }));
+      .then((r) => { if (r) { if (Number(r.profit) >= 0) sfx('para'); toast(`${nf0.format(r.shares)} hisse satıldı · kasana ${money(r.got)} · ${Number(r.profit) >= 0 ? 'kâr ' : 'zarar '}${money(Math.abs(Number(r.profit)))}`, Number(r.profit) >= 0 ? 'ok' : 'err'); again(); } }); }));
 }
 function viewMaterialsPage(v) {
   if (G.matTab !== 'players') G.matTab = 'market';
@@ -6806,7 +7083,7 @@ function tradeSheet(i) {
     }
   }).then((r) => {
     if (!r) return;
-    toast(`${nfq.format(r.qty)} ${i.unit} ${i.name} ${r.sell ? 'satıldı: +' : 'alındı: −'}${full(r.total)}`, 'ok');
+    if (r.sell) sfx('para'); toast(`${nfq.format(r.qty)} ${i.unit} ${i.name} ${r.sell ? 'satıldı: +' : 'alındı: −'}${full(r.total)}`, 'ok');
     render();
   });
 }
@@ -6873,7 +7150,7 @@ function loanSheet(o) {
       await loadAll();
       return { amount: a, installment: r.installment };
     }
-  }).then((r) => { if (r) { toast(`${full(r.amount)} kredi kasana yattı. Günlük taksit: ${full(r.installment)}`, 'ok'); render(); } });
+  }).then((r) => { if (r) { sfx('para'); toast(`${full(r.amount)} kredi kasana yattı. Günlük taksit: ${full(r.installment)}`, 'ok'); render(); } });
 }
 function repaySheet(l) {
   const rem = Number(l.remaining), total = Number(l.total_due || rem), principal = Number(l.principal);
@@ -6984,12 +7261,12 @@ function holdingRenameSheet() {
 async function viewProfile(v) {
   const p = G.profile;
   v.innerHTML = `${banners()}
-    <div class="card ${G.hold && G.hold.founder ? 'founder' : ''}"><div class="row">${embMine() ? `<div class="avatar embav" style="background:${embMine()[1]}">${esc(embMine()[0])}</div>` : `<div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>`}
+    <div class="card ${G.hold && G.hold.founder ? 'founder' : ''}"><div class="row">${embMine() ? `<div class="amprof">${embBuyuk(null, 72)}</div>` : `<div class="avatar">${esc((p.username || '?').slice(0, 1).toUpperCase())}</div>`}
       <div class="grow"><h2>${esc(p.username)}</h2>${G.hold && G.hold.founder ? `<div style="margin:2px 0 4px">${founderBadge()}</div>` : ''}<div class="muted small">Holding Sv.${esc(myTier())} · ${esc(tierName(myTier()))}</div></div>
       <button class="btn sm" id="rename">Adı değiştir</button></div>
       <div class="hname"><div class="grow"><div class="k">🏢 Holding adı · sıralamada görünür</div><b>${esc(p.company_name || (G.companies[0] && G.companies[0].name) || p.username)}</b></div>
         <button class="btn sm ${Number(p.holding_renames) > 0 ? 'primary' : ''}" id="hRename" ${Number(p.holding_renames) > 0 ? '' : 'disabled'}>${Number(p.holding_renames) > 0 ? 'Holding adını değiştir (' + esc(p.holding_renames) + ' hak)' : 'Değiştirme hakkın yok'}</button></div>
-      ${embOn() ? `<div class="hname"><div class="grow"><div class="k">🎨 Holding amblemi · sıralamada adının yanında</div><b>${embMine() ? embBadge(embMine()[0], embMine()[1]) + ' ' + esc(embMine()[2].name) : 'Henüz seçmedin'}</b></div><button class="btn sm ${embMine() ? '' : 'primary'}" id="embPick">${embMine() ? 'Değiştir' : 'Amblem seç'}</button></div>` : ''}
+      ${embOn() ? `<div class="hname"><div class="grow"><div class="k">🎨 Holding amblemi · sıralamada adının yanında</div><b>${embMine() ? emb(null, true) + '<span>' + esc(AM_SYM[embMine().i].n) + '</span>' : 'Henüz seçmedin'}</b></div><button class="btn sm ${embMine() ? '' : 'primary'}" id="embPick">${embMine() ? 'Değiştir' : 'Amblem seç'}</button></div>` : ''}
       <div class="grid2" style="margin-top:12px">
         <div class="stat"><div class="k">Nakit</div><div class="v">${esc(money(p.cash))}</div></div>
         <div class="stat"><div class="k">Günlük kira</div><div class="v green">${esc(money(rentPerDay()))}</div></div>
@@ -7615,7 +7892,7 @@ async function adFlow(kind, projectId) {
   });
   if (timer) clearInterval(timer);
   if (!res) return;
-  toast(res.kind === 'cash' ? `Günlük bonus: +${full(res.amount)}` : `İnşaat ${res.amount} dakika kısaldı`, 'ok');
+  if (res.kind === 'cash') sfx('para'); toast(res.kind === 'cash' ? `Günlük bonus: +${full(res.amount)}` : `İnşaat ${res.amount} dakika kısaldı`, 'ok');
   render(G.openCompany);
 }
 
@@ -8664,7 +8941,7 @@ async function sellBuildingSheet(p) {
         <span>Kaybedeceğin kira</span><span>${esc(money(q.rent_daily))}/gün${pay ? ` · satış fiyatı ${esc(nf0.format(pay))} günlük kiraya eşit` : ''}</span></div>
       <p class="muted small" style="margin:0">Satılan bina ve arsa artık senin olmaz. Bu işlem geri alınamaz.</p>`,
     onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await loadAll(); return r; }
-  }).then((r) => { if (r) { toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
+  }).then((r) => { if (r) { sfx('para'); toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
 }
 function demolishSheet(p) {
   const pl = plotOf(p.plot_id), owned = pl && pl.id && G.plots.some((x) => x.id === pl.id);
@@ -9066,7 +9343,7 @@ function bindWorld(v) {
     try {
       const r = await call('world_claim', { p_id: b.dataset.wclaim });
       await refresh();
-      sheet({ title: '🌍 Proje teslim edildi', body: `<div class="kv"><span>Kasana giren</span><span class="green"><b>+${esc(full(r.payout))}</b></span>${r.currency !== 'TRY' ? `<span>Hakediş</span><span>${esc(nf0.format(r.reward))} ${esc(r.currency)} · kur ${esc(nf2.format(r.rate))}</span>` : ''}
+      sfx('teslim'); sheet({ title: '🌍 Proje teslim edildi', body: `<div class="kv"><span>Kasana giren</span><span class="green"><b>+${esc(full(r.payout))}</b></span>${r.currency !== 'TRY' ? `<span>Hakediş</span><span>${esc(nf0.format(r.reward))} ${esc(r.currency)} · kur ${esc(nf2.format(r.rate))}</span>` : ''}
         ${Number(r.luck || 1) !== 1 ? `<span>Üretim sonucu</span><span class="${Number(r.luck) >= 1 ? 'green' : 'red'}">${Number(r.luck) >= 1 ? '+' : '−'}%${esc(nf1.format(Math.abs(Number(r.luck) - 1) * 100))} ${Number(r.luck) >= 1 ? 'beklenenden iyi' : 'beklenenden düşük'}</span>` : ''}
         <span>Kâr</span><span class="${Number(r.profit) >= 0 ? 'green' : 'red'}">${Number(r.profit) >= 0 ? '+' : '−'}${esc(full(Math.abs(Number(r.profit))))}</span><span>İtibar</span><span>+${esc(nf0.format(r.reputation))} ⭐${r.first ? ' (ilk teslim, 2 kat)' : ''}</span></div>` });
     } catch (e) { toast(errText(e), 'err'); b.disabled = false; }
@@ -9119,7 +9396,7 @@ function bindHoldCards(v) {
   });
   $$('[data-bgclaim]', v).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
-    try { const r = await call('board_claim', { p_idx: Number(b.dataset.bgclaim) }); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
+    try { const r = await call('board_claim', { p_idx: Number(b.dataset.bgclaim) }); sfx(Number(r.cash) ? 'para' : 'odul'); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
     catch (e) { toast(errText(e), 'err'); b.disabled = false; }
   }));
 }
@@ -9137,7 +9414,7 @@ async function loadMiras() {
         <small>${esc(money(w.cost))} · ${esc(w.days)} gün · +${esc(nf0.format(w.reputation))} ⭐ · “${esc(w.title)}”</small></div>
         ${w.done ? '<span class="chip green">✓ Açıldı</span>' : run && run.id === w.id ? (w.ready ? `<button type="button" class="btn sm primary" data-mclaim="${esc(w.id)}">Aç</button>` : `<div class="mrs-a"><span class="chip acc" data-kald="${esc(w.finish_at)}">${esc(dur(new Date(w.finish_at) - Date.now()))} kaldı</span><button type="button" class="btn sm" data-mspeed="${esc(w.id)}" data-c="${esc(w.speed)}">⚡ ${esc(nf0.format(w.speed))} 💎</button></div>`)
           : cur && m.open ? `<button type="button" class="btn sm ${Number(G.profile.cash) >= Number(w.cost) ? 'primary' : ''}" data-mstart="${esc(w.id)}">Başlat</button>` : '<span class="dim">🔒</span>'}</div>`; }).join('')}</div></div>`;
-  const go = async (fn, p, msg) => { try { await call(fn, p); toast(msg, 'ok'); await loadAll(); renderHud(); loadMiras(); } catch (err) { toast(errText(err), 'err'); loadMiras(); } };
+  const go = async (fn, p, msg) => { try { await call(fn, p); if (fn === 'legacy_claim') sfx('odul'); toast(msg, 'ok'); await loadAll(); renderHud(); loadMiras(); } catch (err) { toast(errText(err), 'err'); loadMiras(); } };
   $$('[data-mclaim]', box).forEach((b) => b.addEventListener('click', () => { b.disabled = true; go('legacy_claim', { p_id: b.dataset.mclaim }, 'Eserin açıldı! Yeni unvanın hazır.'); }));
   $$('[data-mstart]', box).forEach((b) => b.addEventListener('click', () => { const w = ws.find((x) => x.id === b.dataset.mstart);
     sheet({ title: w.icon + ' ' + w.name, submit: 'Yapımı başlat', body: `<p style="margin:0">${esc(w.descr)}</p><div class="kv"><span>Bedel (şimdi ödenir)</span><span>${esc(full(w.cost))}</span><span>Süre</span><span>${esc(w.days)} gün</span><span>Kazanılacak itibar</span><span>+${esc(nf0.format(w.reputation))} ⭐</span><span>Unvan</span><span>${esc(w.title)}</span><span>Kasan</span><span class="${Number(G.profile.cash) >= Number(w.cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span></div><p class="muted small">Bu para geri gelmez.</p>`,
@@ -9227,7 +9504,7 @@ function holdGenelBind(v) {
     if (k === 'econ') return econSheet();
     if (k.startsWith('tab:')) { G.holdTab = k.slice(4); return viewHolding(v); }
     if (k.startsWith('claim:')) { b.disabled = true;
-      try { const r = await call('board_claim', { p_idx: Number(k.slice(6)) }); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
+      try { const r = await call('board_claim', { p_idx: Number(k.slice(6)) }); sfx(Number(r.cash) ? 'para' : 'odul'); toast('Kurul ödülü: +' + r.rep + ' itibar' + (Number(r.cash) ? ', +' + money(r.cash) : ''), 'ok'); await refresh(); }
       catch (e) { toast(errText(e), 'err'); b.disabled = false; } } }));
   hxFit();
 }
@@ -9844,6 +10121,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '3.5.0', d: '26 Aralık 2026', items: ['Holding amblemi baştan yapıldı: 10 şekil, 8 desen, 32 simge, 12 renk çifti ve 1-3 harf. Çerçevesi holding seviyenle gelişir. Değiştirmek için üst çubuktaki yuvarlağa dokun: Profil > Holding amblemi', 'Amblemin üst çubukta, sıralamada, paylaşım kartında ve seviye kutlamasında görünür', 'Ana ekranda son binaların 3D görünür', '“Yarın” satırı ertesi gün seni nelerin beklediğini yazar', 'Personel al tek dokunuşla açılır; ana ekrandaki kısayollar sadeleşti. Projeler, Holding, Müdürler, Borsa, Ortaklık ve Sıralama soldaki menüde', 'Teslim, ihale, seviye, para ve elmasın ayrı sesi var. Seçenekler’den ses düzeyi: Kısık, Orta, Yüksek'] },
   { v: '3.4.0', d: '26 Aralık 2026', items: ['Bina teslimi, seviye atlama ve kazanılan ihale artık kutlanır; dokununca geçilir', 'Ödül alınca paralar kasana, elmaslar sayacına uçar', 'Telefonun geri tuşu oyunun içinde bir önceki ekrana döner; ana ekranda iki kez basınca çıkar', 'Bağlantı koparsa ekranda yazar; yarım kalan işlemin sonucu denetlenir, iki kez ödeme yapman önlenir', 'Yarım bıraktığın proje tasarımı saklanır: “Şimdi yap” kartından devam et', 'Projeler ekranında binaların 3D görünür', 'Menüde yanlış satıra dokunursan parmağını kaydırıp vazgeçebilirsin'] },
   { v: '3.3.0', d: '26 Aralık 2026', items: ['Tasarım ekranından tek tuşla inşaat: “İnşaatı başlat”. Donatı aynı ekranda isteğe bağlı; ad kendiliğinden verilir, binanın sayfasındaki ✏️ ile değiştirilir', 'Arsa alırken ve ihalede kasanın yetip yetmediği yazar; ihaleler “Kasana uygun önce” sıralanır', 'Ana ekranda tek “Şimdi yap” işi; bekleyen ödüller tek kartta. Sezon kartı her zaman Sıralama › Sezon kartı’nda', 'Biten binada gerçek durum ve kazancın yazar', 'Mağaza: VIP ve elmas paketleri ilk bakışta', 'Haritada ilçe adları ve fiyatlar daha büyük', 'Projelerde binanın ili ve kârı görünür', 'Altın renk yalnızca en önemli tuşta', 'Bildirim sayısı yalnızca üstteki 🔔 üzerinde'] },
   { v: '3.2.0', d: '26 Aralık 2026', items: ['Yazı ve tuş boyutu telefonuna göre kendiliğinden ayarlanır; Seçenekler > Arayüz boyutu ile değiştirebilirsin', 'Dar ekranda kasa her zaman tam görünür; yer kalmazsa tarih ve kupa “Daha fazla” menüsünün üstünde durur', 'Sığmayan düğme satırları yana kaydırılır', 'Ana ekrandaki Kasa kartı daha kısa'] },
@@ -10082,18 +10360,151 @@ function setLang(l) {
   setTimeout(() => location.reload(), 250);
 }
 /* Dokunma sesi ve titreşim */
-let AC = null;
-function tapFx() {
-  if (optOn('vibrate') && navigator.vibrate) { try { navigator.vibrate(8); } catch (_) { /* yok */ } }
-  if (!optOn('sound')) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-    o.type = 'triangle'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.08);
-  } catch (_) { /* ses yok */ }
+/* Ses ve titreşim dili: bütün sesler telefonda üretilir (dosya yok).
+   sfx(ad, { vol: 0-1, vib: false, step: 0-5 }) · adlar: dokun, para, teslim, seviye, odul, ihale, hata, ac, kapat */
+const SFX = { cx: null, bus: null, out: null, live: [], last: {}, step: 0, vol: -1, wait: null, vibEnd: 0, idle: 0 };
+const SFX_LV = { kisik: 0.32, orta: 0.6, yuksek: 1 };
+const SFX_VIB = { dokun: 8, para: 20, odul: [15, 40, 25], teslim: [35, 50, 20], seviye: [30, 40, 60], ihale: [40, 60, 25], hata: [20, 50, 20] };
+const SFX_GAP = { hata: 400, teslim: 300, seviye: 300, odul: 300, ihale: 300 };
+const sfxLv = () => (SFX_LV[OPT.sfxlv] ? OPT.sfxlv : 'orta');
+/* Ana yol: sesler > üst frekans süzgeci > sıkıştırıcı > düzey */
+function sfxChain(cx, vol) {
+  const lp = cx.createBiquadFilter(), hp = cx.createBiquadFilter(), cp = cx.createDynamicsCompressor(), out = cx.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 70; hp.Q.value = 0.5;
+  lp.type = 'lowpass'; lp.frequency.value = 4800; lp.Q.value = 0.5;
+  cp.threshold.value = -16; cp.knee.value = 10; cp.ratio.value = 5; cp.attack.value = 0.003; cp.release.value = 0.16;
+  out.gain.value = vol;
+  hp.connect(lp).connect(cp).connect(out).connect(cx.destination);
+  return { bus: hp, out };
 }
+/* Tek sesi kurar; { g, end } döndürür. Bütün zarflar sıfırdan başlar, sıfırda biter (çıtırtı olmaz) */
+function sfxMake(cx, bus, name, t0, o) {
+  const G0 = cx.createGain(); G0.gain.value = o.vol == null ? 1 : Math.max(0, Math.min(1, Number(o.vol) || 0)); G0.connect(bus);
+  let end = t0;
+  const env = (at, dur, v, att) => {
+    const g = cx.createGain(), p = g.gain;
+    p.setValueAtTime(0, at); p.linearRampToValueAtTime(v, at + att); p.exponentialRampToValueAtTime(v * 0.002, at + dur - 0.008); p.linearRampToValueAtTime(0, at + dur);
+    g.connect(G0); end = Math.max(end, at + dur + 0.01); return g;
+  };
+  const ton = (at, f, dur, v, x) => {
+    x = x || {}; const n = cx.createOscillator(); at += t0;
+    n.type = x.w || 'sine'; n.frequency.setValueAtTime(f, at); if (x.to) n.frequency.exponentialRampToValueAtTime(x.to, at + (x.in || dur));
+    n.connect(env(at, dur, v, x.att || 0.004)); n.start(at); n.stop(at + dur + 0.01);
+  };
+  const nefes = (at, f, dur, v, x) => {
+    x = x || {}; at += t0;
+    if (!cx._sfxN) { const b = cx.createBuffer(1, Math.round(cx.sampleRate * 0.5), cx.sampleRate), d = b.getChannelData(0); let s = 7919; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } cx._sfxN = b; }
+    const n = cx.createBufferSource(), q = cx.createBiquadFilter(); n.buffer = cx._sfxN; n.loop = true;
+    q.type = 'bandpass'; q.Q.value = x.q || 1; q.frequency.setValueAtTime(f, at); if (x.to) q.frequency.exponentialRampToValueAtTime(x.to, at + dur);
+    n.connect(q).connect(env(at, dur, v, x.att || 0.002)); n.start(at); n.stop(at + dur + 0.01);
+  };
+  /* Yumuşak çan: ana ses + kısa süren iki üst ses */
+  const can = (at, f, dur, v) => { ton(at, f, dur, v); ton(at, f * 2, dur * 0.55, v * 0.22); ton(at, f * 3.01, dur * 0.22, v * 0.09); };
+  /* Sıcak akor sesi */
+  const sicak = (at, f, dur, v, att) => { ton(at, f, dur, v, { att: att || 0.012 }); ton(at, f * 1.003, dur * 0.9, v * 0.45, { w: 'triangle', att: att || 0.012 }); ton(at, f * 2, dur * 0.5, v * 0.16, { att: att || 0.012 }); };
+  if (name === 'dokun') { ton(0, 540, 0.045, 0.062, { to: 400, att: 0.005 }); ton(0, 270, 0.04, 0.025, { att: 0.005 }); }
+  else if (name === 'para') {
+    const k = [1, 1.1225, 1.2599, 1.4983, 1.6818, 1.8][o.step || 0] * (0.985 + Math.random() * 0.03), b = 988 * k;
+    [[0, 1, 0.2], [0.058, 1.26, 0.15], [0.125, 1.12, 0.12]].forEach(([at, m, v], i) => {
+      const f = b * m, j = i ? Math.random() * 0.012 : 0;
+      ton(at + j, f, 0.2 + i * 0.05, v); ton(at + j, Math.min(4300, f * 2.41), 0.07, v * 0.26); nefes(at + j, 2300, 0.018, v * 0.4, { q: 1.4 });
+    });
+  } else if (name === 'teslim') {
+    ton(0, 210, 0.2, 0.5, { to: 88, in: 0.09, att: 0.003 }); ton(0, 430, 0.07, 0.2, { w: 'triangle', to: 220 }); nefes(0, 620, 0.07, 0.6, { q: 0.8 });
+    [293.66, 369.99, 440, 587.33].forEach((f, i) => sicak(0.11 + i * 0.02, f, 0.78 - i * 0.02, 0.12));
+  } else if (name === 'seviye') {
+    [[0, 587.33], [0.11, 739.99], [0.22, 880]].forEach(([at, f]) => { can(at, f, 0.24, 0.2); ton(at, f / 2, 0.16, 0.1, { w: 'triangle', att: 0.008 }); });
+    [[587.33, 0.13], [739.99, 0.1], [880, 0.1], [1174.66, 0.18]].forEach(([f, v]) => sicak(0.34, f, 0.8, v, 0.01));
+    ton(0.34, 293.66, 0.5, 0.16, { w: 'triangle', att: 0.01 }); ton(0.42, 1479.98, 0.6, 0.055, { att: 0.03 });
+  } else if (name === 'odul') {
+    nefes(0, 420, 0.2, 0.32, { to: 1900, q: 1.6, att: 0.11 }); ton(0, 220, 0.17, 0.12, { to: 440, att: 0.05 });
+    [[0.17, 880, 0.19], [0.25, 1174.66, 0.17], [0.33, 1479.98, 0.14]].forEach(([at, f, v]) => can(at, f, 0.5, v));
+  } else if (name === 'ihale') {
+    [[0, 1], [0.17, 0.75]].forEach(([at, v]) => { ton(at, 460, 0.09, 0.42 * v, { to: 250, in: 0.05, att: 0.002 }); ton(at, 1130, 0.035, 0.14 * v, { to: 820, att: 0.002 }); nefes(at, 950, 0.035, 0.7 * v, { q: 0.9 }); });
+    can(0.35, 880, 0.55, 0.2); can(0.36, 1174.66, 0.55, 0.15); ton(0.35, 440, 0.4, 0.1, { w: 'triangle', att: 0.01 });
+  } else if (name === 'hata') {
+    [[0, 329.63, 0.17], [0.14, 261.63, 0.24]].forEach(([at, f, d]) => { ton(at, f, d, 0.15, { att: 0.014 }); ton(at, f * 2, d * 0.8, 0.075, { att: 0.014 }); });
+  } else if (name === 'ac') { nefes(0, 600, 0.12, 0.14, { to: 1400, q: 1.2, att: 0.05 }); ton(0, 440, 0.1, 0.055, { to: 587, att: 0.03 }); }
+  else if (name === 'kapat') { nefes(0, 1300, 0.1, 0.13, { to: 550, q: 1.2, att: 0.03 }); ton(0, 587, 0.09, 0.05, { to: 440, att: 0.02 }); }
+  else { G0.disconnect(); return null; }
+  return { g: G0, end };
+}
+const sfxOutVol = () => SFX_LV[sfxLv()] * 0.62;
+/* Sesli anlatım konuşurken oyun sesi susar */
+function sfxTalk() {
+  return !!(VOICE.cur || (VOICE.au && !VOICE.au.paused && !VOICE.au.ended) || (VOICE.ok && voiceOn() && speechSynthesis.speaking));
+}
+function sfxCtx() {
+  if (!SFX.cx) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    SFX.cx = new A(); const c = sfxChain(SFX.cx, sfxOutVol()); SFX.bus = c.bus; SFX.out = c.out;
+  }
+  /* 60 sn ses çıkmazsa ses birimi uyur (pil); sonraki dokunuş uyandırır */
+  clearTimeout(SFX.idle); SFX.idle = setTimeout(sfxSleep, 60000);
+  return SFX.cx;
+}
+function sfxSleep() { try { if (SFX.cx && SFX.cx.state === 'running') SFX.cx.suspend().catch(() => {}); } catch (_) { /* yok */ } }
+function sfxFade(v) {
+  try { const t = SFX.cx.currentTime, p = v.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + 0.02); } catch (_) { /* bitmiş */ }
+  v.end = 0; setTimeout(() => { try { v.g.disconnect(); } catch (_) { /* yok */ } }, 60);
+}
+function sfxStop() { SFX.wait = null; SFX.live.forEach(sfxFade); SFX.live = []; }
+function sfxStart(name, o) {
+  const cx = SFX.cx, t = cx.currentTime;
+  SFX.live = SFX.live.filter((v) => { if (v.end > t) return true; try { v.g.disconnect(); } catch (_) { /* yok */ } return false; });
+  if (SFX.live.length >= 6) { if (name === 'dokun' || name === 'ac' || name === 'kapat') return; sfxFade(SFX.live.shift()); }
+  let at = t + 0.005; const lv = sfxOutVol(), p = SFX.out.gain;
+  if (SFX.vol !== lv) { SFX.vol = lv; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(lv, t + 0.012); at = t + 0.014; } // düzey, ses başlamadan oturur
+  const v = sfxMake(cx, SFX.bus, name, at, o); if (v) SFX.live.push(v);
+}
+function sfxVib(name) {
+  const p = SFX_VIB[name], now = performance.now();
+  if (!p || !SFX.open || !optOn('vibrate') || !navigator.vibrate || (name === 'dokun' && now < SFX.vibEnd)) return; // dokunuş, süren uzun titreşimi kesmez
+  SFX.vibEnd = now + (Array.isArray(p) ? p.reduce((a, b) => a + b, 0) : p);
+  navigator.vibrate(p);
+}
+function sfx(name, opt) {
+  try {
+    const o = Object.assign({}, opt), now = performance.now();
+    if (document.hidden || now - (SFX.last[name] || -1e9) < (SFX_GAP[name] || 40)) return;
+    if (name === 'para') { SFX.step = now - (SFX.last.para || -1e9) < 1500 ? Math.min(5, SFX.step + 1) : 0; o.step = o.step == null ? SFX.step : Math.max(0, Math.min(5, Math.round(Number(o.step)) || 0)); }
+    SFX.last[name] = now;
+    if (o.vib !== false) sfxVib(name);
+    if (!optOn('sound') || sfxTalk()) return;
+    if (!SFX.cx && !SFX.open) return; // ilk dokunuştan önce ses birimi açılmaz
+    const cx = sfxCtx(); if (!cx) return;
+    if (cx.state === 'running') return sfxStart(name, o);
+    /* Uyuyorsa uyandır; yalnızca en son istek ve gecikmediyse çalar */
+    if (!(SFX.wait && name === 'dokun' && SFX.wait.name !== 'dokun' && now - SFX.wait.at < 500)) SFX.wait = { name, o, at: now };
+    sfxWake();
+  } catch (_) { /* ses oyunu durdurmaz */ }
+}
+function sfxWake() {
+  const cx = SFX.cx; if (!cx || cx.state === 'running' || cx.state === 'closed') return;
+  cx.resume().then(() => {
+    const w = SFX.wait; SFX.wait = null;
+    if (w && cx.state === 'running' && !document.hidden && optOn('sound') && !sfxTalk() && performance.now() - w.at < (w.name === 'dokun' ? 250 : 600)) sfxStart(w.name, w.o);
+  }).catch(() => {});
+}
+/* iOS ve Android sesi yalnızca dokunuşla açar; arama sonrası kesilen ses de burada geri gelir */
+['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
+  try { SFX.open = true; if (!optOn('sound') || document.hidden) return; if (!SFX.cx || SFX.cx.state !== 'running') { sfxCtx(); sfxWake(); } } catch (_) { /* yok */ }
+}, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!SFX.cx) return; if (document.hidden) { sfxStop(); setTimeout(() => { if (document.hidden) sfxSleep(); }, 40); } else if (optOn('sound')) { sfxCtx(); sfxWake(); } });
+/* Seçenekler: ses düzeyi */
+const sfxLvHtml = () => `<div data-sfxbox class="${optOn('sound') ? '' : 'hidden'}"><div class="muted small" style="margin-bottom:6px">Ses düzeyi</div><div class="opt-seg">${[['kisik', 'Kısık'], ['orta', 'Orta'], ['yuksek', 'Yüksek']].map(([k, t]) => `<button type="button" data-sfxlv="${k}" class="${sfxLv() === k ? 'on' : ''}" aria-pressed="${sfxLv() === k}">${t}</button>`).join('')}</div></div>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-sfxlv]'); if (!b) return;
+  OPT.sfxlv = b.dataset.sfxlv; saveOpts();
+  $$('[data-sfxlv]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  SFX.last.para = 0; sfx('para', { step: 0 });
+});
+document.addEventListener('change', (e) => {
+  if (!e.target.matches || !e.target.matches('[data-opt="sound"]')) return;
+  const x = $('[data-sfxbox]'); if (x) x.classList.toggle('hidden', !e.target.checked);
+  if (!e.target.checked) sfxStop();
+});
+function tapFx() { sfx('dokun'); }
 const PRESS_SEL = 'button, .tap, button[data-tab], a.btn, [data-go], .scard, .plotcard, .mapcta, [data-gstep]';
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest && e.target.closest(PRESS_SEL);
@@ -10223,7 +10634,7 @@ async function voicePlay(text, lang, key, gen, cloud, wait) {
   if (gen !== VOICE.gen) return;
   if (wait) await new Promise((r) => setTimeout(r, 90));
   if (gen !== VOICE.gen) return;
-  VOICE.cur = key || null;
+  sfxStop(); VOICE.cur = key || null;
   let done = false;
   if (cloud) { try { done = await voiceCloud(text, lang, gen); } catch (_) { done = false; } }
   if (!done && gen === VOICE.gen) await voiceDevice(text, lang);
@@ -10342,7 +10753,7 @@ function optionsSheet() {
       <div class="opt-sec opt-top"><h4>Arayüz boyutu</h4><div class="opt-seg">${[['', 'Otomatik'], ['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']].map(([k, t]) => `<button type="button" data-optui="${k}" class="${((window.OPTS || {}).ui || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
         <span class="muted small">Seçince hemen uygulanır.</span></div>
       <div class="opt-sec"><h4>Dil</h4><div class="opt-seg" data-noi18n>${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['de', '🇩🇪 Deutsch']].map(([k, t]) => `<button type="button" data-optlang="${k}" class="${L === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Dokunma sesleri', true)}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
+      <div class="opt-sec"><h4>Ses ve titreşim</h4>${row('sound', 'Oyun sesleri', true)}${sfxLvHtml()}${row('vibrate', 'Titreşim', true)}${voiceLive() ? row('voice', 'Sesli anlatım', false) + '<span class="muted small">Olaylar, şantiye kararları ve ipuçları sesli okunur.</span>' : ''}</div>
       <div class="opt-sec"><h4>Bildirimler ve ipuçları</h4>${pushSupported() || IS_IOS ? `<label class="opt-row"><span>Telefon bildirimleri</span><input type="checkbox" id="optPush" ${pushOn() ? 'checked' : ''}></label><span class="muted small">İnşaat bitince, ihale ve şantiye kararlarında haber verir. Günde en çok 3 bildirim; 23:00–08:00 arası gönderilmez.</span>` : ''}${row('tips', 'Gelişim ipuçları', !tipsOff())}<button type="button" class="btn sm block" id="optGuide">Rehberi baştan göster</button>${row('badge', 'Bildirim sayacı', true)}</div>
       
       <div class="opt-sec"><h4>Ekran</h4>${row('g3d', '3D bina görselleri', true)}<span class="muted small">Binalar ışık ve gölgeyle 3D çizilir. Telefonun zorlanırsa kapat.</span>${row('awake', 'Oyundayken ekran açık kalsın', true)}<span class="muted small">Ekrana dokunmasan da telefon ışığı kısmaz ve kilitlenmez.</span></div>
@@ -10449,7 +10860,7 @@ async function testerCheck() {
     if (r && r.active && r.new) {
       await refresh();
       const fin = Number(r.diamonds) > 0;
-      toast(fin ? `🧪 Test tamamlandı! +${full(r.cash)} ve +${r.diamonds} elmas` : `🧪 Test ekibi ödülü: +${full(r.cash)} · ${r.days}/${r.final_days}. gün`, 'ok');
+      sfx(fin ? 'odul' : 'para'); toast(fin ? `🧪 Test tamamlandı! +${full(r.cash)} ve +${r.diamonds} elmas` : `🧪 Test ekibi ödülü: +${full(r.cash)} · ${r.days}/${r.final_days}. gün`, 'ok');
     } else if (G.tab === 'home') { const s = $('#testerSlot'); if (s) s.innerHTML = testerHtml(); }
   } catch (_) { /* test ödülü isteğe bağlı */ }
 }
@@ -10494,7 +10905,7 @@ function bindGuide(root) {
   const c = $('#guideClaim', root);
   if (c) c.addEventListener('click', async () => {
     c.disabled = true;
-    try { const r = await call('guide_claim'); GROW.guide.claimed = true; await refresh(); toast(`🎉 Rehber tamamlandı: +${full(r.cash)} ve +${r.diamonds} elmas`, 'ok'); }
+    try { const r = await call('guide_claim'); GROW.guide.claimed = true; await refresh(); sfx('odul'); toast(`🎉 Rehber tamamlandı: +${full(r.cash)} ve +${r.diamonds} elmas`, 'ok'); }
     catch (err) { toast(errText(err), 'err'); c.disabled = false; }
   });
 }
@@ -10546,7 +10957,7 @@ function surveySheet() {
       await loadAll();
       return r || {};
     }
-  }).then((r) => { if (!r) return; render(); toast(Number(r.reward) > 0 ? 'Teşekkürler! +' + nf0.format(Number(r.reward)) + ' elmas hesabına eklendi.' : 'Teşekkürler! Yanıtların bize ulaştı.', 'ok'); });
+  }).then((r) => { if (!r) return; render(); if (Number(r.reward) > 0) sfx('odul'); toast(Number(r.reward) > 0 ? 'Teşekkürler! +' + nf0.format(Number(r.reward)) + ' elmas hesabına eklendi.' : 'Teşekkürler! Yanıtların bize ulaştı.', 'ok'); });
 }
 async function homeGrowSlots() {
   const gs = $('#guideSlot'), ts = $('#testerSlot');
@@ -10587,7 +10998,7 @@ async function pushEnable(quiet) {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     const pr = await call('push_subscribe', { p_sub: sub.toJSON(), p_platform: isPlayApp() ? 'android-play' : IS_IOS ? 'ios' : IS_ANDROID ? 'android' : 'desktop' });
     lsSet('hs_push', '1'); lsSet('hs_push_sync', Date.now()); lsSet('hs_push_rew_' + G.uid, '1');
-    if (pr && Number(pr.reward) > 0) { toast('🎁 Bildirim hediyesi: +' + money(pr.reward), 'ok'); refresh(G.openCompany).catch(() => {}); }
+    if (pr && Number(pr.reward) > 0) { sfx('odul'); toast('🎁 Bildirim hediyesi: +' + money(pr.reward), 'ok'); refresh(G.openCompany).catch(() => {}); }
     if (!quiet) toast('🔔 Bildirimler açık: inşaat bitince ve önemli olaylarda haber vereceğiz.', 'ok');
     return true;
   } catch (err) { if (!quiet) toast('Bildirim açılamadı: ' + errText(err), 'err'); return false; }
@@ -10681,32 +11092,134 @@ function growStart() {
    holding haberleri ve günlük giriş serisi penceresi
    ===================================================================== */
 const HOME2 = { fin: null, finAt: 0, news: null, newsAt: 0 };
-const fIco = (k) => `<svg class="qti" aria-hidden="true"><use href="#f-${k}"/></svg>`;
-function quickTilesHtml() {
-  const a = G.ad, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date());
-  const building = G.projects.filter((p) => p.status === 'insaat').length;
-  const T2 = [
-    ['newproj', 'build', 'q-violet', 'Yeni proje', G.companies.length ? 'Arsana inşaat başlat' : 'Önce şirket kur'],
-    ['land', 'map', 'q-gold', 'Arsa al', 'Haritadan seç'],
-    ['projects', 'build', 'q-teal', 'Projeler', building ? building + ' inşaat sürüyor' : 'Projelerin'],
-    ['holding', 'holding', 'q-cyan', 'Holding', 'Yan şirketler'],
-    ['managers', 'manager', 'q-green', 'Müdürler', 'Senin yerine çalışır'],
-    ['bank', 'chart', 'q-indigo', 'Borsa', 'Hisse, döviz, kredi'],
-    ['guild', 'guild', 'q-pink', 'Ortaklık', 'Konsorsiyum'],
-    ['rank', 'trophy', 'q-orange', 'Sıralama', 'Haftalık ve sezon'],
-    ['bonus', 'home', 'q-lime', 'Günlük bonus', a ? (adOk ? a.remaining + ' hak hazır' : 'Yarın yenilenir') : 'Ücretsiz ödül']
-  ];
-  return `<div class="qtiles" role="list">${T2.map(([k, ic, cls, t, s]) => { const lk = navLocked(k); return `<button type="button" class="qtile ${cls} ${lk ? 'qlock' : ''}" data-qt="${k}" role="listitem">
-    ${k === 'bonus' && adOk ? '<i class="qbadge">' + esc(a.remaining) + '</i>' : ''}${lk ? '<i class="qlk">🔒</i>' : ''}${fIco(ic)}<b>${esc(t)}</b><span>${lk ? 'Holding Sv.' + lk + ' ile açılır' : esc(s)}</span></button>`; }).join('')}</div>`;
-}
 function bindQuickTiles(root) {
   $$('[data-qt]', root).forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.qt;
+    if (k === 'gorev') { const q = $('.qcard'); if (q) q.scrollIntoView({ behavior: fxReduce() ? 'auto' : 'smooth', block: 'start' }); return; }
     if (k === 'newproj') { if (G.companies.length) projectWizard(); else setTab('team'); return; }
     if (k === 'land') { const hc = homeCity(); G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: hc ? String(hc.plate) : null }); setTab('land'); return; }
     if (k === 'bonus') { const a = G.ad; if (a && a.remaining > 0 && G.companies.length) adFlow('cash'); else toast(G.companies.length ? 'Bugünkü bonus hakların bitti; yarın yenilenir.' : 'Günlük bonus için önce şirket kur.'); return; }
     setTab(k);
   }));
+}
+/* ---------- Dönüş paketi: "Yarın seni bekleyenler", ana ekranda binalar, tek dokunuşla personel ----------
+   Kural: yalnızca sunucuda karşılığı olan şeyler yazılır; hesap sunucudaki claim_daily_bonus / deal_tick / first3 ile aynıdır. */
+const DN = { t0: Date.now(), dok: Date.now(), busy: false };
+const DN_IC = {
+  yeni: '<path d="M4 21V9l7-4v16M11 21V11h9v10M3 21h18M15 7V3M13 5h4"/>',
+  arsa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+  kisi: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M19 8v6M16 11h6"/>',
+  hediye: '<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7.500 4.300 8 2.800 11 3 12 7c1-4 4-4.200 4.500-2.700C17 6 15 7 12 7z"/>',
+  gorev: '<path d="M5 3h14v18H5zM8.500 8.500l1.300 1.300L12 7.500M14.500 9H16M8.500 14.500l1.300 1.300L12 13.500M14.500 15H16"/>',
+  yarin: '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15.500h6M12.500 13l2.500 2.500-2.500 2.500"/>'
+};
+const dnIc = (k) => `<svg class="dnic" viewBox="0 0 24 24" aria-hidden="true">${DN_IC[k]}</svg>`;
+/* Sunucunun günü Türkiye saatiyle 00:00'da döner (UTC+3, yaz saati yok) */
+const dnGunSonu = (k = 1) => (Math.floor((Date.now() + 108e5) / 864e5) + k) * 864e5 - 108e5;
+const dnGun = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+const dnSaat = (ms) => new Date(ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+function dnZaman(ms) {
+  const a = new Date(); a.setHours(0, 0, 0, 0); const b = new Date(ms); b.setHours(0, 0, 0, 0); const n = Math.round((b - a) / 864e5);
+  return n <= 0 ? 'bugün ' + dnSaat(ms) : n === 1 ? 'yarın ' + dnSaat(ms) : new Date(ms).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) + ' ' + dnSaat(ms);
+}
+/* Açık kalan ekranda gün dönmüşse eldeki görev bilgisi eskidir: günlük ödül yazılmaz */
+function dnGunluk() {
+  const q = G.quests, d = q && q.daily; if (!d) return null;
+  const e = (q.quests || []).find((x) => x.period === 'daily' && x.ends_at);
+  return e && new Date(e.ends_at) <= Date.now() ? null : d;
+}
+function dnListe() {
+  const out = [], d = dnGunluk(), now = Date.now(), yarinSonu = (() => { const x = new Date(); x.setHours(48, 0, 0, 0); return x.getTime(); })();
+  if (d && Number(d.streak) > 0) {
+    const n = Number(d.streak) % 7 + 1, baz = Number(cfg('economy.daily_bonus', 0)) || Number(d.base) / (isVip() ? 2 : 1);
+    /* VIP iki katı yalnızca yarının sonuna kadar sürüyorsa yazılır */
+    const tut = baz * n * (isVip() && new Date(G.profile.vip_until).getTime() >= dnGunSonu(2) ? 2 : 1);
+    if (tut > 0) out.push({ ico: '🎁', b: `${n}. gün ödülü: ${full(tut)}`, s: esc(d.claimed_today ? 'Yarın istediğin saatte alabilirsin. Gün, Türkiye saatiyle 00:00’da değişir.' : 'Bugünkü ödülünü de alırsan yarın bu tutar açılır.'), k: `${n}. gün ödülü ${money(tut)}` });
+  }
+  const ins = G.projects.filter((p) => p.status === 'insaat' && new Date(p.finish_at) > now).sort((a, b) => new Date(a.finish_at) - new Date(b.finish_at));
+  if (ins.length) {
+    const yak = ins.filter((p) => new Date(p.finish_at).getTime() < yarinSonu), l = yak.length ? yak : ins.slice(0, 1);
+    out.push({ ico: '🏗️', b: !yak.length ? 'Sıradaki inşaatın' : yak.length > 1 ? `${yak.length} inşaatın bitiyor` : 'İnşaatın bitiyor',
+      s: l.slice(0, 3).map((p) => `<span class="dnp"><span data-noi18n>${esc(projectName(p))}</span> <u>${esc(dnZaman(new Date(p.finish_at).getTime()))}</u></span>`).join('') + (l.length > 3 ? `<span class="dnp">ve ${l.length - 3} bina daha</span>` : '') + '<span class="dnp">Hava ve şantiye kararları saati değiştirebilir.</span>',
+      k: yak.length > 1 ? `${yak.length} inşaat biter` : yak.length ? 'inşaatın biter' : '' });
+  }
+  const f = first3Now(), fc = f && !f.expired ? f.steps.find((x) => !x.claimed) : null;
+  if (fc && Number(fc.n) > 1 && Number(f.days) === Number(fc.n) - 1) {
+    const n = Number(fc.n), have = Number(fc.have) || 0, need = Number(fc.need) || 1, dia = Number(fc.diamonds) || 0;
+    const od = [dia > 0 ? nf0.format(dia) + ' elmas' : '', n === 2 ? '1 ücretsiz hızlandırma' : '“Sağlam Başlangıç” başarımı'].filter(Boolean).join(' ve ');
+    out.push({ ico: '🌟', b: `İlk 3 Gün · ${n}. gün ödülü: ${od}`, s: esc(have >= need ? 'Hedefin tamam. Yarın oyuna girince alabilirsin.' : `Hedef: ${n === 2 ? 'toplam 3 bina teslim et' : 'Sv.2 ol ya da toplam 8 bina teslim et'} (${have}/${need}). Hedef tamamsa yarın alabilirsin.`), k: '' });
+  }
+  const ss = PASS.uid === G.uid && PASS.st && PASS.st.season, se = ss ? new Date(ss.ends_at).getTime() : 0;
+  if (se > now && se < yarinSonu) out.push({ ico: '🏁', b: `${ss.name} bitiyor`, s: `<u>${esc(dnZaman(se))}</u> <span>Puanlar sıfırlanır, yeni sezon başlar.</span>`, k: '' });
+  const dl = dealNow();
+  if (dl && G.projects.length) { const t = new Date(dl.ends_at).getTime(); out.push({ ico: '📈', b: 'Yeni günün fırsatı', s: `<u>${esc(dnZaman(t))}</u> <span>sonrasında yeni bir il seçilir.</span>`, k: '' }); }
+  if (out.length < 3) { const q = ((G.quests && G.quests.quests) || []).find((x) => x.period === 'daily' && new Date(x.ends_at) > now); if (q) out.push({ ico: '📋', b: 'Günlük görevler yenilenir', s: `<u>${esc(dnZaman(new Date(q.ends_at).getTime()))}</u>`, k: '' }); }
+  return out.slice(0, 4);
+}
+function dnLine() {
+  let l = []; try { l = dnListe().map((x) => x.k).filter(Boolean).slice(0, 2); } catch (_) { l = []; }
+  return `<button type="button" class="dnline" id="dnLine" data-yarin>${dnIc('yarin')}<b>Yarın</b><span class="dntx">${l.length ? l.map((x) => `<span>${esc(x)}</span>`).join(' · ') : 'Seni neler bekliyor, gör'}</span><i>›</i></button>`;
+}
+const dnPushSor = () => { try { return pushSupported() && !pushOn() && Notification.permission !== 'denied' && cfg('push.enabled', true) !== false; } catch (_) { return false; } };
+function dnSheet() {
+  if ($('.sheet-back')) return;
+  let l = []; try { l = dnListe(); } catch (_) { l = []; }
+  const p = dnPushSor();
+  sheet({ title: 'Yarın seni bekleyenler', submit: p ? 'Haber ver' : null,
+    body: `<div class="dnrows">${l.length ? l.map((x) => `<div class="dnrow"><span style="font-size:22px">${x.ico}</span><div class="grow"><b>${esc(x.b)}</b><small>${x.s}</small></div></div>`).join('') : '<div class="empty">Şu an yarına yazılacak bir şey yok. İnşaat başlatınca bitiş saati burada görünür.</div>'}</div>
+      ${p ? `<p class="dnpush">“Haber ver”: inşaatın bitince ve önemli olaylarda telefonuna bildirim gelir. Günde en çok ${esc(nf0.format(Number(cfg('push.max_per_day', 3))))}, gece 23:00–08:00 arası hiç.</p>` : ''}`
+  }).then((ok) => { if (ok && p) pushEnable(false); });
+}
+/* O an yapılacak iş kaldı mı? Süren inşaat varken "ihaleye teklif ver" önerisi iş sayılmaz: her zaman yapılabilir, hiç bitmez */
+function dnIsVar() {
+  const q = G.quests || {}, f = first3Now();
+  return nowList().some((x) => x.k !== 'go' && !(x.act === 'tender' && siteActive() > 0)) || (G.decisions || []).length > 0 || (starterReady() || []).length > 0 || passReady(PASS.uid === G.uid ? PASS.st : null) > 0
+    || !!(f && !f.expired && f.steps.some((x) => x.open && x.done && !x.claimed))
+    || (q.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)) || (q.chests || []).some((c) => !c.opened && c.done >= c.total);
+}
+/* Kendiliğinden: günde en çok bir kez, ödül alınmış + yapılacak iş yok + başka hiçbir şey açık değilken */
+function dnKendi() {
+  if (!G.profile || !G.uid || document.hidden || G.tab !== 'home' || blocked() || Date.now() - DN.t0 < 45e3 || Date.now() - DN.dok < 8e3) return;
+  const key = 'hs_yarin_' + G.uid; if (lsGet(key) === dnGun()) return;
+  const d = dnGunluk(); if (!d || !d.claimed_today || !G.projects.length || !freeUi() || $(GD_BUSY + ',.tipcard,.toast,.gd,.gd-tip') || gdOn()) return;
+  try { if (dnIsVar() || !dnListe().length) return; } catch (_) { return; }
+  lsSet(key, dnGun()); dnSheet();
+}
+setInterval(dnKendi, 5000);
+['pointerdown', 'touchmove', 'wheel'].forEach((ev) => window.addEventListener(ev, () => { DN.dok = Date.now(); }, { passive: true, capture: true }));
+/* Oyuncunun son 3 binası: önce süren, sonra kirada, sonra satılan. En yenisi sağda durur */
+function dnBina() {
+  try {
+    const gr = { insaat: 0, kirada: 1, teslim: 2 }, l = G.projects.filter((p) => gr[p.status] !== undefined && !p.archived && p.type !== 'yol')
+      .map((p) => [gr[p.status], String((p.status === 'insaat' ? p.started_at : p.completed_at || p.finish_at) || ''), p]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0)).slice(0, 3).reverse();
+    if (!l.length) return '';
+    return `<div class="dnbs">${l.map(([k, , p]) => { const due = isDue(p), t = k === 1 ? 'Kirada' : k === 2 ? 'Satıldı' : due ? 'Hazır' : '%' + Math.floor(projPct(p));
+      return `<button type="button" class="dnb ${['', 'kira', 'sat'][k]}" data-dnb="${esc(p.id)}" aria-label="${esc(projectName(p))}"><span class="dnba"${b3dAttr(p, 'dn')}>${siteArt(p, true)}</span><em${!k && !due ? ` data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}"` : ''}>${esc(t)}</em></button>`; }).join('')}</div>`;
+  } catch (_) { return ''; }
+}
+/* Tek dokunuşla aday havuzu. Birden çok şirket varsa en çok inşaatı süren seçilir; pencerede başka şirkete geçilebilir */
+async function dnPersonel(id) {
+  if (DN.busy) return;
+  if (!G.companies.length) return createCompanySheet();
+  const say = (c) => myProjects(c.id).filter((p) => p.status === 'insaat').length * 1e4 + myProjects(c.id).length;
+  const c = G.companies.find((x) => x.id === id) || G.companies.slice().sort((a, b) => say(b) - say(a))[0];
+  DN.busy = true; try { await candidatesSheet(c); } finally { DN.busy = false; }
+}
+const dnSirketSec = (c) => (G.companies.length > 1 ? `<div class="dnsec">${G.companies.map((x) => `<button type="button" class="btn sm ${x.id === c.id ? 'alt' : ''}" data-dnco="${esc(x.id)}" data-noi18n>${esc(x.name)}</button>`).join('')}</div>` : '');
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('[data-dnb],[data-yarin],[data-dnper],[data-dnco]'); if (!t) return;
+  e.stopPropagation();
+  if (t.dataset.dnb) return projectSheet(G.projects.find((p) => p.id === t.dataset.dnb));
+  if ('yarin' in t.dataset) return dnSheet();
+  if ('dnper' in t.dataset) return dnPersonel();
+  const x = $('[data-close]', t.closest('.sheet-back')); if (x) x.click(); dnPersonel(t.dataset.dnco);
+}, true);
+function dnTiles() {
+  const a = G.ad, adOk = a && a.remaining > 0 && !(a.next_at && new Date(a.next_at) > new Date()), hazir = ((G.quests && G.quests.quests) || []).filter((x) => !x.claimed && Number(x.progress) >= Number(x.target)).length;
+  const T2 = [['newproj', 'yeni', 'Yeni proje'], ['land', 'arsa', 'Arsa al'], ['personel', 'kisi', 'Personel al'], ['bonus', 'hediye', 'Günlük bonus', adOk ? a.remaining : 0], ['gorev', 'gorev', 'Görevler', hazir]];
+  const sn = $('#sidenav'), sol = !sn || !!sn.offsetWidth;
+  return `<div class="qtiles" role="group" aria-label="Kısayollar">${T2.map(([k, ic, t, n]) => `<button type="button" class="qtile dnq" ${k === 'yarin' ? 'data-yarin' : k === 'personel' ? 'data-dnper' : `data-qt="${k}"`}>${dnIc(ic)}<b>${t}</b>${n ? `<i class="qbadge">${esc(n)}</i>` : ''}</button>`).join('')}</div>
+    <div class="dnnot">Projeler, Holding, Müdürler, Borsa, Ortaklık ve Sıralama ${sol ? 'soldaki' : 'alttaki'} menüde.</div>`;
 }
 const SECT_COL = ['#f6c453', '#4fd1a1', '#7cb6ff', '#c7a6ff', '#ff9a7a', '#5fd3c3'];
 function sectorData() {
@@ -10814,7 +11327,7 @@ async function comebackShow() {
   let c; try { c = await call('comeback_status'); } catch (_) { return false; }
   if (!c) return false;
   sheet({ title: '🎁 Tekrar hoş geldin!', submit: 'Hediyeni al', cancel: 'Sonra', body: `<p style="margin:0">${esc(nf0.format(c.days))} gündür yoktun. Holdingine dönüş hediyen hazır:</p><div class="cbgift"><b>+${esc(full(c.cash))}</b>${Number(c.diamonds) ? `<b>+${esc(c.diamonds)} 💎</b>` : ''}</div>`,
-    onSubmit: async () => { await call('comeback_claim'); await loadAll(); } }).then((x) => { if (x) { toast('Hediyen kasana eklendi', 'ok'); render(); } });
+    onSubmit: async () => { await call('comeback_claim'); await loadAll(); } }).then((x) => { if (x) { sfx('odul'); toast('Hediyen kasana eklendi', 'ok'); render(); } });
   return true;
 }
 async function awayShow() {
