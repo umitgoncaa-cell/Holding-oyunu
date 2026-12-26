@@ -2472,7 +2472,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '3.0.0'
+  version: '3.0.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2759,6 +2759,27 @@ $('#loginForm').addEventListener('submit', async (e) => {
   startGame();
 });
 
+/* 3.0.1: kayıtta yanlış yazılmış görünen e-posta adresi için öneri; oyuncu isterse yazdığı adresle devam eder */
+const MAIL_OK = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.com', 'yandex.com', 'live.com', 'windowslive.com', 'protonmail.com', 'hotmail.com.tr', 'outlook.com.tr', 'yahoo.com.tr', 'yandex.com.tr', 'msn.com', 'me.com', 'mac.com', 'proton.me', 'googlemail.com', 'ymail.com', 'mail.com', 'email.com', 'gmx.com', 'gmx.de', 'gmx.net', 'web.de', 'mail.ru', 'yandex.ru', 'hotmail.de', 'outlook.de', 'yahoo.de', 'live.de', 'hotmail.co.uk', 'yahoo.co.uk', 'hotmail.fr', 'yahoo.fr', 'hotmail.nl', 'live.nl', 'mynet.com'];
+function mailFix(v) {
+  const s = String(v || '').trim(), at = s.lastIndexOf('@'); if (at < 1) return '';
+  const d = s.slice(at + 1).toLowerCase(); if (!d || MAIL_OK.includes(d)) return '';
+  const say = (x) => s.slice(0, at + 1) + x;
+  if (!d.includes('.')) { const x = MAIL_OK.slice(0, 7).find((o) => o.split('.')[0] === d); if (x) return say(x); }
+  const dist = (a, b) => { const m = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let y = 1; y <= b.length; y++) m[0][y] = y; for (let i = 1; i <= a.length; i++) for (let y = 1; y <= b.length; y++) { m[i][y] = Math.min(m[i - 1][y] + 1, m[i][y - 1] + 1, m[i - 1][y - 1] + (a[i - 1] === b[y - 1] ? 0 : 1)); if (i > 1 && y > 1 && a[i - 1] === b[y - 2] && a[i - 2] === b[y - 1]) m[i][y] = Math.min(m[i][y], m[i - 2][y - 2] + 1); } return m[a.length][b.length]; };
+  let best = null, bd = 9; for (const o of MAIL_OK.slice(0, 13)) { const n = dist(d, o); if (n < bd) { bd = n; best = o; } }
+  return best && bd <= (best.length >= 9 ? 2 : 1) ? say(best) : '';
+}
+function mailAsk(f) {
+  const v = f.email.value.trim(), fix = mailFix(v), old = $('#mailFix'); if (old) old.remove();
+  if (!fix || f._mailOk === v) return false;
+  const b = document.createElement('div'); b.id = 'mailFix'; b.className = 'banner warn'; b.style.cssText = 'display:block;margin:0';
+  b.innerHTML = `<b>Bunu mu demek istedin?</b><div data-noi18n style="margin:4px 0 8px;word-break:break-all">${esc(fix)}</div><div class="row" style="gap:8px"><button type="button" class="btn sm primary" data-mf="1">Evet, düzelt</button><button type="button" class="btn sm" data-mf="0">Hayır, yazdığım doğru</button></div>`;
+  f.email.closest('label').insertAdjacentElement('afterend', b);
+  b.addEventListener('click', (e) => { const x = e.target.closest('[data-mf]'); if (!x) return; if (x.dataset.mf === '1') f.email.value = fix; else f._mailOk = v; b.remove(); f.requestSubmit(); });
+  try { b.scrollIntoView({ block: 'center' }); } catch (_) { /* yok */ }
+  return true;
+}
 $('#registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target, btn = $('button[type=submit]', f);
@@ -2766,6 +2787,7 @@ $('#registerForm').addEventListener('submit', async (e) => {
   if (!/^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{3,20}$/.test(username)) return authMsg('Kullanıcı adı 3-20 karakter olmalı; harf, rakam ve alt çizgi kullanılabilir.');
   if (f.password.value.length < 8) return authMsg('Şifre en az 8 karakter olmalı.');
   if (f.password.value !== f.password2.value) return authMsg('Şifreler aynı değil.');
+  if (mailAsk(f)) return;
   btn.disabled = true; authMsg('');
   const { data, error } = await sb.auth.signUp({
     email: f.email.value.trim(), password: f.password.value,
@@ -6977,6 +6999,7 @@ const NPC_SHEET = [
 ];
 function npcFor(title) { for (const [re, id, say] of NPC_SHEET) if (re.test(title)) return id ? [id, say] : null; return ['asistan', '']; }
 const NPC_NOTE = [
+  [/^Günün fırsatı/, 'emlak', 'land', 'Arsalar'],
   [/^İl müdür|^Genel müdür/, 'mudur', 'managers', 'Müdürler'], [/^Şantiyede karar/, 'usta', 'projects', 'Karar ver'], [/teslim edildi|Bina yıkıldı|Hava uyarısı|hasar|İnşaat/i, 'usta', 'projects', 'Projeler'],
   [/Bina satıldı|arsa/i, 'emlak', 'land', 'Arsalar'], [/İhale|ihale|Belediye|mühür/, 'belediye', 'tpub', 'İhaleler'], [/Denetim|Kalite|Kiracı|şikâyet/, 'mufettis', 'projects', 'Projeler'],
   [/Kredi|taksit|Borsa|faiz/i, 'banka', 'bank', 'Banka'], [/Yıldız yönetici|Holding yükseldi/, 'asistan', 'holding', 'Holding'], [/Ortaklık/, 'asistan', 'guild', 'Ortaklık'], [/sezon|Sıralama|birinci/i, 'asistan', 'rank', 'Sıralama']
@@ -9226,6 +9249,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '3.0.1', d: '26 Aralık 2026', items: ['Kayıt ekranı: e-posta adresin yanlış yazılmış görünürse doğrusu önerilir', 'Günün fırsatı her sabah 08:00’de bildirimlerine gelir'] },
   { v: '3.0.0', d: '26 Aralık 2026', items: ['Bina görünümü: kiradaki binana elmasla özel cephe ver (Beyaz mermer, Yeşil cephe, Gece ışıkları, Siyah granit, Neon, Altın kule). Yalnızca görsel, gelirini değiştirmez', 'Özel görünümlü binalar vitrini: Sıralama > Tüm sezon', 'Günün fırsatı: her sabah 08:00’de bir il seçilir; o gün orada başlattığın ilk 3 binada kira ve satış kârı %20 fazla', 'Paylaşım kartı: binanı, seviyeni ya da sıranı hikâye boyunda görselle paylaş; kartta davet kodun da var'] },
   { v: '2.99.2', d: '26 Aralık 2026', items: ['Yeni oyuncular: ilk binalar yapılırken ana ekranda o an yapabileceğin bir sonraki iş gösterilir'] },
   { v: '2.99.1', d: '26 Aralık 2026', items: ['Oyun açılışı hafifletildi: sunucuya giden istek sayısı azaltıldı'] },
