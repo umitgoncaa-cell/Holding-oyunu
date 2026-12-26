@@ -291,7 +291,7 @@ const ACTIONS = {
   'v2.player.close_loans': 'Kredileri kapatma', 'v2.player.cancel_deletion': 'Hesap silme iptali', 'v2.player.set_prestige': 'Prestij ayarı', 'v2.player.give_insurance': 'Sigorta verme', 'v2.player.grant_rename': 'Holding adı hakkı verme', 'v2.player.set_tester': 'Test kullanıcısı rozeti', 'v2.player.set_badge': 'Admin / moderatör rozeti',
   'v2.player.repair_all': 'Binaları onarma', 'v2.player.remove_from_guild': 'Ortaklıktan çıkarma', 'v2.quake': 'Deprem tetikleme', 'v2.world.set_region': 'Bölge çarpanı',
   'v2.world.reset_regions': 'Bölgeleri sıfırlama', 'v2.world.end_season': 'Sezon bitirme', 'v2.world.start_season': 'Sezon başlatma', 'v2.world.add_renewal_plots': 'Dönüşüm arsası ekleme', 'v2.live_event.start': 'Süreli etkinlik başlatma', 'v2.version.announce': 'Sürüm duyurusu', 'v2.live_event.stop': 'Süreli etkinlik bitirme',
-  'v2.community.delete_message': 'Mesaj silme', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
+  'v2.community.delete_message': 'Mesaj silme', 'v2.community.close_report': 'Şikâyet kapatma', 'v2.community.rename_guild': 'Ortaklık adı', 'v2.community.close_guild': 'Ortaklık alımı', 'v2.community.disband_guild': 'Ortaklık dağıtma',
   'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'v2.player.reset': 'Hesap sıfırlama', 'v2.land.set_price_mult': 'Arsa fiyat çarpanı', 'v2.land.set_per_district': 'İlçe başına arsa',
   'v2.land.set_district_m2': 'İlçe m² fiyatı', 'v2.land.scale_city_m2': 'İl m² ölçekleme', 'v2.land.set_city_unlock': 'İl açma bedeli', 'v2.land.refill': 'Arsa arzı doldurma', 'v2.land.reprice': 'İlan yeniden fiyatlama', 'v2.land.regen_district': 'İlçe ilanlarını yenileme', 'product.grant': 'Ürün verme',
   'auction.cancel': 'Açık artırma iptali', 'loan.close': 'Kredi silme'
@@ -1289,6 +1289,9 @@ async function renderWorld(c) {
     <section class="card"><h3>🤝 Ortaklıklar</h3>${tbl([{ label: 'Etiket', key: 'tag' }, { label: 'Ad', key: 'name' }, { label: 'Lider', key: 'owner' }, { label: 'Üye', key: 'members', cls: 'num' },
         { label: 'Bu hafta ⭐', key: 'week_score', cls: 'num' }, { label: 'Alım', get: (r) => (r.is_open ? 'Açık' : 'Kapalı') }, { label: 'Kuruluş', get: (r) => dt(r.created_at) },
         { label: '', html: (r) => `<button class="btn sm" data-gren="${esc(r.id)}">Ad değiştir</button> <button class="btn sm" data-gopen="${esc(r.id)}">${r.is_open ? 'Kapat' : 'Aç'}</button> <button class="btn sm danger" data-gdis="${esc(r.id)}">Dağıt</button>` }], com.guilds, { empty: 'Henüz ortaklık yok' })}</section>
+    <section class="card"><h3>🚩 Sohbet şikâyetleri</h3><p class="info">Oyuncuların ortaklık sohbetinden gönderdiği şikâyetler. Üç ayrı üye şikâyet ederse mesaj kendiliğinden gizlenir.</p>${tbl([{ label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Durum', get: (r) => (r.status === 'acik' ? 'Açık' : 'Kapandı') }, { label: 'Neden', key: 'reason' },
+        { label: 'Yazan', html: (r) => `<a href="#" data-player="${esc(r.target_id)}">${esc(r.target || '—')}</a>` }, { label: 'Mesaj', html: (r) => (r.deleted ? `<s class="muted">${esc(r.body)}</s>` : esc(r.body)) }, { label: 'Şikâyet', key: 'n', cls: 'num' }, { label: 'Bildiren', key: 'reporter' },
+        { label: '', html: (r) => (r.status !== 'acik' ? '' : `${r.deleted ? '' : `<button class="btn sm danger" data-mdel="${esc(r.message_id)}">Mesajı sil</button> `}<button class="btn sm" data-rkap="${esc(r.id)}">Kapat</button>`) }], com.reports || [], { empty: 'Şikâyet yok' })}</section>
     <div class="grid2">
       <section class="card"><h3>💬 Ortaklık sohbetleri</h3>${tbl([{ label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Ortaklık', key: 'tag' },
           { label: 'Yazan', html: (r) => (r.player_id ? `<a href="#" data-player="${esc(r.player_id)}">${esc(r.who || '—')}</a>` : '<span class="muted">sistem</span>') },
@@ -1383,6 +1386,7 @@ async function renderWorld(c) {
     if (await worldAction('admin_community_action', { p_action: 'disband_guild', p_id: b.dataset.gdis, p_params: {} }, gName(b.dataset.gdis) + ' ortaklığını dağıt',
       '<p>Tüm üyeler çıkarılır, sohbet geçmişi silinir. Bu işlem geri alınamaz.</p>', 'Dağıt', true)) { toast('Ortaklık dağıtıldı', 'ok'); again(); }
   }));
+  $$('[data-rkap]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'close_report', p_id: b.dataset.rkap, p_params: {} }, 'Şikâyeti kapat')) { toast('Şikâyet kapatıldı', 'ok'); again(); } }));
   $$('[data-mdel]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'delete_message', p_id: b.dataset.mdel, p_params: {} }, 'Mesajı sil', '', 'Sil', true)) { toast('Mesaj silindi', 'ok'); again(); } }));
   $$('[data-lcan]', c).forEach((b) => b.addEventListener('click', async () => { if (await worldAction('admin_community_action', { p_action: 'cancel_listing', p_id: b.dataset.lcan, p_params: {} }, 'İlanı kaldır', '<p>Malzeme ilanıysa malzeme satıcının deposuna iade edilir.</p>', 'Kaldır', true)) { toast('İlan kaldırıldı', 'ok'); again(); } }));
 }
@@ -2275,7 +2279,7 @@ function rangeCard(id, title, desc, prefix, fields, cfg) {
     html: `<section class="card"><h3>${esc(title)}</h3>${desc ? `<p class="info">${esc(desc)}</p>` : ''}
       <form id="${id}" class="form-grid" method="post" novalidate>${fields.map((f) => (f.type === 'bool'
         ? `<label class="check" style="grid-column:1/-1"><input type="checkbox" name="${f.name}" ${row[f.name] === true ? 'checked' : ''}> ${esc(f.label)}</label>`
-        : `<label>${esc(f.label)}<input name="${f.name}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" step="1" value="${esc(row[f.name] ?? '')}">${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`)).join('')}
+        : `<label>${esc(f.label)}<input name="${f.name}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${esc(row[f.name] ?? '')}">${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`)).join('')}
         <div class="form-actions"><button class="btn primary" type="submit">Değişiklikleri kaydet</button></div></form></section>`,
     bind: () => $('#' + id).addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2283,7 +2287,7 @@ function rangeCard(id, title, desc, prefix, fields, cfg) {
       for (const f of fields) {
         if (f.type === 'bool') { if (el[f.name].checked !== (row[f.name] === true)) ch[f.name] = el[f.name].checked; continue; }
         const raw = el[f.name].value.trim(), n = Number(raw);
-        if (raw === '' || !Number.isInteger(n) || n < f.min || n > f.max) { toast(f.label + ': ' + f.min + ' ile ' + f.max + ' arasında tam sayı gir', 'error'); return; }
+        if (raw === '' || !Number.isFinite(n) || (!f.step && !Number.isInteger(n)) || n < f.min || n > f.max) { toast(f.label + ': ' + f.min + ' ile ' + f.max + ' arasında ' + (f.step ? 'sayı' : 'tam sayı') + ' gir', 'error'); return; }
         if (n !== Number(row[f.name])) ch[f.name] = n;
       }
       saveConfig(ch, prefix, fields, row, true).catch((err) => toast(err.message, 'error'));
@@ -2400,6 +2404,9 @@ async function renderGame(c) {
     compCards.push(rangeCard('cf_siteboost', 'Ek şantiye ve VIP şantiyesi', 'Sınırı dolan oyuncunun elmasla açtığı geçici şantiyeler ve VIP üyelere verilen ek şantiye. Değişiklik hemen geçerli olur; açık olan ek şantiyeler süresi bitene kadar sürer.', 'build.', SITEBOOST_CFG_FIELDS, cfg));
     compCards.push(rangeCard('cf_pass', 'Sezon kartı', 'Haftalık sezonla birlikte yenilenir: 10 basamak, ücretsiz yol ve elmasla açılan altın yol. Fiyat değişikliği yeni alımlarda geçerlidir. Kapatınca kart gizlenir, kazanılmış haklar kalır.', 'pass.', [{ name: 'on', label: 'Sezon kartı açık', type: 'bool' }, { name: 'price', label: 'Altın yol fiyatı (elmas)', min: 1, max: 5000 }, { name: 'step', label: 'Basamak başına puan', min: 10, max: 500 }], cfg));
     compCards.push(rangeCard('cf_deal', 'Günün fırsatı', 'Her sabah 08:00’de bir il seçilir; o gün orada başlatılan ilk binalarda kira ve satış kârı artar. Oran değişikliği bir sonraki fırsatta geçerli olur. Bildirim açılırsa son 7 günde giren oyunculara her sabah tek bildirim gider.', 'deal.', [{ name: 'on', label: 'Günün fırsatı açık', type: 'bool' }, { name: 'pct', label: 'Kira ve kâr artışı (%)', min: 1, max: 50 }, { name: 'max_per_day', label: 'Oyuncu başına günlük bina', min: 1, max: 20 }, { name: 'notify', label: 'Sabah bildirimi gönder', type: 'bool' }], cfg));
+    compCards.push(rangeCard('cf_ust1', 'Üst seviye arsaları', 'Büyükşehirlerin en kalabalık 4 ilçesinde birer büyük arsa (15.000–60.000 m²) satılıkta durur. Kapatınca yenisi eklenmez, olanlar kalır.', 'land.', [{ name: 'big_on', label: 'Büyük arsalar açık', type: 'bool' }], cfg));
+    compCards.push(rangeCard('cf_ust2', 'Üst seviye ihaleleri', 'Sv.5, 6, 7 ve 8 için her seviyeden bir büyük kamu ihalesi açık tutulur (8 saat).', 'tender.', [{ name: 'big_on', label: 'Büyük ihaleler açık', type: 'bool' }], cfg));
+    compCards.push(rangeCard('cf_uzun', 'Uzun inşaat', 'Oyuncunun isteğe bağlı seçtiği, gece biten ve biraz daha kârlı inşaat. Zaten uzun süren işlerde çıkmaz.', 'build.', [{ name: 'long_on', label: 'Uzun inşaat açık', type: 'bool' }, { name: 'long_hours', label: 'Süre (saat, 4-12)', min: 4, max: 12 }, { name: 'long_sale', label: 'Satış kârına ek (0,25 = %25)', min: 0, max: 0.5, step: 0.01 }, { name: 'long_rent', label: 'Kiraya ek (0,05 = %5)', min: 0, max: 0.2, step: 0.01 }], cfg));
     compCards.push(rangeCard('cf_emblem', 'Holding amblemleri', 'Oyuncunun şekil, desen, simge, renk ve harfle kurduğu amblem. Yalnızca görsel; geliri değiştirmez. Çerçeve holding seviyesiyle gelişir. Yeni düzenleyici kapatılırsa eski simge ve renk seçimi açılır, kayıtlı tasarımlar durur.', 'emblem.', [{ name: 'on', label: 'Amblemler açık', type: 'bool' }, { name: 'v2', label: 'Yeni düzenleyici açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_skin', 'Bina görünümleri', 'Oyuncuların kiradaki binalarına elmasla aldığı süs cepheleri. Yalnızca görsel; geliri değiştirmez. Kapatınca yeni alım durur, alınmış görünümler kalır.', 'skin.', [{ name: 'on', label: 'Görünüm satışı açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_baslangic', 'Başlangıç kasası', 'Yeni kayıt olan oyuncunun ilk kasası. Eski oyuncuların parasını değiştirmez. Sv.2 bedeli Holding seviyeleri bölümünden ayarlanır.', 'economy.', [{ name: 'start_cash', label: 'Başlangıç kasası (TL)', min: 1000000, max: 1000000000 }], cfg));
