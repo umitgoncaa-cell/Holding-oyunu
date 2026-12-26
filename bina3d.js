@@ -335,7 +335,7 @@ function addBlock(S, b) {
   const hf = nf * fh, colsF = Math.max(1, Math.round(w / 3.3)), colsS = Math.max(1, Math.round(d / 3.3)), full = nf === n;
   const topM = M_.roof();
   if (nf > 0) {
-    const o = { lit: S.L.lit * (b.litK || 1), dmg: S.dmg, gf: b.gf, balc: b.balc, top: full, few: b.few, tint: b.tint };
+    const o = { lit: S.sk && S.sk.lit ? Math.max(S.sk.lit * .9, S.L.lit) : S.L.lit * (b.litK || 1), dmg: S.dmg, gf: b.gf, balc: b.balc, top: full, few: b.few, tint: b.tint };
     const mf = facade(b.style, colsF, nf, pal, S.sd, o), ms = facade(b.style, colsS, nf, pal, S.sd + 1, Object.assign({}, o, { gf: b.gf === 'door' ? null : b.gf, balc: false }));
     const body = mesh(S.g, 'box', [ms, ms, topM, topM, mf, mf], w, hf, d, x, y0 + hf / 2, z);
     body.userData.main = true;
@@ -388,6 +388,37 @@ function addBlock(S, b) {
         else for (let i = 0; i < 3; i++) B.box(col('#d9dcde', .6, .3), 1.6, 1.1, 1.2, x - w * .3 + i * 2.6, yr, z + d * .2);
         if (S.q === 'luks') { B.box(M_.wood(), w * .32, .12, d * .34, x - w * .26, yr + .02, z - d * .2); tree(B, S.R, x - w * .34, z - d * .28, .45); tree(B, S.R, x - w * .18, z - d * .12, .4); for (const [ax, az] of [[-.4, -.34], [-.12, -.34], [-.4, -.06], [-.12, -.06]]) B.box(M_.dark(), .12, 2.3, .12, x + w * ax, yr, z + d * az); B.box(M_.wood(), w * .32, .1, d * .32, x - w * .26, yr + 2.3, z - d * .2); }
       }
+    }
+  }
+}
+
+/* ---------- 3.0: elmasla alınan bina görünümleri (yalnız teslim edilmiş bina) ---------- */
+const SKIN = {
+  mermer: { pal: { id: 'kM', wall: '#f8f6f1', accent: '#c99a3c', frame: '#ffffff', base: '#cfc8ba' }, glass: { id: 'kMg', g0: '#e3edf1', g1: '#93adbb', sp: '#f3f0ea', mull: '#c99a3c' }, edge: ['#c99a3c'] },
+  granit: { pal: { id: 'kG', wall: '#2f3237', accent: '#b0783a', frame: '#141619', base: '#1b1d20' }, glass: { id: 'kGg', g0: '#5f6b78', g1: '#171c22', sp: '#101316', mull: '#b0783a' }, edge: ['#b0783a'] },
+  altin: { pal: { id: 'kA', wall: '#e3b84a', accent: '#8a5a12', frame: '#fff0b8', base: '#7a5a1c' }, glass: { id: 'kAg', g0: '#ffe9a0', g1: '#b27c18', sp: '#8f6412', mull: '#ffe7a0' }, edge: ['#ffd24a'], shine: .45 },
+  isik: { lit: 1, edge: ['#ffc46b'], shine: 1 },
+  neon: { pal: { id: 'kN', wall: '#262238', accent: '#7a3df0', frame: '#120f1f', base: '#171326' }, glass: { id: 'kNg', g0: '#4c4a7a', g1: '#17152c', sp: '#100e20', mull: '#8d5bff' }, lit: .8, edge: ['#b14bff', '#22e3e0'], shine: 1.2, rings: 1 },
+  yesil: { green: 1, edge: [] }
+};
+function skinDeco(S, b, sk) {
+  const B = S.B, x = b.x || 0, z = b.z || 0, y0 = b.y0 || 0, hf = b.floors * b.fh, w = b.w, d = b.d, nt = S.L.night > .3;
+  const em = (h) => (sk.shine ? col(h, .4, 0, { emissive: h, emissiveIntensity: sk.shine * (nt ? .95 : .7) }) : col(h, .3, .85));
+  if (sk.edge.length) {
+    const t = .42, c1 = em(sk.edge[0]), c2 = em(sk.edge[sk.edge.length - 1]);
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) B.box(c1, t, hf, t, x + sx * (w / 2 + .05), y0, z + sz * (d / 2 + .05));
+    const ring = (m, y) => { for (const s of [1, -1]) { B.box(m, w + .4, .22, .2, x, y, z + s * (d / 2 + .08)); B.box(m, .2, .22, d + .4, x + s * (w / 2 + .08), y, z); } };
+    ring(c2, y0 + hf - .22);
+    if (sk.rings) for (let f = 3; f < b.floors; f += 3) ring(f % 2 ? c1 : c2, y0 + f * b.fh - .1);
+    if (sk.shine && nt) S.glows.push([x, y0 + hf + 1, z, Math.max(w, d) * 1.5, sk.edge[0], .28]);
+  }
+  if (sk.green) {
+    const R = rng(hash('yesil' + S.sd + x)), g = ['#3b7436', '#4f8d43', '#2c6233', '#67a04c'], step = b.floors > 14 ? 2 : 1;
+    for (let f = 1; f <= b.floors; f += step) for (const [len, fx] of [[w, 0], [d, 1]]) for (const s of [1, -1]) for (let i = 0, n = Math.max(1, Math.round(len / 3.3)), cw = len / n; i < n; i++) {
+      if (R() < .22) continue;
+      const u = -len / 2 + (i + .5) * cw, y = y0 + f * b.fh - .32, off = (fx ? w : d) / 2 + .2, q = (m, ww, hh, dd, du, dy) => (fx ? B.box(m, dd, hh, ww, x + s * off, y + dy, z + u + du) : B.box(m, ww, hh, dd, x + u + du, y + dy, z + s * off));
+      q(col(pick(R, g), 1), cw * .96, .42 + R() * .3, .5, 0, 0);
+      for (let k = 0; k < 5; k++) { const hh = .3 + R() * (b.fh * .42); q(col(pick(R, g), 1), cw * (.09 + R() * .1), hh, .3, (k - 2) * cw * .19, -hh); }
     }
   }
 }
@@ -643,7 +674,8 @@ function buildScene(spec, view) {
   const cp = S.cam && !bare ? S.cam.pos : null, cw = Math.max(S.dim.w, S.dim.d) * .5 + 7;
   S.clear = (x, z, pad = 0) => { if (!cp) return false; const ax = cp.x - S.dim.cx, az = cp.z - S.dim.cz, px = x - S.dim.cx, pz = z - S.dim.cz, t = (px * ax + pz * az) / (ax * ax + az * az); if (Math.hypot(x - cp.x, z - cp.z) < 26 + pad * 1.4) return true; return t > .1 && t < 1.2 && Math.hypot(px - ax * t, pz - az * t) < (cw + pad) * (1 - t * .55) + 3; };
   if (P.road) roadScene(S, P); else {
-    for (const v of P.vols) addBlock(S, v);
+    S.sk = S.done && !dmg && !bare ? SKIN[spec.skin] || null : null;
+    for (const v of P.vols) { if (S.sk && S.sk.pal) v.pal = v.pal && v.pal.g0 ? S.sk.glass : S.sk.pal; addBlock(S, v); if (S.sk) skinDeco(S, v, S.sk); }
     const landscape = S.done || pct > .9;
     if (landscape && P.deco) P.deco();
     if (!S.done) {
@@ -745,7 +777,7 @@ function mkRenderer(canvas, shadow) {
 }
 const B3D = { ok: true, slow: false, times: [], version: T.REVISION };
 let TR = null; const QUEUE = []; let busy = false;
-function specKey(s) { return [s.type, s.floors || 0, s.q || '', s.st || '', s.pct ?? '', s.seed || 0, s.hour ?? '', s.bare ? 1 : 0].join('|'); }
+function specKey(s) { return [s.type, s.floors || 0, s.q || '', s.st || '', s.pct ?? '', s.seed || 0, s.hour ?? '', s.bare ? 1 : 0, s.skin || ''].join('|'); }
 function thumbCam(S, view) {
   const bare = S.bare, fov = bare ? 24 : 32, az = (bare ? 38 : 30) * D2R; let el = bare ? 27 * D2R : 0, cf = camFit(S.dim, az, el, view.aspect, fov, bare ? 1.04 : 1.06, bare ? .42 : .5);
   if (!bare) for (let i = 0; i < 3; i++) { const hc = S.P.camH || Math.max(lerp(5, 13, clamp(S.dim.h / 90)) + Math.max(0, 10 - S.dim.h) * .45, S.done ? 0 : Math.min(S.topNow + 17, 34)); el = Math.asin(clamp((hc - S.dim.h * .5) / cf.dist, -.5, .5)); cf = camFit(S.dim, az, el, view.aspect, fov, 1.06, .5); }
