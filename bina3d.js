@@ -352,6 +352,7 @@ function addBlock(S, b) {
     if (b.gf === 'shop' && nf >= 1) for (let c = 0; c < colsF; c++) if (c % 2 === 0) B.put('box', col(pick(S.R, ['#b03a2e', '#1f618d', '#1e8449', '#b9770e', '#5b2c6f']), .9), w / colsF * .9, .08, 1.3, x - w / 2 + (c + .5) * w / colsF, y0 + fh * .8, z + d / 2 + .6, .32, 0, 0);
     if (S.dmg) for (const [sx, rot, ww] of [[0, 0, w], [1, Math.PI / 2, d]]) { const cm = mat('crackm', () => new T.MeshStandardMaterial({ map: TX.crack(), transparent: true, roughness: 1, depthWrite: false })); const pl = new T.Mesh(new T.PlaneGeometry(1, 1), cm); pl.scale.set(Math.min(ww * .5, 9), Math.min(hf * .8, 22), 1); pl.position.set(sx ? x + w / 2 + .04 : x - w * .12, y0 + hf * .5, sx ? z + d * .1 : z + d / 2 + .04); pl.rotation.y = rot; S.g.add(pl); }
   }
+  if (nf > 0 && !S.bare) blockDetail(S, b, nf, full);
   // Kaba inşaat: döşeme, kolon, çekirdek
   if (nb > nf || (!S.done && builtF > 0 && nb < n)) {
     const conc = M_.concrete(), nx = Math.max(2, Math.round(w / 5.5) + 1), nz = Math.max(2, Math.round(d / 5.5) + 1);
@@ -390,6 +391,72 @@ function addBlock(S, b) {
       }
     }
   }
+}
+
+/* ---------- 3.1: yakın plan mimari detaylar (kat silmesi, denizlik, giriş, güneş kırıcı, çatı). Kendi rastgeleliğini kullanır; yerleşimi değiştirmez ---------- */
+function blockDetail(S, b, nf, full) {
+  const B = S.B, R = rng(hash('detay' + S.sd + '|' + (b.x || 0) + '|' + (b.z || 0) + '|' + b.floors)), fh = b.fh, w = b.w, d = b.d, x = b.x || 0, z = b.z || 0, y0 = b.y0 || 0, pal = b.pal;
+  const cF = Math.max(1, Math.round(w / 3.3)), cS = Math.max(1, Math.round(d / 3.3)), hf = nf * fh, nt = S.L.night > .3, lux = S.q === 'luks', eco = S.q === 'ekonomik';
+  const fr = col(pal.frame || pal.mull || '#f0f0ec', .7), stone = col(pal.base || pal.sp || '#77736b', .85), lamp = col(nt ? '#ffe6b0' : '#f3efe4', .4, 0, nt ? { emissive: '#ffd58a', emissiveIntensity: 1.6 } : null);
+  // yüz: 0 ön, 1 arka, 2 sağ, 3 sol. u: yüz boyunca (dokudaki sütun yönü), o: dışa çıkıntı
+  const face = (f, m, ww, hh, dd, u, y, o) => { if (f === 0) B.box(m, ww, hh, dd, x + u, y, z + d / 2 + o); else if (f === 1) B.box(m, ww, hh, dd, x - u, y, z - d / 2 - o); else if (f === 2) B.box(m, dd, hh, ww, x + w / 2 + o, y, z - u); else B.box(m, dd, hh, ww, x - w / 2 - o, y, z + u); };
+  const lip = (m, hh, o, y) => B.box(m, w + o * 2, hh, d + o * 2, x, y, z);
+  if (b.style === 'apt') {
+    const step = nf > 10 ? 2 : 1;
+    for (let k = 1; k < nf; k++) if (k === 1 || !eco) lip(k === 1 ? stone : fr, k === 1 ? .22 : .1, k === 1 ? .14 : .07, y0 + k * fh - .06);
+    for (let f = 0; f < 4; f++) {
+      const n = f < 2 ? cF : cS, cw = (f < 2 ? w : d) / n;
+      for (let k = 0; k < nf; k++) for (let c = 0; c < n; c++) {
+        const dr = k === 0 && b.gf === 'door' && f < 2 && c === Math.floor(n / 2);
+        if ((k === 0 && b.gf === 'shop') || dr || (n >= 5 && n % 2 === 1 && c === (n - 1) / 2) || (k > 0 && b.balc && f < 2 && balcBay(c, n)) || (S.dmg && R() < .35)) continue;
+        const u = -(f < 2 ? w : d) / 2 + (c + .5) * cw, y = y0 + k * fh;
+        face(f, fr, cw * .62, .1, .26, u, y + fh * .245, .1);
+        if (!eco) face(f, fr, cw * .6, .12, .16, u, y + fh * .765, .06);
+        if (lux) for (const q of [-1, 1]) face(f, fr, .1, fh * .52, .14, u + q * cw * .28, y + fh * .25, .05);
+        if (k > 0 && f > 0 && !lux && k % step === 0 && R() < .16) { face(f, M_.white(), .85, .58, .34, u + cw * .12, y + fh * .02, .2); face(f, M_.dark(), .4, .4, .05, u + cw * .12, y + fh * .05, .38); }
+        else if (k > 0 && !eco && R() < .13) { face(f, M_.wood(), cw * .5, .2, .24, u, y + fh * .28, .2); face(f, col(pick(R, ['#c8486a', '#d9803a', '#4f8f43', '#8a5bb0']), 1), cw * .46, .18, .22, u, y + fh * .34, .2); }
+      }
+    }
+    if (b.balc && cF >= 3) for (let k = 1; k < nf; k++) for (let c = 0; c < cF; c++) if (balcBay(c, cF)) for (const f of [0, 1]) {
+      const cw = w / cF, u = -w / 2 + (c + .5) * cw, y = y0 + k * fh, t = R();
+      if (t < .34) { face(f, M_.wood(), .55, .4, .4, u - cw * .22, y + .07, .75); face(f, M_.leaf(k + c), .5, .5, .42, u - cw * .22, y + .45, .75); }
+      else if (t < .55) { face(f, M_.wood(), .7, .06, .5, u + cw * .1, y + .62, .7); face(f, M_.dark(), .08, .55, .08, u + cw * .1, y + .07, .7); }
+      else if (t < .72 && !lux) face(f, col(pick(R, ['#d8cfb8', '#b7c4cf', '#c98f6a']), 1), cw * .84, .5, .07, u, y + fh - .62, 1.12);
+    }
+    for (const q of [1, -1]) B.cyl(col('#9aa1a6', .5, .5), .07, hf, x + q * (w / 2 - .22), y0, z - d / 2 - .1);
+  } else if (b.style === 'glass') {
+    const m = col(pal.mull, .35, .7), tall = y0 > 0, fs = nf > 18 ? 2 : 1;
+    for (let k = fs; k < nf; k += fs) lip(m, .12, .12, y0 + k * fh - .06);
+    for (let f = 0; f < 4; f++) { const n = f < 2 ? cF : cS, L = f < 2 ? w : d; for (let c = 0; c <= n; c++) face(f, m, .13, hf, tall ? .34 : .22, -L / 2 + c * L / n, y0, .1); }
+  } else if (b.style === 'ribbon') {
+    const m = col(pal.frame, .5, .4), ac = col(pal.accent, .6, .2);
+    for (let k = 0; k < nf; k++) { if (b.few && k % 2 === 0 && k > 0) continue; const y = y0 + k * fh; if (!(k === 0 && b.gf)) { lip(m, .09, .1, y + fh * (b.few ? .39 : .29)); lip(k % 2 ? m : ac, .1, .42, y + fh * (b.few ? .72 : .76)); } }
+  } else if (b.style === 'metal') {
+    const m = col(pal.frame, .5, .5), ac = col(pal.accent, .6, .3);
+    for (let f = 0; f < 4; f++) { const n = Math.round((f < 2 ? w : d) / 6.6), L = f < 2 ? w : d; for (let c = 0; c <= n; c++) face(f, m, .28, hf, .24, -L / 2 + c * L / n, y0, .1); }
+    lip(ac, .3, .2, y0 + hf * .86);
+    for (let c = 0; c < cF; c++) if (c % 3 === 1) { const u = -w / 2 + (c + .5) * w / cF; face(0, ac, 3.6, .16, 1.7, u, y0 + hf * .5, .9); face(0, stone, 3.4, 1, 1.2, u, y0, .7); for (const q of [-1.3, 1.3]) face(0, M_.dark(), .3, .7, .2, u + q, y0 + .25, 1.4); }
+  }
+  // Giriş: saçak, kapı kasası, basamak, aydınlatma, saksı
+  if (b.gf === 'door' && !y0 && b.style !== 'metal') {
+    const g = b.style !== 'apt', u = g ? 0 : -w / 2 + (Math.floor(cF / 2) + .5) * w / cF, ww = g ? Math.min(6, w * .4) : 2.9, hh = fh * (g ? .86 : .84), al = col('#3b4249', .4, .6);
+    face(0, al, ww + .8, .18, 1.9, u, y0 + hh, .95); face(0, lamp, ww * .5, .05, .5, u, y0 + hh - .05, 1);
+    for (const q of [-1, 1]) { face(0, al, .16, hh, .3, u + q * ww / 2, y0, .15); face(0, al, .1, hh, .1, u + q * (ww / 2 + .2), y0, 1.75); face(0, stone, .75, .6, .75, u + q * (ww / 2 + .95), y0, 1.1); face(0, M_.leaf(q + 1), .62, .8, .62, u + q * (ww / 2 + .95), y0 + .6, 1.1); }
+    face(0, stone, ww + .6, .16, 1.9, u, y0, .95); face(0, stone, ww + 1.2, .08, 2.5, u, y0, 1.25);
+  }
+  // Dükkan: çıkma tabela, vitrin eşiği, kaldırım saksısı
+  if (b.gf === 'shop') {
+    face(0, stone, w, .3, .22, 0, y0, .1);
+    for (let c = 0; c < cF; c++) { const u = -w / 2 + (c + .5) * w / cF; if (c % 2) face(0, col(pick(R, ['#c0392b', '#1f6fb2', '#2e8b57', '#d68910']), .5, 0, nt ? { emissive: '#ffb070', emissiveIntensity: .5 } : null), .09, .7, .8, u + w / cF * .42, y0 + fh * .72, .5); if (R() < .4) { face(0, stone, .6, .5, .6, u, y0, 1.7); face(0, M_.leaf(c), .55, .7, .55, u, y0 + .5, 1.7); } }
+  }
+  // Çatı: harpuşta, havalandırma, taç
+  if (full && !['gable', 'hip', 'saw'].includes(b.roof)) {
+    const yr = y0 + hf, ph = b.parapet ?? .9, cp = col(pal.frame || pal.mull || '#e6e6e2', .5, .2);
+    for (const q of [1, -1]) { B.box(cp, w + .3, .1, .48, x, yr + ph, z + q * (d / 2 - .1)); B.box(cp, .48, .1, d + .3, x + q * (w / 2 - .1), yr + ph, z); }
+    for (let i = 0; i < 4; i++) { const vx = x + w * (-.3 + i * .17), vz = z + d * (i % 2 ? .34 : -.36); B.cyl(M_.steel(), .16, .9, vx, yr, vz); B.cyl(M_.dark(), .26, .14, vx, yr + .9, vz); }
+    if (b.style === 'glass' && y0 > 0) { const m = col(pal.mull, .35, .7); for (let f = 0; f < 4; f++) { const L = f < 2 ? w : d, n = Math.round(L / 1.5); for (let c = 0; c <= n; c++) face(f, m, .12, 2.6, .3, -L / 2 + c * L / n, yr, -.1); } lip(m, .02, -.05, yr); for (const q of [1, -1]) { B.box(m, w + .4, .16, .34, x, yr + 2.6, z + q * (d / 2 - .05)); B.box(m, .34, .16, d + .4, x + q * (w / 2 - .05), yr + 2.6, z); } for (let i = 0; i < 3; i++) { B.box(col('#d9dcde', .6, .3), 2, 1.5, 1.8, x - w * .32, yr, z - d * .3 + i * 2.6); B.cyl(M_.dark(), .7, .1, x - w * .32, yr + 1.5, z - d * .3 + i * 2.6); } }
+    else if (b.style === 'ribbon') for (let i = 0; i < 3; i++) { B.box(col('#c7ccd0', .5, .5), 5, .6, .7, x - w * .22 + i * 5.6, yr + .3, z + d * .1); B.box(M_.white(), 1.6, 1, 1.3, x - w * .22 + i * 5.6, yr, z + d * .22); }
+  } else if (full && b.style === 'apt') { const gt = col('#8b5a3c', .6, .3); for (const q of [1, -1]) { B.box(gt, w + 1.2, .16, .18, x, y0 + hf - .02, z + q * (d / 2 + .55)); if (b.roof === 'hip') B.box(gt, .18, .16, d + 1.2, x + q * (w / 2 + .55), y0 + hf - .02, z); } }
 }
 
 /* ---------- 3.0: elmasla alınan bina görünümleri (yalnız teslim edilmiş bina) ---------- */
