@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.99.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=2.99.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{
   --bg:#0b1322;--bg2:#0f1a2e;--card:#131f33;--card2:#182740;--line:#22314a;--line2:#2d4061;
@@ -226,6 +226,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute
 .goalcard.chain{cursor:pointer}.chtop{display:flex;align-items:center;gap:10px;margin-bottom:3px}.chlbl{font-size:11px;font-weight:800;letter-spacing:.08em;color:#f0c46c}
 .chdots{display:flex;gap:5px}.chdots i{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;font-style:normal;background:#0006;color:#8fa3ab;border:1px solid #2a4852}
 .chdots i.ok{background:var(--green);border-color:var(--green);color:#03210f}.chdots i.rdy{background:#f0c46c;border-color:#f0c46c;color:#2a1c02}.chdots i.cur{border-color:#f0c46c;color:#f0c46c;animation:chPulse 1.6s ease-in-out infinite}
+.goalcard.wait{border-color:#6f8fd0;background:linear-gradient(180deg,#17283f,#0f1c2b)}.goalcard.wait .gi{background:#7cb6ff22}.goalcard.wait .chlbl{color:#9cc4ff}.goalcard.wait .wleft{font-size:12px;font-weight:700;color:#c2d3d8;margin-left:auto;white-space:nowrap}
 .goalcard.chain small em{font-style:normal;color:#fbd98a;white-space:nowrap}
 @keyframes chPulse{0%,100%{box-shadow:0 0 0 0 #f0c46c66}50%{box-shadow:0 0 0 5px #f0c46c00}}
 .chlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.chrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card2)}.chrow .ci{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0005;flex:none}.chrow b{display:block}.chrow small{display:block;color:#c2d3d8}.chrow.ok{opacity:.7}.chrow.ok .ci{background:var(--green);color:#03210f}.chrow.rdy{outline:1px solid #f0c46c88}
@@ -2466,7 +2467,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '2.99.1'
+  version: '2.99.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -2624,7 +2625,7 @@ function reportError(msg, extra) {
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
 const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|starter_status|static_all|season_summary|invite_status|emblem_status|emblem_map|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
-/* 2.99.1: açılıştaki durum sorguları tek istekte gelir (my_opening). Her sonuç bir kez, 15 sn içinde kullanılır; oyuncu işlem yaparsa ya da toplu istek cevap vermezse sorgu eskisi gibi ayrı gider */
+/* 2.99.2: açılıştaki durum sorguları tek istekte gelir (my_opening). Her sonuç bir kez, 15 sn içinde kullanılır; oyuncu işlem yaparsa ya da toplu istek cevap vermezse sorgu eskisi gibi ayrı gider */
 const OPEN = { p: null, uid: null, at: 0, used: {} };
 const OPEN_FN = { survey_status: '{}', first3_status: '{}', my_finance_summary: '{}', starter_status: '{}', guide_status: '{}', site_status: '{}', emblem_map: '{}', comeback_status: '{}', away_report: '{}', holding_news: '{"p_limit":8}', get_leaderboard: '{"p_period":"all_time"}' };
 function openStart() {
@@ -3576,7 +3577,7 @@ function starterHtml() {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   return starterOn() && h ? h : h + goalHtml();
 }
 function starterSheet() {
@@ -3610,6 +3611,7 @@ function pvRun(k) {
     return starterPaint();
   }
   if (k === 'up') return tierNudgeBox(hlvOf(2)).then((ok) => { if (ok) tierSheet(); });
+  if (k === 'wait') { WAIT.pv = (WAIT.pv + 1) % (Object.keys(WAIT_DEF).length + 1); return waitPaint(); }
   if (k === 'recap') return seasonRecap(true, RECAP_MOCK);
   if (k === 'push') return pushAskBox(10 * 6e4, Number(cfg('push.reward', 0)) > 0).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda telefon izin penceresi açılır.', 'ok'); });
 }
@@ -3623,6 +3625,36 @@ function starterBind(v) {
     starterGo(b.dataset.k)[1]();
   });
 }
+/* ---------- 2.99.2: İnşaat sürerken (yeni oyuncu ilk binalarını beklerken o an yapabileceği tek bir işi önerir) ---------- */
+const WAIT = { pv: 0 };
+const WAIT_DEF = {
+  staff: ['👷', 'Personel işe al', 'Usta başı ve mühendis inşaatı hızlandırır', 'Personel', () => setTab('team')],
+  build: ['🏘️', 'Bir inşaat daha başlat', 'Boş arsan hazır; iki şantiye kasanı daha hızlı büyütür', 'Proje başlat', () => projectWizard()],
+  tender: ['📋', 'Kamu ihalesine teklif ver', 'Arsa gerektirmez; kazanırsan hakediş alırsın', 'İhaleler', () => setTab('tenders')],
+  daily: ['📅', 'Günlük ödülünü al', 'Her gün gel, serin büyüsün', 'Ödül', () => { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }],
+  land: ['🗺️', 'Yeni bir arsa seç', 'Bina bitince bekleme, hemen yenisine başla', 'Arsalara git', landGo]
+};
+const waitNext = () => { const l = G.projects.filter((p) => p.status === 'insaat' && !isDue(p) && new Date(p.finish_at) > Date.now()).sort((a, b) => new Date(a.finish_at) - new Date(b.finish_at)); return l[0] || null; };
+function waitPick() {
+  if (cfg('starter.wait_card', FEAT_TEST) !== true || blocked() || !G.companies.length || myTier() > 2 || starterDelivered() >= 10 || dueProjects().length) return null;
+  const p = waitNext(), cash = Number(G.profile.cash), g = GROW.guide, d = G.quests && G.quests.daily;
+  if (!p) return null;
+  const k = !G.staff.length && cash >= 500000 ? 'staff' : freePlots().length && !siteFull() && cash >= 1000000 ? 'build' : g && g.tender === false && cash >= 1000000 ? 'tender'
+    : d && !d.claimed_today ? 'daily' : !freePlots().length && !siteFull() && cash >= 1000000 ? 'land' : null;
+  return k ? { k, at: p.finish_at } : null;
+}
+function waitHtml() {
+  let w = null;
+  try { w = FEAT_TEST && WAIT.pv ? { k: Object.keys(WAIT_DEF)[WAIT.pv - 1], at: new Date(Date.now() + 4 * 6e4).toISOString() } : waitPick(); } catch (_) { w = null; }
+  if (!w) return '';
+  const d = WAIT_DEF[w.k];
+  return `<div class="goalcard wait"><span class="gi">${d[0]}</span><div class="grow">
+      <div class="chtop"><span class="chlbl">İNŞAAT SÜRERKEN</span><span class="wleft" data-kald="${esc(w.at)}">${esc(dur(new Date(w.at) - Date.now()))} kaldı</span></div>
+      <b>${esc(d[1])}</b><small>${esc(d[2])}</small></div>
+    <button type="button" class="btn primary" data-wait="${esc(w.k)}">${esc(d[3])}</button></div>`;
+}
+function waitPaint() { const s = $('#waitSlot'); if (s && G.tab === 'home') { const x = waitHtml(); if (s._x !== x.replace(/>[^<]* kaldı</, '')) { s._x = x.replace(/>[^<]* kaldı</, ''); s.innerHTML = x; } } }
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-wait]'); if (b && WAIT_DEF[b.dataset.wait]) WAIT_DEF[b.dataset.wait][4](); });
 function starterPaint() {
   const slot = $('#starterSlot');
   if (!slot || G.tab !== 'home') return;
@@ -3917,6 +3949,7 @@ function viewHome(v) {
   const active = G.projects.filter((p) => p.status === 'insaat');
   v.innerHTML = `
     <div id="starterSlot">${starterSlotHtml()}</div>
+    <div id="waitSlot">${waitHtml()}</div>
     <div id="first3Slot">${first3Html()}</div>
     <div class="dash toprow"><div class="stack" style="min-width:0">${kasaCardHtml()}</div><div class="stack" style="min-width:0" id="perfSlot">${perfCardHtml()}</div></div>
     ${quickTilesHtml()}
@@ -9086,6 +9119,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '2.99.2', d: '26 Aralık 2026', items: ['Yeni oyuncular: ilk binalar yapılırken ana ekranda o an yapabileceğin bir sonraki iş gösterilir'] },
   { v: '2.99.1', d: '26 Aralık 2026', items: ['Oyun açılışı hafifletildi: sunucuya giden istek sayısı azaltıldı'] },
   { v: '2.99.0', d: '25 Aralık 2026', items: ['Yeni oyuncular: şirketini kurunca başlangıç ilinde hediye bir arsa ve tek dokunuşla ilk bina; bina 1 dakikada biter'] },
   { v: '2.98.1', d: '25 Aralık 2026', items: ['Android tarayıcısından oynayanlar için Google Play testine katılma kartı'] },
@@ -9785,6 +9819,7 @@ async function homeGrowSlots() {
   surveySlotFill(); surveyLoad().then(surveySlotFill, () => {});
   if (!gs) return;
   const g = await loadGuide();
+  waitPaint();
   const box = $('#guideSlot');
   if (!box || G.tab !== 'home') return;
   if (g && !g.claimed && !starterOn()) { box.innerHTML = guideHtml(); bindGuide(box); const fs = $('#firstSteps'); if (fs) fs.remove(); }
