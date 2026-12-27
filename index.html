@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3414,7 +3414,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.2.6'
+  version: '4.2.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5057,7 +5057,7 @@ async function odulAl(list, btn) {
   for (const x of list) { try { odulYaz(t, await call(x.fn, x.p)); t.n++; if (x.k.startsWith('ilk')) STARTER.at = 0; if (x.k === 'reh' && GROW.guide) GROW.guide.claimed = true; } catch (e) { hata = errText(e); if (/bağlantı|denetleniyor/i.test(hata)) break; } }
   try { await loadAll(); } catch (_) { /* sonraki yenilemede */ }
   ODL.busy = false; renderHud(); softRender();
-  if (t.n) { sfx('odul'); toast('🎁 ' + (t.n > 1 ? t.n + ' ödül alındı: ' : 'Ödül alındı: ') + [t.c && '+' + money(t.c), t.d && '+' + nf0.format(t.d) + ' elmas', t.s && t.s + ' hızlandırma hakkı', t.g && 'bina görünümü hakkı', t.f && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); }
+  if (t.n) { sfx('odul'); toast('🎁 ' + (t.n > 1 ? t.n + ' ödül alındı: ' : 'Ödül alındı: ') + [t.c && '+' + money(t.c), t.d && '+' + nf0.format(t.d) + ' elmas', t.s && spdTxt(t.s) + ' hızlandırma', t.g && 'bina görünümü hakkı', t.f && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); }
   if (hata && !t.n) toast(hata, 'err');
   return t.n;
 }
@@ -5622,7 +5622,9 @@ function passSlotHtml() {
   return `<div class="goalcard up"><span class="gi">${gi('bilet')}</span><div class="grow"><b>Sezon kartında ${esc(n)} ödülün hazır</b><small>${esc(s.season.name)} · basamak ${esc(s.n)}/${esc(passMax(s))}</small></div><button type="button" class="btn alt" data-passgo>Ödülleri gör</button></div>`;
 }
 function passPaint() { const e = $('#passSlot'); if (e && G.tab === 'home') { e.innerHTML = rewSlotHtml(); starterBind(e); } const q = $('#q1Ana'); if (q && G.tab === 'home') q.innerHTML = q1Satir(); }
-const passRw = (x, unit) => (x.t === 'cash' ? ['💰', shortMoney(Number(unit) * x.v) + ' ₺'] : x.t === 'dia' ? ['💎', x.v + ' elmas'] : x.t === 'speed' ? ['⚡', x.v + ' hızlandırma'] : x.t === 'frame' ? ['🖼️', x.skin ? 'Çerçeve ve görünüm' : 'Sıralama çerçevesi'] : ['✨', 'Bina görünümü']);
+/* 4.2.7: sezon kartı hakkı inşaatı bitirmez, pass.speed_min dakika (1 saat) kısaltır */
+const passSpd = () => Math.max(1, Number(cfg('pass.speed_min', 60)) || 60), spdTxt = (n) => { const m = passSpd() * Number(n); return m % 60 ? m + ' dk' : m / 60 + ' saat'; };
+const passRw = (x, unit) => (x.t === 'cash' ? ['💰', shortMoney(Number(unit) * x.v) + ' ₺'] : x.t === 'dia' ? ['💎', x.v + ' elmas'] : x.t === 'speed' ? ['⚡', spdTxt(x.v) + ' hızlandırma'] : x.t === 'frame' ? ['🖼️', x.skin ? 'Çerçeve ve görünüm' : 'Sıralama çerçevesi'] : ['✨', 'Bina görünümü']);
 async function viewPass() {
   const s = await passLoad(true); if (G.tab !== 'rank' || G.rankPeriod !== 'pass') return; passDraw(s);
 }
@@ -5640,11 +5642,11 @@ function passDraw(s) {
       <div class="pstrk k3-yol">${Array.from({ length: mx }, (_, k) => k + 1).map((i) => `<div class="k3-ba${s.n >= i ? ' on' : ''}${i === sim && s.n < mx ? ' sim' : ''}${mx > 10 && i % 5 === 0 ? ' q1-buy' : ''}" style="--p:${s.n >= i ? 100 : i === sim ? Math.max(0, Math.min(100, yuz)) : 0}%">${cell('f', i)}<em><i>${i}</i></em>${cell('g', i)}</div>`).join('')}</div>${q1Hedef(s)}</div>
       <div class="k3-bug"><div><b>Bugünkü puanın</b>${t ? '' : ' <span class="muted small">· önce ana ekrandan günlük ödülünü al, puanlar o gün saymaya başlar</span>'}</div>
       <div class="pstd">${td('login', gi('takvim') + ' Günlük ödül', 30)}${td('deliver', gi('anahtar') + ' Bina teslimi', 30)}${td('build', gi('insaat') + ' İnşaat başlatma', 20)}${td('quest', gi('hedef') + ' Görev ödülü', 20)}${td('tender', gi('ihale') + ' İhale teklifi', 10)}
-      ${it.speed ? `<span class="ok">${gi('hiz')} ${esc(it.speed)} ücretsiz hızlandırma hakkın var</span>` : ''}${it.skin ? `<span class="ok">${gi('gorunum')} ${esc(it.skin)} ücretsiz bina görünümü hakkın var</span>` : ''}</div>
+      ${it.speed ? `<span class="ok">${gi('hiz')} ${esc(it.speed)} hızlandırma hakkın var, her biri ${esc(spdTxt(1))}. Süren inşaatta “Hızlandır”a dokun.</span>` : ''}${it.skin ? `<span class="ok">${gi('gorunum')} ${esc(it.skin)} ücretsiz bina görünümü hakkın var</span>` : ''}</div>
       <p class="muted small">Oynadıkça puan topla, her ${esc(s.step)} puanda bir basamak açılır. Üst sıra herkese açık, alt sıra altın yoldur. Altın yolu sonradan açsan da geçtiğin basamakların ödüllerini alırsın.${cer ? ` Çerçeve altın yola özel: ${esc(mx)}. basamakta kazanılır, bu sezonun ve sonraki sezonun sonuna kadar sıralamada ambleminin çevresinde görünür.` : ''} Sezon bitince almadığın ödüller hesabına kendiliğinden eklenir.</p></div></div>`;
   { const yl = $('.k3-yol', box), sb1 = $('.k3-ba.sim', box); if (yl && sb1) yl.scrollLeft = Math.max(0, sb1.offsetLeft - (yl.clientWidth - sb1.offsetWidth) / 2); else if (yl) yl.scrollLeft = yl.scrollWidth; }
   const c = $('#psClaim'), b = $('#psBuy');
-  if (c) c.addEventListener('click', async () => { if (PASS.busy) return; PASS.busy = true; c.disabled = true; try { const r = await call('pass_claim'), o = r.got || {}, al = ['cash', 'diamonds', 'speed', 'skin', 'frame'].some((x) => Number(o[x]) > 0); PASS.st = r.status; PASS.at = Date.now(); await loadAll(); renderHud(); passDraw(PASS.st); if (!al) return toast('Önceki sezon bitti. Kalan ödüllerin hesabına kendiliğinden eklenir.', 'ok'); sfx('odul'); toast('🎁 ' + [Number(o.cash) && '+' + money(o.cash), Number(o.diamonds) && '+' + o.diamonds + ' elmas', Number(o.speed) && o.speed + ' hızlandırma hakkı', Number(o.skin) && 'bina görünümü hakkı', Number(o.frame) && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); } catch (e) { toast(errText(e), 'err'); c.disabled = false; } finally { PASS.busy = false; } });
+  if (c) c.addEventListener('click', async () => { if (PASS.busy) return; PASS.busy = true; c.disabled = true; try { const r = await call('pass_claim'), o = r.got || {}, al = ['cash', 'diamonds', 'speed', 'skin', 'frame'].some((x) => Number(o[x]) > 0); PASS.st = r.status; PASS.at = Date.now(); await loadAll(); renderHud(); passDraw(PASS.st); if (!al) return toast('Önceki sezon bitti. Kalan ödüllerin hesabına kendiliğinden eklenir.', 'ok'); sfx('odul'); toast('🎁 ' + [Number(o.cash) && '+' + money(o.cash), Number(o.diamonds) && '+' + o.diamonds + ' elmas', Number(o.speed) && spdTxt(o.speed) + ' hızlandırma', Number(o.skin) && 'bina görünümü hakkı', Number(o.frame) && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); } catch (e) { toast(errText(e), 'err'); c.disabled = false; } finally { PASS.busy = false; } });
   if (b) b.addEventListener('click', async () => {
     if (Number(G.profile.diamonds || 0) < s.price) { toast('Altın yol için ' + s.price + ' elmas gerekli; elmasın ' + nf0.format(G.profile.diamonds || 0) + '.', 'err'); return storeSheet(); }
     const eskiSezon = () => toast('Bu sezon bitti. Altın yolu yeni sezonun kartında açabilirsin.', 'err'), gecti = () => new Date(s.season.ends_at) <= Date.now();
@@ -9333,7 +9335,7 @@ function speedSheet(p) {
   sheet({
     title: 'İnşaatı hızlandır',
     body: `<p class="muted" style="margin:0">${esc(ptName(p.type, p.floors))} · kalan ${esc(dur(new Date(p.finish_at) - Date.now()))}</p>
-      ${passItems().speed > 0 ? `<button type="button" class="btn block primary" id="spPass">${gi('bilet')} Sezon kartı hakkınla bitir (${esc(passItems().speed)} hak)</button>` : ''}
+      ${passItems().speed > 0 ? `<button type="button" class="btn block primary" id="spPass">${gi('bilet')} ${mins <= passSpd() ? 'Sezon kartı hakkınla bitir' : `Sezon kartı hakkınla ${esc(spdTxt(1))} kısalt`} (${esc(passItems().speed)} hak)</button>` : ''}
       ${first3Ticket() ? '<button type="button" class="btn block primary" id="spFree">' + gi('hiz') + ' Ücretsiz bitir (İlk 3 Gün hakkın)</button>' : ''}
       <button type="button" class="btn block ${first3Ticket() ? '' : 'primary'}" id="spDia">${gi('elmas')} ${esc(dia)} elmasla hemen bitir${has ? '' : ' · elmas al'}</button>
       <button type="button" class="btn block" id="spAd" ${adOk ? '' : 'disabled'}>${gi('hediye')} Günlük bonus: ${esc((a && a.speedup_min) || 10)} dk kısalt${adOk ? '' : ' (bugünkü hak bitti)'}</button>
@@ -9344,7 +9346,7 @@ function speedSheet(p) {
       const ps = $('#spPass', form);
       if (ps) ps.addEventListener('click', async () => {
         ps.disabled = true;
-        try { PASS.st = await call('pass_speedup', { p_project: p.id }); PASS.at = Date.now(); close(null); await refresh(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
+        try { PASS.st = await call('pass_speedup', { p_project: p.id }); PASS.at = Date.now(); close(null); await refresh(G.openCompany); const np = G.projects.find((x) => x.id === p.id), kal = np && np.status === 'insaat' && !isDue(np); toast(kal ? `⚡ İnşaat ${spdTxt(1)} kısaldı · kalan ${dur(new Date(np.finish_at) - Date.now())}` : 'İnşaat bitti! Ana sayfadan teslim et.', 'ok'); if (kal && passItems().speed > 0) setTimeout(() => speedSheet(np), 400); }
         catch (err) { ps.disabled = false; PASS.at = 0; toast(errText(err), 'err'); }
       });
       const fr = $('#spFree', form);
@@ -11914,6 +11916,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.2.7', d: '27 Aralık 2026', items: ['Sezon kartındaki hızlandırma hakkı artık inşaatı hemen bitirmez, süresini 1 saat kısaltır. Aynı inşaatta birden fazla hak kullanabilirsin'] },
   { v: '4.2.6', d: '27 Aralık 2026', items: ['Sezon bitip yenisi açılırken kart, süre ve sıralama kendiliğinden yenilenir; biten sezonda altın yol satılmaz', 'Yeni sezonun ilk akşamı: günlük ödülünü daha önce aldıysan da yaptığın işler sezon kartına puan yazar', 'Sıralamadaki Genel sekmesi lig ödüllerini karıştırmaz; elmaslar lige göre verilir'] },
   { v: '4.2.5', d: '27 Aralık 2026', items: ['Ortaklık sohbetinde kötü sözler *** olarak görünür; kötü söz içeren adlar kabul edilmez', 'Kurallar ve Gizlilik bağlantıları artık Profil ve Seçenekler ekranında da var', 'Kesik yazılar düzeltildi: etkinlik şeridi, sıralamadaki seviye adı, uzun ortaklık etiketi'] },
   { v: '4.2.4', d: '27 Aralık 2026', items: ['iPhone’da ekranın üstündeki siyah bölüm artık sol menünün yazılarını kapatmaz', 'İhalelerde sıralama seçenekleri kısaldı, yazılar kesilmez', 'Holding ekranında prestije engel olan şey “Engel:” diye yazar', 'Miras eserini elmasla bitiren tuşta “Hızlandır” yazar'] },
