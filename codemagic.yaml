@@ -31,5 +31,8 @@ workflows:
           xcrun simctl launch "$ID" com.umitgonca.holdingarenasi
           for t in 5 15 30; do sleep $t; xcrun simctl io "$ID" screenshot "shots/ekran-$t.png"; done
           (cd "$(dirname "$APP")" && zip -qry "$CM_BUILD_DIR/ios-app/shots/simulator.zip" App.app)
+          ls -la shots
     artifacts:
-      - ios-app/shots/**
+      - ios-app/shots/*.png
+      - ios-app/shots/*.txt
+      - ios-app/shots/*.zip
