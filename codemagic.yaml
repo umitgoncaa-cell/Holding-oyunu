@@ -28,20 +28,23 @@ workflows:
           set -e
           APP=$(find ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1); echo "$APP"; du -sh "$APP"
           cat > /tmp/sec.py <<'PY'
-          import json, re, sys
-          d = json.load(sys.stdin)['devices']
+          import json, re, subprocess, sys
+          ne, d = sys.argv[1], json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', '-j']))
           l = []
-          for k, v in d.items():
-              m = re.search(r'iOS-(\d+)-(\d+)', k)
-              for x in v if m else []:
-                  n = re.fullmatch(r'iPhone (\d+)( Pro)?', x['name'])
-                  if n: l.append((int(m[1]), int(m[2]), int(n[1]), bool(n[2]), x['name'], x['udid']))
-          if not l: sys.exit('Uygun iPhone yok: ' + ', '.join(sorted({x['name'] for v in d.values() for x in v})))
-          s = max(l)
-          print('SECILEN:', s[4], 'iOS', s[0], s[1], file=sys.stderr)
-          print(s[5])
+          for r in d['runtimes']:
+              if not r.get('isAvailable') or 'iOS' not in r['identifier']: continue
+              v = tuple(int(x) for x in r['version'].split('.')[:2])
+              for t in r.get('supportedDeviceTypes') or d['devicetypes']:
+                  n = re.fullmatch(r'iPhone (?:(\d+)(e| Pro Max| Pro)?|SE \(3rd generation\))', t['name'])
+                  if n: l.append((v, int(n[1] or 14), n[2] or ('' if n[1] else 'se'), t['name'], t['identifier'], r['identifier']))
+          if not l: sys.exit('Uygun iPhone yok')
+          v = max(x[0] for x in l); l = [x for x in l if x[0] == v]
+          kucuk = sorted(l, key=lambda x: (x[2] != 'se', x[2] != 'e', -x[1])); buyuk = [x for x in l if x[2] == ' Pro Max']; pro = [x for x in l if x[2] == ' Pro']
+          s = kucuk[0] if ne == 'kucuk' else max(buyuk or l) if ne == 'buyuk' else max(pro or l)
+          print('SECILEN', ne + ':', s[3], 'iOS', '.'.join(map(str, v)), file=sys.stderr)
+          print(subprocess.check_output(['xcrun', 'simctl', 'create', 'tur-' + ne, s[4], s[5]], text=True).strip())
           PY
-          ID=$(xcrun simctl list devices available -j | python3 /tmp/sec.py)
+          ID=$(python3 /tmp/sec.py kucuk)
           xcrun simctl boot "$ID" || true
           xcrun simctl bootstatus "$ID" -b > /tmp/shots/acilis.txt 2>&1; echo "1 telefon acildi"
           xcrun simctl install "$ID" "$APP"; echo "2 uygulama kuruldu"
@@ -60,11 +63,15 @@ workflows:
         script: |
           set -e
           APP=$(find ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1)
-          ID=$(xcrun simctl list devices booted -j | python3 /tmp/sec.py)
           rm -rf /tmp/tur; mkdir -p /tmp/tur; cp -R "$APP" /tmp/tur/App.app
           node tur-ekle.mjs /tmp/tur/App.app
-          xcrun simctl install "$ID" /tmp/tur/App.app
-          python3 tur-izle.py "$ID"
+          for BOY in kucuk buyuk; do
+            ID=$(xcrun simctl list devices -j | python3 -c "import json,sys;print(next((x['udid'] for v in json.load(sys.stdin)['devices'].values() for x in v if x['name']=='tur-$BOY'),''))")
+            if [ -z "$ID" ]; then ID=$(python3 /tmp/sec.py "$BOY"); xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b > /dev/null 2>&1; fi
+            xcrun simctl install "$ID" /tmp/tur/App.app
+            python3 tur-izle.py "$ID" "$BOY"
+            xcrun simctl shutdown "$ID" || true
+          done
           rm -rf /tmp/tur
       - name: Resimleri küçült
         script: |

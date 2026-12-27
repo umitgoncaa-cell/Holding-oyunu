@@ -13,7 +13,7 @@
     });
     return 'tasan=' + (k.length ? k.slice(0, 4).join('|') : 'yok');
   };
-  async function cek(t) { no++; await bekle(2500); console.log('TURNOT:' + ad(t) + ' ' + olc()); console.log('TUR:' + String(no).padStart(2, '0') + '-' + ad(t) + ':'); await bekle(4500); }
+  async function cek(t) { no++; await bekle(2500); console.log('TURNOT:' + ad(t) + ' ' + olc() + (q('#registerForm').length ? ' form=kayit' : q('#loginForm').length ? ' form=giris' : '')); console.log('TUR:' + String(no).padStart(2, '0') + '-' + ad(t) + ':'); await bekle(7000); }
   var kapat = function () { document.querySelectorAll('.toast,.tipcard,.intro-card,.askback,.sheet-back').forEach(function (e) { e.remove(); }); };
   async function gor(f, sn) { for (var i = 0; i < sn * 2; i++) { var e = f(); if (e) return e; await bekle(500); } return null; }
   async function tur() {
