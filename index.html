@@ -2194,7 +2194,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 .sc-pin b{display:block;font:700 calc(10.5*var(--v))/1.15 Inter,system-ui,sans-serif;color:#ffe9a8}
 .sc-pin small{display:block;max-width:calc(118*var(--v));overflow:hidden;text-overflow:ellipsis;font:500 calc(9.5*var(--v))/1.15 Inter,system-ui,sans-serif;color:#d5e3e7}
 .sc-leg{position:absolute;left:36.5%;bottom:max(5.2%,min(17.5%,calc((var(--safe-r,0px) - 40px)*99)));display:flex;gap:calc(14*var(--v));font:600 calc(10*var(--v))/1 Inter,system-ui,sans-serif;color:#cfe0e5;white-space:nowrap}
-.sc-leg span{display:flex;align-items:center;gap:calc(6*var(--v))}.sc-leg i{display:block;width:calc(11*var(--v));height:calc(11*var(--v));border-radius:calc(3*var(--v))}
+html:not([lang=tr]) .sc-leg{flex-direction:column;gap:calc(6*var(--v))}.sc-leg span{display:flex;align-items:center;gap:calc(6*var(--v))}.sc-leg i{display:block;width:calc(11*var(--v));height:calc(11*var(--v));border-radius:calc(3*var(--v))}
 .sc-leg i.a{background:linear-gradient(180deg,#ffe08a,#e59c12)}.sc-leg i.b{background:#12384680;border:1px solid #9fe0f2}
 .sc-antet{position:absolute;right:max(2.4%,calc(var(--safe-r,0px)*.75));bottom:max(3.9%,calc(var(--safe-b,0px) + 2px));display:flex;border:1px solid #9fe0f299;background:#06161eb3}
 .sc-antet div{padding:calc(5*var(--v)) calc(9*var(--v)) calc(6*var(--v));border-left:1px solid #9fe0f255}.sc-antet div:first-child{border-left:0}
@@ -3535,6 +3535,10 @@ function dur(ms) {
   return d + ' ' + uD + (h % 24 ? ' ' + (h % 24) + ' ' + uH : '');
 }
 const minsText = (m) => dur(m * 60000);
+/* onay kutusu: I / İ / ı / i farkı sayılmaz (yabancı klavyede İ yoktur) */
+const onayYazi = (s) => String(s || '').trim().toLocaleUpperCase('tr').replace(/İ/g, 'I');
+/* tamamlanan işlemden sonraki yenileme düşerse işlem başarısız gibi gösterilmez; veri bağlantı gelince yenilenir */
+const tazele = (p) => p.catch(() => {});
 
 const ZONING = { konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm', kamu: 'Kamu' };
 const xpFor = (l) => 250 * (l - 1) * (l - 1);
@@ -4216,7 +4220,8 @@ const shortMoney = (v) => { const a = Math.abs(v); return a >= 999.95e6 ? nf1.fo
 function parseNum(s) {
   const t = String(s || '').trim().replace(/\s/g, '');
   if (!t) return NaN;
-  return Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
+  if (LOC === 'en-US') return Number(/^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t) ? t.replace(/,/g, '') : /^-?\d{1,3}(\.\d{3}){2,}$/.test(t) ? t.replace(/\./g, '') : t.replace(',', '.')); /* İngilizcede binlik ayırıcı virgüldür */
+  return Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
 }
 
 /* ---------------- Üst panel ---------------- */
@@ -4763,6 +4768,7 @@ async function netPing() {
       if (r.error && (!r.status || r.status >= 500)) return tekrar();
       son = r.error || !ops.length ? null : (r.data || []).filter((x) => !/^(kira|maas|kredi|taksit|istirak|faiz)$/.test(x.kind || ''));
     }
+    if (NET.ops.some((x) => x.uid === G.uid && !ops.includes(x))) { NET.mesgul = false; return netPing(); } /* denetim sürerken yeni bir işlem cevapsız kaldı: birlikte yeniden denetlenir */
     window.__netOk = Date.now(); NET.ops = NET.ops.filter((x) => x.uid === G.uid && !ops.includes(x)); NET.down = false; NET.n = 0; NET.mesgul = false;
     const b = $('#netBar'); if (b) b.remove();
     try { if (G.profile) { await loadAll(); softRender(); } } catch (_) { /* sonraki yenilemede */ }
@@ -4835,7 +4841,8 @@ function render(arg) {
   if (G.tab === 'materials') G.tab = 'home';
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, legacy: viewLegacy, land: viewLand,
     bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
-  Promise.resolve(fn(v, arg)).then(() => { introMount(v); }).catch((err) => { v.innerHTML = `<div class="banner red">${esc(errText(err))}</div>`; });
+  const is = Promise.resolve(fn(v, arg)), tab = G.tab;
+  is.then(() => { if (G.tab === tab) introMount(v); }).catch((err) => { if (G.tab !== tab) return; /* sarmal kutu: yatay ekranda doğrudan .view altındaki şeritler gizlenir */ v.innerHTML = `<div class="stack"><div class="banner red">${esc(errText(err))}</div></div>`; });
   FX.enter = false;
   if (FX.enter && !fxReduce()) { FX.enter = false; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(FX.et); FX.et = setTimeout(() => v.classList.remove('enter'), 900); }
   voiceScan();
@@ -4844,7 +4851,8 @@ async function refresh(arg) { await loadAll(); render(arg); }
 // Kaydırırken ya da dokunurken ekranı baştan çizme; el boşalınca çiz (takılmayı önler)
 function softRender(arg) {
   clearTimeout(G.softT);
-  if (Date.now() - (window.__b3busy || 0) < 900 || $('.sheet-back')) { G.softT = setTimeout(() => softRender(arg), 700); return; }
+  const ya = document.activeElement, yazi = ya && ya.value && (ya.tagName === 'TEXTAREA' || (ya.tagName === 'INPUT' && !/^(range|checkbox|radio)$/.test(ya.type))) && ya.closest('#view'); /* yazarken ekran yenilenip metin silinmesin */
+  if (yazi || Date.now() - (window.__b3busy || 0) < 900 || $('.sheet-back')) { G.softT = setTimeout(() => softRender(arg), 700); return; }
   /* 2.75.2: proje tasarımı, donatı ve şantiye ekranı açıkken arka plan yenilemesi ekranı kapatmaz; yalnızca üst çubuk tazelenir */
   if (PF && PF.s && G.tab === 'land' && $('.pf-head')) { renderHud(); return; }
   const y = window.scrollY; render(arg); if (y) requestAnimationFrame(() => window.scrollTo(0, y));
@@ -5054,7 +5062,7 @@ function odulYaz(t, r) { r = r || {}; const o = r.got || r; t.c += Number(o.cash
 async function odulAl(list, btn) {
   if (ODL.busy || !list.length) return; ODL.busy = true; if (btn) btn.disabled = true;
   const t = { c: 0, d: 0, s: 0, g: 0, n: 0 }; let hata = '';
-  for (const x of list) { try { odulYaz(t, await call(x.fn, x.p)); t.n++; if (x.k.startsWith('ilk')) STARTER.at = 0; if (x.k === 'reh' && GROW.guide) GROW.guide.claimed = true; } catch (e) { hata = errText(e); if (/bağlantı|denetleniyor/i.test(hata)) break; } }
+  for (const x of list) { try { const r = await call(x.fn, x.p); odulYaz(t, r); t.n++; if (x.fn === 'starter_claim') { if (r && r.status) { STARTER.st = r.status; STARTER.at = Date.now(); } else STARTER.at = 0; } if (x.fn === 'first3_claim') { F3.st = (r && r.status) || null; F3.uid = G.uid; F3.at = Date.now(); } if (x.k === 'reh' && GROW.guide) GROW.guide.claimed = true; } catch (e) { hata = errText(e); if (/bağlantı|denetleniyor/i.test(hata)) break; } }
   try { await loadAll(); } catch (_) { /* sonraki yenilemede */ }
   ODL.busy = false; renderHud(); softRender();
   if (t.n) { sfx('odul'); toast('🎁 ' + (t.n > 1 ? t.n + ' ödül alındı: ' : 'Ödül alındı: ') + [t.c && '+' + money(t.c), t.d && '+' + nf0.format(t.d) + ' elmas', t.s && spdTxt(t.s) + ' hızlandırma', t.g && 'bina görünümü hakkı', t.f && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); }
@@ -5551,7 +5559,7 @@ async function emblemSheet() {
     },
     onSubmit: async () => {
       const r = v2 ? await call('emblem_set2', { p_design: amText(e), p_price: need(e.i) }) : await call('emblem_set', { p_emblem: 'e_' + e.i, p_color: AM_PAIR[e.c].o });
-      if (v2) { EMB.mine = (r && r.design) || amText(e); EMB.uid = G.uid; } await loadAll(); return r;
+      if (v2) { EMB.mine = (r && r.design) || amText(e); EMB.uid = G.uid; } await tazele(loadAll()); return r;
     }
   }).then((r) => { if (r) { EMB.at = 0; renderHud(); toast(Number(r.paid) > 0 ? `Amblemin hazır · ${r.paid} 💎 harcandı` : 'Amblemin güncellendi', 'ok'); render(); } });
 }
@@ -5578,7 +5586,7 @@ async function skinSheet(p) {
       };
       paint(); $('#skGal', form).addEventListener('click', () => skinGallery());
     },
-    onSubmit: async () => { if ((p.skin || '') === sel) return { same: true }; if (need(skinOf(sel)) && passItems().skin > 0) { PASS.st = await call('pass_skin', { p_project: p.id, p_skin: sel }); PASS.at = Date.now(); await loadAll(); return { paid: 0 }; } const r = await call('skin_set', { p_project: p.id, p_skin: sel || null }); await loadAll(); return r; }
+    onSubmit: async () => { if ((p.skin || '') === sel) return { same: true }; if (need(skinOf(sel)) && passItems().skin > 0) { PASS.st = await call('pass_skin', { p_project: p.id, p_skin: sel }); PASS.at = Date.now(); await tazele(loadAll()); return { paid: 0 }; } const r = await call('skin_set', { p_project: p.id, p_skin: sel || null }); await tazele(loadAll()); return r; }
   }).then((r) => { if (r && !r.same) { toast(Number(r.paid) > 0 ? `Görünüm uygulandı · ${r.paid} 💎 harcandı` : 'Görünüm güncellendi', 'ok'); render(); } });
 }
 async function skinGallery() {
@@ -5808,7 +5816,7 @@ async function inviteAuto() {
   const code = lsGet('hs_inv_code'); if (!code || !G.profile || !invOn()) return;
   if (myTier() > 1) { lsSet('hs_inv_code', ''); return; }
   lsSet('hs_inv_code', '');
-  try { const r = await call('invite_redeem', { p_code: code }); if (r && r.inviter) invDone(r); } catch (_) { /* geçersiz ya da kullanılmış kod: sessizce geçilir */ }
+  try { const r = await call('invite_redeem', { p_code: code }); if (r && r.inviter) invDone(r); } catch (e) { if (/bağlantı|internet|denetleniyor/i.test(errText(e))) lsSet('hs_inv_code', code); /* bağlantı hatasında kod saklanır; */ /* geçersiz ya da kullanılmış kod: sessizce geçilir */ }
 }
 (() => { try { const d = new URLSearchParams(location.search).get('d'); if (d && /^[A-Za-z0-9]{6}$/.test(d)) localStorage.setItem('hs_inv_code', d.toUpperCase()); } catch (_) { /* yok */ } })();
 /* ---------- 2.94.1: seviyeye göre şantiye sınırı (kural sunucuda: build.site_limits; burada yalnızca sayaç) ---------- */
@@ -6542,7 +6550,7 @@ function viewProjects(v) {
   { const b = $('#pOps', v); if (b) b.addEventListener('click', () => projOpsSheet(cnt.done, all.some(canDemolish))); }
   { const b = $('#pIns', v); if (b) b.addEventListener('click', insuranceSheet); }
   pjFit();
-  $$('[data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; G.projShow = 30; viewProjects(v); }));
+  $$('.pjbar [data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; G.projShow = 30; viewProjects(v); }));
   { const pm = $('#pMore', v); if (pm) pm.addEventListener('click', () => { G.projShow = (G.projShow || 30) + 30; viewProjects(v); }); }
   $$('[data-pc]', v).forEach((b) => b.addEventListener('click', () => {
     G.projFeat = b.dataset.pc;
@@ -6761,7 +6769,7 @@ function createCompanySheet() {
     body: `<label>Şirket adı<input name="name" maxlength="40" placeholder="Şirketinin adını yaz" required></label>
       <div class="kv"><span>Kuruluş ücreti</span><span>${esc(full(cfg('economy.company_fee', 250000)))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
       <p class="muted small" style="margin:0">Şirketin, kademen yükseldikçe şahıs firmasından limited ve anonim şirkete dönüşür.</p>`,
-    onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await loadAll(); return true; }
+    onSubmit: async (vals) => { await call('create_company', { p_name: vals.name }); await tazele(loadAll()); return true; }
   }).then((r) => { if (r) { toast('Şirket kuruldu! +100 XP', 'ok'); render(); if (P1.kendi) { P1.kendi = false; p1Kendi(); } else if (firstQuickOn()) setTimeout(firstQuickSheet, 400); } });
 }
 /* ---------- 2.99: tek dokunuşla ilk bina (hediye arsa; kural ve seçim sunucuda: first_build_go) ---------- */
@@ -6780,7 +6788,7 @@ async function firstQuickSheet() {
     title: 'İlk binanı dikelim', submit: 'İnşaata başla', cancel: 'Kendim seçeceğim',
     body: `<p style="margin:0">${o.gift ? `<b>${esc(o.district)}, ${esc(o.city)}</b> ilçesinde ${esc(nf0.format(o.area))} m² arsa <b class="green">bizden hediye</b>.` : `<b>${esc(o.district)}, ${esc(o.city)}</b> ilçesindeki ${esc(nf0.format(o.area))} m² arsanı kullanalım.`} Üstüne ${esc(o.floors)} katlı bir apartman yapıyoruz.</p>
       <div class="kv"><span>Arsa</span><span class="${o.gift ? 'green' : ''}">${o.gift ? 'Hediye' : 'Senin'}</span><span>İnşaat bedeli</span><span>${esc(full(o.cost))}</span><span>Satınca kasana girer</span><span class="green">${esc(full(o.revenue))}</span><span>Süre</span><span>${esc(mins)} dakika</span></div>`,
-    onSubmit: async () => { const r = await call('first_build_go', { p_dry: false, p_plot: o.plot }); await loadAll(); return r; }
+    onSubmit: async () => { const r = await call('first_build_go', { p_dry: false, p_plot: o.plot }); await tazele(loadAll()); return r; }
   }).then((r) => {
     if (!r) return;
     setTab('projects'); renderHud();
@@ -6855,9 +6863,11 @@ function staffSheet(c, s) {
       <button type="button" class="btn block" id="trainBtn" ${s.skill >= 100 ? 'disabled' : ''}>🎓 Eğitime gönder: ${esc(full(train))} (+5 yetenek, +3 sadakat)</button>
       <button type="button" class="btn block danger" id="fireBtn">İşten çıkar (tazminat ${esc(full(s.salary_monthly))})</button>`,
     onOpen: (form, close) => {
+      let mesgul = false; /* çift dokunuş zammı ya da eğitimi iki kez göndermesin */
       const act = async (fn, params, msg) => {
+        if (mesgul) return; mesgul = true;
         try { const r = await call(fn, params); close(null); toast(msg(r), 'ok'); await p3Hafif({ keys: ['staff'] }); render(c.id); }
-        catch (err) { toast(errText(err), 'err'); }
+        catch (err) { mesgul = false; toast(errText(err), 'err'); }
       };
       $$('[data-raise]', form).forEach((b) => b.addEventListener('click', () => act('raise_salary', { p_staff: s.id, p_pct: Number(b.dataset.raise) }, (r) => 'Yeni günlük maaş: ' + full(Math.round(staffGun({ salary_monthly: r }))))));
       $('#trainBtn', form).addEventListener('click', () => act('train_staff', { p_staff: s.id }, (r) => 'Yeni yetenek: ' + r));
@@ -6907,7 +6917,7 @@ function machineBuySheet(c, m) {
     body: `<div class="kv"><span>Şirket</span><span>${esc(c.name)}</span><span>Fiyat</span><span>${esc(full(m.price))}</span>
       <span>Etkisi</span><span>İnşaat süresi ${esc(pct(-Number(m.build_bonus), 0))}</span><span>Kalan bakiye</span><span>${esc(full(G.profile.cash - m.price))}</span></div>
       <p class="muted small" style="margin:0">Etkisi bundan sonra başlatacağın inşaatlarda geçerli olur. İstediğin zaman fiyatının %60'ına satabilirsin.</p>`,
-    onSubmit: async () => { await call('buy_machine', { p_company: c.id, p_type: m.id }); await loadAll(); return true; }
+    onSubmit: async () => { await call('buy_machine', { p_company: c.id, p_type: m.id }); await tazele(loadAll()); return true; }
   }).then((ok) => { if (ok) { toast(m.name_tr + ' şantiyede!', 'ok'); G.tab = 'company'; render(c.id); } });
 }
 function machineSellSheet(c, veh) {
@@ -6915,7 +6925,7 @@ function machineSellSheet(c, veh) {
   sheet({
     title: m.name_tr + ' sat', submit: 'Sat', danger: true,
     body: `<p style="margin:0">${esc(c.name)} şirketindeki ${esc(m.name_tr.toLocaleLowerCase('tr'))} <b>${esc(full(pay))}</b> karşılığında satılsın mı?</p>`,
-    onSubmit: async () => { await call('sell_machine', { p_vehicle: veh.id }); await loadAll(); return true; }
+    onSubmit: async () => { await call('sell_machine', { p_vehicle: veh.id }); await tazele(loadAll()); return true; }
   }).then((ok) => { if (ok) { sfx('para'); toast(m.name_tr + ' satıldı', 'ok'); G.tab = 'company'; render(c.id); } });
 }
 
@@ -7111,7 +7121,7 @@ function projectWizard(c, plot) {
       if (nm && (nm.length < 2 || !/^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû0-9 .&'-]+$/.test(nm))) throw new Error('Proje adında 2–32 karakter; yalnızca harf, rakam, boşluk ve . & \' - kullanılabilir');
       const pid = await call('start_project', { p_company: W.co, p_plot: W.plot, p_type: W.type, p_floors: W.floors, p_quality: W.quality, p_mode: W.mode });
       if (nm && pid) { try { await call('rename_project', { p_project: pid, p_name: nm }); } catch (e) { toast(errText(e), 'err'); } }
-      await p3Hafif({ projects: [pid], plots: [W.plot] });
+      await tazele(p3Hafif({ projects: [pid], plots: [W.plot] }));
       G.lastPid = pid;
       return W.co;
     }
@@ -7124,7 +7134,7 @@ async function viewTenders(v) {
   if (G.tenderTab !== 'auction') G.tenderTab = 'public';
   const head = `${banners()}${G.tab === 'tpub' ? `<div class="tabs"><button data-tt="public" class="${G.tenderTab === 'public' ? 'on' : ''}">${gi('ihale')} Kamu ihaleleri</button><button data-tt="auction" class="${G.tenderTab === 'auction' ? 'on' : ''}">${gi('tokmak')} Açık artırma</button></div>` : ''}`;
   v.innerHTML = head + `<div id="landBody">${mtIsk(G.tenderTab === 'auction' ? 'satir' : 'ikili')}</div>`;
-  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
+  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; render(); }));
   if (G.tenderTab === 'auction') return landAuctions();
   const [open, done, bids] = await Promise.all([
     q(sb.from('tenders').select(TN_KOL).eq('status', 'acik').gt('closes_at', new Date().toISOString()).order('closes_at')),
@@ -7190,7 +7200,7 @@ function tnDraw(v) {
       ${results.length ? `<button type="button" class="btn sm" id="tnRes">Sonuçlar · ${esc(results.length)}</button>` : ''}<button type="button" class="btn sm" id="tnInfo" aria-label="İhaleler nasıl işler">?</button></div>
     ${sel ? `<div class="tnx"><div id="tnFeat">${tnFeatHtml(sel)}</div><div class="tnl"><div class="tnrows">${list.map(row).join('')}</div></div></div>`
       : `<div class="card">${f === 'all' ? mtBos('teklif', 'Şu an açık ihale yok; yenileri birkaç dakikada bir açılır.', 'Açık artırmaya bak', 'artirma') : f === 'mine' ? mtBos('teklif', 'Açık ihalelerde teklifin yok; bir ihale seçip ilk teklifini ver.', 'Bütün ihaleleri gör', 'ihale') : mtBos('teklif', 'Rakibin teklif verdiği açık ihale yok.', 'Bütün ihaleleri gör', 'ihale')}</div>`}`;
-  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; viewTenders(v); }));
+  $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; render(); }));
   $$('[data-tnf]', v).forEach((b) => b.addEventListener('click', () => { G.tnFilter = b.dataset.tnf; G.tnTop = 0; tnDraw(v); }));
   $('#tnSort', v).addEventListener('change', (e) => { G.tnSort = e.target.value; G.tnTop = 0; tnDraw(v); });
   $('#tnInfo', v).addEventListener('click', () => sheet({ title: 'İhaleler nasıl işler?', submit: null,
@@ -7278,12 +7288,13 @@ async function tenderSheet(t) {
       upd();
     },
     onSubmit: async (vals) => {
+      if (!vals.co) throw new Error('Önce şirketini kurmalısın');
       if (G.profile.cash < Number(t.deposit)) throw new Error('Teminat için kasanda yeterli para yok');
       const partners = $$('[data-share]').map((s) => ({ player: s.dataset.share, share: Number(s.value) / 100 })).filter((x) => x.share > 0);
       if (t.min_partners > 0 && partners.length < t.min_partners) throw new Error('Bu ihale için en az ' + t.min_partners + ' ortak seçmelisin');
-      if (partners.reduce((a, x) => a + x.share, 0) > 0.7) throw new Error('Ortakların toplam payı en fazla %70 olabilir');
+      if (Math.round(partners.reduce((a, x) => a + x.share, 0) * 100) > 70) throw new Error('Ortakların toplam payı en fazla %70 olabilir');
       await call('place_tender_bid', { p_tender: t.id, p_company: vals.co, p_amount: Number(vals.amount), p_partners: partners.length ? partners : null });
-      await loadAll();
+      await tazele(loadAll());
       return true;
     }
   }).then((ok) => { if (ok) { toast('Teklifin verildi, teminat yatırıldı', 'ok'); render(); } });
@@ -7352,7 +7363,7 @@ async function viewLand(v) {
   v.innerHTML = `${banners()}${G.landTab === 'market' ? '' : `<div class="tabs"><button data-lt="market" class="${G.landTab === 'market' ? 'on' : ''}">🗺️ Pazar</button>
     <button data-lt="mine" class="${G.landTab === 'mine' ? 'on' : ''}">Arsalarım (${esc(G.plots.length)})</button>
     <button data-lt="players" class="${G.landTab === 'players' ? 'on' : ''}">🤝 İlanlar</button></div>`}<div id="landBody">${G.landTab === 'market' ? mtIsk('harita') : mtIsk('satir')}</div>`;
-  $$('[data-lt]', v).forEach((b) => b.addEventListener('click', () => { G.landTab = b.dataset.lt; viewLand(v); }));
+  $$('[data-lt]', v).forEach((b) => b.addEventListener('click', () => { G.landTab = b.dataset.lt; render(); }));
   if (G.landTab === 'mine') return landMine();
   if (G.landTab === 'players') return viewPlayerMarket();
   const [market] = await Promise.all([
@@ -7398,7 +7409,7 @@ function bindUnlock(root, after) {
       body: `<div class="kv"><span>Ücret</span><span>${esc(full(r.unlock_cost))}</span><span>Gereken itibar</span><span>${esc(nf0.format(r.unlock_rep))}</span>
         <span>Kasan</span><span class="${G.profile.cash >= Number(r.unlock_cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span><span>İtibarın</span><span class="${Number(G.profile.reputation) >= Number(r.unlock_rep) ? 'green' : 'red'}">${esc(nf0.format(G.profile.reputation))}</span></div>
         <p class="muted small" style="margin:0">Bölge açılınca bu ildeki tüm arsaları alabilir, ihalelere girebilirsin. Ücret bir kez ödenir.</p>`,
-      onSubmit: async () => { await call('unlock_region', { p_city: c.id }); await loadAll(); return true; }
+      onSubmit: async () => { await call('unlock_region', { p_city: c.id }); await tazele(loadAll()); return true; }
     }).then((ok) => { if (ok) { toast(c.name + ' bölgesi açıldı!', 'ok'); renderHud(); after(); } });
   }));
 }
@@ -7424,7 +7435,7 @@ function landMarket() {
     <div id="landView"></div>`;
   body.onclick = (e) => {
     const b = e.target.closest('[data-view],[data-lt]'); if (!b || !b.closest('.landtools')) return;
-    if (b.dataset.view) { f.view = b.dataset.view; landMarket(); } else { G.landTab = b.dataset.lt; viewLand($('#view')); }
+    if (b.dataset.view) { f.view = b.dataset.view; landMarket(); } else { G.landTab = b.dataset.lt; render(); }
   };
   body.onchange = (e) => {
     if (e.target.id === 'fZone') { f.zoning = e.target.value; landMarket(); }
@@ -7865,7 +7876,7 @@ function gmDistSide(id, st, my, ready, mt) {
   const l = G.marketPlots.filter((pl) => Number(pl.district_id) === Number(id) && mt(pl)).sort((x, y) => plotValue(x) - plotValue(y));
   return `<button type="button" class="gm-back" data-gds="">‹ ${esc(c.name || '')}</button><h3>${esc(d.name || '')}</h3><p>m² taban fiyatı ${esc(nf0.format(d.base_price_m2))} ₺</p>
     ${gmFacts([['En ucuz arsa', st ? money(st.min) : ready ? '—' : '…'], ['Satılık', st ? st.n + ' arsa' : ready ? 'yok' : '…'], ['Senin burada', my + ' arsa'], ['Talep', '×' + nf2.format(d.demand_index || 1)]])}
-    ${open ? `<div class="gm-list">${l.slice(0, 3).map((pl) => { const v = plotValue(pl); return `<button type="button" data-buy="${esc(pl.id)}" ${Number(G.profile.cash) >= v ? '' : 'disabled'}><b>${esc(nf0.format(pl.area_m2))} m² · ${esc(trOn() ? plotImar(pl) : pl.max_floors)} kat</b><small>${esc(ZONING[pl.zoning] || pl.zoning)}${pl.renewal_state === 'bekliyor' ? ' · dönüşüm' : ''}</small><em>${esc(money(v))}</em></button>`; }).join('')}</div>` : gmLock(c)}
+    ${open ? `<div class="gm-list">${l.slice(0, 3).map((pl) => { const v = plotValue(pl); return `<button type="button" data-buy="${esc(pl.id)}" ${Number(G.profile.cash) >= v && Number(pl.area_m2) <= maxPlot() ? '' : 'disabled'}><b>${esc(nf0.format(pl.area_m2))} m² · ${esc(trOn() ? plotImar(pl) : pl.max_floors)} kat</b><small>${esc(ZONING[pl.zoning] || pl.zoning)}${pl.renewal_state === 'bekliyor' ? ' · dönüşüm' : ''}</small><em>${esc(money(v))}</em></button>`; }).join('')}</div>` : gmLock(c)}
     <button type="button" class="gm-go${open ? '' : ' alt'}" data-gopen="${esc(id)}">${st ? (st.n > 1 ? esc(st.n) + ' arsayı gör' : 'Arsayı gör') : 'İlçeyi aç'}</button>`;
 }
 /* ---------- İlçe arsa portföyü ---------- */
@@ -7938,9 +7949,10 @@ function plotPortfolio(did) {
   const avg = Number(d.base_price_m2) * landIdx() * dev;
   const KF = [['all', 'Tümü'], ['konut', 'Konut'], ['site', 'Site'], ['ticari', 'Ticari · AVM'], ['sanayi', 'Sanayi'], ['turizm', 'Turizm'], ['kule', '🏙️ Kule imarlı']];
   const kfOk = (k, pl) => k === 'all' || (k === 'kule' ? trOn() && !!pl.kule : PKINDS[plotKind(pl)][1] === k);
-  const kf = f.kindFilter || 'all';
+  let kf = f.kindFilter || 'all';
   const allCards = [...mine.map((pl) => ['mine', pl]), ...market.map((pl) => ['market', pl])].sort((a, b) => (a[0] === b[0] ? Number(a[1].area_m2) - Number(b[1].area_m2) : a[0] === 'mine' ? -1 : 1));
   const cnt = (k) => allCards.filter(([, pl]) => kfOk(k, pl)).length;
+  if (!cnt(kf)) kf = 'all'; /* başka ilçede seçilen tür burada yoksa hepsi gösterilir */
   const cards = allCards.filter(([, pl]) => kfOk(kf, pl));
   const card = ([kind, pl], i) => {
     const fx = plotFacts(pl), price = plotValue(pl), pr = projOn(pl);
@@ -8069,14 +8081,15 @@ function plotRow(pl) {
     <div class="s"><span class="chip ${esc(pl.zoning)}">${esc(ZONING[pl.zoning] || pl.zoning)}</span> ${esc(nf0.format(pl.area_m2))} m² · ${esc(trOn() ? plotKatText(pl) : pl.max_floors + ' kat')}</div>
     <div class="s dim">Talep ×${esc(nf2.format(d.demand_index || 1))}${Number(d.dev_index || 1) > 1.005 ? ' · <span class="green">bölge ×' + esc(nf2.format(d.dev_index)) + '</span>' : ''}${fits.length ? ' · ' + esc(fits.join(', ')) : ''}</div>
     ${pl.renewal_state === 'bekliyor' ? '<div class="s"><span class="chip acc">🏚️ Kentsel dönüşüm · ucuz ama anlaşma gerekir</span></div>' : ''}</div>
-    <div class="buycol"><b>${esc(money(price))}</b>${open ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>Satın al</button>` : `<button class="btn sm" data-unlock="${esc(d.city_id)}">🔒 Bölgeyi aç</button>`}</div></div>`;
+    <div class="buycol"><b>${esc(money(price))}</b>${open && Number(pl.area_m2) > maxPlot() ? `<button class="btn sm" data-tier="1">🔒 Holding Sv.${esc(tierFor(pl.area_m2))}</button>` : open ? `<button class="btn sm ${ok ? 'primary' : ''}" data-buy="${esc(pl.id)}" ${ok ? '' : 'disabled'}>Satın al</button>` : `<button class="btn sm" data-unlock="${esc(d.city_id)}">🔒 Bölgeyi aç</button>`}</div></div>`;
 }
 function bindBuy(root) {
   $$('[data-buy]', root).forEach((b) => b.addEventListener('click', () => buyLand(G.marketPlots.find((x) => x.id === b.dataset.buy))));
 }
 function drawList() {
   const f = G.landFilter, box = $('#landView');
-  const cities = [...new Map(G.marketPlots.map((pl) => [cityOfPlot(pl).id, cityOfPlot(pl)])).values()].filter((c) => c.id).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  const kesik = G.marketPlots.length >= 1000; /* ilk yükleme en ucuz 1000 ilanla sınırlı: eksik iller de listelenir */
+  const cities = (kesik ? G.cities.slice() : [...new Map(G.marketPlots.map((pl) => [cityOfPlot(pl).id, cityOfPlot(pl)])).values()]).filter((c) => c.id).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const city = cities.find((c) => String(c.plate) === String(f.plate));
   box.innerHTML = `<div class="maptools" style="margin-bottom:10px">${landTools()}</div><div class="filters" style="margin-bottom:10px">
       <select id="fCity"><option value="">İl seç</option>${cities.map((c) => `<option value="${esc(c.plate)}" ${String(f.plate) === String(c.plate) ? 'selected' : ''}>${esc(String(c.plate).padStart(2, '0'))} ${esc(c.name)}</option>`).join('')}</select>
@@ -8084,12 +8097,15 @@ function drawList() {
     <div id="mPick"></div><div class="list" id="mList"></div>`;
   const dists = city ? G.districts.filter((d) => d.city_id === city.id) : [];
   if (f.district && !dists.some((d) => String(d.id) === String(f.district))) f.district = '';
+  if (city && dists.length && !(G.plotLoaded || {})['c' + city.plate]) {
+    loadPlotsWhere('c' + city.plate, (qq) => qq.in('district_id', dists.map((d) => d.id))).then((ok) => { if (!ok) return; G.plotLoaded['c' + city.plate] = 'ok'; if (G.tab === 'land' && G.landTab === 'market' && f.view === 'list' && String(f.plate) === String(city.plate) && $('#mList')) drawList(); });
+  }
   const pick = $('#mPick', box);
   if (!city) {
     const cc = {};
     G.marketPlots.forEach((pl) => { if (plotFilterOk(pl)) { const k = cityOfPlot(pl).id; cc[k] = (cc[k] || 0) + 1; } });
     const list = cities.slice().sort((a, b) => (regionOpen(b.id) ? 1 : 0) - (regionOpen(a.id) ? 1 : 0) || (cc[b.id] || 0) - (cc[a.id] || 0));
-    pick.innerHTML = `<div class="pickhint muted small">Arsaları görmek için önce bir il, sonra bir ilçe seç.</div><div class="dpick">${list.map((c) => `<button class="${cc[c.id] ? '' : 'none'}" data-pickc="${esc(c.plate)}"><b>${esc(String(c.plate).padStart(2, '0') + ' ' + c.name)}</b><span class="n">${cc[c.id] ? esc(cc[c.id] + ' ilan') : 'ilan yok'}</span><small>${regionOpen(c.id) ? 'Açık' : '🔒 Kilitli'}</small></button>`).join('')}</div>`;
+    pick.innerHTML = `<div class="pickhint muted small">Arsaları görmek için önce bir il, sonra bir ilçe seç.</div><div class="dpick">${list.map((c) => `<button class="${cc[c.id] ? '' : 'none'}" data-pickc="${esc(c.plate)}"><b>${esc(String(c.plate).padStart(2, '0') + ' ' + c.name)}</b><span class="n">${cc[c.id] ? esc(cc[c.id] + ' ilan') : kesik ? '…' : 'ilan yok'}</span><small>${regionOpen(c.id) ? 'Açık' : '🔒 Kilitli'}</small></button>`).join('')}</div>`;
     $$('[data-pickc]', pick).forEach((b) => b.addEventListener('click', () => { f.plate = b.dataset.pickc; f.district = ''; drawList(); }));
   } else {
     const cnt = {};
@@ -8121,7 +8137,7 @@ function buyLand(pl) {
       call('plot_min_build', { p_plot: pl.id }).then((m) => { const e = $('#byB'); if (!e) return; if (!m || !m.ok) { e.remove(); return; }
         const kal = Number(G.profile.cash) - price, need = Number(m.cost), ok = kal >= need; e.className = 'butce ' + (ok ? 'ok' : 'eksik');
         e.innerHTML = ok ? `<b>✓ Kalan paranla bu arsaya bina yapabilirsin</b><span>En küçük bina yaklaşık ${esc(money(need))}</span>` : `<b>⚠️ Kalan paran binaya yetmiyor: ${esc(money(need - kal))} eksik</b><span>En küçük bina yaklaşık ${esc(money(need))}. Daha ucuz bir arsa seçebilirsin.</span>`; }).catch(() => { const e = $('#byB'); if (e) e.remove(); }); },
-    onSubmit: async () => { await call('buy_plot', { p_plot: pl.id }); await p3Hafif({ plots: [pl.id] }); return true; }
+    onSubmit: async () => { await call('buy_plot', { p_plot: pl.id }); await tazele(p3Hafif({ plots: [pl.id] })); return true; }
   }).then((ok) => {
     if (!ok) return;
     toast('Arsa senin! +50 XP', 'ok');
@@ -8161,7 +8177,7 @@ function landMine() {
     sheet({
       title: 'Arsayı sat', submit: 'Sat', danger: true,
       body: `<p style="margin:0">${esc(plotPlace(pl))} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
-      onSubmit: async () => { await call('sell_plot', { p_plot: pl.id }); await p3Hafif({ plots: [pl.id] }); return true; }
+      onSubmit: async () => { await call('sell_plot', { p_plot: pl.id }); await tazele(p3Hafif({ plots: [pl.id] })); return true; }
     }).then((ok) => { if (ok) { sfx('para'); toast('Arsa satıldı', 'ok'); render(); } });
   }));
 }
@@ -8187,7 +8203,7 @@ function bidSheet(a) {
       title: 'Açık artırman', submit: a.bid_count ? null : 'İptal et', danger: true,
       body: `<p style="margin:0">${esc(a.city)} / ${esc(a.district || '')} · ${a.current_bid ? 'En yüksek teklif ' + esc(full(a.current_bid)) : 'Henüz teklif yok'}</p>
         <p class="muted small" style="margin:0">${a.bid_count ? 'Teklif gelmiş açık artırma iptal edilemez.' : 'Teklif gelmeden iptal edebilirsin.'}</p>`,
-      onSubmit: async () => { await call('cancel_auction', { p_auction: a.id }); await loadAll(); return true; }
+      onSubmit: async () => { await call('cancel_auction', { p_auction: a.id }); await tazele(loadAll()); return true; }
     }).then((ok) => { if (ok) { toast('Açık artırma iptal edildi', 'ok'); render(); } });
   }
   if (a.i_lead) return toast('En yüksek teklif zaten sende');
@@ -8202,7 +8218,7 @@ function bidSheet(a) {
       const amt = Math.round(parseNum(vals.amount));
       if (!(amt >= Number(a.min_bid))) throw new Error('Teklif en az ' + full(a.min_bid) + ' olmalı');
       const r = await call('place_bid', { p_auction: a.id, p_amount: amt });
-      await loadAll();
+      await tazele(loadAll());
       return r;
     }
   }).then((r) => { if (r) { toast('Teklifin alındı: ' + full(r.amount), 'ok'); render(); } });
@@ -8217,7 +8233,7 @@ function listSheet(pl) {
       <p class="dim small" style="margin:0">Başlangıç fiyatı değerin yarısı ile 1,5 katı arasında olmalı. Satışta %${esc(nf1.format(Number(cfg('economy.auction_fee', 0.05)) * 100))} kesinti alınır. Açık artırma sürerken arsayı satamaz ve üzerine proje başlatamazsın.</p>`,
     onSubmit: async (vals) => {
       await call('list_auction', { p_plot: pl.id, p_start: Math.round(parseNum(vals.start)), p_hours: Number(vals.hours) });
-      await loadAll();
+      await tazele(loadAll());
       return true;
     }
   }).then((ok) => { if (ok) { toast('Arsan açık artırmaya çıktı', 'ok'); G.tab = 'tpub'; G.tenderTab = 'auction'; render(); } });
@@ -8230,7 +8246,7 @@ async function viewFinance(v) {
   v.innerHTML = `${banners()}<div class="tabs"><button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button>
     <button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button>${shOn ? `<button data-ft="shares" class="${G.finTab === 'shares' ? 'on' : ''}">🏢 Holding hisseleri</button>` : ''}</div>
     <div id="finBody" class="stack">${mtIsk('satir', 4)}</div>`;
-  $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; viewFinance(v); }));
+  $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; render(); }));
   return G.finTab === 'loan' ? viewLoans() : G.finTab === 'shares' ? viewShares() : viewMarket();
 }
 /* Holding hisseleri (hazırlık): rakip holdingin hissesine yatırım; sınırlar sunucuda */
@@ -8361,7 +8377,7 @@ function tradeSheet(i) {
       $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => {
         const f = Number(b.dataset.f);
         const qv = form.side.value === 'sell' ? (f === 1 ? held : floorTo(held * f)) : floorTo((Math.max(0, cash) * f) / (price * (1 + fee)));
-        form.qty.value = String(qv).replace('.', ',');
+        form.qty.value = LOC === 'en-US' ? String(qv) : String(qv).replace('.', ',');
         upd();
       }));
       form.qty.addEventListener('input', upd);
@@ -8373,7 +8389,7 @@ function tradeSheet(i) {
       if (!sell && qv * price < 1000) throw new Error("En az 1.000 ₺'lik alım yapabilirsin");
       if (sell && qv > held + 1e-6) throw new Error('Elindeki miktardan fazlasını satamazsın');
       const r = await call('trade', { p_symbol: i.symbol, p_side: sell ? 'sell' : 'buy', p_qty: sell ? Math.min(qv, held) : qv });
-      await p3Hafif({});
+      await tazele(p3Hafif({}));
       return { sell, qty: Number(r.qty), total: Number(r.total) };
     }
   }).then((r) => {
@@ -8440,7 +8456,7 @@ function loanSheet(o) {
       const a = Math.round(parseNum(vals.amount));
       if (!(a >= 100000)) throw new Error('En az 100.000 ₺ kredi çekebilirsin');
       const r = await call('take_loan', { p_amount: a, p_days: Number(vals.days), p_collateral: vals.col || null });
-      await p3Hafif({ keys: ['loans'] });
+      await tazele(p3Hafif({ keys: ['loans'] }));
       return { amount: a, installment: r.installment };
     }
   }).then((r) => { if (r) { sfx('para'); toast(`${full(r.amount)} kredi kasana yattı. Günlük taksit: ${full(r.installment)}`, 'ok'); render(); } });
@@ -8453,7 +8469,7 @@ function repaySheet(l) {
     body: `<div class="kv"><span>Kalan borç</span><span>${esc(full(rem))}</span><span>Faiz indirimi</span><span class="green">−${esc(full(rem - pay))}</span>
       <span>Ödenecek</span><span>${esc(full(pay))}</span><span>Kalan bakiye</span><span class="${G.profile.cash - pay < 0 ? 'red' : ''}">${esc(full(G.profile.cash - pay))}</span></div>
       ${G.profile.cash < pay ? '<div class="banner warn">Kasandaki para bu krediyi kapatmaya yetmiyor.</div>' : ''}`,
-    onSubmit: async () => { const r = await call('repay_loan', { p_loan: l.id }); await p3Hafif({ keys: ['loans'] }); return Number(r); }
+    onSubmit: async () => { const r = await call('repay_loan', { p_loan: l.id }); await tazele(p3Hafif({ keys: ['loans'] })); return Number(r); }
   }).then((r) => { if (r) { toast(`Kredi kapandı: −${full(r)}`, 'ok'); render(); } });
 }
 async function viewMaterials(silent) {
@@ -8498,7 +8514,7 @@ function matSheet(m) {
       const qv = parseNum(vals.qty);
       if (!(qv > 0)) throw new Error('Geçerli bir miktar yaz');
       const r = await call('buy_material', { p_material: m.id, p_qty: qv });
-      await p3Hafif({});
+      await tazele(p3Hafif({}));
       return Number(r);
     }
   }).then((r) => { if (r) { toast(`${m.name} depoya girdi: −${full(r)}`, 'ok'); render(); } });
@@ -8542,7 +8558,7 @@ async function viewRank(v) {
   if (!['weekly', 'guilds', 'all_time', ...(p2On() ? ['city'] : []), ...(passOn ? ['pass'] : [])].includes(G.rankPeriod) && !(megaOn && G.rankPeriod === 'mega')) G.rankPeriod = 'weekly';
   const per = G.rankPeriod;
   v.innerHTML = `${banners()}<div class="rkbar${p2On() ? ' p2-sik' : ''}"><div class="chips">${[['weekly', 'Haftalık'], ...(p2On() ? [['city', gi('kupa') + ' Şehir yarışı']] : []), ...(passOn ? [['pass', gi('bilet') + ' Sezon kartı']] : []), ['guilds', 'Ortaklık'], ['all_time', 'Tüm sezon'], ...(megaOn ? [['mega', gi('insaat') + ' Ortak proje']] : [])].map(([k, t]) => `<button type="button" data-rp="${k}" class="${per === k ? 'on' : ''}">${t}</button>`).join('')}</div><span id="rkSide"></span></div><div id="rankBody">${mtIsk(per === 'weekly' ? 'ikili' : 'satir', 4)}</div>`;
-  $$('[data-rp]', v).forEach((b) => b.addEventListener('click', () => { G.rankPeriod = b.dataset.rp; viewRank(v); }));
+  $$('[data-rp]', v).forEach((b) => b.addEventListener('click', () => { G.rankPeriod = b.dataset.rp; render(); }));
   if (per === 'weekly') return viewSeason();
   if (per === 'pass') return viewPass();
   if (per === 'city') return p2View();
@@ -8575,7 +8591,7 @@ function holdingRenameSheet() {
     body: `<p class="muted small" style="margin:0 0 10px">Holding adın sıralamada ve rakiplerin gözünde seni temsil eder. <b>${esc(p.holding_renames)} değiştirme hakkın var</b>; kullandıktan sonra geri alınamaz.</p>
       <label>Yeni holding adı<input name="name" maxlength="28" value="${esc(cur)}" required autocomplete="off"></label>
       <p class="muted small" style="margin:6px 0 0">3-28 karakter; harf, rakam, boşluk ve . & ' - kullanılabilir. Başka bir oyuncunun adını alamazsın.</p>`,
-    onSubmit: async (v) => { const r = await call('rename_holding', { p_name: v.name }); await loadAll(); return r; }
+    onSubmit: async (v) => { const r = await call('rename_holding', { p_name: v.name }); await tazele(loadAll()); return r; }
   }).then((r) => { if (r) { toast('🏢 Holding adın artık: ' + r.name, 'ok'); render(); } });
 }
 
@@ -8605,13 +8621,18 @@ async function viewProfile(v) {
   $('#rename').addEventListener('click', () => sheet({
     title: 'Kullanıcı adı', submit: 'Kaydet',
     body: `<label>Yeni kullanıcı adı<input name="name" maxlength="20" value="${esc(p.username)}" required></label><p class="muted small" style="margin:0">3-20 karakter; harf, rakam ve alt çizgi.</p>`,
-    onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await loadAll(); return true; }
+    onSubmit: async (vals) => { await call('set_username', { p_name: vals.name }); await tazele(loadAll()); return true; }
   }).then((ok) => { if (ok) { toast('Kullanıcı adın güncellendi', 'ok'); render(); } }));
   const hr = $('#hRename');
   if (hr) hr.addEventListener('click', () => holdingRenameSheet());
   const ep = $('#embPick'); if (ep) ep.addEventListener('click', () => emblemSheet());
   inviteCard();
-  $('#logout').addEventListener('click', () => sb.auth.signOut());
+  $('#logout').addEventListener('click', async (e) => { /* sayfa yenilenir: önceki hesabın verileri bellekte kalmaz */
+    const b = e.currentTarget; b.disabled = true;
+    const { error } = await sb.auth.signOut().catch((x) => ({ error: x }));
+    if (error) { b.disabled = false; return toast(errText(error), 'err'); }
+    location.reload();
+  });
   const ia = $('#iosAdd');
   if (ia) ia.addEventListener('click', () => iosInstallSheet());
   $('#tipsTgl').addEventListener('click', (e) => {
@@ -8628,9 +8649,9 @@ async function viewProfile(v) {
     body: `<p style="margin:0">Hesabın ve tüm oyun verilerin <b>7 gün sonra</b> kalıcı olarak silinir. Bu süre içinde Profil sekmesinden vazgeçebilirsin.</p>
       <label>Onaylamak için <b>SİL</b> yaz<input name="ok" autocomplete="off"></label>`,
     onSubmit: async (vals) => {
-      if (vals.ok.trim().toLocaleUpperCase('tr') !== 'SİL') throw new Error('Onay için SİL yaz');
+      if (onayYazi(vals.ok) !== 'SIL') throw new Error('Onay için SİL yaz');
       const r = await call('request_account_deletion');
-      await loadAll();
+      await tazele(loadAll());
       return r;
     }
   }).then((r) => { if (r) { toast('Hesabın ' + dt(r) + ' tarihinde silinecek', 'err'); render(); } }));
@@ -8702,7 +8723,7 @@ function repairSheet(p) {
     body: `<p style="margin:0">${esc(projectName(p))} depremde hasar aldı. Onarılana kadar kira geliri durdu.</p>
       <div class="kv"><span>Onarım bedeli</span><span>${esc(full(p.repair_cost))}</span><span>Kasan</span><span>${esc(full(G.profile.cash))}</span></div>
       <p class="muted small" style="margin:0">İpucu: deprem sigortası olsaydı bu bedelin yalnızca %${esc(Math.round(Number((G.ins || {}).deductible || 0.1) * 100))}'ini öderdin.</p>`,
-    onSubmit: async () => { await call('repair_project', { p_project: p.id }); await loadAll(); return true; }
+    onSubmit: async () => { await call('repair_project', { p_project: p.id }); await tazele(loadAll()); return true; }
   }).then((ok) => { if (ok) { toast('Bina onarıldı, kira geliri yeniden başladı', 'ok'); render(); } });
 }
 
@@ -8731,7 +8752,7 @@ function renewalSheet(pl) {
     },
     onSubmit: async (vals) => {
       const r = await call('negotiate_renewal', { p_plot: pl.id, p_share: Number(vals.share) / 100, p_gift: Number(vals.gift || 0) });
-      await loadAll();
+      await tazele(loadAll());
       return r;
     }
   }).then((r) => {
@@ -8755,7 +8776,7 @@ function listPlotSheet(pl) {
       form.price.addEventListener('input', upd);
       upd();
     },
-    onSubmit: async (vals) => { await call('list_plot', { p_plot: pl.id, p_price: Number(vals.price) }); await loadAll(); return true; }
+    onSubmit: async (vals) => { await call('list_plot', { p_plot: pl.id, p_price: Number(vals.price) }); await tazele(loadAll()); return true; }
   }).then((ok) => { if (ok) { toast('Arsan pazarda', 'ok'); render(); } });
 }
 async function listMaterialSheet() {
@@ -8813,7 +8834,7 @@ async function viewPlayerMarket() {
       title: 'Satın al', submit: 'Satın al · ' + money(r.price),
       body: `<p style="margin:0">${r.kind === 'plot' ? esc(r.place) + ' arsasını' : esc(nf0.format(r.qty)) + ' ' + esc(r.unit) + ' ' + esc(r.material)} <b>${esc(full(r.price))}</b> karşılığında ${esc(r.seller)} firmasından alıyorsun.</p>
         ${r.kind === 'plot' ? `<div class="kv"><span>Piyasa değeri</span><span>${esc(full(r.plot_value))}</span></div>` : `<div class="kv"><span>Piyasa fiyatı</span><span>${esc(priceText(r.market_price))} / ${esc(r.unit)}</span></div>`}`,
-      onSubmit: async () => { await call('buy_listing', { p_id: r.id }); await loadAll(); return true; }
+      onSubmit: async () => { await call('buy_listing', { p_id: r.id }); await tazele(loadAll()); return true; }
     }).then((ok) => { if (ok) { toast(r.kind === 'plot' ? 'Arsa senin!' : 'Malzeme depona girdi', 'ok'); render(); } });
   }));
   $$('[data-cancel]', box).forEach((b) => b.addEventListener('click', async () => {
@@ -8845,6 +8866,7 @@ function mesajSheet(m, yenile) {
     } });
 }
 async function viewGuild(v) {
+  if (G.tab !== 'guild') return;
   v.innerHTML = `${banners()}<div id="guildBody">${mtIsk('satir', 4)}</div>`;
   const [g, gl] = await Promise.all([call('guild_info', {}), call('list_guilds', {}).catch(() => [])]);
   if (G.tab !== 'guild') return;
@@ -8862,7 +8884,7 @@ async function viewGuild(v) {
       title: 'Ortaklık kur', submit: 'Kur',
       body: `<label>Ortaklık adı<input name="name" maxlength="30" required></label><label>Kısaltma (2-5 harf)<input name="tag" maxlength="5" required style="text-transform:uppercase"></label>
         <label>Açıklama<input name="desc" maxlength="200"></label><p class="muted small" style="margin:0">Holdingin en az Limited şirket (Sv.2) olmalı. Kuruluş ücreti ${esc(full(cfg('guild.create_cost', 5000000)))}.</p>`,
-      onSubmit: async (vals) => { await call('create_guild', { p_name: vals.name, p_tag: vals.tag.toLocaleUpperCase('tr'), p_desc: vals.desc }); await loadAll(); return true; }
+      onSubmit: async (vals) => { await call('create_guild', { p_name: vals.name, p_tag: vals.tag.toLocaleUpperCase('tr'), p_desc: vals.desc }); await tazele(loadAll()); return true; }
     }).then((ok) => { if (ok) { toast('Ortaklığın kuruldu!', 'ok'); render(); } }));
     $$('[data-join]', box).forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
@@ -9146,10 +9168,10 @@ function prestijOnay(s) {
     body: `<p style="margin:0">Bu işlem geri alınamaz. Tüm projelerin, arsaların, ekibin, depon ve borsa yatırımların silinir; kasan ${esc(full(s.start_cash))} olur, seviyen ve itibarın sıfırlanır.</p>
       <label>Onaylamak için <b>PRESTİJ</b> yaz<input name="ok" autocomplete="off"></label>`,
     onSubmit: async (vals) => {
-      if (vals.ok.trim().toLocaleUpperCase('tr') !== 'PRESTİJ') throw new Error('Onay için PRESTİJ yaz');
+      if (onayYazi(vals.ok) !== 'PRESTIJ') throw new Error('Onay için PRESTİJ yaz');
       const r = await call('do_prestige', {});
       P3P.st = null;
-      await loadAll();
+      await tazele(loadAll());
       return r;
     }
   }).then((r) => { if (r) { toast('Prestij ' + r.prestige + '! Yeni bir başlangıç.', 'ok'); setTab('home'); } });
@@ -9283,7 +9305,7 @@ async function adFlow(kind, projectId) {
         if (left <= 0) { clearInterval(timer); btn.disabled = false; }
       }, 1000);
     },
-    onSubmit: async () => { const r = await call('ad_claim', { p_id: st.id }); await loadAll(); return r; }
+    onSubmit: async () => { const r = await call('ad_claim', { p_id: st.id }); await tazele(loadAll()); return r; }
   });
   if (timer) clearInterval(timer);
   if (!res) return;
@@ -9360,7 +9382,7 @@ function speedSheet(p) {
         try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(null); await p3Hafif({ projects: [p.id] }); render(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
         catch (err) { toast(errText(err), 'err'); }
       };
-      $('#spDia', form).addEventListener('click', () => { if (has) pay('diamond'); else { close(null); storeSheet(); } });
+      $('#spDia', form).addEventListener('click', async (e) => { const b = e.currentTarget; if (b.disabled) return; if (has) { b.disabled = true; await pay('diamond'); b.disabled = false; } else { close(null); storeSheet(); } });
     }
   });
 }
@@ -9598,6 +9620,7 @@ async function startGame(isNew) {
     splash('Hesabın açılıyor…', 25);
     const { data } = await sessionSafe();
     if (!data.session) return showAuth('login');
+    if (G.uid && G.uid !== data.session.user.id && !G.pendingName) { location.reload(); return; } /* başka hesaba geçildi: eski veriler temizlensin */
     G.uid = data.session.user.id;
     /* Dönen oyuncuda gelir hesabı profil denetimiyle aynı anda yapılır; veriler tek kez yüklenir */
     const early = lsGet('hs_col_' + G.uid) === '1' && !isNew;
@@ -10499,7 +10522,7 @@ function presaleSheet(p) {
       <span>İndirim</span><span>%${esc(Math.round(cfg('presale.discount', 0.12) * 100))}</span><span>Şimdi kasana girecek</span><span class="green"><b>+${esc(full(cash))}</b></span>
       <span>Teslim sözü</span><span>${esc(dt(new Date(new Date(p.finish_at).getTime() + 30 * 60000)))}</span></div>
       <p class="muted small" style="margin:0">Söz verilen tarihten sonra teslim edersen (belediye mühürü, şantiye gecikmesi) itibarın düşer.</p>`,
-    onSubmit: async () => { const r = await call('presale_project', { p_project: p.id }); await loadAll(); return r; }
+    onSubmit: async () => { const r = await call('presale_project', { p_project: p.id }); await tazele(loadAll()); return r; }
   }).then((r) => { if (r) { toast('Ön satış yapıldı: +' + money(r.cash), 'ok'); render(); } });
 }
 const demoPct = () => Math.min(1, Math.max(0, Number(cfg('demolish.refund_pct', 0.5))));
@@ -10530,7 +10553,7 @@ async function sellBuildingSheet(p) {
         <span><b>Kasana girecek</b></span><span class="green"><b>+${esc(full(q.price))}</b></span>
         <span>Kaybedeceğin kira</span><span>${esc(money(q.rent_daily))}/gün${pay ? ` · satış fiyatı ${esc(nf0.format(pay))} günlük kiraya eşit` : ''}</span></div>
       <p class="muted small" style="margin:0">Satılan bina ve arsa artık senin olmaz. Bu işlem geri alınamaz.</p>`,
-    onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await p3Hafif({ projects: [p.id], plots: [p.plot_id] }); return r; }
+    onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await tazele(p3Hafif({ projects: [p.id], plots: [p.plot_id] })); return r; }
   }).then((r) => { if (r) { sfx('para'); toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
 }
 function demolishSheet(p) {
@@ -10547,7 +10570,7 @@ function demolishSheet(p) {
         <span>Kaybın</span><span class="red">−${esc(full(paid - ref))}</span></div>
       <p class="muted small" style="margin:0">Yatırımın sadece yarısı geri ödenir. Bu işlem geri alınamaz.</p>`
       : `<p style="margin:0"><b>${esc(projectName(p))}</b> teslim edilmiş bir iş. Listenden kaldırılır; paranı ya da itibarını etkilemez.</p>`,
-    onSubmit: async () => { const r = await call('demolish_project', { p_project: p.id }); G.projOpen = null; await loadAll(); return r; }
+    onSubmit: async () => { const r = await call('demolish_project', { p_project: p.id }); G.projOpen = null; await tazele(loadAll()); return r; }
   }).then((r) => { if (r) { toast(r.plot_kept ? 'Yıkıldı. ' + (Number(r.refund) ? '+' + money(r.refund) + ' iade edildi. ' : '') + 'Arsa boş ve senin.' : 'Proje listeden kaldırıldı.', 'ok'); render(); } });
 }
 function demolishAllSheet() {
@@ -10571,9 +10594,9 @@ function demolishAllSheet() {
       $$('[data-ds]', form).forEach((b) => b.addEventListener('click', () => { scope = b.dataset.ds; $$('[data-ds]', form).forEach((x) => x.classList.toggle('on', x === b)); $('#daBody', form).innerHTML = body(); }));
     },
     onSubmit: async (vals) => {
-      if (String(vals.confirm || '').trim().toLocaleUpperCase('tr') !== 'YIK') throw new Error('Onaylamak için kutuya YIK yaz');
+      if (onayYazi(vals.confirm) !== 'YIK') throw new Error('Onaylamak için kutuya YIK yaz');
       if (!pick().filter(canDemolish).length) throw new Error('Yıkılabilecek proje yok');
-      const r = await call('demolish_all', { p_scope: scope }); G.projOpen = null; await loadAll(); return r;
+      const r = await call('demolish_all', { p_scope: scope }); G.projOpen = null; await tazele(loadAll()); return r;
     }
   }).then((r) => { if (r) { toast(`${r.count} proje yıkıldı · +${money(r.refund)} iade edildi`, 'ok'); render(); } });
 }
@@ -10824,6 +10847,7 @@ const KIND_TXT = { me: 'SEN', rival: 'RAKİP', player: 'OYUNCU', none: 'TEKLİF 
 async function viewTResults(v) {
   v.innerHTML = cpHead('tresults') + mtIsk('satir', 4);
   const d = await call('competition', { p_section: 'tenders' });
+  if (G.tab !== 'tresults') return;
   const mw = d.my_week || {};
   v.innerHTML = cpHead('tresults') + `<div class="cp-kpis"><div><small>Bu hafta teklif verdiğin</small><b>${esc(mw.bids || 0)}</b></div><div><small>Bu hafta kazandığın</small><b class="green">${esc(mw.wins || 0)}</b></div><div><small>Kazanma oranın</small><b>${mw.bids ? '%' + esc(Math.round(mw.wins / mw.bids * 100)) : '—'}</b></div></div>
     <div class="cp-grid"><div class="card"><h3 style="margin:0 0 8px">Son kapanan ihaleler</h3>
@@ -10895,6 +10919,7 @@ function a1Eski(v) {
 async function viewLeaders(v) {
   v.innerHTML = cpHead('leaders') + mtIsk('kart', 4);
   const d = await call('competition', { p_section: 'leaders' });
+  if (G.tab !== 'leaders') return;
   const box = (t, emo, arr, fmt) => `<div class="card"><h3 style="margin:0 0 8px">${emo} ${esc(t)}</h3>${(arr || []).map((r, i) => `<div class="cp-row ${r.me ? 'me' : ''}">${cpRank(i)}${q2C(r) ? `<span class="q2-am q2-cer" data-q2="1">${emb(r.name, r.me)}</span>` : ''}<div class="grow"><b>${esc(r.name)}${r.me ? ' (sen)' : ''}</b>${q2Un(r)}</div><div class="cp-score">${fmt(r.v)}</div></div>`).join('') || '<div class="muted small">Henüz kimse yok.</div>'}</div>`;
   const ciz = () => { v.innerHTML = cpHead('leaders') + `<div class="cp-lead">${box('En yüksek kira', '💰', d.rent, (x) => esc(money(x)) + '<small>/gün</small>')}${box('En çok bina', '🏢', d.buildings, (x) => esc(x) + '<small>bina</small>')}${box('En çok ihale', '📋', d.tenders, (x) => esc(x) + '<small>ihale</small>')}${box('Bu hafta en çok teslim', '🔑', d.delivered_week, (x) => esc(x) + '<small>proje</small>')}${box('En çok ilde inşaat', '🗺️', d.cities, (x) => esc(x) + '<small>il</small>')}</div>`; };
   ciz(); if (q2On()) embLoad(() => { if (G.tab === 'leaders') ciz(); });
@@ -10913,7 +10938,7 @@ const GM_KINDS = [
   { id: 'yeni', name: 'Yeni mezun müdür', skill: 55, salary: 150000, tier: 1, note: 'Basit işleri yürütür; kararlarda varsayılanı seçer, ekonomik kalite kullanır.' },
   { id: 'deneyimli', name: 'Deneyimli müdür', skill: 75, salary: 450000, tier: 2, note: 'Kârlı proje türünü seçer, şantiye kararlarını akıllıca verir.' },
   { id: 'yildiz', name: 'Yıldız CEO', skill: 95, salary: 1200000, tier: 3, note: 'En iyi yatırımı bulur, neredeyse hiç hata yapmaz.' }];
-const hAct = async (fn, params, okMsg) => { try { await call(fn, params); toast(okMsg, 'ok'); await refresh(); } catch (e) { toast(errText(e), 'err'); } };
+const hAct = async (fn, params, okMsg) => { try { await call(fn, params); } catch (e) { toast(errText(e), 'err'); if (/^set_/.test(fn)) render(); /* kaydedilmeyen ayar eski yerine döner */ return false; } toast(okMsg, 'ok'); await tazele(refresh()); return true; };
 function gmCardHtml() {
   const tier = myTier(), gm = G.gm;
   return gm ? (() => {
@@ -10946,7 +10971,7 @@ function bindGm(v) {
     const k = GM_KINDS.find((x) => x.id === b.dataset.gmhire);
     sheet({ title: '👔 ' + k.name, submit: 'İşe al', body: `<p style="margin:0">${esc(k.note)}</p><div class="kv"><span>Yetenek</span><span>${k.skill} / 100</span><span>Aylık maaş</span><span>${esc(full(k.salary))}</span><span>Şimdi ödenecek</span><span>${esc(full(k.salary))} (1 aylık)</span></div>
       <p class="muted small" style="margin:0">Maaşı kira toplanırken diğer personelle birlikte ödenir. Para yetmezse müdür ayrılır.</p>`,
-      onSubmit: async () => { await call('hire_general_manager', { p_kind: k.id }); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür işe başladı', 'ok'); render(); } });
+      onSubmit: async () => { await call('hire_general_manager', { p_kind: k.id }); await tazele(loadAll()); } }).then((r) => { if (r) { toast('Genel müdür işe başladı', 'ok'); render(); } });
   }));
   const f = $('#gmForm', v);
   if (f) {
@@ -10962,7 +10987,7 @@ function bindGm(v) {
       act('set_manager_settings', { p_settings: st }, 'Ayarlar kaydedildi');
     });
     $('#gmFire', v).addEventListener('click', () => sheet({ title: 'Genel müdürü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(gm.name)} işten çıkarılacak. Ödenen maaş iade edilmez.</p>`,
-      onSubmit: async () => { await call('fire_general_manager'); await loadAll(); } }).then((r) => { if (r) { toast('Genel müdür ayrıldı'); render(); } }));
+      onSubmit: async () => { await call('fire_general_manager'); await tazele(loadAll()); } }).then((r) => { if (r) { toast('Genel müdür ayrıldı'); render(); } }));
   }
 }
 /* ---------- kart yenileme · sosyal (k3): çizilmiş çalışan yüzü; ada göre hep aynı çıkar ---------- */
@@ -11055,7 +11080,7 @@ function viewManagers(v) {
       body: `<p style="margin:0">${esc(r.name)} iline bir müdür atanacak. Yeteneği işe alınca belli olur (35–85).</p>
         <div class="kv"><span>İldeki bonus</span><span>+%4,8 ile +%7,3 arası</span><span>Günlük maaş</span><span>${esc(money(mudurGunHesap(35, 1)))} – ${esc(money(mudurGunHesap(85, 1)))}</span><span>Şimdi ödenecek</span><span>3 günlük maaş</span></div>
         <p class="muted small" style="margin:0">Maaş kasandan kendiliğinden ödenir. Kasan yetmezse borç yazılmaz; müdür ara verir, para gelince döner. Müdür seviye atladıkça maaşı da artar.</p>`,
-      onSubmit: async () => { const x = await call('hire_city_manager', { p_city: r.city_id }); await loadAll(); return x; } })
+      onSubmit: async () => { const x = await call('hire_city_manager', { p_city: r.city_id }); await tazele(loadAll()); return x; } })
       .then((x) => { if (x) { toast(x.name + ' işe başladı · yetenek ' + x.skill, 'ok'); render(); } });
   }));
   $$('[data-cmauto]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmauto, p_auto: c.checked, p_buy_land: null }, c.checked ? 'Müdür ili yönetecek' : 'Müdür yalnızca bonus verecek')));
@@ -11079,7 +11104,7 @@ function viewManagers(v) {
   $$('[data-cmfire]', v).forEach((b) => b.addEventListener('click', () => {
     const m = list.find((x) => x.id === b.dataset.cmfire);
     sheet({ title: 'İl müdürünü çıkar', submit: 'Çıkar', danger: true, body: `<p style="margin:0">${esc(m.name)} işten çıkarılacak. Seviyesi ve deneyimi silinir; ildeki bonus biter.</p>`,
-      onSubmit: async () => { await call('fire_city_manager', { p_id: m.id }); await loadAll(); } }).then((x) => { if (x) { toast('İl müdürü ayrıldı'); render(); } });
+      onSubmit: async () => { await call('fire_city_manager', { p_id: m.id }); await tazele(loadAll()); } }).then((x) => { if (x) { toast('İl müdürü ayrıldı'); render(); } });
   }));
 }
 /* ---------- Dünya projeleri: yurt dışı ve mega projeler (Holding Sv.6+) ---------- */
@@ -11150,7 +11175,7 @@ function bindHoldCards(v) {
     const hq = G.hold.hq, nx = hq.levels.find((x) => Number(x.level) === Number(hq.level) + 1);
     sheet({ title: nx.icon + ' ' + nx.name, submit: 'Yükselt',
       body: `<p style="margin:0">Holding binan Sv.${esc(nx.level)} olur.</p><div class="kv"><span>Bedel</span><span>${esc(full(nx.cost))}</span><span>Kira ve satış bonusu</span><span>+%${esc(nf0.format(Number(nx.level) * Number(hq.bonus || 0.02) * 100))}</span><span>Kasan</span><span class="${G.profile.cash >= Number(nx.cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span></div>`,
-      onSubmit: async () => { await call('upgrade_hq', {}); await loadAll(); } }).then((r) => { if (r) { toast('Holding binası yükseldi: ' + nx.name, 'ok'); render(); } });
+      onSubmit: async () => { await call('upgrade_hq', {}); await tazele(loadAll()); } }).then((r) => { if (r) { toast('Holding binası yükseldi: ' + nx.name, 'ok'); render(); } });
   });
   $$('[data-bgclaim]', v).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
@@ -11177,10 +11202,10 @@ async function loadMiras() {
   $$('[data-mclaim]', box).forEach((b) => b.addEventListener('click', () => { b.disabled = true; go('legacy_claim', { p_id: b.dataset.mclaim }, 'Eserin açıldı! Yeni unvanın hazır.'); }));
   $$('[data-mstart]', box).forEach((b) => b.addEventListener('click', () => { const w = ws.find((x) => x.id === b.dataset.mstart);
     sheet({ title: w.icon + ' ' + w.name, submit: 'Yapımı başlat', body: `<p style="margin:0">${esc(w.descr)}</p><div class="kv"><span>Bedel (şimdi ödenir)</span><span>${esc(full(w.cost))}</span><span>Süre</span><span>${esc(w.days)} gün</span><span>Kazanılacak itibar</span><span>+${esc(nf0.format(w.reputation))} ⭐</span><span>Unvan</span><span>${esc(w.title)}</span><span>Kasan</span><span class="${Number(G.profile.cash) >= Number(w.cost) ? 'green' : 'red'}">${esc(full(G.profile.cash))}</span></div><p class="muted small">Bu para geri gelmez.</p>`,
-      onSubmit: async () => { await call('legacy_start', { p_id: w.id }); await loadAll(); } }).then((x) => { if (x) { toast('Yapım başladı', 'ok'); renderHud(); loadMiras(); } }); }));
+      onSubmit: async () => { await call('legacy_start', { p_id: w.id }); await tazele(loadAll()); } }).then((x) => { if (x) { toast('Yapım başladı', 'ok'); renderHud(); loadMiras(); } }); }));
   $$('[data-mspeed]', box).forEach((b) => b.addEventListener('click', () => { const c = Number(b.dataset.c);
     sheet({ title: '⚡ Eseri hemen bitir', submit: nf0.format(c) + ' 💎 harca', body: `<p style="margin:0">Kalan süre elmasla biter. Elmasın: <b>${esc(nf0.format(G.profile.diamonds || 0))}</b></p>`,
-      onSubmit: async () => { await call('legacy_speedup', { p_id: b.dataset.mspeed, p_max: c }); await loadAll(); } }).then((x) => { if (x) { toast('Eser tamamlandı', 'ok'); renderHud(); loadMiras(); } }); }));
+      onSubmit: async () => { await call('legacy_speedup', { p_id: b.dataset.mspeed, p_max: c }); await tazele(loadAll()); } }).then((x) => { if (x) { toast('Eser tamamlandı', 'ok'); renderHud(); loadMiras(); } }); }));
 }
 /* 2.89.0 Holding › Genel: sıradaki adımlar, sunucudaki gerçek bonus toplamları, tek ekran */
 const BONUS_SRC = { sub: 'yan şirket', star: 'yönetici', hq: 'bina', ev: 'etkinlik' };
@@ -11322,12 +11347,12 @@ function viewHolding(v) {
   bindHoldCards(v);
   bindWorld(v);
   const act = hAct;
-  $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi'); }));
+  $$('[data-sub]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; act('buy_subsidiary', { p_type: b.dataset.sub }, 'Yan şirket güncellendi').then((ok) => { if (!ok) b.disabled = false; }); }));
   $$('[data-star]', v).forEach((b) => b.addEventListener('click', () => { const [id, on] = b.dataset.star.split(':'); act('set_star_active', { p_star: id, p_on: on === '1' }, on === '1' ? 'Görevlendirildi' : 'Yedeğe alındı'); }));
   $$('[data-show]', v).forEach((b) => b.addEventListener('click', () => {
     const t = G.showTypes.find((x) => x.id === b.dataset.show);
     sheet({ title: t.icon + ' ' + t.name, submit: 'Satın al', body: `<p style="margin:0">${esc(t.descr)}</p><div class="kv"><span>Fiyat</span><span>${esc(full(t.price))}</span><span>Kazanılacak itibar</span><span>+${esc(t.reputation)} ⭐</span></div>`,
-      onSubmit: async () => { await call('buy_showcase', { p_item: t.id }); await loadAll(); } }).then((r) => { if (r) { toast('Vitrinine eklendi', 'ok'); render(); } });
+      onSubmit: async () => { await call('buy_showcase', { p_item: t.id }); await tazele(loadAll()); } }).then((r) => { if (r) { toast('Vitrinine eklendi', 'ok'); render(); } });
   }));
 }
 
@@ -11420,7 +11445,7 @@ async function invLoad(force) {
   INV.data = await call('invest_overview', {}); INV.at = Date.now();
   return INV.data;
 }
-const invAct = async (fn, params, okMsg) => { try { const r = await call(fn, params); if (okMsg) toast(okMsg, 'ok'); await loadAll(); await invLoad(true); render(); return r; } catch (e) { toast(errText(e), 'err'); return null; } };
+const invAct = async (fn, params, okMsg) => { try { await call(fn, params); } catch (e) { toast(errText(e), 'err'); return false; } if (okMsg) toast(okMsg, 'ok'); await tazele(loadAll()); await tazele(invLoad(true)); render(); return true; };
 /* 2.90.0 Petrol ve maden: solda liste (üretimde / ruhsatlı / alınabilir), sağda seçilen sahanın ayrıntısı */
 const MX_COL = { petrol: '#b0573f', gaz: '#4f8fdc', altin: '#b98a1e', bakir: '#c9743e', krom: '#6f8a98', bor: '#6f86d6', komur: '#5b6470', mermer: '#8b98a6' };
 const mxOn = (f) => !!(f.mine && f.mine.reserve_until && new Date(f.mine.reserve_until) > new Date());
@@ -11503,7 +11528,7 @@ async function viewInvest(v) {
   const bindTabs = () => $$('[data-it]', v).forEach((b) => b.addEventListener('click', () => { INV.tab = b.dataset.it; viewInvest(v); }));
   if (!INV.data) { v.innerHTML = head() + mtIsk('kart', 6); bindTabs(); }
   let d;
-  try { d = await invLoad(); } catch (e) { v.innerHTML = head() + `<div class="banner red">${esc(errText(e))}</div>`; bindTabs(); return; }
+  try { d = await invLoad(); } catch (e) { if (G.tab !== 'invest') return; v.innerHTML = head() + `<div class="stack"><div class="banner red">${esc(errText(e))}</div></div>`; bindTabs(); return; }
   if (G.tab !== 'invest') return;
   const tier = myTier(), cash = Number(G.profile.cash || 0);
   let body = '';
@@ -11540,11 +11565,11 @@ async function viewInvest(v) {
   }
   v.innerHTML = head() + body;
   bindTabs();
-  $$('[data-fab]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; invAct('buy_subsidiary', { p_type: b.dataset.fab }, 'Fabrika güncellendi'); }));
+  $$('[data-fab]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; invAct('buy_subsidiary', { p_type: b.dataset.fab }, 'Fabrika güncellendi').then((ok) => { if (!ok) b.disabled = false; }); }));
   if (INV.tab === 'res') mxBind(v, d);
   $$('[data-found]', v).forEach((b) => b.addEventListener('click', () => { const t = d.brands.find((x) => x.id === b.dataset.found); if (t) brandSheet(t); }));
   $$('[data-open]', v).forEach((b) => b.addEventListener('click', () => { const t = d.brands.find((x) => x.id === b.dataset.open); if (t) branchSheet(t, d); }));
-  $$('[data-up]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; invAct('upgrade_branch', { p_id: Number(b.dataset.up) }, 'Şube büyütüldü'); }));
+  $$('[data-up]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true; invAct('upgrade_branch', { p_id: Number(b.dataset.up) }, 'Şube büyütüldü').then((ok) => { if (!ok) b.disabled = false; }); }));
 }
 function fieldSheet(f) {
   const m = f.mine, on = m && m.reserve_until && new Date(m.reserve_until) > new Date(), tier = myTier(), lock = tier < Number(f.min_tier), k = INV_KIND[f.kind] || [f.kind, '⛏️'];
@@ -11629,7 +11654,7 @@ async function econDraw(load) {
     b = `<p class="muted small" style="margin:0 0 8px">Satın aldığın her rakip kira ve satış gelirine kalıcı bonus verir · şu an +%${esc(pc(d.rival_bonus))}. Rakip ihalelerde yarışmaya devam eder.</p><div class="ec-grid">${d.rivals.map((r) => `<div class="ec-card ec-rv ${r.owned ? 'own' : ''}"><span class="ec-av" style="background:${esc(r.color || '#5aa6d8')}">${esc(r.name.split(' ').map((w) => w[0]).slice(0, 2).join(''))}</span><div class="grow"><b>${esc(r.name)}</b><div class="small green">gelir +%${esc(pc(r.pct))}</div></div>
       ${r.owned ? '<span class="chip green">Senin</span>' : `<button type="button" class="btn sm ${cash >= Number(r.price) ? 'primary' : ''}" data-ec="rv:${esc(r.id)}">${esc(money(r.price))}</button>`}</div>`).join('')}</div>`;
   } else {
-    b = `${d.ad ? `<p class="acc small" style="margin:0 0 8px">Kampanya sürüyor: ${esc(d.ad.name)} · satış kârı +%${esc(pc(d.ad.pct))} · <span data-left="${esc(d.ad.until)}">${esc(dur(new Date(d.ad.until) - Date.now()))}</span> kaldı</p>` : '<p class="muted small" style="margin:0 0 8px">Kampanya süresince başlattığın projelerin satış geliri artar. Aynı anda tek kampanya.</p>'}
+    b = `${d.ad ? `<p class="acc small" style="margin:0 0 8px">Kampanya sürüyor: ${esc(d.ad.name)} · satış kârı +%${esc(pc(d.ad.pct))} · <span data-kald="${esc(d.ad.until)}">${esc(kaldiTxt(d.ad.until))}</span></p>` : '<p class="muted small" style="margin:0 0 8px">Kampanya süresince başlattığın projelerin satış geliri artar. Aynı anda tek kampanya.</p>'}
       <div class="ec-grid g3">${d.ads.map((a) => `<div class="ec-card ec-ad"><b>${esc(a.name)}</b><div class="ec-big green">+%${esc(pc(a.pct))}</div><div class="muted small">satış kârı</div><div class="acc">${esc(a.hours)} saat</div>
         <button type="button" class="btn sm ${!d.ad && cash >= Number(a.cost) ? 'primary' : ''}" data-ec="ad:${esc(a.id)}" ${d.ad ? 'disabled' : ''}>Başlat · ${esc(money(a.cost))}</button></div>`).join('')}</div>`;
   }
@@ -11805,7 +11830,7 @@ function pflowDraw(fromQuote) {
     box.innerHTML = head('Tasarıma dön', `PROJE · ADIM 2 · ${esc(ptName(S.type, S.floors))}`, pfAmenTitle(S)) + `<div class="pf-grid amen">
       <div class="pf-amen">${aml.map(([id, n, ds, c, p, ic]) => `<button type="button" class="pf-am ${S.amen.has(id) ? 'on' : ''}" data-am="${esc(id)}"><span class="pf-amic">${esc(ic)}</span><i class="pf-chk"></i><b>${esc(n)}</b><span class="dim small">${esc(ds)}</span>
         <div class="row"><span class="red">−${esc(money(cost * c))}</span><span class="green">+${kira ? '%' + esc(nf1.format(p * 100)) : esc(money(cost * c * (1 + am.rate)))}</span></div><div class="row dim small"><span>maliyet</span><span>${kira ? 'kira artışı' : 'satış geliri'}</span></div><div class="pf-amb"><i style="width:${Math.round(p / amx * 100)}%"></i></div></button>`).join('') || '<div class="empty">Bu proje türünde seçilebilir donatı yok.</div>'}</div>
-      <div class="pf-col"><div class="glassy pf-side"><p class="muted small" style="margin:0 0 8px">Donatı bedeli inşaat başlarken ödenir; bitince bedeli ve projenin kâr oranı kadar fazlası (%${esc((Math.round(am.rate * 1000) / 10).toLocaleString('tr-TR'))}) satış gelirine eklenir. Kirada kira geliri artar.</p>
+      <div class="pf-col"><div class="glassy pf-side"><p class="muted small" style="margin:0 0 8px">Donatı bedeli inşaat başlarken ödenir; bitince bedeli ve projenin kâr oranı kadar fazlası (%${esc((Math.round(am.rate * 1000) / 10).toLocaleString(LOC))}) satış gelirine eklenir. Kirada kira geliri artar.</p>
         <div class="pf-kpi"><span>DONATI MALİYETİ</span><b class="red">−${esc(money(am.cost))}</b></div><div class="pf-kpi"><span>EK KÂR</span><b class="green">+${esc(money(am.profit))}</b></div><div class="pf-kpi"><span>KİRA ARTIŞI</span><b class="green">+%${esc(nf1.format(am.price * 100))}</b></div>
         <div class="pf-total"><span>TOPLAM YATIRIM</span><b>${esc(full(tot))}</b></div></div>
         <button type="button" class="btn primary block pf-next" id="pfN">Yatırımı incele →</button></div></div>`;
@@ -11823,7 +11848,7 @@ function pflowDraw(fromQuote) {
         <span>İnşaat</span><b>${esc(full(cost))}</b><span>Donatı</span><b>${esc(full(am.cost))}</b>
         <span>Toplam maliyet (arsa dahil)</span><b>${esc(full(cost + am.cost + Number(q.land_value || 0)))}</b>
         ${S.mode === 'kira' ? `<span>Kira geliri</span><b class="green">${esc(money(Number(q.rent_daily) * (1 + am.price)))} / gün</b>`
-          : `<span>Satış geliri (arsa dahil)</span><b>${esc(full(rev))}</b><span>Net kâr</span><b class="${rev - cost - am.cost - Number(q.land_value || 0) >= 0 ? 'green' : 'red'}">${esc(full(rev - cost - am.cost - Number(q.land_value || 0)))} <small class="muted">· yatırımın %${esc((Math.round((rev - cost - am.cost - Number(q.land_value || 0)) / Math.max(1, cost + am.cost + Number(q.land_value || 0)) * 1000) / 10).toLocaleString('tr-TR'))}’i</small></b>`}</div>
+          : `<span>Satış geliri (arsa dahil)</span><b>${esc(full(rev))}</b><span>Net kâr</span><b class="${rev - cost - am.cost - Number(q.land_value || 0) >= 0 ? 'green' : 'red'}">${esc(full(rev - cost - am.cost - Number(q.land_value || 0)))} <small class="muted">· yatırımın %${esc((Math.round((rev - cost - am.cost - Number(q.land_value || 0)) / Math.max(1, cost + am.cost + Number(q.land_value || 0)) * 1000) / 10).toLocaleString(LOC))}’i</small></b>`}</div>
       <div class="pf-col">${pfScene(S)}<div class="glassy pf-side"><div class="pf-total"><span>KASADAN ÇIKACAK</span><b>${esc(full(tot))}</b></div>
         <div class="small ${left < 0 ? 'red' : 'muted'}">İşlem sonrası kasa: ${esc(full(left))} · arsa zaten senin</div>
         <div class="seg pf-mode" style="margin-top:8px"><button type="button" data-pm="satis" class="${S.mode === 'satis' ? 'on' : ''}">Satılık</button><button type="button" data-pm="kira" class="${S.mode === 'kira' ? 'on' : ''}">Kiralık</button></div></div>
@@ -11856,7 +11881,10 @@ function pflowDraw(fromQuote) {
     $('#pfRen', box).addEventListener('click', () => renameSheet(pr, () => pflowDraw()));
     $('#pfProj', box).addEventListener('click', () => { PF.s = null; if (act[1] === 'new') return projectWizard(); if (act[1] === 'proj') G.projOpen = pr.id; setTab('projects'); });
     const fb = $('#pfFast', box); if (fb) fb.addEventListener('click', () => speedSheet(pr));
-    if (ins) PF.tm = setInterval(() => { if (!document.body.contains(box) || !PF.s || PF.s.step !== 'site') return clearInterval(PF.tm); const v = projPct(pr); const a = $('#pfPc', box), b = $('#pfBar', box); if (a) a.textContent = Math.floor(v); if (b) b.style.width = v + '%'; if (v >= 100) { clearInterval(PF.tm); loadAll().then(() => pflowDraw()); } }, 1000);
+    if (ins) PF.tm = setInterval(() => { if (!document.body.contains(box) || !PF.s || PF.s.step !== 'site') return clearInterval(PF.tm); const v = projPct(pr); const a = $('#pfPc', box), b = $('#pfBar', box); if (a) a.textContent = Math.floor(v); if (b) b.style.width = v + '%'; if (v >= 100) { clearInterval(PF.tm); teslimBekle(); } }, 1000);
+    /* bina teslim edilene kadar sayfa baştan çizilmez; teslim olunca bir kez çizilir */
+    const acik = () => document.body.contains(box) && PF.s && PF.s.step === 'site';
+    const teslimBekle = async () => { if (!acik()) return; await autoCollect(); if (!acik()) return; const p = G.projects.find((x) => x.id === pr.id); if (p && p.status === 'insaat') { PF.tm = setTimeout(teslimBekle, 6000); return; } pflowDraw(); };
   }
   window.scrollTo(0, 0);
   pfFitFlow(); requestAnimationFrame(pfFitFlow); setTimeout(pfFitFlow, 300);
@@ -11901,7 +11929,7 @@ async function pfQuick(S, d, btn) {
 }
 function renameSheet(p, cb) {
   sheet({ title: 'Binanın adını değiştir', submit: 'Kaydet', cancel: 'Vazgeç', body: `<label>Yeni ad<input name="nm" maxlength="32" value="${esc(projectName(p))}" autocomplete="off"></label><p class="muted small" style="margin:0">2 ile 32 karakter arası. Boş bırakırsan oyunun verdiği ada döner.</p>`,
-    onSubmit: async (v) => { await call('rename_project', { p_project: p.id, p_name: String(v.nm || '').trim() }); await loadAll(); return true; } }).then((ok) => { if (ok) { toast('Ad değişti', 'ok'); cb(); } });
+    onSubmit: async (v) => { await call('rename_project', { p_project: p.id, p_name: String(v.nm || '').trim() }); await tazele(loadAll()); return true; } }).then((ok) => { if (ok) { toast('Ad değişti', 'ok'); cb(); } });
 }
 function pfNameSheet(S, pl, d, tot) {
   const sug = pfSug(S, d);
@@ -12103,17 +12131,17 @@ const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i 
 const UPD = { latest: null, checking: false, at: 0 };
 async function checkUpdate() {
   if (UPD.checking) return UPD.latest;
-  UPD.checking = true; renderUpdBox();
+  UPD.checking = true; renderUpdBox(); let sonuc = null;
   try {
     /* 2.73.0: sayfanın tamamı yerine küçük sürüm dosyası okunur */
     let v = '';
     try { const f = await fetch((/test\.html$/.test(location.pathname) ? 'surum-test.json' : 'surum.json') + '?_v=' + Date.now(), { cache: 'no-store' }); if (f.ok) v = String((await f.json()).v || ''); } catch (_) { v = ''; }
     if (!/^\d+\.\d+\.\d+$/.test(v)) { const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' }); v = ((await r.text()).match(/version: '([\d.]+)'/) || [])[1] || CONFIG.version; }
-    UPD.latest = v;
+    UPD.latest = sonuc = v;
   } catch (_) { UPD.latest = UPD.latest || null; }
   UPD.checking = false; UPD.at = Date.now();
   renderUpdBox(); updBar();
-  return UPD.latest;
+  return sonuc;
 }
 async function doUpdate() {
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) { const w = r.active || r.waiting || r.installing; if (w && String(w.scriptURL).endsWith('sw-push.js')) continue; await r.unregister(); } } catch (_) { /* yok */ }
@@ -12766,7 +12794,7 @@ function surveySheet() {
       }
       const r = await call('survey_submit', { p_answers: out });
       GROW.survey = null; GROW.surveyAt = Date.now();
-      await loadAll();
+      await tazele(loadAll());
       return r || {};
     }
   }).then((r) => { if (!r) return; render(); if (Number(r.reward) > 0) sfx('odul'); toast(Number(r.reward) > 0 ? 'Teşekkürler! +' + nf0.format(Number(r.reward)) + ' elmas hesabına eklendi.' : 'Teşekkürler! Yanıtların bize ulaştı.', 'ok'); });
@@ -12809,7 +12837,7 @@ async function pushEnable(quiet) {
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     const pr = await call('push_subscribe', { p_sub: sub.toJSON(), p_platform: isPlayApp() ? 'android-play' : IS_IOS ? 'ios' : IS_ANDROID ? 'android' : 'desktop' });
-    lsSet('hs_push', '1'); lsSet('hs_push_sync', Date.now()); lsSet('hs_push_rew_' + G.uid, '1');
+    lsSet('hs_push', '1'); lsSet('hs_push_sync_' + G.uid, Date.now()); lsSet('hs_push_rew_' + G.uid, '1');
     if (pr && Number(pr.reward) > 0) { sfx('odul'); toast('🎁 Bildirim hediyesi: +' + money(pr.reward), 'ok'); refresh(G.openCompany).catch(() => {}); }
     if (!quiet) toast('🔔 Bildirimler açık: inşaat bitince ve önemli olaylarda haber vereceğiz.', 'ok');
     return true;
@@ -12826,7 +12854,7 @@ async function pushDisable() {
 }
 function pushResync() {
   if (!pushOn()) return;
-  if (Date.now() - Number(lsGet('hs_push_sync', '0')) < 864e5) return;
+  if (Date.now() - Number(lsGet('hs_push_sync_' + G.uid, '0')) < 864e5) return;
   pushEnable(true);
 }
 /* 2.67.5: yalnızca oyuncu 30 dakikadan uzun bir inşaat başlattığı anda sorulur */
@@ -13124,7 +13152,7 @@ async function comebackShow() {
   let c; try { c = await call('comeback_status'); } catch (_) { return false; }
   if (!c) return false;
   sheet({ title: '🎁 Tekrar hoş geldin!', submit: 'Hediyeni al', cancel: 'Sonra', body: `<p style="margin:0">${esc(nf0.format(c.days))} gündür yoktun. Holdingine dönüş hediyen hazır:</p><div class="cbgift"><b>+${esc(full(c.cash))}</b>${Number(c.diamonds) ? `<b>+${esc(c.diamonds)} 💎</b>` : ''}</div>`,
-    onSubmit: async () => { await call('comeback_claim'); await loadAll(); } }).then((x) => { if (x) { sfx('odul'); toast('Hediyen kasana eklendi', 'ok'); render(); } });
+    onSubmit: async () => { await call('comeback_claim'); await tazele(loadAll()); } }).then((x) => { if (x) { sfx('odul'); toast('Hediyen kasana eklendi', 'ok'); render(); } });
   return true;
 }
 async function awayShow() {
@@ -13171,7 +13199,7 @@ function dailyModalMaybe() {
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 180); };
   $('.dmx', el).addEventListener('click', close);
   el.addEventListener('click', (e) => { if (e.target === el) close(); });
-  $('.dmgo', el).addEventListener('click', async (e) => { e.target.disabled = true; await claimDaily(); close(); });
+  $('.dmgo', el).addEventListener('click', async (e) => { e.currentTarget.disabled = true; await claimDaily(); close(); });
 }
 
 }
