@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3410,7 +3410,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.2.0'
+  version: '4.2.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3651,8 +3651,8 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!onSubmit) return close(true);
-      const btn = $('button[type=submit]', form);
-      if (btn) btn.disabled = true;
+      const btn = $('button[type=submit]', form), btxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Bekle…'; }
       $('.form-err', form).textContent = '';
       try {
         const vals = {};
@@ -3660,9 +3660,10 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
         const r = await onSubmit(vals, form);
         close(r === undefined ? true : r);
       } catch (err) {
-        $('.form-err', form).textContent = errText(err);
+        const fe = $('.form-err', form); fe.textContent = errText(err);
         if (typeof sfx === 'function') sfx('hata');
-        if (btn) btn.disabled = false;
+        toast(errText(err), 'err'); try { fe.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+        if (btn) { btn.disabled = false; btn.textContent = btxt; }
       }
     });
     if (onOpen) onOpen(form, close);
@@ -5685,6 +5686,8 @@ document.addEventListener('touchstart', (e) => {
   if (RAGE.mut < RAGE.t) { RAGE.sent++; reportError('Tepkisiz tuş: ' + (b.innerText || b.getAttribute('aria-label') || b.id || '?').trim().replace(/\s+/g, ' ').slice(0, 40) + ' · ' + (G.tab || ''), { kapali: !!b.disabled, pencere: !!$('.sheet-back') }); }
   RAGE.el = null;
 }, { passive: true, capture: true });
+/* 4.2.1: parmak kayıyorsa (satırı yana kaydırma) dokunuş sayılmaz */
+document.addEventListener('touchmove', () => { RAGE.el = null; }, { passive: true, capture: true });
 /* ---------- 3.0.0: günün fırsatı (sunucu: daily_deals; kâr ve kira farkı quote_project içinde hesaplanır) ---------- */
 const dealNow = () => { const d = G.deal; return d && Number(d.pct) > 0 && new Date(d.ends_at) > Date.now() ? d : null; };
 const dealLeft = (d) => Math.max(0, Number(d.max) - Number(d.used || 0));
@@ -11884,6 +11887,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.2.1', d: '27 Aralık 2026', items: ['Pencerelerdeki onay tuşu işlem sürerken “Bekle…” yazar; hata olursa uyarı ekranın üstünde de çıkar'] },
   { v: '4.2.0', d: '27 Aralık 2026', items: ['Rakip holdingler artık kendi kararını veriyor: her birinin karakteri var, il değiştirir, fiyat savaşına girer, geri çekilir. Son hamleleri: Daha fazla › Rakipler', 'Rakiplerin ihale gücü oyuncuların son sonuçlarına göre en çok %12 değişir; nasıl işlediği Rakipler ekranındaki “?”de yazar', 'Müşteri siparişleri: günde 1-2 kişi senden bina ister. Yaparsan ek ödül ve itibar alırsın, yapmazsan ceza yok. Yeri: ana ekran', 'Aynı müşteriye iş yaptıkça yıldızı artar, ödülü büyür', 'İhale adları çeşitlendi: hangi ilçede ne yapılacağı yazar'] },
   { v: '4.1.0', d: '27 Aralık 2026', items: ['Sezon kartı yeni sezonda 30 basamak (31 Aralık’tan itibaren); ödüller arttı. Süren sezon eski 10 basamakla biter', 'Altın yolun 30. basamağında sıralama çerçevesi: o sezon ve sonraki sezon adının yanındaki amblemi sarar', 'Sezon kartı artık ana ekranda, kasanın altında; Sıralama › Sezon kartı’ndaki yeri de duruyor', 'Miras Eserleri unvanın sıralamada adının yanında küçük bir etiketle görünür', 'VIP günlük elması 10 oldu'] },
   { v: '4.0.1', d: '27 Aralık 2026', items: ['Google ödeme ekranından oyuna dönünce üstte kalan boş şerit kapanır; kendiliğinden kapanmazsa ekrana ilk dokunuşunda düzelir'] },
