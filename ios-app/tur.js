@@ -3,7 +3,7 @@
 (function () {
   var D = window.__TUR || {}, bekle = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var q = function (s) { return Array.from(document.querySelectorAll(s)).filter(function (e) { return e.offsetWidth; }); };
-  var no = 0, ad = function (t) { return t.toLowerCase().replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); };
+  var no = 0, ad = function (t) { return t.replace(/İ/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); };
   var olc = function () {
     var W = innerWidth, H = innerHeight, k = [];
     q('button,a.btn,input,select').forEach(function (e) {
@@ -17,8 +17,9 @@
   var kapat = function () { document.querySelectorAll('.toast,.tipcard,.intro-card,.askback,.sheet-back').forEach(function (e) { e.remove(); }); };
   async function gor(f, sn) { for (var i = 0; i < sn * 2; i++) { var e = f(); if (e) return e; await bekle(500); } return null; }
   async function tur() {
-    var oyna = await gor(function () { return q('#auth .playbtn')[0]; }, 60);
-    if (oyna) {
+    var nav = function () { return q('#sidenav button,#tabbar button'); };
+    await gor(function () { return q('#auth .playbtn').length || nav().length; }, 60);
+    if (!nav().length) {
       await gor(function () { return q('#scMap .pv').length || document.querySelector('#scMap .pv'); }, 20);
       await cek('giris');
       var b = document.querySelector('#auth [data-amode="register"]'); if (b) { b.click(); await cek('yeni hesap'); }
@@ -27,13 +28,12 @@
       var f = document.querySelector('#loginForm'); f.elements.email.value = D.e; f.elements.password.value = D.s;
       f.querySelector('button[type=submit]').click();
     }
-    var nav = function () { return q('#sidenav button,#tabbar button'); };
     if (!(await gor(function () { return nav().length; }, 60))) { await cek('giris olmadi'); return; }
     await bekle(8000); await cek('acilis'); kapat();
     var n = nav().length;
     for (var i = 0; i < n; i++) {
-      var d = nav()[i]; if (!d) continue; var ism = d.innerText.trim().split('\n').pop() || String(i);
-      d.click(); await bekle(600); if (!/fazla/i.test(ism)) kapat();
+      var d = nav()[i]; if (!d) continue; var ism = d.dataset.tab ? (d.innerText.trim().split('\n').pop() || String(i)) : 'daha fazla';
+      d.click(); await bekle(600); if (ism !== 'daha fazla') kapat();
       await cek(ism); kapat();
     }
     b = document.querySelector('#profileBtn') || document.querySelector('#profileChip'); if (b) { b.click(); await cek('profil'); }
