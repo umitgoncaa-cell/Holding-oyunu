@@ -3335,7 +3335,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.0.0'
+  version: '4.0.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -9258,7 +9258,7 @@ async function playVerify(productId, purchaseToken) {
 async function playBuy(productId) {
   const req = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku: productId } }],
     { total: { label: 'Toplam', amount: { currency: 'TRY', value: '0' } } });
-  const res = await req.show();
+  let res; try { res = await req.show(); } finally { Object.assign(FSFIX, { dead: false, tries: 0, sessiz: false, cev: false, bekle: false }); clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 800); }
   const token = res.details && res.details.purchaseToken;
   if (!token) { await res.complete('fail'); throw new Error('Satın alma tamamlanmadı'); }
   try { const r = await playVerify(productId, token); await res.complete('success'); return r; }
@@ -9598,36 +9598,43 @@ function fsGap() {
   return g > 30 && g < 280 ? g : 0;
 }
 const fsNew = () => { const g = fsGap(); return FSFIX.base !== null && g > FSFIX.base + 20 ? g : 0; };
-function fsArm() { if (!FSFIX.dead && !FSFIX.busy && fsNew()) { FSFIX.left = 3; fsRepair(); } }
-async function fsRepair() {
+function fsArm() { if (!FSFIX.dead && !FSFIX.busy && !FSFIX.bekle && fsNew()) { FSFIX.left = 3; fsRepair(); } }
+/* ekranı bir an ters yatay çevirip geri almak Android'e pencereyi yeniden ölçtürür */
+async function fsCevir(so, wait) {
+  const back = so.type === 'landscape-secondary' ? 'landscape-secondary' : 'landscape-primary';
+  await so.lock(back === 'landscape-primary' ? 'landscape-secondary' : 'landscape-primary'); await wait(450); await so.lock(back); await wait(300);
+}
+/* 4.0.1: tarayıcı tam ekranı yalnız dokunuşla verir. Dokunuşsuz dönüşte (ödeme penceresi kapanınca) tek sessiz deneme yapılır, olmazsa ilk dokunuş beklenir; beklerken deneme hakkı harcanmaz */
+async function fsRepair(dokun) {
   if (FSFIX.busy || FSFIX.left <= 0 || FSFIX.dead) return;
-  if (!fsNew()) { FSFIX.left = 0; return; }
+  if (!fsNew()) { FSFIX.left = 0; FSFIX.bekle = false; return; }
   FSFIX.busy = true;
-  const el = document.documentElement, so = screen.orientation, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), step = 3 - FSFIX.left, g0 = fsGap();
-  let err = '';
+  const el = document.documentElement, so = screen.orientation, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), step = 3 - FSFIX.left, g0 = fsGap(), fs0 = !!fsEl();
+  const izin = !!dokun || !!(navigator.userActivation && navigator.userActivation.isActive);
+  let err = '', bekle = false;
   try {
-    if (!fsEl()) await el.requestFullscreen({ navigationUI: 'hide' });
-    else if (step === 0) { await document.exitFullscreen(); await el.requestFullscreen({ navigationUI: 'hide' }); }
-    if (step >= 1 && so && so.lock) { /* ekranı bir an ters yatay çevirip geri almak Android'e pencereyi yeniden ölçtürür */
-      const back = so.type === 'landscape-secondary' ? 'landscape-secondary' : 'landscape-primary';
-      await so.lock(back === 'landscape-primary' ? 'landscape-secondary' : 'landscape-primary'); await wait(450); await so.lock(back); await wait(300);
-    }
-    if (so && so.lock) await so.lock('landscape').catch(() => null);
-    FSFIX.left--;
-  } catch (e) { err = String((e && e.name) || e).slice(0, 40); if (err !== 'NotAllowedError' && err !== 'TypeError') FSFIX.left--; }
+    if (!fs0 && !izin) { bekle = true; if (!FSFIX.sessiz && so && so.lock) { FSFIX.sessiz = true; await fsCevir(so, wait); } }
+    else if (!fs0) await el.requestFullscreen({ navigationUI: 'hide' });
+    else if (!FSFIX.cev && so && so.lock) { FSFIX.cev = true; await fsCevir(so, wait); }
+    else if (izin) { await document.exitFullscreen(); await el.requestFullscreen({ navigationUI: 'hide' }); }
+    else bekle = true;
+    if (so && so.lock && !bekle) await so.lock('landscape').catch(() => null);
+  } catch (e) { err = String((e && e.name) || e).slice(0, 40); if (!dokun) bekle = true; }
+  if (!bekle) { FSFIX.left--; FSFIX.tries = (FSFIX.tries || 0) + 1; }
   await wait(600);
   window.dispatchEvent(new Event('resize'));
-  FSFIX.log.push({ step, g0, g1: fsGap(), err, fs: !!fsEl(), at: Date.now() }); FSFIX.log = FSFIX.log.slice(-6);
-  FSFIX.tries = (FSFIX.tries || 0) + 1;
+  FSFIX.log.push({ step, g0, g1: fsGap(), err, fs: !!fsEl(), d: !!dokun, at: Date.now() }); FSFIX.log = FSFIX.log.slice(-6);
   FSFIX.busy = false;
-  if (!fsNew()) FSFIX.left = 0; else if (FSFIX.left <= 0 || FSFIX.tries >= 6) { FSFIX.dead = true; FSFIX.left = 0; }
-  else if (!err) fsRepair();
+  if (!fsNew()) { FSFIX.left = 0; FSFIX.tries = 0; FSFIX.bekle = false; FSFIX.cev = false; }
+  else if (bekle) FSFIX.bekle = true;
+  else if (FSFIX.tries >= 4) { FSFIX.dead = true; FSFIX.left = 0; FSFIX.bekle = false; }
+  else { if (FSFIX.left <= 0) FSFIX.left = 3; if (fsEl() && !fs0) fsRepair(); else FSFIX.bekle = true; }
 }
 const fsDiag = () => ({ iw: window.innerWidth, ih: window.innerHeight, sw: screen.width, sh: screen.height, ah: screen.availHeight, oh: window.outerHeight, vh: window.visualViewport ? Math.round(window.visualViewport.height) : 0, dpr: window.devicePixelRatio, base: FSFIX.base, dead: FSFIX.dead, fs: !!fsEl(), log: FSFIX.log });
 setTimeout(() => { if (FSFIX.base === null) FSFIX.base = fsGap(); }, 2500);
 ['focus', 'resize', 'pageshow'].forEach((ev) => window.addEventListener(ev, () => { clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 1200); }));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 1200); } });
-document.addEventListener('pointerup', () => { if (FSFIX.left > 0) fsRepair(); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { Object.assign(FSFIX, { dead: false, tries: 0, sessiz: false, cev: false, bekle: false }); clearTimeout(FSFIX.t); FSFIX.t = setTimeout(fsArm, 800); } });
+document.addEventListener('pointerup', () => { if (FSFIX.bekle || FSFIX.left > 0 || (!FSFIX.dead && fsNew())) { FSFIX.bekle = false; if (FSFIX.left <= 0) FSFIX.left = 3; fsRepair(true); } }, true);
 /* 2.60: ilk dokunuşta sormadan tam ekran ve yatay (tarayıcılar dokunuş olmadan izin vermez) */
 document.addEventListener('pointerup', () => {
   if (!IS_TOUCH || IS_IOS || IS_STANDALONE || !fsOk() || fsEl()) return;
@@ -11601,6 +11608,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.0.1', d: '27 Aralık 2026', items: ['Google ödeme ekranından oyuna dönünce üstte kalan boş şerit kapanır; kendiliğinden kapanmazsa ekrana ilk dokunuşunda düzelir'] },
   { v: '4.0.0', d: '27 Aralık 2026', items: ['Haftalık şehir yarışı: her pazartesi bir il seçilir, orada teslim ettiğin binalar puan getirir. Yeri: Sıralama › Şehir yarışı ve ana ekranda haritanın yanındaki satır', '8 yeni şantiye kararı; artık iki seçeneğin de sonucu kartta yazar. Üst seviyelerde kararlar daha seyrek ama daha etkili', 'Yeni oyuncu ilk binasını tek tuşla başlatır: “İlk binanı başlat”', 'Haftalık sandık için 5 görevden 4’ü yeter', 'Sv.4 ve Sv.5 için ara duraklar ve elmas ödülleri: Holding › Genel › Sıradaki adımlar', 'Prestij hedefi artık Holding ekranında da görünür (Sv.6 ve üstü): ne kazanırsın, ne kaybedersin, ne kalır. Profil’deki yeri de duruyor', '“Genel Merkez prestiji” adı “Genel Merkez seviyesi”, “Prestij eşyaları” adı “Vitrin eşyaları” oldu; yerleri aynı', 'Arsa alma, inşaat başlatma, satış, kredi ve eğitimden sonra oyun daha az bekletir', 'Sunucu yoğunken oyun donmaz: elindeki veriyle sürer, birazdan kendisi yenilenir'] },
   { v: '3.9.2', d: '27 Aralık 2026', items: ['Giriş ekranı: harita her telefonda ortalanır, HOLDİNG yazısındaki nokta artık kesilmez', 'Instagram ve benzeri uygulamaların içinden Google ile girişte oyunu tarayıcıda açma seçeneği çıkar'] },
   { v: '3.9.1', d: '27 Aralık 2026', items: ['Rakipler, İhale Sonuçları ve Liderler ekranında 3. sıranın rozeti bütün ekranı kaplıyordu; düzeltildi'] },
