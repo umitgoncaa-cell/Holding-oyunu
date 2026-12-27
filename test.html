@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -2221,12 +2221,13 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 .tnbar,.pjbar,.rkbar,.hxtop,.gm-tools{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tnbar::-webkit-scrollbar,.pjbar::-webkit-scrollbar,.rkbar::-webkit-scrollbar,.hxtop::-webkit-scrollbar,.gm-tools::-webkit-scrollbar{display:none}
 .tnbar .chips,.pjbar .chips,.rkbar .chips{flex:1 0 auto!important;overflow:visible!important}.tnbar>*,.pjbar>*,.rkbar>*{flex-shrink:0}
+@media (orientation:landscape) and (max-width:760px){.tnbar{gap:5px}.tnbar .chips{gap:4px!important}html body .tnbar .chips button{padding-left:8px!important;padding-right:8px!important}.tnbar .chips button[data-tt] svg{display:none}.tnbar select{padding-left:8px;padding-right:4px;font-size:var(--y12)}}
 .sg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
 .sl{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),#0000)}
 .sg.sl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 34px calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#0000,#000 34px calc(100% - 34px),#0000)}
 /* sol menü: 13 tuş kalır; yükseklik tuşlara eşit dağılır, yazı okunur boyda */
 @media (orientation:landscape) and (max-height:500px){
-.sidenav{gap:0!important;padding-top:calc(2px + var(--safe-t))!important;padding-bottom:calc(2px + var(--safe-b)/2)!important}
+.sidenav{gap:0!important;padding-left:max(6px,calc(var(--safe-l)/var(--z,1) - 9px))!important;padding-right:clamp(2px,calc(6px - var(--safe-l)),6px)!important;padding-top:calc(2px + var(--safe-t))!important;padding-bottom:calc(2px + var(--safe-b)/2)!important}
 .sidenav button{font-size:var(--y11)!important;padding:0 1px!important;gap:0!important;line-height:1.05!important}
 .sidenav button .ni,.sidenav .ni{width:clamp(14px,calc(var(--appH,100vh)*.036),24px)!important;height:clamp(14px,calc(var(--appH,100vh)*.036),24px)!important}
 }
@@ -2428,7 +2429,7 @@ html body .pf-tabs button.on,html body .pf-mode button.on,html body .seg button.
 .gm-side .gm-lead{background:#33301c;border:1px solid #c49a3c88;color:#ffe9b8}.gm-side .gm-lead.me{background:#4a3a14;border-color:var(--acc)}.gm-side .gm-lead small{color:#dccd9f}
 .gm-side .gm-go{font-feature-settings:"tnum" 1}.gm-side .gm-go:disabled,.gm-side .gm-go.alt{background:#2b4853;color:#d3e0e3;border:1px solid var(--bantc)}
 .gm-lg span b{font-weight:800;letter-spacing:.5px}
-.gm-lg.tek{flex-wrap:nowrap;gap:4px}.gm-lg.tek span{padding:5px 7px;font-size:max(11px,var(--fmin,0px))}.gm-lg.kis em{display:none}
+.gm-lg.tek{flex-wrap:nowrap;gap:4px}.gm-lg.tek span{flex:none;white-space:nowrap;padding:5px 7px;font-size:max(11px,var(--fmin,0px))}.gm-lg.kis em{display:none}
 @media (orientation:landscape) and (max-width:760px){/* en dar telefonlar: büyüyen yazılar taşmasın */
 .mxr{grid-template-columns:76px minmax(0,1fr) auto 102px}.pf-two .alt{flex-basis:30%}.pf-two .pf-next{white-space:nowrap;padding-left:4px;padding-right:4px}.pf-two .btn{font-size:14px;padding-left:8px;padding-right:8px}.pf-total{gap:8px}.pf-total span{letter-spacing:.02em}.pf-total b{font-size:20px;white-space:nowrap;flex:none}
 .duo .goalcard .chdots{display:none}.duo .goalcard .chlbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duo .goalcard .wleft{flex:none}.tnk div{padding-left:6px;padding-right:6px}.tnk em{letter-spacing:-.03em}}
@@ -2976,7 +2977,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 .p3-serit>.gsi,.p3-serit>i{width:28px;height:28px;font-style:normal;color:#f0c46c}
 .p3-serit{position:relative}.p3-serit::after{content:"";position:absolute;inset:-7px 0}
 .p3-or{min-width:0}.p3-ust{display:flex;align-items:baseline;gap:4px 12px;min-width:0}.p3-ust b{font-size:var(--y14);white-space:nowrap}.p3-ust u{text-decoration:none;font-size:var(--y14);font-weight:800;color:#ffd98a;white-space:nowrap;margin-left:auto}
-.p3-ust small{flex:0 1 auto;min-width:0;font-size:var(--y12);color:#c4d4d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p3-ust small i{font-style:normal;font-weight:800;color:#ffc36b;margin-right:4px}.p3-ust small{flex:0 1 auto;min-width:0;font-size:var(--y12);color:#c4d4d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p3-cub{display:block;height:8px;margin-top:6px;border-radius:99px;background:#0b161b;overflow:hidden}.p3-cub i{display:block;height:100%;min-width:4px;border-radius:99px;background:linear-gradient(90deg,#d59b3c,#ffe2a1)}
 .p3-git{font-size:var(--y14);font-weight:800;color:#ffd98a;white-space:nowrap}
 .p3-serit.hazir{background:linear-gradient(120deg,#5a4313,#2b3a22 70%);border-color:#ffe2a1}
@@ -3412,7 +3413,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.2.3'
+  version: '4.2.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7178,7 +7179,7 @@ function tnDraw(v) {
       <span class="tne">${mb ? `<b class="g">✓ ${esc(money(mb.amount))}</b>` : `<b>${esc(money(t.estimated_cost))}</b>`}<small data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</small></span></button>`; };
   v.innerHTML = `${banners()}${invitesHtml()}<div class="tnbar"><div class="chips">${G.tab === 'tpub' ? `<button type="button" data-tt="public" class="on">${gi('ihale')} Kamu ihaleleri</button><button type="button" data-tt="auction">${gi('tokmak')} Açık artırma</button><i class="tnsep"></i>` : ''}${fc('all', 'Tümü')}${fc('rival', 'Rakipli')}${fc('mine', 'Tekliflerim')}</div>
       <span class="tnme">${esc(TIER[(p.tier || 1) - 1])} · ${gi('itibar')} ${esc(nf0.format(p.reputation || 0))}</span>
-      <select id="tnSort" aria-label="Sırala">${[['uygun', 'Kasana uygun önce'], ['buyuk', 'Büyükten küçüğe'], ['kucuk', 'Küçükten büyüğe'], ['sure', 'Süresi azalan önce']].map(([k, t]) => `<option value="${k}" ${(G.tnSort || 'uygun') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <select id="tnSort" aria-label="Sırala">${[['uygun', 'Kasana uygun'], ['buyuk', 'En büyük'], ['kucuk', 'En küçük'], ['sure', 'Süresi az']].map(([k, t]) => `<option value="${k}" ${(G.tnSort || 'uygun') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
       ${results.length ? `<button type="button" class="btn sm" id="tnRes">Sonuçlar · ${esc(results.length)}</button>` : ''}<button type="button" class="btn sm" id="tnInfo" aria-label="İhaleler nasıl işler">?</button></div>
     ${sel ? `<div class="tnx"><div id="tnFeat">${tnFeatHtml(sel)}</div><div class="tnl"><div class="tnrows">${list.map(row).join('')}</div></div></div>`
       : `<div class="card">${f === 'all' ? mtBos('teklif', 'Şu an açık ihale yok; yenileri birkaç dakikada bir açılır.', 'Açık artırmaya bak', 'artirma') : f === 'mine' ? mtBos('teklif', 'Açık ihalelerde teklifin yok; bir ihale seçip ilk teklifini ver.', 'Bütün ihaleleri gör', 'ihale') : mtBos('teklif', 'Rakibin teklif verdiği açık ihale yok.', 'Bütün ihaleleri gör', 'ihale')}</div>`}`;
@@ -9082,8 +9083,8 @@ function p3SeritHtml() {
   if (!p3PresOn()) return '';
   const s = p3PresSt(), pr = Number(G.profile.prestige || 0), v = (G.hold && G.hold.value) || {};
   const n = s ? Number(s.net_worth) : Number(v.net_worth || 0), r = s ? Number(s.required) : Number(cfg('prestige.min_net_worth', 1e10)) * 2 ** pr, y = Math.max(0, Math.min(1, n / (r || 1)));
-  const alt = s && s.eligible ? 'Hazırsın. Ne kazanıp ne bırakacağına bak' : s && n >= r && s.blockers.length ? s.blockers.join(' · ') : `Kalıcı kira +%${p3Yuz(cfg('prestige.income_bonus', 0.1))}, inşaat hızı +%${p3Yuz(cfg('prestige.speed_bonus', 0.05))}`;
-  return `<button type="button" class="p3-serit${s && s.eligible ? ' hazir' : ''}" id="p3Serit">${gi('kupa')}<span class="p3-or"><span class="p3-ust"><b>Prestij hedefi</b><small>${esc(alt)}</small><u>${esc(money(n))} / ${esc(money(r))}</u></span><span class="p3-cub"><i style="width:${(y * 100).toFixed(1)}%"></i></span></span><span class="p3-git">Ayrıntı ›</span></button>`;
+  const alt = s && s.eligible ? 'Hazırsın. Ne kazanıp ne bırakacağına bak' : s && n >= r && s.blockers.length ? null : `Kalıcı kira +%${p3Yuz(cfg('prestige.income_bonus', 0.1))}, inşaat hızı +%${p3Yuz(cfg('prestige.speed_bonus', 0.05))}`;
+  return `<button type="button" class="p3-serit${s && s.eligible ? ' hazir' : ''}" id="p3Serit">${gi('kupa')}<span class="p3-or"><span class="p3-ust"><b>Prestij hedefi</b><small>${alt === null ? `<i>Engel:</i><span>${s.blockers.map(esc).join('</span> · <span>')}</span>` : esc(alt)}</small><u>${esc(money(n))} / ${esc(money(r))}</u></span><span class="p3-cub"><i style="width:${(y * 100).toFixed(1)}%"></i></span></span><span class="p3-git">Ayrıntı ›</span></button>`;
 }
 function p3SeritBagla(v, tekrar) {
   const b = $('#p3Serit', v); if (!b) return;
@@ -11152,7 +11153,7 @@ async function loadMiras() {
   /* k3: sıradaki (ya da süren) eser üstte vitrin kartı, ötekiler sıra numarasıyla plaket */
   const on1 = run || (m.open ? nxt : null), res = (w) => `<span class="k3-er"><i>${esc(w.icon)}</i>${r3('m', w.id, w.name)}</span>`;
   const bil = (w) => `<div class="k3-eb"><span><b>${esc(money(w.cost))}</b><small>bedel</small></span><span><b>${esc(w.days)} gün</b><small>süre</small></span><span><b>+${esc(nf0.format(w.reputation))} ${gi('itibar')}</b><small>itibar</small></span></div>`;
-  const tus = (w) => w.done ? '<span class="chip green">✓ Açıldı</span>' : run && run.id === w.id ? (w.ready ? `<button type="button" class="btn primary" data-mclaim="${esc(w.id)}">Aç</button>` : `<span class="chip acc" data-kald="${esc(w.finish_at)}">${esc(dur(new Date(w.finish_at) - Date.now()))} kaldı</span><button type="button" class="btn" data-mspeed="${esc(w.id)}" data-c="${esc(w.speed)}">${gi('hiz')} ${esc(nf0.format(w.speed))} ${gi('elmas')}</button>`)
+  const tus = (w) => w.done ? '<span class="chip green">✓ Açıldı</span>' : run && run.id === w.id ? (w.ready ? `<button type="button" class="btn primary" data-mclaim="${esc(w.id)}">Aç</button>` : `<span class="chip acc" data-kald="${esc(w.finish_at)}">${esc(dur(new Date(w.finish_at) - Date.now()))} kaldı</span><button type="button" class="btn" data-mspeed="${esc(w.id)}" data-c="${esc(w.speed)}">${gi('hiz')} <span>Hızlandır</span> · ${esc(nf0.format(w.speed))} ${gi('elmas')}</button>`)
     : on1 && on1.id === w.id ? `<button type="button" class="btn ${Number(G.profile.cash) >= Number(w.cost) ? 'primary' : ''}" data-mstart="${esc(w.id)}">Başlat</button>${Number(G.profile.cash) >= Number(w.cost) ? '' : `<small class="k3-eks">${esc(money(Number(w.cost) - Number(G.profile.cash)))} daha gerekli</small>`}` : '';
   box.innerHTML = `<div class="k3-miras">${m.open ? '' : `<div class="banner warn">Miras Eserleri Holding Sv.${esc(m.min_tier)} ile açılır.</div>`}
     <div class="k3-mu"><div class="grow"><div class="k3-pul">${ws.map((w) => `<i class="${w.done ? 'ok' : on1 && on1.id === w.id ? 'su' : ''}"></i>`).join('')}<b>${esc(doneN)} / ${esc(ws.length)}</b></div><p>Adını yaşatacak 8 büyük eser. Sırayla yapılır, para kazandırmaz; itibar ve unvan verir.${q2On() ? ` <span class="q2-mi">${m.title ? 'Unvanın sıralamada adının yanında görünür.' : 'Açtığın eserin unvanı sıralamada adının yanında görünür.'}</span>` : ''}</p></div>${m.title ? `<div class="k3-unv"><small>Unvanın</small><b>${gi('tac')} <span>${esc(m.title)}</span></b></div>` : ''}</div>
@@ -11901,6 +11902,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.2.4', d: '27 Aralık 2026', items: ['iPhone’da ekranın üstündeki siyah bölüm artık sol menünün yazılarını kapatmaz', 'İhalelerde sıralama seçenekleri kısaldı, yazılar kesilmez', 'Holding ekranında prestije engel olan şey “Engel:” diye yazar', 'Miras eserini elmasla bitiren tuşta “Hızlandır” yazar'] },
   { v: '4.2.3', d: '27 Aralık 2026', items: ['Giriş ekranı çentikli telefonlarda düzeltildi: harita düğmelerin altında kalmaz, sağ alttaki bilgi kutusu ekranın köşesine değmez', 'Ana ekrandaki Kasa kartında büyük tutarlar yazıların üstüne binmez', 'İl haritasında ilçe adları renk açıklamalarının altında kalmaz'] },
   { v: '4.2.2', d: '27 Aralık 2026', items: ['İhalelerde rakibin kapalı zarf tutarı artık hiçbir yoldan görülemez', 'İletişim adresi: holdingoyunu@gmail.com (gizlilik, kurallar ve hesap silme sayfalarında)'] },
   { v: '4.2.1', d: '27 Aralık 2026', items: ['Pencerelerdeki onay tuşu işlem sürerken “Bekle…” yazar; hata olursa uyarı ekranın üstünde de çıkar'] },
