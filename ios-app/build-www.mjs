@@ -4,6 +4,9 @@ const src = '..', out = 'www';
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 const files = ['index.html','app-icon.png','apple-touch-icon.png','bina3d.js','favicon.png','fonts','gizlilik.html','harita.js','kurallar.html','hesap-silme.html','i18n.js','manifest.webmanifest','r3','santiye-1.svg','santiye-2.svg','santiye-3.svg','santiye-4.svg','santiye.svg','supabase-2.121.0.js','surum.json','three.min.js','umitapp.webp','yukleme.webp'];
 for (const f of files) cpSync(`${src}/${f}`, `${out}/${f}`, { recursive: true });
+// Deneme derlemesi OYUN_KAYNAK=test.html ile test sayfasındaki sürümü paketler
+const kaynak = process.env.OYUN_KAYNAK || 'index.html';
+if (kaynak !== 'index.html') cpSync(`${src}/${kaynak}`, `${out}/index.html`);
 const rep = (s, a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error(`beklenen 1 eşleşme, bulunan ${n}: ${a.slice(0, 60)}`); return s.replace(a, () => b); };
 // Mağaza adları: ünlü uyumu ekleriyle birlikte
 const store = (s) => s
@@ -38,7 +41,7 @@ for (const f of ['i18n.js', 'gizlilik.html', 'hesap-silme.html']) writeFileSync(
 cpSync('ios-kopru.js', `${out}/ios-kopru.js`);
 // Uyarlama sırasında oyun kodu eksilmesin: bütün işlev ve sabit adları yerinde olmalı
 const names = (t) => new Set([...t.matchAll(/^(?:async )?(?:function|const|let) ([\w$]+)/gm)].map((m) => m[1]));
-const now = names(h), gone = [...names(readFileSync(`${src}/index.html`, 'utf8'))].filter((x) => !now.has(x));
+const now = names(h), gone = [...names(readFileSync(`${src}/${kaynak}`, 'utf8'))].filter((x) => !now.has(x));
 if (gone.length) throw new Error('eksilen kod: ' + gone.slice(0, 8).join(', '));
 const left = h.match(/.{0,40}(Google Play|Play Store).{0,40}/g);
 if (left) throw new Error('kalan mağaza adı: ' + left[0]);

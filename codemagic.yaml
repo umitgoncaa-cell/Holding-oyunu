@@ -6,9 +6,11 @@ workflows:
     instance_type: mac_mini_m2
     working_directory: ios-app
     environment:
+      vars:
+        OYUN_KAYNAK: test.html # deneme derlemesi test sayfasındaki sürümü kullanır; mağaza derlemesi index.html
       node: 24
       xcode: latest
-    scripts:
+    scripts: &adimlar
       - name: Oyun dosyalarını uygulamaya koy
         script: |
           npm ci
@@ -43,13 +45,53 @@ workflows:
           xcrun simctl boot "$ID" || true
           xcrun simctl bootstatus "$ID" -b > /tmp/shots/acilis.txt 2>&1; echo "1 telefon acildi"
           xcrun simctl install "$ID" "$APP"; echo "2 uygulama kuruldu"
+          # Açılış: ilk ve ikinci açılışta her saniye bir kare
+          kare() { for n in $(seq -w 1 "$2"); do xcrun simctl io "$ID" screenshot "/tmp/shots/$1-$n.png" 2>/dev/null || echo "RESIM ALINAMADI $1 $n"; sleep 0.6; done; }
           xcrun simctl launch "$ID" com.umitgonca.holdingarenasi; echo "3 uygulama basladi"
-          for t in 5 15 30; do sleep $t; xcrun simctl io "$ID" screenshot "/tmp/shots/ekran-$t.png" || echo "RESIM ALINAMADI $t"; done
+          kare ilk-acilis 16
+          xcrun simctl terminate "$ID" com.umitgonca.holdingarenasi || true
+          sleep 2; xcrun simctl launch "$ID" com.umitgonca.holdingarenasi; echo "4 ikinci acilis"
+          kare ikinci-acilis 10
+          sleep 4; xcrun simctl io "$ID" screenshot /tmp/shots/ekran-30.png
           xcrun simctl spawn "$ID" log show --last 3m --predicate 'process == "App"' --style compact > /tmp/shots/uygulama.txt 2>&1 || true
+          xcrun simctl terminate "$ID" com.umitgonca.holdingarenasi || true
           (cd "$(dirname "$APP")" && zip -qry /tmp/shots/simulator.zip App.app)
-          pwd; ls -la /tmp/shots
-          test -s /tmp/shots/ekran-30.png || { echo 'RESIM OLUSMADI'; exit 1; }
+      - name: Oyunun ekranlarını gez
+        script: |
+          set -e
+          APP=$(find ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1)
+          ID=$(xcrun simctl list devices booted -j | python3 /tmp/sec.py)
+          rm -rf /tmp/tur; mkdir -p /tmp/tur; cp -R "$APP" /tmp/tur/App.app
+          node tur-ekle.mjs /tmp/tur/App.app
+          xcrun simctl install "$ID" /tmp/tur/App.app
+          python3 tur-izle.py "$ID"
+          rm -rf /tmp/tur
+      - name: Resimleri küçült
+        script: |
+          set -e
+          cd /tmp/shots
+          for f in *.png; do sips -s format jpeg -s formatOptions 75 -Z 1500 "$f" --out "${f%.png}.jpg" > /dev/null; done
+          test -s ekran-30.jpg || { echo 'RESIM OLUSMADI'; exit 1; }
+          rm -f *.png; ls -la
     artifacts:
-      - /tmp/shots/*.png
+      - /tmp/shots/*.jpg
+      - /tmp/shots/*.txt
+      - /tmp/shots/*.zip
+  # Aynı adımlar, ayrıca deneme hesabıyla giriş yapıp oyunun içini gezer. TEST_EPOSTA ve TEST_SIFRE yalnızca Codemagic'teki gizli "deneme" grubunda durur.
+  iphone-oyun-ici:
+    name: iPhone oyun içi turu (deneme hesabıyla)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    working_directory: ios-app
+    environment:
+      groups:
+        - deneme
+      vars:
+        OYUN_KAYNAK: test.html
+      node: 24
+      xcode: latest
+    scripts: *adimlar
+    artifacts:
+      - /tmp/shots/*.jpg
       - /tmp/shots/*.txt
       - /tmp/shots/*.zip
