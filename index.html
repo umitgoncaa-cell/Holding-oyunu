@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.1.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.2.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3024,6 +3024,49 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 #view .cp-row .q2-un{margin-top:1px}#q2Pro{margin:0 0 7px}#q2Pro:empty{display:none}
 .q2-bil p{margin:0 0 10px;line-height:1.45}.q2-bil p b{display:block}.q2-bu{margin:0 0 12px}.q2-bu .q2-un{font-size:14px;padding:4px 10px;cursor:default}
 @media (max-width:640px){#view .rkpc>.q2-un{padding:0 2px}#view .rkpc>.q2-un i,.rkr.q2-rk .q2-tx{display:none}}
+/* ---------- 4.2.0 müşteri siparişleri (a2) ---------- */
+.a2-yuz{display:block;width:100%;height:100%}
+.a2-mini{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px #b98a35}
+#a2Ana{min-width:0;flex:none}#a2Ana:empty{display:none}
+.a2-cift{display:flex;flex-direction:column;gap:8px;min-width:0}.a2-cift:not(:has(button)){display:none}
+.a2-ana{height:100%}
+.stack.p2-tek>.a2-cift{flex:1;display:flex}.stack.p2-tek>.a2-cift:not(:has(button)){display:none}
+.a2-cift>#p2Ana:not(:empty),.a2-cift>#a2Ana:not(:empty){display:flex}
+.a2-pen{display:grid;gap:12px}
+.a2-kartlar{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.a2-kart{display:flex;flex-direction:column;gap:9px;min-width:0;padding:12px;border-radius:14px;border:1px solid #3b5f6b;background:linear-gradient(160deg,#1f3d47,#14272e 70%)}
+.a2-ust{display:flex;align-items:center;gap:11px;min-width:0}.a2-ust .grow{min-width:0}.a2-ust b{display:block;font-size:16px;font-weight:800;line-height:1.2}.a2-ust small{display:block;color:var(--muted);font-size:var(--y12);line-height:1.35}
+.a2-por{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #b98a35,0 0 0 5px #0f1f25}
+.a2-yld{display:inline-flex;gap:1px;font-size:14px;line-height:1.2}.a2-yld i{font-style:normal;color:#48626b}.a2-yld i.on{color:#ffcf5a}
+.a2-yeni{font-style:normal;font-size:var(--y12);font-weight:700;color:#8fe0b4}
+.a2-soz{margin:0;padding:9px 12px;border-radius:4px 14px 14px 14px;background:#f1ebdc;color:#2a2a24;font-size:14px;line-height:1.4}
+.a2-is{display:grid;gap:6px}.a2-is>b{font-size:16px;font-weight:800;color:#ffe3a1}.a2-is>div{display:flex;flex-wrap:wrap;gap:6px}.a2-is .chip{white-space:normal}
+.a2-odl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding-top:8px;border-top:1px dashed #55808f;font-size:var(--y12);color:#cfdde2}.a2-odl b{color:#ffe3a1;font-size:16px;font-variant-numeric:tabular-nums}.a2-odl small{margin-right:6px;color:var(--muted);font-size:var(--y12)}.a2-odl em{margin-left:auto;font-style:normal;color:var(--muted)}
+.a2-kart>.btn{margin-top:auto;min-height:44px}
+.a2-suren{margin-top:auto;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;line-height:1.3;color:#8fe0b4}.a2-suren .gsi{flex:none;width:20px;height:20px}
+.a2-son{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid #2f7d5b;background:linear-gradient(100deg,#174534,#14272e)}.a2-son .a2-por{width:48px;height:48px}.a2-son .grow{min-width:0}.a2-son b{font-size:15px}.a2-son p{margin:2px 0;font-size:14px;line-height:1.35}.a2-son small{color:#ffe3a1;font-size:var(--y12);font-weight:700}
+.a2-not{color:var(--muted);font-size:var(--y12);line-height:1.45}
+@media (min-width:540px){.a2-kartlar.n2,.a2-kartlar.n3{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet:has(.a2-kartlar.n2),.sheet:has(.a2-kartlar.n3){max-width:860px;width:calc(100% - 16px)}
+.a2-kartlar.n1 .a2-kart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 16px;align-items:start}.a2-kartlar.n1 .a2-soz{grid-row:2/4}.sheet:has(.a2-kartlar.n1){max-width:760px;width:calc(100% - 16px)}}
+.a2-et{position:absolute;z-index:4;left:8px;top:8px;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;padding:3px 11px 3px 4px;border-radius:999px;border:1px solid #c79a48;background:#1b2424eb;color:#ffe3a1;font-size:var(--y12);line-height:1.3;pointer-events:none}
+.a2-et .a2-mini{width:22px;height:22px}.a2-et b{font-weight:800}.a2-et.ok{border-color:#3fae7c;background:#12382aeb;color:#b9f3d3}.a2-et>span+span::before,.a2-et b+span::before{content:"· "}
+.a2-ana{position:relative}.a2-ana::after{content:"";position:absolute;inset:-3px -4px -8px}
+/* 4.2.0 rakipler (a1) */
+.a1-bas{flex-wrap:nowrap;margin-bottom:8px}#view .a1-soru{min-width:var(--k0d);min-height:var(--k0d);flex:none;font-size:var(--y16)}
+.a1-frs{display:flex;align-items:center;gap:12px;padding:9px 12px;margin-bottom:12px;border-radius:14px;border:1px solid #a47a30;background:linear-gradient(90deg,#3d3115,#1a2b31 70%)}.a1-frs.sv{border-color:#b8573f;background:linear-gradient(90deg,#4a231b,#1a2b31 70%)}
+.a1-frs>.gsi{width:26px;height:26px;flex:none}.a1-frs .grow{min-width:0}.a1-frs b{display:block;font-size:var(--y14);line-height:1.25}.a1-frs b span{display:inline}.a1-frs .grow>span{display:block;font-size:var(--y12);line-height:1.3;color:#cfdde2}#view .a1-frs .btn{flex:none;min-height:var(--k0d);white-space:nowrap;padding:6px 14px}
+.a1-ana{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.a1-krtlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+@media (min-width:700px){.a1-ana{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}}
+.a1-krt{--r:#8fa6b2;display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px 12px;border-radius:16px;border:1px solid #3b5a64;border-top:3px solid var(--r);background:linear-gradient(165deg,#1f3943,#14262d);box-shadow:0 6px 14px #0004,inset 0 1px 0 #ffffff12}.a1-krt.sv{border-color:#b8573f;border-top-color:var(--r);background:linear-gradient(165deg,#3a2622,#14262d 60%)}
+.a1-krt header{display:flex;align-items:center;gap:10px}.a1-krt header .grow{min-width:0}.a1-krt header b{display:block;font-size:var(--y16);line-height:1.2}.a1-krt header small{display:block;font-size:var(--y12);line-height:1.3;color:var(--muted)}.a1-krt header em{font-style:normal;font-weight:800;color:var(--r);margin-right:6px}
+.a1-yz{flex:none;width:46px;height:50px;border-radius:12px;overflow:hidden;border:2px solid var(--r);background:#33406e}
+.a1-soz{margin:0;font-size:var(--y14);line-height:1.35;color:#e8f0f2;font-style:italic}.a1-soz:not(:empty)::before{content:"“"}.a1-soz:not(:empty)::after{content:"”"}
+.a1-hal{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:var(--y12);line-height:1.3;margin-top:auto}.a1-hal .gsi{width:14px;height:14px;vertical-align:-2px}.a1-il{font-weight:800;color:#ffe3a1}.a1-du{color:#cfdde2}.a1-krt.sv .a1-du{color:#ffb39d}
+.a1-guc{height:5px;border-radius:5px;background:#0a171c;overflow:hidden}.a1-guc i{display:block;height:100%;border-radius:5px;background:var(--r)}
+.a1-alt{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:8px;font-variant-numeric:tabular-nums}.a1-alt>div{min-width:0}.a1-alt small{display:block;font-size:var(--y12);color:var(--muted);line-height:1.25}.a1-alt b{font-size:var(--y14);line-height:1.25}.a1-alt b span{white-space:nowrap}.a1-alt .yok{color:var(--muted);font-weight:600;font-size:var(--y12)}
+.a1-bsl{font-size:var(--y16);font-weight:800;margin:0 0 6px}.a1-hm{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #ffffff12}.a1-hm>i{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#0f2027;box-shadow:inset 0 0 0 1.5px var(--r)}.a1-hm .gsi{width:16px;height:16px}.a1-hm .grow{min-width:0}.a1-hm b{display:block;font-size:var(--y12);line-height:1.25}.a1-hm .grow>span{display:block;font-size:var(--y12);line-height:1.3;color:#b9cbd1}.a1-hm>small{flex:none;font-size:var(--y12);color:var(--muted)}
+.a1-not{margin:10px 2px 0}.a1-bil p{margin:0 0 9px;line-height:1.45}
+.k2-dos .k2-bas .a1-uy{color:#8b2f22}.k2-dos .k2-bas .a1-uy svg{color:#8b2f22}
 </style>
 </head>
 <body>
@@ -3367,7 +3410,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.1.0'
+  version: '4.2.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3532,10 +3575,10 @@ function reportError(msg, extra) {
 }
 window.addEventListener('error', (e) => reportError(e.message, { where: String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) }));
 window.addEventListener('unhandledrejection', (e) => reportError((e.reason && (e.reason.message || String(e.reason))) || 'unhandledrejection', { where: 'promise', stack: String((e.reason && e.reason.stack) || '').slice(0, 400) }));
-const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|starter_status|static_all|skin_owned|skin_gallery|pass_status|season_summary|invite_status|emblem_status|emblem_map|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
+const KEEP = { n: 0 }, KEEP_READ = /^(get_|quote_|my_|client_|duel_status|city_leaders|mega_status|share_market|starter_status|orders_status|static_all|skin_owned|skin_gallery|pass_status|season_summary|invite_status|emblem_status|emblem_map|building_quote|insurance_quote|tr_state|ad_status|guide_status|season_status|prestige_status|holding_overview|holding_news|world_overview|invest_overview|econ_overview|live_overview|away_report|competition|collect_income|ensure_profile|list_guilds|guild_info|loan_offer)/;
 /* 3.0.0: açılıştaki durum sorguları tek istekte gelir (my_opening). Her sonuç bir kez, 15 sn içinde kullanılır; oyuncu işlem yaparsa ya da toplu istek cevap vermezse sorgu eskisi gibi ayrı gider */
 const OPEN = { p: null, uid: null, at: 0, used: {} };
-const OPEN_FN = { survey_status: '{}', first3_status: '{}', my_finance_summary: '{}', starter_status: '{}', guide_status: '{}', site_status: '{}', pass_status: '{}', emblem_map: '{}', comeback_status: '{}', away_report: '{}', holding_news: '{"p_limit":8}', get_leaderboard: '{"p_period":"all_time"}' };
+const OPEN_FN = { survey_status: '{}', first3_status: '{}', my_finance_summary: '{}', starter_status: '{}', guide_status: '{}', site_status: '{}', orders_status: '{}', pass_status: '{}', emblem_map: '{}', comeback_status: '{}', away_report: '{}', holding_news: '{"p_limit":8}', get_leaderboard: '{"p_period":"all_time"}' };
 function openStart() {
   if (cfg('app.open_batch', false) !== true) return;
   OPEN.uid = G.uid; OPEN.at = Date.now(); OPEN.used = {};
@@ -5860,7 +5903,7 @@ function viewHome(v) {
       <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}${siteLimit() != null ? ` · şantiye ${esc(siteActive())}/${esc(siteLimit())}` : ''}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
       <div class="pstrip k1-sant">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
     </div>` : ''}<div class="stack${active.length ? '' : ' p2-tek'}" style="gap:14px;min-width:0">
-      <button type="button" class="mapcta k1-harita" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button><div id="p2Ana">${p2Satir()}</div>
+      <button type="button" class="mapcta k1-harita" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button><div class="a2-cift"><div id="p2Ana">${p2Satir()}</div><div id="a2Ana">${a2Satir()}</div></div>
     </div></div>
     <div class="dmore">
       <div id="guideSlot"></div><div id="testerSlot">${testerHtml()}</div><div id="newsSlot">${newsHtml()}</div>${eventHtml()}${dailyHtml()}${firstSteps}
@@ -5878,7 +5921,7 @@ function viewHome(v) {
   loadSpark();
   homeGrowSlots();
   passLoad().then(passPaint, () => {});
-  p2Ana();
+  p2Ana(); a2Ana();
   bindQuickTiles(v);
   home2Fill();
   $$('[data-go]', v).forEach((el) => el.addEventListener('click', () => { if (el.dataset.go === 'daily') { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else setTab(el.dataset.go); }));
@@ -7095,7 +7138,7 @@ function tnFeatHtml(t) {
   const lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * tnTavan(t) / 1000) * 1000, short = cost - Number(p.cash);
   const rv = tnRival(t) ? `<b class="tnrv">● ${esc(rivalName(t.rival_id))}</b>` : '<b>Henüz yok</b>';
   const res = (amt) => `<div class="tnrs"><div><small>Fiyat puanın</small><b id="tnScore">${amt ? esc(nf1.format((est / amt) * 60)) : ''}</b></div><div><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div><small>Rakip teklif</small>${rv}</div></div>`;
-  let box, foot = '';
+  const a1 = a1Not(t); let box, foot = '';
   if (mb) {
     box = `<div class="tnbid done"><div class="tntp"><small>✓ Teklifin verildi · keşfe göre %${esc(nf0.format(Number(mb.amount) / est * 100))}</small><b class="g">${esc(full(mb.amount))}</b></div>${res(Number(mb.amount))}</div>`;
     foot = '<small>Sonuç ihale kapanınca bildirilir. Kaybedersen teminatın iade edilir. Kapanışta kasanda inşaat maliyeti kadar para olmalı.</small>';
@@ -7111,7 +7154,7 @@ function tnFeatHtml(t) {
       ${G.companies.length > 1 ? `<label class="tnco">Şirket<select name="co">${G.companies.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc((G.companies[0] || {}).id || '')}">`}</form>`;
     foot = `<small>Düşük teklif puanı artırır, kârı azaltır. Bir ihaleye bir teklif verilir.</small>${G.guildMember ? `<button type="button" class="btn" data-tnsheet>${gi('ortaklik')} Ortakla</button>` : ''}<button type="button" class="btn primary" id="tnSend">Teklifi gönder</button>`;
   }
-  return `<div class="tnv k2-dos"><div class="k2-bas"><b>${gi('ihale')} <span>Kamu ihalesi</span></b><span class="tnt"><b data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</b></span></div><div class="tnh"><span class="tni big">${typeIco(y8Tur(t), '🏛️')}</span><div class="grow"><h2>${esc(t.title)}</h2>
+  return `<div class="tnv k2-dos"><div class="k2-bas">${a1 ? `<b class="a1-uy" title="${esc(a1[1])}">${gi('duello')} <span>${esc(a1[0])}</span></b>` : `<b>${gi('ihale')} <span>Kamu ihalesi</span></b>`}<span class="tnt"><b data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</b></span></div><div class="tnh"><span class="tni big">${typeIco(y8Tur(t), '🏛️')}</span><div class="grow"><h2>${esc(t.title)}</h2>
       <p>${esc(cityOf(t.city_id).name || '')} · ${esc(TIER[t.min_tier - 1])} ve en az ${gi('itibar')} ${esc(nf0.format(t.min_reputation))}${ok ? (mb ? '' : '<span class="g k2-uz"> · ✓ Teklif verebilirsin</span>' + (short > 0 ? ` · <span class="tnw">kapanışa kadar ${esc(money(cost))} gerekir</span>` : '')) : ' · <span class="red">' + gi('kilit') + ' kilitli</span>'}${Number(t.min_partners) > 0 ? ' · 🤝 konsorsiyum' : ''}</p></div></div>
     <div class="tnk"><div><small>Keşif bedeli</small><b>${esc(money(est))}</b></div><div><small>Teminat (iadeli)</small><b>${esc(money(t.deposit))}</b></div><div class="${short > 0 ? 'az' : 'yet'}"><small>İnşaat maliyeti</small><b>${esc(money(cost))}</b><em>${short > 0 ? esc(money(short)) + ' eksik' : '✓ Kasan yetiyor'}</em></div></div>
     ${box}<div class="tngo">${foot}</div></div>`;
@@ -7136,7 +7179,7 @@ function tnDraw(v) {
   $$('[data-tnf]', v).forEach((b) => b.addEventListener('click', () => { G.tnFilter = b.dataset.tnf; G.tnTop = 0; tnDraw(v); }));
   $('#tnSort', v).addEventListener('change', (e) => { G.tnSort = e.target.value; G.tnTop = 0; tnDraw(v); });
   $('#tnInfo', v).addEventListener('click', () => sheet({ title: 'İhaleler nasıl işler?', submit: null,
-    body: '<p style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı.</p><p style="margin:0">Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p><p class="dim small" style="margin:0">Teklif keşif bedelinin %70 ile %110’u arasında olmalı. Bir ihaleye yalnızca bir teklif verebilirsin. İhale kapandığında kasanda inşaat maliyeti kadar para yoksa ihaleyi kaybedersin.</p>' }));
+    body: '<p style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı.</p>' + (cfg('rival.brain_on', false) === true ? '<p style="margin:0">İhalenin üst şeridindeki uyarılar: fiyat savaşı bölgesinde rakip düşük teklif verir, güç toplayan rakibin teklifi yüksek olabilir, bir ile odaklanan rakip oradaki ihaleleri kovalar. Ayrıntısı Rakipler ekranında.</p>' : '') + '<p style="margin:0">Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p><p class="dim small" style="margin:0">Teklif keşif bedelinin %70 ile %110’u arasında olmalı. Bir ihaleye yalnızca bir teklif verebilirsin. İhale kapandığında kasanda inşaat maliyeti kadar para yoksa ihaleyi kaybedersin.</p>' }));
   { const b = $('#tnRes', v); if (b) b.addEventListener('click', () => sheet({ title: 'Tekliflerinin sonucu', submit: null, body: results.map((t) => { const mb = tnMyBid(t), won = mb && t.winner_bid_id === mb.id;
       return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}${!t.winner_bid_id && t.rival_id && Number(t.rival_amount) > 0 ? ' · 🏆 ' + esc(rivalName(t.rival_id)) + ' kazandı' : ''}</div></div>
         <span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span></div>`; }).join('') })); }
@@ -8496,7 +8539,7 @@ const LEDGER = { dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi',
   hizlandirma: 'Hızlandırma', sezon: 'Sezon ödülü', destek: 'Büyüme desteği', bildirim: 'Bildirim hediyesi', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım ödülü', olay: 'Olay', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
-  pazar: 'Oyuncu pazarı', davet: 'Arkadaş daveti', amblem: 'Holding amblemi', gorunum: 'Bina görünümü', sezonkarti: 'Sezon kartı', sehir: 'Şehir yarışı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
+  pazar: 'Oyuncu pazarı', davet: 'Arkadaş daveti', amblem: 'Holding amblemi', gorunum: 'Bina görünümü', sezonkarti: 'Sezon kartı', sehir: 'Şehir yarışı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi', siparis: 'Müşteri siparişi' };
 const CUR = { cash: (v) => money(v), diamond: (v) => nf0.format(v) + ' 💎', reputation: (v) => nf0.format(v) + ' ⭐' };
 /* Holding adı: sıralamada görünen ad; sınırlı değiştirme hakkı */
 function holdingRenameSheet() {
@@ -9100,7 +9143,7 @@ const NPC = {
 };
 /* 2.76.0: pencereler, uyarılar ve bildirimler karakterlerin ağzından */
 const NPC_SHEET = [
-  [/^(···|Mağaza|Seçenekler|🆕|🌦️|Ekonomi Merkezi|iPhone|🎉 Duyurular|Proje sihirbazı|Projene bir isim|Holding seviyesi$|Geri bildirim|Hesabımı sil|Bildirimler)/, null],
+  [/^(···|Müşteri sipariş|Mağaza|Seçenekler|🆕|🌦️|Ekonomi Merkezi|iPhone|🎉 Duyurular|Proje sihirbazı|Projene bir isim|Holding seviyesi$|Geri bildirim|Hesabımı sil|Bildirimler)/, null],
   [/Kentsel dönüşüm/, 'arsa_sahibi', 'Malikler seni bekliyor. Konuşalım mı?'],
   [/^Arsa satın al/, 'emlak', 'Bu arsa hâlâ boşta. Alalım mı?'],
   [/^Arsayı sat/, 'emlak', 'Alıcı hazır. Satalım mı?'],
@@ -10165,6 +10208,103 @@ function p2Etki(o, pj) {
   if (o.rep != null) ek(o.rep > 0 ? 'iy' : 'ko', `İtibar ${o.rep > 0 ? '+' : '-'}${esc(nf0.format(Math.abs(o.rep)))}`);
   return l.join('') || '<i>Değişiklik yok</i>';
 }
+/* ---------- 4.2.0: müşteri siparişleri (sunucu: orders_status; teslimde ödül kendiliğinden gelir) ---------- */
+const A2 = { st: null, uid: null, at: 0, hedef: 0, busy: false };
+const a2On = () => cfg('orders.on', false) === true;
+const a2Liste = () => (a2On() && A2.uid === G.uid && A2.st && A2.st.on ? A2.st.list || [] : []).filter((o) => new Date(o.due_at) > Date.now());
+const a2Kal = { ekonomik: 1, standart: 2, luks: 3 };
+const a2Tur = (o) => ptOf(o.type).name;
+const a2Kat = (o) => (Number(o.floors) > 1 ? `en az ${o.floors} kat` : 'kat serbest');
+const a2Std = (o) => (o.quality === 'ekonomik' ? 'her standart olur' : o.quality === 'luks' ? qName(o.type, 'luks') : `en az ${qName(o.type, o.quality)}`);
+/* Yeni istek açmaz: açılışta toplu yanıttan gelir; sonra yalnız pencere açılınca, sipariş tamamlanınca ya da 30 dakikada bir sorulur */
+async function a2Al(force) {
+  if (!a2On() || A2.busy) return A2.st;
+  const uid = G.uid, bitti = A2.uid === uid && (G.notifications || []).some((n) => n.title === 'Müşteri siparişi tamam' && new Date(n.created_at).getTime() > A2.at);
+  if (!force && !bitti && A2.uid === uid && Date.now() - A2.at < 18e5) return A2.st;
+  A2.busy = true;
+  try { const s = await call('orders_status', {}); if (uid === G.uid && s) { A2.st = s; A2.uid = uid; } } catch (_) { /* sipariş isteğe bağlı */ }
+  finally { A2.busy = false; if (uid === G.uid) { A2.uid = uid; A2.at = Date.now(); } }
+  return A2.st;
+}
+/* ---- müşteri yüzü: var olan çalışan çizimleriyle aynı dil, daha çok saç ve aksesuar ---- */
+const A2TEN = ['#f0c39c', '#e0ab80', '#cf9468', '#b87a50'], A2SAC = ['#2a1c14', '#4a2f1c', '#7a4a25', '#15161c', '#a9adb0', '#dcdcd6'];
+const A2GIY = [['#1d3f55', '#3f86b0'], ['#4a2540', '#a4568a'], ['#5a3a14', '#d98a2e'], ['#24452f', '#5a9a63'], ['#5a2430', '#d06a78'], ['#2e2a55', '#7a6cc4'], ['#4a3a1c', '#a98a4a'], ['#1c4a48', '#38a09a'], ['#2c3a44', '#8fa5b2'], ['#23262e', '#454c5c']];
+function a2Yuz(f) {
+  f = f || {}; const n = (k, m) => Math.abs(Number(f[k]) || 0) % m, t = A2TEN[n('t', 4)], s = A2SAC[n('c', 6)], [z, g] = A2GIY[n('k', 10)], a = ' ' + String(f.a || '') + ' ', v = (x) => a.includes(' ' + x + ' '), st = n('s', 10);
+  const arka = { 5: `<circle cx="32" cy="8" r="6.500" fill="${s}"/>`, 6: `<path d="M17 27C15 12 23 7 32 7s17 5 15 20l2 22H15z" fill="${s}"/>`, 7: `<path d="M17 26C15 12 23 7 32 7s17 5 15 19c0 7 5 9 3 15-1 6-8 6-10 4H24c-2 2-9 2-10-4-2-6 3-8 3-15z" fill="${s}"/>`, 8: `<path d="M17 27C15 12 23 8 32 8s17 4 15 19c0 5 0 8-1 11-4 2-6 1-8 0H26c-2 1-4 2-8 0-1-3-1-6-1-11z" fill="${s}"/>`, 9: `<circle cx="20" cy="22" r="8" fill="${s}"/><circle cx="44" cy="22" r="8" fill="${s}"/><circle cx="19" cy="32" r="6.500" fill="${s}"/><circle cx="45" cy="32" r="6.500" fill="${s}"/><circle cx="32" cy="14" r="10" fill="${s}"/>` }[st] || '';
+  const on = { 0: `<path d="M20 26c-1-11 5-16 12-16s13 5 12 16c-1-4-2-6-4-8-5 1-11 1-16 0-2 2-3 4-4 8z" fill="${s}"/>`, 1: `<path d="M20 27c-2-13 5-18 13-18 8 0 13 6 11 18-1-5-3-8-5-9-6 2-11 1-14-2-3 3-4 6-5 11z" fill="${s}"/>`, 2: `<path d="M20 29c-2-4-2-8 0-11 1 3 1 6 1 10zM44 29c2-4 2-8 0-11-1 3-1 6-1 10z" fill="${s}"/>`, 3: `<path d="M20 26c-4-7 1-15 7-15 4-5 12-3 13 1 6 0 7 8 4 14-1-4-3-6-4-7-5 2-11 2-15 0-3 1-4 4-5 7z" fill="${s}"/>`, 4: `<path d="M19 30c-3-14 4-21 13-21s16 7 13 21c-1-6-2-9-5-11-4 3-9 0-12-1-4 2-8 5-9 12z" fill="${s}"/>` }[st] || `<path d="M20 27c0-10 4-16 12-16s12 6 12 16c-2-5-5-8-9-9-4 0-6-1-7-2-2 3-6 6-8 11z" fill="${s}"/>`;
+  const basi = v('kasket') ? '<path d="M18 21c-1-9 6-13 14-13 9 0 15 5 14 12l-28 2z" fill="#6b5a45"/><path d="M17 21c5-3 24-4 31-1-1 3-3 4-5 4-7-2-16-2-24 0-2 0-2-1-2-3z" fill="#4f4233"/>' : v('sapka') ? `<path d="M19 20C19 11 25 7 32 7s13 4 13 13z" fill="${g}"/><path d="M17 20h30c3 0 5 1 6 3H17z" fill="#1b2830"/>` : v('bere') ? '<path d="M18 22C17 11 24 6 32 6s15 5 14 16z" fill="#b5483a"/><rect x="17" y="18.500" width="30" height="6" rx="3" fill="#8e3529"/>' : v('kaptan') ? '<path d="M15 14c4-6 10-7 17-7s13 1 17 7c-2 3-5 4-6 5H21c-1-1-4-2-6-5z" fill="#f3f1ea"/><rect x="20" y="17" width="24" height="4" fill="#1b2438"/><path d="M19 21h26c-3 3-7 4-13 4s-10-1-13-4z" fill="#0f1626"/><circle cx="32" cy="15" r="2.400" fill="#e2b04a"/>' : '';
+  return `<svg class="a2-yuz" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0h64v64H0z" fill="${z}"/><circle cx="32" cy="28" r="24" fill="#fff" fill-opacity=".1"/>${arka}
+    <path d="M4 64c1-13 12-19 28-19s27 6 28 19z" fill="${g}"/><path d="M25 46l7 7 7-7-3-3h-8z" fill="#f3f6f7"/>${v('onluk') ? '<path d="M20 50h24v14H20z" fill="#f4efe4"/><path d="M22 50l-3-4M42 50l3-4" stroke="#f4efe4" stroke-width="2.500"/>' : ''}${v('mezura') ? '<path d="M24 45c-2 7-2 12-1 19M40 45c2 7 2 12 1 19" stroke="#f0c94a" stroke-width="3.500" fill="none"/>' : ''}
+    <rect x="27.500" y="36" width="9" height="11" rx="4" fill="${t}"/><path d="M27.500 40c3 3 6 3 9 0v2.500c-3 2-6 2-9 0z" fill="#000" fill-opacity=".15"/><ellipse cx="32" cy="27.500" rx="11.500" ry="13" fill="${t}"/>
+    ${v('sakal') ? `<path d="M20.500 28c0 9 5 14 11.500 14s11.500-5 11.500-14c-1.500 4-3 5.500-5 5.500h-13c-2 0-3.500-1.500-5-5.500z" fill="${s}"/>` : ''}${on}${basi}
+    <circle cx="27.500" cy="28" r="1.500" fill="#22160e"/><circle cx="36.500" cy="28" r="1.500" fill="#22160e"/><path d="M25 24.800h4.500M34.500 24.800H39" stroke="${s}" stroke-width="1.300" stroke-linecap="round"/><path d="M28.500 ${v('sakal') ? 36 : 34.500}c2 2 5 2 7 0" stroke="${v('sakal') ? '#f1d9c8' : '#7a3a2c'}" stroke-width="1.500" fill="none" stroke-linecap="round"/>
+    ${v('biyik') ? `<path d="M26 33.500c2-2.500 4-2.500 6-1 2-1.500 4-1.500 6 1-2 .8-4 .8-6 0-2 .8-4 .8-6 0z" fill="${s}"/>` : ''}${v('gozluk') ? '<g fill="#ffffff22" stroke="#e9dcc0" stroke-width="1.300"><circle cx="27.300" cy="28" r="4"/><circle cx="36.700" cy="28" r="4"/><path d="M31.300 28h1.400"/></g>' : ''}${v('kupe') ? '<circle cx="20.500" cy="33.500" r="1.600" fill="#f3cf6a"/><circle cx="43.500" cy="33.500" r="1.600" fill="#f3cf6a"/>' : ''}</svg>`;
+}
+const a2Yildiz = (n) => `<span class="a2-yld" role="img" aria-label="Sadakat ${esc(n)}/5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+/* Süresi içinde bitecek, koşulu tutan inşaat */
+function a2Yapilan(o) {
+  return G.projects.find((p) => p.status === 'insaat' && p.type === o.type && Number(p.floors) >= Number(o.floors) && a2Kal[p.quality_tier] >= a2Kal[o.quality] && new Date(p.finish_at) <= new Date(o.due_at)
+    && Number(districtOf(plotOf(p.plot_id).district_id).city_id) === Number(o.city_id));
+}
+function a2Satir() {
+  if (!a2On() || !G.projects.length || A2.uid !== G.uid || !A2.st) return '';
+  const l = a2Liste(), o = l[0], b = !o && A2.st.last; if (!o && !b) return '';
+  const y = o && a2Yapilan(o), tx = b ? 'Müşterin memnun' : y ? `<span data-kald="${esc(y.finish_at)}">${esc(dur(new Date(y.finish_at) - Date.now()))} kaldı</span>` : `${l.length > 1 && innerWidth < 700 ? '' : `<span>${esc(cityOf(o.city_id).name || '')}</span> · `}<span>${esc(a2Tur(o))}</span>`;
+  return `<button type="button" class="dnline a2-ana" data-a2ac aria-label="Müşteri siparişlerini aç"><span class="a2-mini">${a2Yuz((o || b).face)}</span><b>${l.length > 1 ? `${esc(l.length)} sipariş` : 'Sipariş'}</b><span class="dntx">${tx}</span><i>›</i></button>`;
+}
+function a2Ana() { a2Al().then(() => { const e = $('#a2Ana'), h = a2Satir(); if (e && G.tab === 'home' && e.innerHTML !== h) e.innerHTML = h; }, () => {}); }
+function a2Kart(o) {
+  const y = a2Yapilan(o);
+  return `<article class="a2-kart"><div class="a2-ust"><span class="a2-por">${a2Yuz(o.face)}</span><div class="grow"><b data-noi18n>${esc(o.name)}</b><small><span>${esc(o.job)}</span> · <span>${esc(o.trait)}</span></small>${Number(o.stars) ? a2Yildiz(Number(o.stars)) : '<em class="a2-yeni">Yeni müşteri</em>'}</div></div>
+    <p class="a2-soz"><span>${esc(o.say || '')}</span> <span>${esc(o.want || '')}</span></p>
+    <div class="a2-is"><b>${esc(a2Tur(o))}</b><div><span class="chip">📍 <span>${esc(cityOf(o.city_id).name || '')}</span></span><span class="chip">${esc(a2Kat(o))}</span><span class="chip">${esc(a2Std(o))}</span></div></div>
+    <div class="a2-odl"><span><small>Ödül en çok</small><b>+${esc(money(o.reward))}</b></span><span><b>+${esc(o.rep)}</b> itibar</span>${Number(o.dia) ? `<span><b>+${esc(o.dia)}</b> elmas</span>` : ''}<em data-kald="${esc(o.due_at)}">${esc(dur(new Date(o.due_at) - Date.now()))} kaldı</em></div>
+    ${y ? `<div class="a2-suren">${gi('onay')} <span>İnşaat sürüyor, sipariş zamanında bitecek</span></div>` : `<button type="button" class="btn primary block" data-a2yap="${esc(o.id)}">Bu işi yap</button>`}</article>`;
+}
+function a2Pencere() {
+  const l = a2Liste(), s = A2.st || {}, b = s.last, w = s.week || {};
+  return `<div class="a2-pen">${b ? `<div class="a2-son"><span class="a2-por">${a2Yuz(b.face)}</span><div class="grow"><b><span data-noi18n>${esc(b.name)}</span> ${a2Yildiz(Number(b.stars) || 1)}</b><p>${esc(b.say || '')}</p><small>+${esc(money(b.reward))} · +${esc(b.rep)} itibar${Number(b.dia) ? ` · +${esc(b.dia)} elmas` : ''}</small></div></div>` : ''}
+    ${l.length ? `<div class="a2-kartlar n${l.length}">${l.map(a2Kart).join('')}</div>` : '<div class="empty">Şu an bekleyen sipariş yok. Yeni müşteriler yarın gelir.</div>'}
+    <div class="a2-not"><span>Zorunlu değil, kaçırırsan ceza yok.</span> <span>Binayı süresi içinde bitir; satılık da kiralık da olur, ödül kendiliğinden gelir.</span> <span>Nakit ödül inşaat maliyetinin %3’ünü geçmez, küçük binada azalır.</span>${w.max ? ` <span>Bu hafta siparişten ${esc(w.dia)}/${esc(w.max)} elmas.</span>` : ''}</div></div>`;
+}
+async function a2Ac() {
+  if ($('.sheet-back')) return;
+  if (!A2.st || Date.now() - A2.at > 6e4) await a2Al(true); else a2Al();
+  if ($('.sheet-back') || !A2.st || !A2.st.on) return;
+  sheet({ title: 'Müşteri siparişleri', submit: null, body: a2Pencere() });
+}
+/* Uygun boş arsası varsa tasarıma, yoksa o ilin arsalarına götürür */
+function a2Yap(o) {
+  const t = ptOf(o.type), pl = freePlots().find((x) => Number(districtOf(x.district_id).city_id) === Number(o.city_id) && t.zonings && t.zonings.includes(x.zoning) && !areaBlock(t, x) && !trBlock(t, x)
+    && (trOn() ? trRange(t, x).max : Number(x.max_floors)) >= Number(o.floors));
+  A2.hedef = o.id;
+  if (pl) return pflowStart(pl);
+  const c = cityOf(o.city_id); G.landTab = 'market';
+  G.landFilter = { view: 'map', showTR: false, portfolio: null, plate: c.plate ? String(c.plate) : null, zoning: o.zoning, maxSel: '-1', maxPrice: Math.round(Number(G.profile.cash)) };
+  setTab('land'); toast('Bu iş için arsa seç: kasana ve imara uyanlar gösteriliyor', 'ok');
+}
+/* "Bu işi yap" ile gelindiyse tasarım siparişe göre hazır açılır; oyuncu istediğini değiştirir */
+function a2Tasarim(S, pl, fits) {
+  const o = a2Liste().find((x) => x.id === A2.hedef); if (!o || !S) return;
+  const t = fits.find((x) => x.id === o.type); if (!t || Number(districtOf(pl.district_id).city_id) !== Number(o.city_id) || areaBlock(t, pl) || trBlock(t, pl) || myTier() < Number(t.min_tier || 1)) return;
+  Object.assign(S, { type: o.type, floors: Number(o.floors), quality: o.quality, amen: new Set() });
+}
+/* Tasarım ekranı: aynı ilde sipariş varsa çizimin üstünde küçük etiket. Yer kaplamaz */
+function a2Etiket(S, pl, q, bedel) {
+  const il = Number(districtOf(pl.district_id).city_id), l = a2Liste().filter((o) => Number(o.city_id) === il && (ptOf(o.type).zonings || []).includes(pl.zoning) && !a2Yapilan(o)); if (!l.length) return '';
+  const o = l.find((x) => x.type === S.type) || l.find((x) => x.id === A2.hedef); if (!o) return '';
+  const tur = o.type === S.type, kat = Number(S.floors) >= Number(o.floors), kal = a2Kal[S.quality] >= a2Kal[o.quality], sure = !q || Date.now() + Number(q.minutes) * 6e4 <= new Date(o.due_at).getTime();
+  if (tur && kat && kal && sure) return `<div class="a2-et ok"><span class="a2-mini">${a2Yuz(o.face)}</span><b>✓ Siparişe uyuyor</b>${bedel ? `<span>+${esc(money(Math.min(Number(o.reward), Math.floor(bedel * 0.03))))}</span>` : ''}</div>`;
+  return `<div class="a2-et"><span class="a2-mini">${a2Yuz(o.face)}</span><b>Sipariş</b>${[!tur && a2Tur(o), !kat && a2Kat(o), !kal && a2Std(o), tur && kat && kal && !sure && 'süre yetmiyor'].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-a2ac],[data-a2yap]'); if (!b) return;
+  if ('a2ac' in b.dataset) return a2Ac();
+  const o = a2Liste().find((x) => String(x.id) === b.dataset.a2yap), x = b.closest('.sheet-back') && $('[data-close]', b.closest('.sheet-back')); if (x) x.click();
+  if (!o) return toast('Bu siparişin süresi doldu', '');
+  setTimeout(() => a2Yap(o), 80);
+});
 /* Yeni kararlar rakamla, eskiler sunucudan gelen açıklamayla (ödeme tutarı eklenerek) yazılır */
 function p2Sonuc(o, pj) {
   if (!o.v) { const r = o.cost_rate || o.refund_rate, c = Number(pj && pj.total_cost) || 0; return `<span>${esc(o.desc || '')}${r && c ? ` <u class="p2-tl">${esc(money(Math.round(c * r / 1000) * 1000))}</u>` : ''}</span>`; }
@@ -10662,7 +10802,58 @@ async function viewTResults(v) {
       <button type="button" class="btn primary block" style="margin-top:8px" data-gotab="tenders">Açık ihalelere git ›</button></div></div>`;
   $$('[data-gotab]', v).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.gotab)));
 }
-function viewRivals(v) {
+/* ---------- 4.2.0 Rakipler: karakterli rakip holdingler (a1) ---------- */
+const A1K = { saldirgan: ['Saldırgan', 'Savaştan kaçmaz, büyük işleri sever'], temkinli: ['Temkinli', 'Riskten kaçar, bildiği ilde kalır'], luks: ['Lüks sever', 'Büyük şehir ve gösterişli iş arar'],
+  halkci: ['Halkçı', 'Okul, konut ve yol işlerine koşar'], firsatci: ['Fırsatçı', 'Çok il gezer, boşluk kollar'], koklu: ['Köklü', 'Yerini kolay bırakmaz'] };
+const A1H = { savas: ['duello', 'Fiyat savaşı başlattı'], geri: ['dusus', 'Savaştan çekildi'], kesfe: ['hedef', 'Yeni bir ile girdi'], meydan: ['uyari', 'Meydan okudu'], kazandi: ['kupa', 'İhale kazandı'], kaybetti: ['ihale', 'İhaleyi kaptırdı'] };
+const a1R = (id) => (G.rivals || []).find((r) => r.id === Number(id)) || { name: 'Rakip firma', color: '#8fa6b2' };
+/* İhale notu: sunucudan 'savas:6', 'odak' ya da 'geri' gelir */
+function a1Not(t) {
+  if (!t.rival_note || !tnRival(t)) return null;
+  const [k, foe] = String(t.rival_note).split(':'), ad = rivalName(t.rival_id);
+  if (k === 'savas') return ['Fiyat savaşı bölgesi', `${ad} ile ${rivalName(Number(foe))} bu bölgede fiyat kırıyor. İtibarın öne geçirebilir.`];
+  if (k === 'odak') return ['Rakip bu ile odaklandı', `${ad} bu ilin ihalelerini kovalıyor.`];
+  return k === 'geri' ? ['Rakip güç topluyor', `${ad} güç topluyor, teklifi yüksek olabilir.`] : null;
+}
+const a1Zor = (d) => { const y = Math.round((Number(d.k) - 1) * 100); return y === 0 ? 'Senin seviyende rakipler normal güçte.' : `Senin seviyende rakipler şu an %${Math.abs(y)} daha ${y < 0 ? 'zayıf' : 'güçlü'}.`; };
+function a1Bilgi(d) {
+  sheet({ title: 'Rakipler nasıl davranır?', submit: null, body: `<div class="a1-bil"><p>Her rakibin bir karakteri var. Hangi ilde iş arayacağına, ne kadar düşük teklif vereceğine ve ne zaman çekileceğine kendi karar verir.</p>
+    <p><b>Fiyat savaşı fırsattır.</b> İki rakip bir bölgede savaşırken orada fiyat düşer. Aynı anda diğer bölgelerde daha az ihaleye girerler.</p>
+    <p><b>Sana karşı</b> satırı, son 60 günde aynı ihaleye girdiğinizde kimin öne geçtiğini gösterir.</p>
+    ${d.adapt ? `<p><b>Zorluk ayarı.</b> Rakiplerin ihale puanı, o seviyedeki bütün oyuncuların son ihalelerine göre en çok %${esc(Math.round(Math.min(0.12, Number(cfg('rival.adapt_max', 0.12))) * 100))} artar ya da azalır. Oyuncular çok kaybediyorsa rakipler zayıflar, çok kazanıyorsa güçlenir.</p><p>Ayar kişiye özel değildir. Elmas, VIP ve satın almalar bunu etkilemez.</p><p>${esc(a1Zor(d))}</p>` : ''}
+    <p>Rakipler kasana, binalarına ya da seviyene dokunamaz.</p></div>` });
+}
+function a1Hamle(m) {
+  const [ik, tx] = A1H[m.kind] || ['ihale', 'Hamle yaptı'], r = a1R(m.r), foe = m.foe ? a1R(m.foe).name : '';
+  return `<div class="a1-hm" style="--r:${esc(r.color)}"><i>${gi(ik)}</i><div class="grow"><b data-noi18n>${esc(r.name)}</b><span><span>${esc(tx)}</span>${m.title ? ` · <span>${esc(m.title)}</span>` : `${m.city ? ` · <span data-noi18n>${esc(m.city)}</span>` : ''}${foe ? ` · <span data-noi18n>${esc(foe)}</span>` : ''}`}</span></div><small>${esc(agoTxt(m.at))}</small></div>`;
+}
+function a1Kart(x, max) {
+  const r = a1R(x.id), k = A1K[x.persona] || A1K.koklu, foe = x.foe ? a1R(x.foe).name : '', w = Number(x.w) || 0, l = Number(x.l) || 0;
+  const du = x.state === 'savas' ? ['duello', 'Fiyat savaşında', foe] : x.state === 'geri' ? ['dusus', 'Güç topluyor, az ihaleye giriyor', ''] : x.state === 'meydan' ? ['uyari', 'Meydan okuyor', foe] : x.state === 'kesfe' ? ['hedef', 'Bu ile yeni girdi', '']
+    : Number(x.open) ? ['ihale', 'Açık ihalelerde teklifi var', x.open] : ['hedef', 'Yeni ihale bekliyor', ''];
+  return `<article class="a1-krt${x.state === 'savas' ? ' sv' : ''}" style="--r:${esc(r.color)}"><header><span class="a1-yz">${k3Yuz(r.name, 'mudur')}</span><div class="grow"><b data-noi18n>${esc(r.name)}</b><small><em>${esc(k[0])}</em><span>${esc(k[1])}</span></small></div></header>
+    <p class="a1-soz">${esc(x.line || r.motto || '')}</p>
+    <div class="a1-hal"><span class="a1-il">${gi('arsa')} <span data-noi18n>${esc(x.city || 'Türkiye')}</span></span><span class="a1-du">${gi(du[0])} <span>${esc(du[1])}</span>${du[2] ? ` · <b data-noi18n>${esc(du[2])}</b>` : ''}</span></div>
+    <div class="a1-guc" title="Teklif gücü"><i style="width:${Math.round((Number(r.strength) || 0) / max * 100)}%"></i></div>
+    <div class="a1-alt"><div><small>Sana karşı</small>${w + l ? `<b class="${w > l ? 'green' : w < l ? 'red' : ''}">${w > l ? 'Öndesin' : w < l ? 'Geridesin' : 'Berabere'} <span>${w}–${l}</span></b>` : '<b class="yok">Karşılaşmadınız</b>'}</div><div><small>Aldığı iş</small><b>${esc(nf0.format(x.wins))}</b></div><div><small>Sermaye</small><b>${esc(money(x.worth))}</b></div></div></article>`;
+}
+async function a1View(v) {
+  const bas = (b) => `<div class="cp-head a1-bas"><div class="grow muted">İhalelerde yarıştığın holdingler ve son hamleleri</div>${b}</div>`;
+  v.innerHTML = bas('') + mtIsk('kart', 4);
+  let d; try { d = await call('competition', { p_section: 'rivals' }); } catch (_) { d = null; }
+  if (G.tab !== 'rivals') return;
+  if (!d || !d.on || !(d.rivals || []).length) return a1Eski(v);
+  const max = Math.max(1, ...(G.rivals || []).map((r) => Number(r.strength) || 0)), sv = d.rivals.find((x) => x.state === 'savas' && x.foe);
+  v.innerHTML = bas('<button type="button" class="btn sm a1-soru" id="a1Soru" aria-label="Rakipler nasıl davranır?">?</button>') + `<div class="a1-frs${sv ? ' sv' : ''}">${gi(sv ? 'duello' : 'firsat')}<div class="grow">${sv ? `<b><span>Fiyat savaşı</span>: <span data-noi18n>${esc(sv.city)}</span> <span>ve çevresi</span></b><span>Diğer bölgelerde daha az rakip var, şimdi teklif verme zamanı.</span>`
+      : `<b>Rakiplerin girmediği ihaleler</b><span>Rakip teklifi olmayan ihaleyi kazanmak daha kolaydır.</span>`}</div><button type="button" class="btn primary" id="a1Git">${Number(d.free) ? `<span>${esc(d.free)} rakipsiz ihale</span>` : 'İhalelere git'} ›</button></div>
+    <div class="a1-ana"><div class="a1-krtlar">${d.rivals.map((x) => a1Kart(x, max)).join('')}</div>
+      <section class="card a1-akis"><div class="a1-bsl">Son hamleler</div>${(d.moves || []).map(a1Hamle).join('') || '<div class="muted small">Henüz hamle yok. Rakipler birkaç dakika içinde harekete geçer.</div>'}</section></div>
+    <p class="dim small a1-not"><span>Renkli çubuk rakibin teklif gücüdür.</span>${d.adapt ? ` <span>${esc(a1Zor(d))}</span>` : ''}</p>`;
+  $('#a1Soru', v).addEventListener('click', () => a1Bilgi(d));
+  $('#a1Git', v).addEventListener('click', () => { G.tnFilter = 'all'; setTab('tenders'); });
+}
+function viewRivals(v) { return cfg('rival.brain_on', false) === true ? a1View(v) : a1Eski(v); }
+function a1Eski(v) {
   const rs = (G.rivals || []).slice().sort((a, b) => Number(b.net_worth) - Number(a.net_worth));
   const max = Math.max(1, ...rs.map((r) => Number(r.strength) || 0));
   v.innerHTML = cpHead('rivals') + `<div class="card">${rs.map((r, i) => `<div class="cp-row">${cpRank(i)}<span class="rv-logo" style="background:${esc(r.color)}">${esc(r.name.slice(0, 1))}</span><div class="grow"><b>${esc(r.name)}</b><span>${esc(r.motto || '')}${r.home_city_id ? ' · merkez ' + esc((G.cities.find((c) => c.id === r.home_city_id) || {}).name || '') : ''}</span>
@@ -11470,6 +11661,7 @@ function pflowStart(pl) {
   PF.s = { did: pl.district_id, plot: pl.id, step: 'design', type: ok.id, floors: 99, quality: 'standart', mode: 'satis', amen: new Set(), q: null, seq: 0, name: '' };
   { const d = tslOku(), t = d && d.plot === pl.id && fits.find((x) => x.id === d.type); /* yarım kalan tasarım kaldığı yerden */
     if (t && !areaBlock(t, pl) && !trBlock(t, pl) && myTier() >= Number(t.min_tier || 1)) { Object.assign(PF.s, { type: d.type, floors: Number(d.floors) || 1, quality: d.quality || 'standart', mode: d.mode === 'kira' ? 'kira' : 'satis', amen: new Set(d.amen || []), dok: 1 }); toast('Yarım kalan tasarımın açıldı', 'ok'); } }
+  a2Tasarim(PF.s, pl, fits);
   /* Oyuncu tasarlarken müdür bu arsada inşaat başlatmasın */
   try { sb.rpc('hold_plot', { p_plot: pl.id }).then(() => {}, () => {}); } catch (_) { /* yok */ }
   pflowGo();
@@ -11556,7 +11748,7 @@ function pflowDraw(fromQuote) {
         const ab = areaBlock(t, pl), tl = myTier() < Number(t.min_tier || 1), tb = trBlock(t, pl), lock = ab || tl || tb;
         return `<button type="button" class="${S.type === t.id ? 'on' : ''} ${lock ? 'lock' : ''}" data-pt="${esc(t.id)}" ${lock ? 'disabled' : ''}><b>${esc(t.name)}</b>${lock ? `<span>🔒 ${esc(tl ? 'Holding Sv.' + t.min_tier : tb ? tb : (Number(t.min_area) > Number(pl.area_m2) ? 'en az ' + nf0.format(t.min_area) + ' m²' : 'en fazla ' + nf0.format(t.max_area) + ' m²'))}</span>` : ''}</button>`;
       }).join('')}</div></div>
-      <div class="k2-sahne">${pfScene(S)}<div class="k2-kunye"><b>${esc(ptName(S.type, S.floors))}</b><span>${q ? esc(minsText(q.minutes)) : '…'}</span>${q ? `<span>${esc(nf0.format(q.built_m2))} m²</span>` : ''}</div></div>
+      <div class="k2-sahne">${a2Etiket(S, pl, q, cost)}${pfScene(S)}<div class="k2-kunye"><b>${esc(ptName(S.type, S.floors))}</b><span>${q ? esc(minsText(q.minutes)) : '…'}</span>${q ? `<span>${esc(nf0.format(q.built_m2))} m²</span>` : ''}</div></div>
       <div class="pf-sl k2-kat"><div class="row"><span>Kat sayısı</span><b id="k2Kat">${esc(S.floors)}</b></div><input type="range" id="pfFl" aria-label="Kat sayısı" min="${esc(mn)}" max="${esc(mx)}" value="${esc(S.floors)}" ${mx <= mn ? 'disabled' : ''}><div class="dim small" id="pfFlH">${trOn() ? esc(mn === mx ? mx + ' kat' : mn + '–' + mx + ' kat') + ' · <b>' + esc(floorText(S.type, S.floors)) + '</b>' + (pl.kule ? ' · 🏙️ kule imarlı arsa' : '') : 'En fazla ' + esc(mx) + ' kat'}</div></div>
       <div class="pf-sum glassy k2-hesap">${q && Number(q.deal) > 0 ? `<div class="small green">📈 Günün fırsatı: kâr ve kira +%${esc(Math.round(Number(q.deal) * 100))}</div>` : ''}<div class="k2-denk${cost + Number((q || {}).land_value || 0) >= 1e9 ? ' uz' : ''}"><div><small>Arsa (senin)</small><b>${q ? esc(money(q.land_value)) : '…'}</b></div><i>+</i><div><small>İnşaat</small><b>${q ? esc(money(cost)) : '…'}</b></div><i>=</i><div class="k2-top"><small>Toplam maliyet</small><b>${q ? esc(full(cost + Number(q.land_value || 0))) : S.qerr ? '—' : '…'}</b></div></div>${q && cost > Number(G.profile.cash) ? `<div class="small red">Kasanda ${esc(money(G.profile.cash))} var, ${esc(money(cost - Number(G.profile.cash)))} eksik. Kat sayısını düşür.</div>` : ''}${S.qerr ? `<div class="small red">${esc(S.qerr)}</div>` : ''}</div></div>
       <div class="pf-col"><div class="pf-sliders glassy">
@@ -11692,6 +11884,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.2.0', d: '27 Aralık 2026', items: ['Rakip holdingler artık kendi kararını veriyor: her birinin karakteri var, il değiştirir, fiyat savaşına girer, geri çekilir. Son hamleleri: Daha fazla › Rakipler', 'Rakiplerin ihale gücü oyuncuların son sonuçlarına göre en çok %12 değişir; nasıl işlediği Rakipler ekranındaki “?”de yazar', 'Müşteri siparişleri: günde 1-2 kişi senden bina ister. Yaparsan ek ödül ve itibar alırsın, yapmazsan ceza yok. Yeri: ana ekran', 'Aynı müşteriye iş yaptıkça yıldızı artar, ödülü büyür', 'İhale adları çeşitlendi: hangi ilçede ne yapılacağı yazar'] },
   { v: '4.1.0', d: '27 Aralık 2026', items: ['Sezon kartı yeni sezonda 30 basamak (31 Aralık’tan itibaren); ödüller arttı. Süren sezon eski 10 basamakla biter', 'Altın yolun 30. basamağında sıralama çerçevesi: o sezon ve sonraki sezon adının yanındaki amblemi sarar', 'Sezon kartı artık ana ekranda, kasanın altında; Sıralama › Sezon kartı’ndaki yeri de duruyor', 'Miras Eserleri unvanın sıralamada adının yanında küçük bir etiketle görünür', 'VIP günlük elması 10 oldu'] },
   { v: '4.0.1', d: '27 Aralık 2026', items: ['Google ödeme ekranından oyuna dönünce üstte kalan boş şerit kapanır; kendiliğinden kapanmazsa ekrana ilk dokunuşunda düzelir'] },
   { v: '4.0.0', d: '27 Aralık 2026', items: ['Haftalık şehir yarışı: her pazartesi bir il seçilir, orada teslim ettiğin binalar puan getirir. Yeri: Sıralama › Şehir yarışı ve ana ekranda haritanın yanındaki satır', '8 yeni şantiye kararı; artık iki seçeneğin de sonucu kartta yazar. Üst seviyelerde kararlar daha seyrek ama daha etkili', 'Yeni oyuncu ilk binasını tek tuşla başlatır: “İlk binanı başlat”', 'Haftalık sandık için 5 görevden 4’ü yeter', 'Sv.4 ve Sv.5 için ara duraklar ve elmas ödülleri: Holding › Genel › Sıradaki adımlar', 'Prestij hedefi artık Holding ekranında da görünür (Sv.6 ve üstü): ne kazanırsın, ne kaybedersin, ne kalır. Profil’deki yeri de duruyor', '“Genel Merkez prestiji” adı “Genel Merkez seviyesi”, “Prestij eşyaları” adı “Vitrin eşyaları” oldu; yerleri aynı', 'Arsa alma, inşaat başlatma, satış, kredi ve eğitimden sonra oyun daha az bekletir', 'Sunucu yoğunken oyun donmaz: elindeki veriyle sürer, birazdan kendisi yenilenir'] },
