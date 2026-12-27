@@ -2142,7 +2142,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 #splash .splash-in{position:absolute;left:58.75%;top:9.4%;right:4%;display:flex;flex-direction:row;align-items:center;gap:calc(10*var(--u));max-width:none}
 #splash .slogo{width:calc(32*var(--u));height:calc(32*var(--u));border-radius:calc(9*var(--u));box-shadow:0 calc(5*var(--u)) calc(16*var(--u)) #f2b70544,0 0 0 1.2px #ffd98a88;animation:none}
 #splash .stitle{margin:0;align-items:flex-start}
-#splash .stitle span{font:800 calc(22*var(--u))/1 Sora,Inter,sans-serif;letter-spacing:.045em;animation:none}
+#splash .stitle span{font:800 calc(22*var(--u))/1 Sora,Inter,sans-serif;letter-spacing:.045em;padding-top:.22em;margin-top:-.22em;animation:none}
 #splash .stitle small{zoom:1!important;font-size:calc(8*var(--u));letter-spacing:.52em;margin-top:calc(4*var(--u));animation:none}
 #splash .tag{display:none}
 #splash .sload{position:absolute;left:58.75%;right:4.25%;top:31%;width:auto;align-self:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
@@ -2163,7 +2163,7 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 #auth .auth-card:not(.forms) .logo{flex-direction:row;flex-wrap:wrap;align-items:center;gap:calc(4*var(--au)) calc(10*var(--au))}
 #auth .auth-card:not(.forms) .applogo{width:calc(42*var(--au));height:calc(42*var(--au));border-radius:calc(12*var(--au));margin:0;box-shadow:0 calc(6*var(--au)) calc(20*var(--au)) #f2b70544,0 0 0 1.2px #ffd98a88}
 #auth .auth-card:not(.forms) .auth-title{align-items:flex-start;margin:0}
-#auth .auth-card:not(.forms) .auth-title span{font:800 calc(33*var(--au))/1 Sora,Inter,sans-serif;letter-spacing:.045em}
+#auth .auth-card:not(.forms) .auth-title span{font:800 calc(33*var(--au))/1 Sora,Inter,sans-serif;letter-spacing:.045em;padding-top:.22em;margin-top:-.22em}
 #auth .auth-card:not(.forms) .auth-title small{font-size:calc(10.5*var(--au));letter-spacing:.52em;margin-top:calc(5*var(--au));gap:0}
 #auth .auth-card:not(.forms) .auth-title small::before,#auth .auth-card:not(.forms) .auth-title small::after{display:none}
 #auth .auth-card:not(.forms) .auth-sub{flex-basis:100%;text-align:left;margin:calc(8*var(--au)) 0 0!important;font-size:calc(13*var(--au));line-height:1.35;text-shadow:none}
@@ -2181,7 +2181,8 @@ html body .tnbar .chips button.tf.on{background:#2a3f47!important;color:#fff!imp
 @supports (width:1cqh){.sc-bp{--v:clamp(.9px,min(.2778cqh,.125cqw),1.8px)}}
 .scene.dim .sc-bp::after{content:"";position:absolute;inset:0;background:#06151dcc}
 .sc-map{position:absolute;right:1.6%;top:50%;width:65.4%;aspect-ratio:1008/440;transform:translateY(-54%)}
-@supports (width:1cqh){.sc-map{width:min(65.4cqw,calc(66cqh*2.2909))}}
+@supports (width:1cqh){.sc-bp{--au:clamp(.9px,min(.2778cqh,.125cqw),1.6px);--L:calc(272*var(--au) + var(--safe-l,0px));--W:min(65.4cqw,calc(66cqh*2.2909),calc(98.4cqw - var(--L)));--X:calc(var(--L) + (98.4cqw - var(--L) - var(--W))/2)}
+@media (orientation:landscape){.sc-map{width:var(--W);left:var(--X);right:auto}.sc-leg{left:max(var(--X),calc(var(--L) + 8*var(--v)))!important}}}
 .sc-map svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .sc-map .dc{fill:none;stroke:#7fd0e6;stroke-width:.35;opacity:.2}
 .sc-map .pv{fill:#12384680;stroke:#9fe0f2;stroke-opacity:.8;stroke-width:.9;stroke-linejoin:round}
@@ -3280,7 +3281,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '3.9.1'
+  version: '3.9.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3568,8 +3569,19 @@ $('#authPlay').addEventListener('click', () => {
   showAuth('login', ' ', 'ok'); authMsg('');
   if (em) { $('#loginForm').email.value = em; setTimeout(() => $('#loginForm').password.focus(), 60); }
 });
+/* 3.9.2: Instagram, Facebook, TikTok gibi uygulamaların iç tarayıcısında Google girişi engellenir; oyuncuyu gerçek tarayıcıya yönlendir */
+const icTarayici = () => { if (window.Capacitor) return ''; const u = navigator.userAgent || ''; const m = [[/Instagram/i, 'Instagram'], [/FBAN|FBAV|FB_IAB/i, 'Facebook'], [/musical_ly|BytedanceWebview|TikTok/i, 'TikTok'], [/\bLine\//i, 'Line'], [/Snapchat/i, 'Snapchat'], [/LinkedInApp/i, 'LinkedIn']].find((x) => x[0].test(u)); return m ? m[1] : ''; };
+async function tarayicidaAc(ad) {
+  const url = location.origin + location.pathname + location.search, droid = /Android/i.test(navigator.userAgent);
+  const ok = await sheet({ title: 'Tarayıcıda aç', submit: droid ? 'Chrome’da aç' : 'Bağlantıyı kopyala', cancel: 'Kapat',
+    body: `<p style="margin:0 0 8px">Google, ${esc(ad)} içinden girişe izin vermiyor. Oyunu tarayıcıda açınca Google ile devam edebilirsin.</p><p class="muted small" style="margin:0">${droid ? 'Açılmazsa' : 'Safari’de açmak için'} sağ üstteki ⋮ ya da ••• menüsünden “Tarayıcıda aç”ı seç. İstersen burada kalıp “Yeni hesap oluştur” ile e-postanla da başlayabilirsin.</p>`, onSubmit: async () => true });
+  if (!ok) return;
+  if (droid) location.href = 'intent://' + url.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  else invCopy(url, 'Bağlantı kopyalandı. Safari’ye yapıştır.');
+}
 $('#authGoogle').addEventListener('click', async () => {
   authMsg('');
+  if (icTarayici()) return tarayicidaAc(icTarayici());
   try {
     const r = await fetch(CONFIG.url + '/auth/v1/settings', { headers: { apikey: CONFIG.key } });
     const st = await r.json();
@@ -11286,6 +11298,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '3.9.2', d: '27 Aralık 2026', items: ['Giriş ekranı: harita her telefonda ortalanır, HOLDİNG yazısındaki nokta artık kesilmez', 'Instagram ve benzeri uygulamaların içinden Google ile girişte oyunu tarayıcıda açma seçeneği çıkar'] },
   { v: '3.9.1', d: '27 Aralık 2026', items: ['Rakipler, İhale Sonuçları ve Liderler ekranında 3. sıranın rozeti bütün ekranı kaplıyordu; düzeltildi'] },
   { v: '3.9.0', d: '26 Aralık 2026', items: ['Bütün kartlar yenilendi: ana ekranda binaların yan yana durur, arsalar tapu, ihaleler dosya, müdürler kimlik kartı gibi', 'Yapı standardı artık gerçek bir seçim: ucuz en hızlı biter ve yüzdesi en yüksektir, lüks daha uzun sürer ve toplamda en çok kazandırır', 'Büyük yatırımlar daha uzun sürer (en çok 24 saat). Süren inşaatların süresi ve bedeli değişmedi', 'İl müdürleri Sv.2’de açılır ve günlük maaş alır; kasan yetmezse borç yazılmaz, müdür ara verir', 'Çalışan sayısı holding seviyene göre sınırlıdır; bugünkü çalışanların kalır', 'Emlak ofisi, satış uzmanı ve reklam artık satış kârını gerçekten artırır; fabrikaların indirimi kârını düşürmez', 'Yeri değişenler: seviye rozetin ana ekranda binalarının sağ üstünde, kat sayısı çubuğu bina resminin altında, müdür ayarları kartındaki “Görev talimatları” satırında', 'Kredi teminatındaki arsa ve bina satılamaz; arsa pazarında fiyat en çok değerin 1,5 katı olur'] },
   { v: '3.8.0', d: '26 Aralık 2026', items: ['Üst seviyelere yeni binalar: Sv.5 Karma yaşam merkezi, Sv.6 Gökdelen, Sv.7 Kongre ve fuar merkezi, Sv.8 Finans merkezi', 'Büyükşehirlerde 15.000 m² ve üstü büyük arsalar; Sv.5-8 için büyük kamu ihaleleri', 'Teslimde binan gözünün önünde yükselir', 'Uzun inşaat: 8 saat sürer, satış kârı %25, kirası %5 fazladır; şantiye kararı çıkmaz', 'Bütün hazır ödüller tek pencerede: “Hepsini al”', 'Günlük giriş ödülü holding seviyenle büyür', 'Teklif tuşunda kazanırsan elde edeceğin kâr yazar', 'Haritada arsan olan ilçede kendi binan durur; Sıralama kürsüsünde amblemler var', 'Ortaklık sohbetinde şikâyet et ve engelle; Ortaklık Sv.2’de açılır', 'Müdürün verdiği şantiye kararı için bildirim gelmez', 'Düzeltildi: 3D’nin kendiliğinden kapanması, kısa açılan pencereler, çocuk parkı ihalesinin resmi'] },
