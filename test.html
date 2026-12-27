@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=3.0.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.0.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3959,10 +3959,23 @@ async function p3Hafif(o) {
 const p3Biten = () => (G.projects || []).some(isDue);
 const p3Gelir = (r, biten) => (!r || biten || Number(r.completed) || Number(r.sold) || Date.now() - P3H.tamAt > 9e5 ? loadAll() : p3Hafif({ keys: ['loans', 'staff', 'cityMgrs', 'notifications'], arka: false }));
 
+/* 4.0.0: sunucu yavaşsa (istek 4 sn'den uzun sürüp düştüyse) 30 ayrı istekle üstüne gidilmez. Oyun açıkken eldeki veri kalır ve 15-30 sn sonra bir kez daha istenir; açılışta kısa bekleyip bir kez yeniden denenir. Çok istekli yol yalnız tek istek hemen hata verirse kullanılır. */
 async function loadAll() {
   if (Date.now() >= BOOT.offUntil) {
-    try { await loadBoot(); BOOT.fail = 0; return; }
-    catch (_) { if (++BOOT.fail >= 2) { BOOT.offUntil = Date.now() + 300000; BOOT.fail = 0; } }
+    for (let i = 0; i < 2; i++) {
+      const t0 = Date.now(), uid = G.uid;
+      try { await loadBoot(); BOOT.fail = 0; clearTimeout(BOOT.t); BOOT.t = null; return; }
+      catch (_) {
+        if (uid !== G.uid) return;
+        if (Date.now() - t0 < 4000) { if (++BOOT.fail >= 2) { BOOT.offUntil = Date.now() + 300000; BOOT.fail = 0; } break; }
+        if (G.profile && G.profile.id === uid && G.projects) {
+          if (!BOOT.t) BOOT.t = setTimeout(() => { BOOT.t = null; if (G.uid === uid && G.profile) loadAll().then(() => { renderHud(); if (!$('.sheet-back')) softRender(); }, () => {}); }, 15000 + Math.random() * 15000);
+          return;
+        }
+        if (i) throw new Error('Sunucu şu an yoğun. Birkaç saniye sonra yeniden dene.');
+        await new Promise((r) => setTimeout(r, 1500 + Math.random() * 2500));
+      }
+    }
   }
   await loadParts();
 }
@@ -11588,7 +11601,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.0.0', d: '27 Aralık 2026', items: ['Haftalık şehir yarışı: her pazartesi bir il seçilir, orada teslim ettiğin binalar puan getirir. Yeri: Sıralama › Şehir yarışı ve ana ekranda haritanın yanındaki satır', '8 yeni şantiye kararı; artık iki seçeneğin de sonucu kartta yazar. Üst seviyelerde kararlar daha seyrek ama daha etkili', 'Yeni oyuncu ilk binasını tek tuşla başlatır: “İlk binanı başlat”', 'Haftalık sandık için 5 görevden 4’ü yeter', 'Sv.4 ve Sv.5 için ara duraklar ve elmas ödülleri: Holding › Genel › Sıradaki adımlar', 'Prestij hedefi artık Holding ekranında da görünür (Sv.6 ve üstü): ne kazanırsın, ne kaybedersin, ne kalır. Profil’deki yeri de duruyor', '“Genel Merkez prestiji” adı “Genel Merkez seviyesi”, “Prestij eşyaları” adı “Vitrin eşyaları” oldu; yerleri aynı', 'Arsa alma, inşaat başlatma, satış, kredi ve eğitimden sonra oyun daha az bekletir'] },
+  { v: '4.0.0', d: '27 Aralık 2026', items: ['Haftalık şehir yarışı: her pazartesi bir il seçilir, orada teslim ettiğin binalar puan getirir. Yeri: Sıralama › Şehir yarışı ve ana ekranda haritanın yanındaki satır', '8 yeni şantiye kararı; artık iki seçeneğin de sonucu kartta yazar. Üst seviyelerde kararlar daha seyrek ama daha etkili', 'Yeni oyuncu ilk binasını tek tuşla başlatır: “İlk binanı başlat”', 'Haftalık sandık için 5 görevden 4’ü yeter', 'Sv.4 ve Sv.5 için ara duraklar ve elmas ödülleri: Holding › Genel › Sıradaki adımlar', 'Prestij hedefi artık Holding ekranında da görünür (Sv.6 ve üstü): ne kazanırsın, ne kaybedersin, ne kalır. Profil’deki yeri de duruyor', '“Genel Merkez prestiji” adı “Genel Merkez seviyesi”, “Prestij eşyaları” adı “Vitrin eşyaları” oldu; yerleri aynı', 'Arsa alma, inşaat başlatma, satış, kredi ve eğitimden sonra oyun daha az bekletir', 'Sunucu yoğunken oyun donmaz: elindeki veriyle sürer, birazdan kendisi yenilenir'] },
   { v: '3.9.2', d: '27 Aralık 2026', items: ['Giriş ekranı: harita her telefonda ortalanır, HOLDİNG yazısındaki nokta artık kesilmez', 'Instagram ve benzeri uygulamaların içinden Google ile girişte oyunu tarayıcıda açma seçeneği çıkar'] },
   { v: '3.9.1', d: '27 Aralık 2026', items: ['Rakipler, İhale Sonuçları ve Liderler ekranında 3. sıranın rozeti bütün ekranı kaplıyordu; düzeltildi'] },
   { v: '3.9.0', d: '26 Aralık 2026', items: ['Bütün kartlar yenilendi: ana ekranda binaların yan yana durur, arsalar tapu, ihaleler dosya, müdürler kimlik kartı gibi', 'Yapı standardı artık gerçek bir seçim: ucuz en hızlı biter ve yüzdesi en yüksektir, lüks daha uzun sürer ve toplamda en çok kazandırır', 'Büyük yatırımlar daha uzun sürer (en çok 24 saat). Süren inşaatların süresi ve bedeli değişmedi', 'İl müdürleri Sv.2’de açılır ve günlük maaş alır; kasan yetmezse borç yazılmaz, müdür ara verir', 'Çalışan sayısı holding seviyene göre sınırlıdır; bugünkü çalışanların kalır', 'Emlak ofisi, satış uzmanı ve reklam artık satış kârını gerçekten artırır; fabrikaların indirimi kârını düşürmez', 'Yeri değişenler: seviye rozetin ana ekranda binalarının sağ üstünde, kat sayısı çubuğu bina resminin altında, müdür ayarları kartındaki “Görev talimatları” satırında', 'Kredi teminatındaki arsa ve bina satılamaz; arsa pazarında fiyat en çok değerin 1,5 katı olur'] },
