@@ -134,7 +134,10 @@ extension HoldingIOSPlugin: ASAuthorizationControllerDelegate, ASAuthorizationCo
         guard let c = authorization.credential as? ASAuthorizationAppleIDCredential, let d = c.identityToken, let t = String(data: d, encoding: .utf8) else {
             appleCall?.reject("Apple kimliği alınamadı"); return
         }
-        appleCall?.resolve(["token": t])
+        var out: [String: Any] = ["token": t]
+        // Tek kullanımlık, 5 dakika geçerli: ileride hesap silinirken Apple yetkisini iptal etmek için sunucuda jetona çevrilir
+        if let k = c.authorizationCode, let code = String(data: k, encoding: .utf8) { out["authorizationCode"] = code }
+        appleCall?.resolve(out)
     }
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
         if let e = error as? ASAuthorizationError, e.code == .canceled { appleCall?.resolve(["cancel": true]) } else { appleCall?.reject("Apple ile giriş tamamlanamadı") }

@@ -28,7 +28,11 @@
       var f = document.querySelector('#loginForm'); f.elements.email.value = D.e; f.elements.password.value = D.s;
       f.querySelector('button[type=submit]').click();
     }
-    if (!(await gor(function () { return nav().length; }, 60))) { await cek('giris olmadi'); return; }
+    if (!(await gor(function () { return nav().length; }, 60))) {
+      // Ekran görüntüsünde deneme hesabının bilgileri görünmesin
+      document.querySelectorAll('#auth input').forEach(function (e) { if (e.type !== 'checkbox' && e.type !== 'radio') { e.value = ''; e.blur(); } });
+      await cek('giris olmadi'); return;
+    }
     await bekle(8000); await cek('acilis'); kapat();
     var n = nav().length;
     for (var i = 0; i < n; i++) {

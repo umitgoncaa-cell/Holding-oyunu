@@ -12,7 +12,8 @@ struct CapacitorApp: App {
                 .background {
                     ZStack {
                         Color(red: 15 / 255, green: 28 / 255, blue: 34 / 255)
-                        Image("Splash").resizable().scaledToFill()
+                        // Boyut LaunchScreen.storyboard ile aynı: açılıştan oyuna geçerken logo büyüyüp küçülmez
+                        Image("LaunchLogo").resizable().scaledToFit().frame(width: 154, height: 154)
                     }
                     .ignoresSafeArea()
                 }
