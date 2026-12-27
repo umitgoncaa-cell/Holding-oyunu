@@ -279,7 +279,7 @@ body.nav-open::before{content:"";position:fixed;inset:0;background:#02050a99;z-i
 <div id="modalRoot"></div>
 <div id="toasts" class="toasts" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-2.121.0.js"></script>
 <script>
 'use strict';
 
@@ -983,8 +983,12 @@ async function renderIkiz(c) {
     const no = ++sira, R = {}; $('#a3Sonuc').classList.add('a3-bekle');
     try {
       const K = a3Model.kural(cfg, turler, { bedel: V.bedel / 100, kar: V.kar / 100, kira: V.kira / 100, sure: V.sure / 100, maas: V.maas / 100, odul: V.odul / 100, santiye: V.santiye === V0.santiye ? 0 : V.santiye, kasa: V.kasa === V0.kasa ? ana.kasa : V.kasa * 1e6 });
+      if (!eski) { /* karşılaştırma tabanı her zaman bugünkü ayardır */
+        const K0 = a3Model.kural(cfg, turler, { bedel: V0.bedel / 100, kar: V0.kar / 100, kira: V0.kira / 100, sure: V0.sure / 100, maas: V0.maas / 100, odul: V0.odul / 100, santiye: 0, kasa: ana.kasa }), E = {};
+        for (const k of kisiler) { await ara(); if (no !== sira || S.page !== 'ikiz') return; E[k] = a3Model.kos(K0, k, A3_GUN, 5); }
+        eski = E;
+      }
       for (const k of kisiler) { await ara(); if (no !== sira || S.page !== 'ikiz') return; R[k] = ayni() && eski ? eski[k] : a3Model.kos(K, k, A3_GUN, 5); }
-      if (!eski) eski = R;
       yeni = R; ciz();
     } catch (err) { if (no === sira && S.page === 'ikiz') { $('#a3Ozet').textContent = ''; $('#a3Sonuc').innerHTML = `<div class="error-box">${esc(err.message || String(err))}</div>`; } }
     const s = $('#a3Sonuc'); if (no === sira && s) s.classList.remove('a3-bekle');
@@ -1744,7 +1748,7 @@ async function renderVersions(c) {
     const olds = rows.filter((r) => st(r) === 'old');
     const ok = await openModal({ title: 'Güncelleme hatırlatması', submitText: 'Gönder',
       body: `<p style="margin:0">${esc(num(olds.length))} oyuncuya bildirim gönderilecek: <b>“Yeni sürüm ${esc(latest)} hazır”</b>. Oyunu açınca Güncelleştir’e basmaları istenecek.</p>`,
-      onSubmit: async () => { for (const r of olds) await rpc('admin_send_notification', { p_player: r.id, p_title: 'Yeni sürüm ' + latest + ' hazır', p_body: 'Oyunu açtığında üstteki çubuktan ya da Seçenekler’den Güncelleştir’e bas. Ana ekrandaki uygulamadaysan kapatıp yeniden aç.' }); return true; } });
+      onSubmit: async () => { for (; olds.length; olds.shift()) await rpc('admin_send_notification', { p_player: olds[0].id, p_title: 'Yeni sürüm ' + latest + ' hazır', p_body: 'Oyunu açtığında üstteki çubuktan ya da Seçenekler’den Güncelleştir’e bas. Ana ekrandaki uygulamadaysan kapatıp yeniden aç.' }); return true; } });
     if (ok) toast('Hatırlatma gönderildi', 'ok');
   });
 }
@@ -1802,7 +1806,7 @@ async function renderLand(c) {
   const city = cities.find((x) => x.id === selCity) || {};
   const cd = dists.filter((x) => x.city_id === selCity);
   const act = async (action, params, title, body, ok, danger) => {
-    if (await worldAction('admin_land_action', { p_action: action, p_params: params }, title, body, ok, danger)) { toast('Uygulandı', 'ok'); renderLand(c); }
+    if (await worldAction('admin_land_action', (v) => ({ p_action: action, p_params: typeof params === 'function' ? params(v) : params }), title, body, ok, danger)) { toast('Uygulandı', 'ok'); renderLand(c); }
   };
   c.innerHTML = `
     <div class="page-head"><h2>Arsa ve İller</h2><button class="btn" id="lRefresh">Yenile</button></div>
@@ -2470,10 +2474,10 @@ async function playerAction(act, d) {
 
 
 async function loadExtra(id) {
-  const box = () => $('#pTab');
+  const box = () => $('#pTab'), acik = () => S.page === 'player' && S.arg === id && box() && S.oyTab && S.oyTab.id === id && S.oyTab.i === 3; /* bu arada başka oyuncuya ya da sekmeye geçildiyse yazılmaz */
   let d;
-  try { d = (await rpc('admin_player_extra', { p_player: id })).data; } catch (err) { if (box()) box().innerHTML = `<div class="error-box">${esc(err.message)}</div>`; return; }
-  if (S.page !== 'player' || !box()) return;
+  try { d = (await rpc('admin_player_extra', { p_player: id })).data; } catch (err) { if (acik()) box().innerHTML = `<div class="error-box">${esc(err.message)}</div>`; return; }
+  if (!acik()) return;
   box().innerHTML = `<div class="kpis small">
       <div class="kpi"><div class="kpi-label">Net servet</div><div class="kpi-value">${esc(tl(d.net_worth))}</div></div>
       <div class="kpi"><div class="kpi-label">Elmas / itibar</div><div class="kpi-value">${esc(num(d.diamonds))} / ${esc(num(d.reputation))}</div><div class="kpi-sub">${esc(TIER[(d.tier || 1) - 1])}</div></div>
@@ -2519,7 +2523,7 @@ async function renderFinance(c) {
       { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a>` },
       { label: 'Anapara', get: (r) => tl(r.principal), cls: 'num' }, { label: 'Kalan', get: (r) => tl(r.remaining), cls: 'num' },
       { label: 'Taksit', get: (r) => tl(r.installment), cls: 'num' },
-      { label: 'Durum', html: (r) => (r.status === 'overdue' ? `<span class="badge warn">Gecikmede · ${esc(r.missed_payments)}/3</span>` : '<span class="badge blue">Aktif</span>') + (r.collateral ? ' <span class="badge muted">teminatlı</span>' : '') },
+      { label: 'Durum', html: (r) => (['overdue', 'gecikmede', 'temerrut'].includes(r.status) ? `<span class="badge warn">Gecikmede · ${esc(r.missed_payments)}/3</span>` : '<span class="badge blue">Aktif</span>') + (r.collateral ? ' <span class="badge muted">teminatlı</span>' : '') },
       { label: 'Sonraki taksit', get: (r) => dt(r.next_payment_at) },
       { label: '', html: (r) => (can('economy.adjust') ? `<button class="btn sm danger-outline" data-closeloan="${esc(r.id)}">Borcu sil</button>` : '') }], L.list, { empty: 'Açık kredi yok' })}</section>
     <div class="grid2">

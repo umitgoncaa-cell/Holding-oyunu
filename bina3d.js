@@ -1103,7 +1103,7 @@ function camFit(dim, az, el, aspect, fov, margin, yBias = .5) {
   return { pos: c.clone().addScaledVector(dir, dist), target: c, dist };
 }
 function freeScene(S) {
-  S.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.isSprite) o.material.dispose(); if (o.isMesh && o.material && o.material.isMeshBasicMaterial && o !== S.dome) o.material.dispose(); if (o === S.dome) { o.geometry.dispose(); o.material.dispose(); } if (o.isMesh && o.geometry && !Object.values(GEO).includes(o.geometry) && o !== S.dome) o.geometry.dispose(); });
+  S.scene.traverse((o) => { if (o.isInstancedMesh || (o.isLight && o.dispose)) o.dispose(); if (o.isSprite) o.material.dispose(); if (o.isMesh && o.material && o.material.isMeshBasicMaterial && o !== S.dome) o.material.dispose(); if (o === S.dome) { o.geometry.dispose(); o.material.dispose(); } if (o.isMesh && o.geometry && !Object.values(GEO).includes(o.geometry) && o !== S.dome) o.geometry.dispose(); });
 }
 
 /* ---------- Çizici ---------- */

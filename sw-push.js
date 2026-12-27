@@ -15,7 +15,7 @@ self.addEventListener('notificationclick', (e) => {
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of list) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.focus(); return; } }
+    for (const c of list) { if (c.url.startsWith(self.registration.scope) && !/^(yonetim|olcum)/.test(c.url.slice(self.registration.scope.length)) && 'focus' in c) { c.focus(); return; } }
     if (self.clients.openWindow) await self.clients.openWindow(url);
   })());
 });
