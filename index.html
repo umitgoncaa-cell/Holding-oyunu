@@ -2435,7 +2435,7 @@ html body .pf-tabs button.on,html body .pf-mode button.on,html body .seg button.
 .kalt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:4px}.kalt .ktoday{margin-top:0}html.kisa .gm-lg{gap:4px;flex-wrap:nowrap}html.kisa .gm-lg em{display:none}html.kisa .gm-lg span{padding:4px 8px}.tb-day{font-variant-numeric:normal;letter-spacing:-.2px}@media (orientation:landscape) and (max-width:900px){.tb-day{padding:0 7px!important;gap:4px}}.kalt .mtlink{width:auto;padding:4px 0;min-height:28px}
 
 /* ===== 3.7.0 ===== */
-.r3{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+img.r3{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .invpic.plan::after{display:none}.invpic.plan .r3{filter:saturate(.78) brightness(.86)}.invtxt>b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .duyser{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:6px 12px;border-radius:var(--k16);border:1px solid #33535f;background:#16292f;color:var(--text);font:inherit;font-size:max(13px,var(--fmin,0px));text-align:left;cursor:pointer}.duyser b{flex:none;font-weight:700;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duyser .dtx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.duyser em{flex:none;font-style:normal;font-weight:700;color:var(--acc2)}.duyser i{flex:none;font-style:normal;color:var(--acc)}
 .duyr{border-top:0!important}.dmore{margin-top:4px}.qtam{color:var(--green)!important;letter-spacing:0!important;text-transform:none!important}.qtam .gsi{width:18px;height:18px;vertical-align:-4px}#mirasSlot .banner{margin-bottom:12px}
@@ -3280,7 +3280,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '3.9.0'
+  version: '3.9.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -11286,6 +11286,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '3.9.1', d: '27 Aralık 2026', items: ['Rakipler, İhale Sonuçları ve Liderler ekranında 3. sıranın rozeti bütün ekranı kaplıyordu; düzeltildi'] },
   { v: '3.9.0', d: '26 Aralık 2026', items: ['Bütün kartlar yenilendi: ana ekranda binaların yan yana durur, arsalar tapu, ihaleler dosya, müdürler kimlik kartı gibi', 'Yapı standardı artık gerçek bir seçim: ucuz en hızlı biter ve yüzdesi en yüksektir, lüks daha uzun sürer ve toplamda en çok kazandırır', 'Büyük yatırımlar daha uzun sürer (en çok 24 saat). Süren inşaatların süresi ve bedeli değişmedi', 'İl müdürleri Sv.2’de açılır ve günlük maaş alır; kasan yetmezse borç yazılmaz, müdür ara verir', 'Çalışan sayısı holding seviyene göre sınırlıdır; bugünkü çalışanların kalır', 'Emlak ofisi, satış uzmanı ve reklam artık satış kârını gerçekten artırır; fabrikaların indirimi kârını düşürmez', 'Yeri değişenler: seviye rozetin ana ekranda binalarının sağ üstünde, kat sayısı çubuğu bina resminin altında, müdür ayarları kartındaki “Görev talimatları” satırında', 'Kredi teminatındaki arsa ve bina satılamaz; arsa pazarında fiyat en çok değerin 1,5 katı olur'] },
   { v: '3.8.0', d: '26 Aralık 2026', items: ['Üst seviyelere yeni binalar: Sv.5 Karma yaşam merkezi, Sv.6 Gökdelen, Sv.7 Kongre ve fuar merkezi, Sv.8 Finans merkezi', 'Büyükşehirlerde 15.000 m² ve üstü büyük arsalar; Sv.5-8 için büyük kamu ihaleleri', 'Teslimde binan gözünün önünde yükselir', 'Uzun inşaat: 8 saat sürer, satış kârı %25, kirası %5 fazladır; şantiye kararı çıkmaz', 'Bütün hazır ödüller tek pencerede: “Hepsini al”', 'Günlük giriş ödülü holding seviyenle büyür', 'Teklif tuşunda kazanırsan elde edeceğin kâr yazar', 'Haritada arsan olan ilçede kendi binan durur; Sıralama kürsüsünde amblemler var', 'Ortaklık sohbetinde şikâyet et ve engelle; Ortaklık Sv.2’de açılır', 'Müdürün verdiği şantiye kararı için bildirim gelmez', 'Düzeltildi: 3D’nin kendiliğinden kapanması, kısa açılan pencereler, çocuk parkı ihalesinin resmi'] },
   { v: '3.7.0', d: '26 Aralık 2026', items: ['Ana ekran kısaldı: duyurular tek satır; haberler, piyasa ve alınmış günlük ödül dokununca açılır', 'Fabrikaların, markaların ve Miras Eserleri’nin kendi 3D görseli var', 'Ekip: çalışanların, yetenekleri ve inşaata katkıları tek ekranda; bugünün adayları hemen altında', 'Ortaklık: haftalık sıra, üst sıraya kalan itibar ve üyelerin katkısı önde; sohbet sağda', 'Müdürler ve Borsa’da kısa açıklama; ayrıntısı “?” tuşunda', 'Üst çubukta tarih artık yarım kesilmez'] },
