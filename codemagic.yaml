@@ -1,0 +1,35 @@
+# iPhone uygulaması · Codemagic. Kendiliğinden başlamaz; panelden "Start new build" ile çalıştırılır (ücretsiz dakikalar boşa gitmesin).
+workflows:
+  iphone-deneme:
+    name: iPhone deneme (Apple hesabı gerekmez)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    working_directory: ios-app
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Oyun dosyalarını uygulamaya koy
+        script: |
+          npm ci
+          npm run sync
+          xcodebuild -version
+      - name: Simülatör için derle
+        script: |
+          set -o pipefail
+          mkdir -p shots
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > ../../shots/derleme.txt 2>&1 || { tail -80 ../../shots/derleme.txt; exit 1; }
+          tail -5 ../../shots/derleme.txt
+      - name: Aç ve ekran görüntüsü al
+        script: |
+          APP=$(find ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1); echo "$APP"; du -sh "$APP"
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(l[-1]['name'],file=sys.stderr);print(l[-1]['udid'])")
+          xcrun simctl boot "$ID" || true
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch "$ID" com.umitgonca.holdingarenasi
+          for t in 5 15 30; do sleep $t; xcrun simctl io "$ID" screenshot "shots/ekran-$t.png"; done
+          (cd "$(dirname "$APP")" && zip -qry "$CM_BUILD_DIR/ios-app/shots/simulator.zip" App.app)
+    artifacts:
+      - ios-app/shots/**
