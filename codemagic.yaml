@@ -25,12 +25,27 @@ workflows:
         script: |
           set -e
           APP=$(find ios/App/build/Build/Products -name "App.app" -maxdepth 3 | head -1); echo "$APP"; du -sh "$APP"
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if 'iPhone' in x['name']];print(l[-1]['name'],file=sys.stderr);print(l[-1]['udid'])")
+          cat > /tmp/sec.py <<'PY'
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          l = []
+          for k, v in d.items():
+              m = re.search(r'iOS-(\d+)-(\d+)', k)
+              for x in v if m else []:
+                  n = re.fullmatch(r'iPhone (\d+)( Pro)?', x['name'])
+                  if n: l.append((int(m[1]), int(m[2]), int(n[1]), bool(n[2]), x['name'], x['udid']))
+          if not l: sys.exit('Uygun iPhone yok: ' + ', '.join(sorted({x['name'] for v in d.values() for x in v})))
+          s = max(l)
+          print('SECILEN:', s[4], 'iOS', s[0], s[1], file=sys.stderr)
+          print(s[5])
+          PY
+          ID=$(xcrun simctl list devices available -j | python3 /tmp/sec.py)
           xcrun simctl boot "$ID" || true
-          xcrun simctl bootstatus "$ID" -b
-          xcrun simctl install "$ID" "$APP"
-          xcrun simctl launch "$ID" com.umitgonca.holdingarenasi
-          for t in 5 15 30; do sleep $t; xcrun simctl io "$ID" screenshot "/tmp/shots/ekran-$t.png"; done
+          xcrun simctl bootstatus "$ID" -b > /tmp/shots/acilis.txt 2>&1; echo "1 telefon acildi"
+          xcrun simctl install "$ID" "$APP"; echo "2 uygulama kuruldu"
+          xcrun simctl launch "$ID" com.umitgonca.holdingarenasi; echo "3 uygulama basladi"
+          for t in 5 15 30; do sleep $t; xcrun simctl io "$ID" screenshot "/tmp/shots/ekran-$t.png" || echo "RESIM ALINAMADI $t"; done
+          xcrun simctl spawn "$ID" log show --last 3m --predicate 'process == "App"' --style compact > /tmp/shots/uygulama.txt 2>&1 || true
           (cd "$(dirname "$APP")" && zip -qry /tmp/shots/simulator.zip App.app)
           pwd; ls -la /tmp/shots
           test -s /tmp/shots/ekran-30.png || { echo 'RESIM OLUSMADI'; exit 1; }
