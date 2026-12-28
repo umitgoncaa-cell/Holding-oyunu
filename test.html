@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1382,6 +1382,16 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .spstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.spstats div{background:#ffffff08;border-radius:10px;padding:6px 8px}.spstats small{display:block;color:var(--muted);font-size:max(11px,var(--fmin,0px))}.spstats b{font-size:13px}
 @media (max-width:760px) and (orientation:portrait){.spgrid{grid-template-columns:1fr}.spmap{position:static}}
 @media (orientation:landscape) and (max-height:500px){.sp2{padding-top:calc(8px + var(--safe-t))}.sp2 .sphead p{display:none}.sp2 .sphead h2{font-size:20px;margin:0 0 6px}.spgrid{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:10px}.spmap .trmap{max-height:calc(100vh - 110px)}.sp2 .splist{max-height:calc(100vh - 290px)}.spsel{padding:8px 10px;gap:6px}.spstats b{font-size:12px}.spstats div{padding:4px 7px}.sp2 .sphead .eyebrow,.spsel>.muted{display:none}.spsel-h b{font-size:16px}.spsel .btn{min-height:36px;padding:6px}.spside .sptools{margin-top:8px}.sp2 .spcity{padding:6px 10px}.sp2 .spcity .plate{width:36px;height:28px}.sp2 .spcity b{font-size:14px}.sp2 .splist{max-height:calc(100vh - 250px);gap:6px}}
+
+/* Yatay telefon: başlangıç ili seçiminde liste kalan yüksekliği doldursun (eski 46vh sınırı altta boş alan bırakıyordu) */
+@media (orientation:landscape){
+.sp2.startpick{display:flex;flex-direction:column}
+.sp2 .spin{flex:1;min-height:0;display:flex;flex-direction:column}
+.sp2 .spgrid{flex:1;min-height:0;align-items:stretch}
+.sp2 .spmap{align-self:start}
+.sp2 .spside{min-height:0;display:flex;flex-direction:column}
+.sp2 .splist{max-height:none;flex:1;min-height:0;overflow:auto}
+}
 
 /* 2.45 üst bölüm: holding adı ve proje sayısı başlığın yanında */
 .topbar .tb-left,.tb-left{display:flex!important;align-items:center;gap:12px;flex-wrap:nowrap}
@@ -3414,7 +3424,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.2'
+  version: '4.3.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -11946,6 +11956,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür'] },
   { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
   { v: '4.3.1', d: '28 Aralık 2026', items: ['Elmasla hızlandırma düğmesi her ekranda aynı koyu mavi renkte ve daha okunur'] },
   { v: '4.3.0', d: '27 Aralık 2026', items: ['İnşaatı elmasla bitirmeden önce onay sorulur (50 elmas ve üstünde)', 'Bir bölüm yüklenemezse "Yeniden dene" düğmesi çıkar'] },
