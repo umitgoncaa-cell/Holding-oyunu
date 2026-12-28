@@ -1671,27 +1671,54 @@ async function renderUpdates(c) {
   if (S.page !== 'updates') return;
   const liste = (r && r.liste) || [];
   const dt = (s) => { try { return new Date(s + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return s; } };
-  const kartlar = liste.length ? liste.map((u) => `
-    <div class="card" style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-        <div><div style="font-weight:750;font-size:15px">${esc(u.baslik)}</div>
-          <div class="muted small">${esc(dt(u.tarih))} · Ümit GONCA</div></div>
-        <button type="button" class="btn sm danger" data-usil="${esc(u.id)}">Sil</button>
-      </div>
-      ${u.not ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(u.not)}</p>` : ''}
+  const gruplar = [];
+  for (const u of liste) { let g = gruplar[gruplar.length - 1]; if (!g || g.tarih !== u.tarih) { g = { tarih: u.tarih, items: [] }; gruplar.push(g); } g.items.push(u); }
+  const feed = liste.length ? gruplar.map((g) => `
+    <div class="u-gun">
+      <div class="u-tarih">${esc(dt(g.tarih))}</div>
+      ${g.items.map((u) => `
+        <div class="u-item">
+          <span class="u-dot"></span>
+          <div class="u-govde">
+            <div class="u-bas"><span>${esc(u.baslik)}</span><button type="button" class="btn sm danger u-sil" data-usil="${esc(u.id)}">Sil</button></div>
+            ${u.not ? `<div class="u-not">${esc(u.not)}</div>` : ''}
+            <div class="u-imza">Ümit GONCA · ÜMİTAPP</div>
+          </div>
+        </div>`).join('')}
     </div>`).join('') : '<div class="empty">Henüz güncelleme notu yok. Yukarıdan ekleyebilirsin.</div>';
   c.innerHTML = `
-    <div class="page-head"><h2>Güncellemeler</h2><button class="btn" id="uRefresh">Yenile</button></div>
-    <p class="info">Oyuna yaptığın güncellemelerin kaydı. Buradan yeni bir not ekleyebilirsin; her not senin adına (Ümit GONCA) kaydedilir.</p>
-    <div class="card" style="margin-bottom:14px">
-      <div style="font-weight:750;margin-bottom:8px">Yeni güncelleme notu</div>
-      <form id="uForm">
-        <input name="baslik" maxlength="120" placeholder="Başlık (ör. Arayüz iyileştirmeleri)" style="width:100%;box-sizing:border-box;margin-bottom:8px" required>
-        <textarea name="nt" maxlength="1000" placeholder="Kısa açıklama (isteğe bağlı)" rows="3" style="width:100%;box-sizing:border-box;margin-bottom:8px"></textarea>
-        <button type="submit" class="btn primary">Ekle</button>
-      </form>
-    </div>
-    ${kartlar}`;
+    <style>
+      .u-wrap{max-width:780px}
+      .u-ekle{background:var(--panel,#141a26);border:1px solid var(--line,#26303f);border-radius:14px;padding:14px;margin-bottom:20px}
+      .u-ekle input,.u-ekle textarea{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg2,#0e131c);border:1px solid var(--line,#26303f);color:var(--text,#e7edf5);border-radius:10px;padding:10px;font:inherit}
+      .u-ekle textarea{resize:vertical;min-height:62px}
+      .u-feed{position:relative}
+      .u-tarih{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#8a98ad);margin:16px 0 10px 20px}
+      .u-item{position:relative;display:flex;padding-left:20px;border-left:2px solid var(--line2,#1f2835);margin-left:6px}
+      .u-gun:last-child .u-item:last-child{border-left-color:transparent}
+      .u-dot{position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,var(--gold,#f6a765),var(--gold2,#d9743f));box-shadow:0 0 0 3px var(--bg,#0b0f17)}
+      .u-govde{flex:1;background:var(--panel,#141a26);border:1px solid var(--line,#26303f);border-radius:12px;padding:11px 13px;margin-bottom:12px}
+      .u-bas{font-weight:750;font-size:15px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+      .u-not{margin-top:6px;color:var(--text,#d7deea);line-height:1.45;white-space:pre-wrap;opacity:.92}
+      .u-imza{margin-top:9px;font-size:11px;color:var(--gold,#f6a765);opacity:.85;letter-spacing:.02em}
+      .u-sil{flex:none}
+    </style>
+    <div class="u-wrap">
+      <div class="page-head"><h2>Güncellemeler</h2><button class="btn" id="uRefresh">Yenile</button></div>
+      <p class="info">Oyuna yaptığın tüm güncellemelerin zaman çizelgesi. Her kayıt senin adına (Ümit GONCA · ÜMİTAPP) görünür. Aşağıdan yeni not ekleyebilirsin.</p>
+      <div class="u-ekle">
+        <div style="font-weight:750;margin-bottom:10px">✍️ Yeni güncelleme</div>
+        <form id="uForm">
+          <input name="baslik" maxlength="120" placeholder="Başlık (ör. Yeni etkinlik eklendi)" required>
+          <textarea name="nt" maxlength="1000" rows="3" placeholder="Kısa açıklama (isteğe bağlı)"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <span class="muted small">${esc(num(liste.length))} güncelleme</span>
+            <button type="submit" class="btn primary">Ekle</button>
+          </div>
+        </form>
+      </div>
+      <div class="u-feed">${feed}</div>
+    </div>`;
   $('#uRefresh', c).addEventListener('click', () => navigate('updates'));
   const f = $('#uForm', c);
   f.addEventListener('submit', async (e) => {
