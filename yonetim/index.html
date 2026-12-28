@@ -468,7 +468,7 @@ const V2_FNS = new Set(['admin_newcomers', 'admin_first3_stats', 'admin_survey_r
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy', 'admin_updates_list', 'admin_update_add', 'admin_update_del']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -1006,7 +1006,7 @@ async function renderIkiz(c) {
 /* ---------------- Panel düzeni (4.2.0 P43): Bugün özeti, ayar arama ve gruplar, son kontrol, telefon geri tuşu ---------------- */
 /* Menü başlıkları. Burada yazılmayan yeni sayfa kendiliğinden "Diğer" başlığına düşer. */
 const NAV_GRUP = [['Her gün', ['dashboard', 'players', 'feedback', 'reports', 'purchases']], ['Oyun ayarları', ['game', 'economy', 'world', 'land', 'ikiz']],
-  ['İzleme', ['health', 'journey', 'bots', 'versions', 'finance']], ['Güvenlik ve kayıt', ['audit', 'security', 'roles', 'backups']]];
+  ['İzleme', ['health', 'journey', 'bots', 'versions', 'updates', 'finance']], ['Güvenlik ve kayıt', ['audit', 'security', 'roles', 'backups']]];
 /* Ayar kartlarının konu başlıkları (kart başlığıyla eşleşir). Listede olmayan kart "Diğer" başlığında görünür. */
 const AYAR_GRUP = {
   game: [['Bakım ve duyuru', ['Bakım, sürüm ve duyuru', 'Toplu bildirim', 'Etkinlikler', 'Oyun içi anket']],
@@ -1269,6 +1269,7 @@ const PAGES = [
   { id: 'journey', label: 'Oyuncu yolculuğu', icon: '🧭', show: () => can('dashboard.view'), render: renderJourney },
   { id: 'bots', label: 'Botlar ve Yeni Özellikler', icon: '🤖', show: () => can('dashboard.view'), render: renderBots },
   { id: 'versions', label: 'Oyun Sürümleri', icon: '⟳', show: () => can('player.view'), render: renderVersions },
+  { id: 'updates', label: 'Güncellemeler', icon: '📣', show: () => can('dashboard.view'), render: renderUpdates },
   { id: 'land', label: 'Arsa ve İller', icon: '▤', show: () => can('economy.settings'), render: renderLand },
   { id: 'finance', label: 'Finans ve İhaleler', icon: '⚖', show: () => can('dashboard.view'), render: renderFinance },
   { id: 'purchases', label: 'Satın Alma ve VIP', icon: '★', show: () => can('purchases.view'), render: renderPurchases },
@@ -1663,6 +1664,50 @@ async function renderBots(c) {
   $('#bRefresh').addEventListener('click', () => renderBots(c));
   $$('[data-bot]', c).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.botSel = a.dataset.bot; renderBots(c); }));
   $$('[data-rev]', c).forEach((b) => b.addEventListener('click', async () => { try { await rpc('admin_bot_report_review', { p_id: Number(b.dataset.rev) }); renderBots(c); } catch (e) { toast(e.message, 'error'); } }));
+}
+
+async function renderUpdates(c) {
+  const r = await rpc('admin_updates_list', {});
+  if (S.page !== 'updates') return;
+  const liste = (r && r.liste) || [];
+  const dt = (s) => { try { return new Date(s + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return s; } };
+  const kartlar = liste.length ? liste.map((u) => `
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><div style="font-weight:750;font-size:15px">${esc(u.baslik)}</div>
+          <div class="muted small">${esc(dt(u.tarih))} · Ümit GONCA</div></div>
+        <button type="button" class="btn sm danger" data-usil="${esc(u.id)}">Sil</button>
+      </div>
+      ${u.not ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(u.not)}</p>` : ''}
+    </div>`).join('') : '<div class="empty">Henüz güncelleme notu yok. Yukarıdan ekleyebilirsin.</div>';
+  c.innerHTML = `
+    <div class="page-head"><h2>Güncellemeler</h2><button class="btn" id="uRefresh">Yenile</button></div>
+    <p class="info">Oyuna yaptığın güncellemelerin kaydı. Buradan yeni bir not ekleyebilirsin; her not senin adına (Ümit GONCA) kaydedilir.</p>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:750;margin-bottom:8px">Yeni güncelleme notu</div>
+      <form id="uForm">
+        <input name="baslik" maxlength="120" placeholder="Başlık (ör. Arayüz iyileştirmeleri)" style="width:100%;box-sizing:border-box;margin-bottom:8px" required>
+        <textarea name="nt" maxlength="1000" placeholder="Kısa açıklama (isteğe bağlı)" rows="3" style="width:100%;box-sizing:border-box;margin-bottom:8px"></textarea>
+        <button type="submit" class="btn primary">Ekle</button>
+      </form>
+    </div>
+    ${kartlar}`;
+  $('#uRefresh', c).addEventListener('click', () => navigate('updates'));
+  const f = $('#uForm', c);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sbtn = $('button[type=submit]', f), bas = f.baslik.value.trim();
+    if (!bas || sbtn.disabled) return;
+    const ot = sbtn.textContent; sbtn.disabled = true; sbtn.textContent = 'Ekleniyor…';
+    try { await rpc('admin_update_add', { p_baslik: bas, p_not: f.nt.value.trim() }); toast('Güncelleme eklendi', 'ok'); navigate('updates'); }
+    catch (err) { toast(err.message, 'err'); sbtn.disabled = false; sbtn.textContent = ot; }
+  });
+  $$('[data-usil]', c).forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sil'; } }, 3000); return; }
+    b.disabled = true;
+    try { await rpc('admin_update_del', { p_id: Number(b.dataset.usil) }); navigate('updates'); }
+    catch (err) { toast(err.message, 'err'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Sil'; }
+  }));
 }
 
 async function renderVersions(c) {
@@ -2121,7 +2166,7 @@ const ELMAS_TUR = {
 /* Gösterge Paneline eklenen elmas giriş/çıkış kartı (ayrı RPC; panoyu yavaşlatmaz) */
 async function elmasEkonomiKarti(c) {
   let r;
-  try { r = (await rpc('admin_diamond_economy', { p_days: 7 })).data; } catch (_) { return; }
+  try { r = await rpc('admin_diamond_economy', { p_days: 7 }); } catch (_) { return; }
   if (!r || S.page !== 'dashboard' || !c.isConnected) return;
   const t = r.toplam || {}, kal = r.kalemler || [], net = Number(t.net) || 0;
   const kutu = document.createElement('div');
