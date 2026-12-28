@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3424,7 +3424,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.3'
+  version: '4.3.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4396,7 +4396,7 @@ function homeEvents(hid = annHidden()) {
 }
 function duyurular() {
   const hid = annHidden(), at = String(cfg('app.announcement', '') || ''), l = [];
-  if (cfg('app.announcement_active', false) && at && !hid.includes('ann:' + at.slice(0, 80))) l.push({ emoji: '📣', title: 'Duyuru', text: at, close: 'ann:' + at.slice(0, 80) });
+  if (cfg('app.announcement_active', false) && at && !hid.includes('ann:' + at.slice(0, 80))) l.push({ emoji: String(cfg('app.announcement_emoji', '📣') || '📣'), title: 'Duyuru', text: at, close: 'ann:' + at.slice(0, 80) });
   for (const ev of homeEvents(hid)) l.push({ emoji: '🎉', title: ev.title, text: ev.description || '', close: 'ev:' + ev.id });
   if (playInviteOn() && !hid.includes('playtest')) l.push({ emoji: '📲', title: 'Oyun Google Play’de', text: 'Teste katıl, sonra uygulamayı Play Store’dan yükle. Test listesindeki Google hesabını kullan; aynı oyun hesabıyla girersen kaldığın yerden devam edersin.', close: 'playtest', tus: '<button type="button" class="btn sm primary" data-playtest>Google Play testine katıl</button>' });
   return l;
@@ -7060,11 +7060,17 @@ function projectWizard(c, plot) {
         if (!okT(list.find((t) => t.id === W.type))) { const ok = list.filter(okT); W.type = (ok[ok.length - 1] || {}).id || null; }
         $('#wTypes', form).innerHTML = list.length ? list.map((t) => {
           const ab = areaBlock(t, pl()), lk = myTier() < Number(t.min_tier || 1) || !!ab;
-          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}" ${lk ? 'disabled' : ''}><i class="wzti">${typeIco(t.id)}</i><b>${esc(t.name)}</b><span>${ab ? '📐 ' + esc(ab) : myTier() < Number(t.min_tier || 1) ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
+          return `<button type="button" class="${t.id === W.type ? 'on' : ''} ${lk ? 'lock' : ''}" data-t="${esc(t.id)}"><i class="wzti">${typeIco(t.id)}</i><b>${esc(t.name)}</b><span>${ab ? '📐 ' + esc(ab) : myTier() < Number(t.min_tier || 1) ? '🔒 Holding Sv.' + esc(t.min_tier) : isFinite(Number(t.cost_m2)) && t.cost_m2 != null ? esc(nf0.format(t.cost_m2)) + ' ₺/m²' : 'en fazla ' + esc(t.max_floors) + ' kat'}</span></button>`;
         }).join('') : '<div class="dim small">Bu imara uygun proje tipi yok.</div>';
         const t = ptOf(W.type);
         $('#wTinfo', form).textContent = [PT_TIERS[W.type] ? PT_TIERS[W.type].map((x) => x[1]).join(' → ') : '', t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)}` : ''].filter(Boolean).join(' · ');
-        $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => { W.type = b.dataset.t; drawTypes(); drawSug(); requote(); }));
+        $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => {
+          const tt = typesFor(pl()).find((x) => x.id === b.dataset.t); if (!tt) return;
+          const ab = areaBlock(tt, pl());
+          if (myTier() < Number(tt.min_tier || 1)) { toast(tt.name + ' Holding Sv.' + tt.min_tier + '’de açılır', 'info'); return; }
+          if (ab) { toast(ab, 'info'); return; }
+          W.type = b.dataset.t; drawTypes(); drawSug(); requote();
+        }));
         drawFloors(); drawArt();
       };
       let timer = null;
@@ -8927,11 +8933,11 @@ async function viewGuild(v) {
   chat.scrollTop = chat.scrollHeight;
   $('#gForm', box).addEventListener('submit', async (e) => {
     e.preventDefault();
-    const inp = e.target.body, b = inp.value.trim();
-    if (!b) return;
+    const inp = e.target.body, sbtn = e.target.querySelector('button[type=submit]') || e.target.querySelector('button'), b = inp.value.trim();
+    if (!b || (sbtn && sbtn.disabled)) return;
     if (!g.rules && !(await kuralOnay())) return;
-    g.rules = true; inp.disabled = true;
-    try { await call('guild_send', { p_body: b }); inp.value = ''; await viewGuild(v); } catch (err) { toast(errText(err), 'err'); } finally { inp.disabled = false; }
+    g.rules = true; inp.disabled = true; if (sbtn) { sbtn.disabled = true; sbtn.textContent = '…'; }
+    try { await call('guild_send', { p_body: b }); inp.value = ''; await viewGuild(v); } catch (err) { toast(errText(err), 'err'); inp.disabled = false; if (sbtn) { sbtn.disabled = false; sbtn.textContent = 'Gönder'; } }
   });
   $('#gLeave', box).addEventListener('click', () => sheet({
     title: 'Ortaklıktan ayrıl', submit: 'Ayrıl', danger: true,
@@ -11956,6 +11962,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
   { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
   { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
   { v: '4.3.1', d: '28 Aralık 2026', items: ['Elmasla hızlandırma düğmesi her ekranda aynı koyu mavi renkte ve daha okunur'] },
