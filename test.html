@@ -1406,6 +1406,12 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .sp2.secili .sptools{display:none}
 .sp2.secili .spside .splist{margin-top:8px}
 }
+@media (orientation:landscape) and (max-height:500px){
+body .notepop{width:min(370px,calc(100vw - 24px))}
+body .notepop .nb>.npc{width:42px;height:42px}
+body .notepop .nb-b{padding:7px 10px 7px 16px;gap:8px}
+body .notepop p{-webkit-line-clamp:1}
+}
 
 /* 2.45 üst bölüm: holding adı ve proje sayısı başlığın yanında */
 .topbar .tb-left,.tb-left{display:flex!important;align-items:center;gap:12px;flex-wrap:nowrap}
@@ -4991,7 +4997,7 @@ function goalHtml() {
   if (!o) return k1Vitrin('', 'goalCard', '');
   return k1Vitrin(o.k, 'goalCard', `<span class="gi">${gem(o.ico)}</span><div class="grow"><div class="chtop"><span class="chlbl">ŞİMDİ YAP</span></div><b>${esc(o.t)}</b><small>${esc(o.s)}</small>${o.pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(o.pct * 100))}%"></i></div>` : ''}</div><button type="button" class="btn primary" id="goalBtn" data-ga="${o.act}">${esc(o.b)}</button>${o.act === 'ilk' ? P1_KENDI : ''}`);
 }
-function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
+function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'projects') { const hz = dueProjects()[0]; G.projFilter = 'all'; if (hz) G.projFeat = hz.id; } if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
 function goalBind(v) {
   const b = $('#goalBtn', v); if (!b) return;
   b.addEventListener('click', () => nowGo(b.dataset.ga));
@@ -11980,7 +11986,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar'] },
+  { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar', 'Ana ekrandaki “Projelere git” tuşu doğrudan teslime hazır binayı açar', 'Küçük telefonlarda sağ üstte çıkan haber kartı daha az yer kaplar'] },
   { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
   { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
   { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
