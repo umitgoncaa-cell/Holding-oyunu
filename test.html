@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1390,7 +1390,21 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 .sp2 .spgrid{flex:1;min-height:0;align-items:stretch}
 .sp2 .spmap{align-self:start}
 .sp2 .spside{min-height:0;display:flex;flex-direction:column}
-.sp2 .splist{max-height:none;flex:1;min-height:0;overflow:auto}
+.sp2 .splist{max-height:none;flex:1;min-height:0;overflow:auto;align-content:start}
+}
+/* 4.3.5: kısa ekranda il seçilince kart küçülür, liste görünür kalır */
+.spkisa{display:none}
+@media (orientation:landscape) and (max-height:500px){
+.sp2 .spsel .btn{min-height:56px}
+.sp2 .spsel .sprec{display:none!important}
+.sp2 .spside>.dim{display:none}
+.sp2 .spside .sptools{margin-bottom:6px}
+}
+@media (orientation:landscape) and (max-height:345px){
+.sp2 .spsel .spstats{display:none}
+.sp2 .spsel-h .spkisa{display:block}
+.sp2.secili .sptools{display:none}
+.sp2.secili .spside .splist{margin-top:8px}
 }
 
 /* 2.45 üst bölüm: holding adı ve proje sayısı başlığın yanında */
@@ -1699,7 +1713,7 @@ body{background:
 .wzseg button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:#e8f0f2;border-radius:10px;padding:7px 6px;cursor:pointer;font:inherit}
 .wzseg button b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.wzseg button span{font-size:max(11.5px,var(--fmin,0px));color:var(--muted)}
 .wzseg button.on{background:linear-gradient(#fbd98a,#e2a53f);color:#2b1c00;box-shadow:0 2px 0 #a8741d}.wzseg button.on span{color:#4a3305}
-.wzseg button.lock{opacity:.55;cursor:not-allowed}
+.wzseg button.lock{opacity:.55;cursor:pointer}
 .wzseg.sm{padding:3px}.wzseg.sm button{padding:5px 16px;flex:none}
 .wz2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}.wz2 .wzh{margin-bottom:6px}
 .wzstep{display:flex;align-items:center;justify-content:space-between;padding:4px;border-radius:14px;background:#0b1a2099;border:1px solid #ffffff1f}
@@ -3424,7 +3438,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.4'
+  version: '4.3.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6969,6 +6983,12 @@ function floorText(type, f) {
   if (['apartman', 'site', 'yurt', 'rezidans', 'dukkan', 'butikotel', 'otel', 'plaza', 'teknopark', 'avm', 'karma', 'gokdelen', 'finans'].includes(type) && f >= 2) return 'Zemin + ' + (f - 1) + ' kat';
   return f + ' kat';
 }
+/* 4.3.5: kilitli bina türüne dokununca gösterilecek neden (kilitli değilse boş) */
+function turKilidi(t, pl) {
+  if (!t) return '';
+  const nd = myTier() < Number(t.min_tier || 1) ? 'Holding Sv.' + t.min_tier + ' ile açılır' : areaBlock(t, pl) || trBlock(t, pl);
+  return nd ? t.name + ': ' + nd : '';
+}
 function areaBlock(t, pl) {
   const a = Number(pl.area_m2) || 0;
   if (t.min_area != null && a < Number(t.min_area)) return 'En az ' + nf0.format(t.min_area) + ' m²';
@@ -7066,9 +7086,7 @@ function projectWizard(c, plot) {
         $('#wTinfo', form).textContent = [PT_TIERS[W.type] ? PT_TIERS[W.type].map((x) => x[1]).join(' → ') : '', t && t.sale_margin != null ? `Satış kârı %${Math.round(Number(t.sale_margin) * 100)}` : ''].filter(Boolean).join(' · ');
         $$('[data-t]', form).forEach((b) => b.addEventListener('click', () => {
           const tt = typesFor(pl()).find((x) => x.id === b.dataset.t); if (!tt) return;
-          const ab = areaBlock(tt, pl());
-          if (myTier() < Number(tt.min_tier || 1)) { toast(tt.name + ' Holding Sv.' + tt.min_tier + '’de açılır', 'info'); return; }
-          if (ab) { toast(ab, 'info'); return; }
+          const nd = turKilidi(tt, pl()); if (nd) { toast(nd, 'info'); return; }
           W.type = b.dataset.t; drawTypes(); drawSug(); requote();
         }));
         drawFloors(); drawArt();
@@ -9962,9 +9980,9 @@ function startCityPicker() {
     const card = () => {
       const x = info.find((i) => i.r.city_id === selId);
       if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span></div>`;
-      return `<div class="spsel" style="--bc:${x.band[2]}"><div class="spsel-h"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span><div class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')}</span></div><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span></div>
+      return `<div class="spsel" style="--bc:${x.band[2]}"><div class="spsel-h"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span><div class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')}</span><span class="spkisa">${esc(money(x.small))}'den</span></div><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span></div>
         <div class="spstats"><div><small>Arsa</small><b>${esc(money(x.small))}'den</b></div><div><small>Ort. m²</small><b>${esc(money(Math.round(x.med * pm * li)))}</b></div><div><small>İlçe</small><b>${esc(x.n)}</b></div><div><small>Nüfus</small><b>${esc(nf0.format(x.r.population || 0))}</b></div></div>
-        ${x.rec ? REC : ''}<div class="muted small">${esc(x.band[0] === 'pahali' ? 'Arsa pahalı: 10 Mn ₺ burada ancak bir küçük projeye yeter. Kira ve satış geliri yüksektir.' : x.band[3])}</div>
+        ${x.rec ? REC : ''}<div class="muted small">${esc(x.band[0] === 'pahali' ? 'Arsa pahalı: başlangıç paran burada ancak bir küçük projeye yeter. Kira ve satış geliri yüksektir.' : x.band[3])}</div>
         <button type="button" class="btn primary block" id="spGo">${esc(x.r.name)} ilinde başla</button></div>`;
     };
     const drawList = () => {
@@ -9976,7 +9994,7 @@ function startCityPicker() {
       $('#spCount', el).textContent = list.length + ' il';
     };
     const drawSel = () => {
-      $('#spSel', el).innerHTML = card();
+      $('#spSel', el).innerHTML = card(); el.classList.toggle('secili', !!selId);
       $$('.trmap .il', el).forEach((p) => p.classList.toggle('sel', byPlate[p.dataset.pl] && byPlate[p.dataset.pl].r.city_id === selId));
       $$('.spcity', el).forEach((b) => b.classList.toggle('on', Number(b.dataset.city) === selId));
       const go = $('#spGo', el);
@@ -11820,7 +11838,7 @@ function pflowDraw(fromQuote) {
     box.innerHTML = head('Arsaya dön', `${esc(d.name || '')} · ${esc(nf0.format(pl.area_m2))} m²`, 'Proje tasarla', G.projects.length ? '' : '<span class="chip acc pf-son">Son adım: hazır seçimle başlat</span>') + `<div class="pf-grid k2-pt">
       <div class="pf-col"><div class="pf-types"><span class="eyebrow">BİNA TÜRÜ · ${esc(fits.length)}</span><div class="pf-tabs">${[...fits.filter((t) => !k2k(t)), ...fits.filter(k2k)].map((t) => {
         const ab = areaBlock(t, pl), tl = myTier() < Number(t.min_tier || 1), tb = trBlock(t, pl), lock = ab || tl || tb;
-        return `<button type="button" class="${S.type === t.id ? 'on' : ''} ${lock ? 'lock' : ''}" data-pt="${esc(t.id)}" ${lock ? 'disabled' : ''}><b>${esc(t.name)}</b>${lock ? `<span>🔒 ${esc(tl ? 'Holding Sv.' + t.min_tier : tb ? tb : (Number(t.min_area) > Number(pl.area_m2) ? 'en az ' + nf0.format(t.min_area) + ' m²' : 'en fazla ' + nf0.format(t.max_area) + ' m²'))}</span>` : ''}</button>`;
+        return `<button type="button" class="${S.type === t.id ? 'on' : ''} ${lock ? 'lock' : ''}" data-pt="${esc(t.id)}"${lock ? ' aria-disabled="true"' : ''}><b>${esc(t.name)}</b>${lock ? `<span>🔒 ${esc(tl ? 'Holding Sv.' + t.min_tier : tb ? tb : (Number(t.min_area) > Number(pl.area_m2) ? 'en az ' + nf0.format(t.min_area) + ' m²' : 'en fazla ' + nf0.format(t.max_area) + ' m²'))}</span>` : ''}</button>`;
       }).join('')}</div></div>
       <div class="k2-sahne">${a2Etiket(S, pl, q, cost)}${pfScene(S)}<div class="k2-kunye"><b>${esc(ptName(S.type, S.floors))}</b><span>${q ? esc(minsText(q.minutes)) : '…'}</span>${q ? `<span>${esc(nf0.format(q.built_m2))} m²</span>` : ''}</div></div>
       <div class="pf-sl k2-kat"><div class="row"><span>Kat sayısı</span><b id="k2Kat">${esc(S.floors)}</b></div><input type="range" id="pfFl" aria-label="Kat sayısı" min="${esc(mn)}" max="${esc(mx)}" value="${esc(S.floors)}" ${mx <= mn ? 'disabled' : ''}><div class="dim small" id="pfFlH">${trOn() ? esc(mn === mx ? mx + ' kat' : mn + '–' + mx + ' kat') + ' · <b>' + esc(floorText(S.type, S.floors)) + '</b>' + (pl.kule ? ' · 🏙️ kule imarlı arsa' : '') : 'En fazla ' + esc(mx) + ' kat'}</div></div>
@@ -11836,7 +11854,7 @@ function pflowDraw(fromQuote) {
       if (cost <= Number(G.profile.cash)) { S.amen = new Set(); toast('Donatılar çıkarıldı; bütçene uygun', 'ok'); return pflowDraw(true); }
       if (pfAfford(S)) { toast('Proje kasana göre küçültüldü', 'ok'); return pflowDraw(); }
       toast('Bu arsaya en küçük proje için bile ' + money(Math.max(1000, pfMinCost(S) - Number(G.profile.cash))) + ' eksik. İhalelerde arsa gerekmez.', ''); PF.s = null; clearInterval(PF.tm); setTab('tenders'); }); }
-    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; S.qo = null; pflowDraw(); }));
+    $$('[data-pt]', box).forEach((b) => b.addEventListener('click', () => { const nd = turKilidi(G.types.find((t) => t.id === b.dataset.pt), pl); if (nd) return toast(nd, 'info'); if (S.type !== b.dataset.pt) S.amen = new Set(); S.type = b.dataset.pt; S.floors = pfMax(S); S.q = null; S.qo = null; pflowDraw(); }));
     const fl = $('#pfFl', box); fl.addEventListener('input', () => { S.floors = Number(fl.value); $('#k2Kat', box).textContent = S.floors; }); fl.addEventListener('change', () => { S.q = null; S.qo = null; pflowDraw(); });
     $$('[data-pq]', box).forEach((b) => b.addEventListener('click', () => { if (S.quality === b.dataset.pq) return; S.quality = b.dataset.pq; S.qo = S.q || S.qo; S.q = null; pflowDraw(); }));
     $$('[data-pm]', box).forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.pm; pflowDraw(true); }));
@@ -11962,6 +11980,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar'] },
   { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
   { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
   { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
