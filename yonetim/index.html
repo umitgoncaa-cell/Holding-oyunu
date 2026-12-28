@@ -468,7 +468,7 @@ const V2_FNS = new Set(['admin_newcomers', 'admin_first3_stats', 'admin_survey_r
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -2103,9 +2103,46 @@ async function renderDashboard(c) {
       ], (d.recent_actions || []).slice(0, 5), { empty: 'Henüz yönetici işlemi yok' })}${can('audit.view') ? '<p style="margin:12px 0 0"><button class="btn" type="button" data-git="audit">Tümü: Denetim Kaydı</button></p>' : ''}</section>
     </div>`;
   drawCharts(d.series || []);
+  elmasEkonomiKarti(c).catch(() => {});
   notBagla();
   $('#bgYenile').addEventListener('click', async (e) => { const b = e.currentTarget; b.disabled = true; await bugunDoldur(d, true); if (b.isConnected) { b.disabled = false; toast('Yenilendi', 'ok'); } });
   bugunDoldur(d).catch(() => {});
+}
+
+const ELMAS_TUR = {
+  sezon: 'Sezon ödülü', hizlandirma: 'Hızlandırma', ortaklik: 'Ortaklık ödülü', vip: 'VIP üyelik',
+  yol: 'Yol açma', amblem: 'Amblem', rehber: 'Rehber görevi', santiye: 'Şantiye kararı', anket: 'Anket',
+  gorev: 'Görev ödülü', gorunum: 'Görünüm / tema', sezonkarti: 'Sezon kartı', donus: 'Dönüş hediyesi',
+  ilk3gun: 'İlk 3 gün', siparis: 'Sipariş', magaza: 'Mağaza (satın alma)', tester: 'Test ekibi',
+  reklam: 'Ödüllü reklam', hisse: 'Hisse', ihale: 'Canlı ihale', acik_artirma: 'Açık artırma',
+  pazar: 'Oyuncu pazarı', kalite: 'Kalite', admin: 'Yönetici düzeltmesi', ortaklik_haftalik: 'Ortaklık (haftalık)'
+};
+
+/* Gösterge Paneline eklenen elmas giriş/çıkış kartı (ayrı RPC; panoyu yavaşlatmaz) */
+async function elmasEkonomiKarti(c) {
+  let r;
+  try { r = (await rpc('admin_diamond_economy', { p_days: 7 })).data; } catch (_) { return; }
+  if (!r || S.page !== 'dashboard' || !c.isConnected) return;
+  const t = r.toplam || {}, kal = r.kalemler || [], net = Number(t.net) || 0;
+  const kutu = document.createElement('div');
+  kutu.innerHTML = `
+    <div class="bg-ust"><h3>Elmas ekonomisi (son ${esc(r.gun)} gün)</h3></div>
+    <p class="muted small" style="margin:-4px 0 10px">Gerçek oyuncular (test botları ve yöneticiler hariç). Giriş = kazanılan/alınan, çıkış = harcanan elmas.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Giriş</div><div class="kpi-value">${esc(num(t.giris))} 💎</div></div>
+      <div class="kpi"><div class="kpi-label">Çıkış</div><div class="kpi-value">${esc(num(t.cikis))} 💎</div></div>
+      <div class="kpi ${net > 0 ? 'warn' : ''}"><div class="kpi-label">Net</div><div class="kpi-value">${net > 0 ? '+' : ''}${esc(num(net))} 💎</div>${t.oran ? `<div class="kpi-sub">giriş/çıkış ${esc(t.oran)}×</div>` : ''}</div>
+      <div class="kpi"><div class="kpi-label">Mağaza (gerçek para)</div><div class="kpi-value">${esc(num(r.magaza_gercek_para))} 💎</div></div>
+    </div>
+    <section class="card"><h3>Kaynak ve harcama dökümü</h3>${tbl([
+      { label: 'Tür', get: (x) => ELMAS_TUR[x.kind] || x.kind },
+      { label: 'Giriş', get: (x) => num(x.giris) },
+      { label: 'Çıkış', get: (x) => num(x.cikis) },
+      { label: 'Net', get: (x) => (x.net > 0 ? '+' : '') + num(x.net) },
+      { label: 'İşlem', key: 'islem' }
+    ], kal, { empty: 'Bu dönemde elmas hareketi yok' })}
+    <p class="muted small" style="margin:10px 0 0">Net çok pozitifse elmas, harcanandan hızlı giriyor; bu, oyuncuların elmas satın alma ihtiyacını azaltabilir. En büyük kaynak genelde sezon ödülleridir.</p></section>`;
+  c.appendChild(kutu);
 }
 
 function drawCharts(series) {
