@@ -652,7 +652,7 @@ html,body{background:var(--bg)}
 /* üst bar */
 .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(10px + var(--safe-t)) 16px 8px;flex-wrap:wrap;background:linear-gradient(180deg,#1d2e35,var(--bg))}
 .tb-co{font-size:var(--y11);font-weight:800;letter-spacing:.08em;color:var(--acc);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.tb-title{margin:2px 0 0;font-size:var(--y20);font-weight:900;letter-spacing:-.3px}
+.tb-title{margin:2px 0 0;font-size:var(--y20);font-weight:900;letter-spacing:-.3px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .tb-cash{display:flex;align-items:baseline;gap:8px;padding:0 4px}
 .tb-cash span{font-size:var(--y11);font-weight:800;letter-spacing:.1em;color:var(--muted)}
@@ -11956,7 +11956,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür'] },
+  { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
   { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
   { v: '4.3.1', d: '28 Aralık 2026', items: ['Elmasla hızlandırma düğmesi her ekranda aynı koyu mavi renkte ve daha okunur'] },
   { v: '4.3.0', d: '27 Aralık 2026', items: ['İnşaatı elmasla bitirmeden önce onay sorulur (50 elmas ve üstünde)', 'Bir bölüm yüklenemezse "Yeniden dene" düğmesi çıkar'] },
