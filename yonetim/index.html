@@ -1668,8 +1668,15 @@ async function renderBots(c) {
 
 async function renderUpdates(c) {
   const r = await rpc('admin_updates_list', {});
+  let cfgRows = [];
+  try { cfgRows = await selectAll(v2().from('game_config').select('key,value').in('key', ['app.announcement', 'app.announcement_active', 'app.announcement_emoji'])); } catch (_) { /* yok */ }
   if (S.page !== 'updates') return;
   const liste = (r && r.liste) || [];
+  const gc = Object.fromEntries((cfgRows || []).map((x) => [x.key, x.value]));
+  const annText = String(gc['app.announcement'] || ''), annOn = gc['app.announcement_active'] === true || gc['app.announcement_active'] === 'true';
+  const emoji = String(gc['app.announcement_emoji'] || '📣') || '📣';
+  const EMOJILER = ['📣', '🎉', '🛠️', '⭐', '🏗️', '🎁', '⚡', '📢'];
+  const metinOf = (u) => (u.not ? u.baslik + ' — ' + u.not : u.baslik);
   const dt = (s) => { try { return new Date(s + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return s; } };
   const gruplar = [];
   for (const u of liste) { let g = gruplar[gruplar.length - 1]; if (!g || g.tarih !== u.tarih) { g = { tarih: u.tarih, items: [] }; gruplar.push(g); } g.items.push(u); }
@@ -1680,7 +1687,7 @@ async function renderUpdates(c) {
         <div class="u-item">
           <span class="u-dot"></span>
           <div class="u-govde">
-            <div class="u-bas"><span>${esc(u.baslik)}</span><button type="button" class="btn sm danger u-sil" data-usil="${esc(u.id)}">Sil</button></div>
+            <div class="u-bas"><span>${esc(u.baslik)}${annOn && metinOf(u) === annText ? ' <span class="u-live">● Yayında</span>' : ''}</span><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn sm" data-ugonder="${esc(u.id)}">Gönder</button><button type="button" class="btn sm danger u-sil" data-usil="${esc(u.id)}">Sil</button></span></div>
             ${u.not ? `<div class="u-not">${esc(u.not)}</div>` : ''}
             <div class="u-imza">Ümit GONCA · ÜMİTAPP</div>
           </div>
@@ -1702,6 +1709,14 @@ async function renderUpdates(c) {
       .u-not{margin-top:6px;color:var(--text,#d7deea);line-height:1.45;white-space:pre-wrap;opacity:.92}
       .u-imza{margin-top:9px;font-size:11px;color:var(--gold,#f6a765);opacity:.85;letter-spacing:.02em}
       .u-sil{flex:none}
+      .u-live{color:var(--ok,#4fd1a1);font-size:11px;font-weight:700;margin-left:6px}
+      .u-emolist{display:flex;flex-wrap:wrap;gap:8px}
+      .u-emo{font-size:20px;width:46px;height:46px;border-radius:10px;border:1px solid var(--line,#26303f);background:var(--bg2,#0e131c);cursor:pointer;line-height:1}
+      .u-emo.on{border-color:var(--gold,#f6a765);box-shadow:inset 0 0 0 2px var(--gold,#f6a765)}
+      .u-prev{display:flex;align-items:center;gap:8px;background:var(--bg2,#0e131c);border:1px solid var(--line,#26303f);border-radius:12px;padding:10px 12px;overflow:hidden}
+      .u-prev-ico{font-size:18px;flex:none}
+      .u-prev b{flex:none}
+      .u-prev-tx{color:var(--muted,#8a98ad);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     </style>
     <div class="u-wrap">
       <div class="page-head"><h2>Güncellemeler</h2><button class="btn" id="uRefresh">Yenile</button></div>
@@ -1716,6 +1731,15 @@ async function renderUpdates(c) {
             <button type="submit" class="btn primary">Ekle</button>
           </div>
         </form>
+      </div>
+      <div class="u-ekle">
+        <div style="font-weight:750;margin-bottom:10px">🎨 Duyuru görünüşü</div>
+        <div class="u-emolist">${EMOJILER.map((e) => `<button type="button" class="u-emo${e === emoji ? ' on' : ''}" data-emo="${esc(e)}">${e}</button>`).join('')}</div>
+        <div class="muted small" style="margin:10px 0 6px">Oyuncular ana ekranda duyuruyu şöyle görür:</div>
+        <div class="u-prev"><span class="u-prev-ico" id="emoPrev">${esc(emoji)}</span><b>Duyuru</b><span class="u-prev-tx">${esc(annText || 'Bir güncellemeyi "Gönder" ile yayınla')}</span></div>
+        ${annOn && annText
+          ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="muted small">● Şu an oyuncularda yayında</span><button type="button" class="btn sm" id="annOff">Duyuruyu kaldır</button></div>`
+          : '<div class="muted small" style="margin-top:12px">Şu an oyuncularda görünen bir duyuru yok.</div>'}
       </div>
       <div class="u-feed">${feed}</div>
     </div>`;
@@ -1734,6 +1758,31 @@ async function renderUpdates(c) {
     b.disabled = true;
     try { await rpc('admin_update_del', { p_id: Number(b.dataset.usil) }); navigate('updates'); }
     catch (err) { toast(err.message, 'err'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Sil'; }
+  }));
+  $$('[data-ugonder]', c).forEach((b) => b.addEventListener('click', async () => {
+    const u = liste.find((x) => String(x.id) === b.dataset.ugonder); if (!u) return;
+    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Oyunculara gitsin mi?'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Gönder'; } }, 3500); return; }
+    b.disabled = true; b.textContent = 'Gönderiliyor…';
+    try {
+      await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement', p_changes: { value: metinOf(u) }, p_reason: 'Panelden güncelleme duyurusu' });
+      await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_active', p_changes: { value: true }, p_reason: 'Panelden güncelleme duyurusu' });
+      toast('Duyuru oyunculara gönderildi', 'ok'); navigate('updates');
+    } catch (err) { toast(err.message, 'err'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Gönder'; }
+  }));
+  const off = $('#annOff', c);
+  if (off) off.addEventListener('click', async () => {
+    off.disabled = true;
+    try { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_active', p_changes: { value: false }, p_reason: 'Panelden duyuru kaldirildi' }); toast('Duyuru kaldırıldı', 'ok'); navigate('updates'); }
+    catch (err) { toast(err.message, 'err'); off.disabled = false; }
+  });
+  $$('[data-emo]', c).forEach((b) => b.addEventListener('click', async () => {
+    const e = b.dataset.emo;
+    try {
+      await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_emoji', p_changes: { value: e }, p_reason: 'Duyuru emojisi degistirildi' });
+      $$('[data-emo]', c).forEach((x) => x.classList.toggle('on', x === b));
+      const pv = $('#emoPrev', c); if (pv) pv.textContent = e;
+      toast('Duyuru görünüşü güncellendi', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
   }));
 }
 
