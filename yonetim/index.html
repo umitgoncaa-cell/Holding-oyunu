@@ -1673,7 +1673,7 @@ async function renderUpdates(c) {
   if (S.page !== 'updates') return;
   const liste = (r && r.liste) || [];
   const gc = Object.fromEntries((cfgRows || []).map((x) => [x.key, x.value]));
-  const annText = String(gc['app.announcement'] || ''), annOn = gc['app.announcement_active'] === true || gc['app.announcement_active'] === 'true';
+  let annText = String(gc['app.announcement'] || ''), annOn = gc['app.announcement_active'] === true || gc['app.announcement_active'] === 'true';
   const emoji = String(gc['app.announcement_emoji'] || '📣') || '📣';
   const EMOJILER = ['📣', '🎉', '🛠️', '⭐', '🏗️', '🎁', '⚡', '📢'];
   const metinOf = (u) => (u.not ? u.baslik + ' — ' + u.not : u.baslik);
@@ -1751,38 +1751,39 @@ async function renderUpdates(c) {
     if (!bas || sbtn.disabled) return;
     const ot = sbtn.textContent; sbtn.disabled = true; sbtn.textContent = 'Ekleniyor…';
     try { await rpc('admin_update_add', { p_baslik: bas, p_not: f.nt.value.trim() }); toast('Güncelleme eklendi', 'ok'); navigate('updates'); }
-    catch (err) { toast(err.message, 'err'); sbtn.disabled = false; sbtn.textContent = ot; }
+    catch (err) { toast(err.message, 'error'); sbtn.disabled = false; sbtn.textContent = ot; }
   });
   $$('[data-usil]', c).forEach((b) => b.addEventListener('click', async () => {
     if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sil'; } }, 3000); return; }
     b.disabled = true;
     try { await rpc('admin_update_del', { p_id: Number(b.dataset.usil) }); navigate('updates'); }
-    catch (err) { toast(err.message, 'err'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Sil'; }
+    catch (err) { toast(err.message, 'error'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Sil'; }
   }));
   $$('[data-ugonder]', c).forEach((b) => b.addEventListener('click', async () => {
     const u = liste.find((x) => String(x.id) === b.dataset.ugonder); if (!u) return;
     if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Oyunculara gitsin mi?'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Gönder'; } }, 3500); return; }
     b.disabled = true; b.textContent = 'Gönderiliyor…';
     try {
-      await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement', p_changes: { value: metinOf(u) }, p_reason: 'Panelden güncelleme duyurusu' });
-      await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_active', p_changes: { value: true }, p_reason: 'Panelden güncelleme duyurusu' });
+      /* sunucu değişmeyen değeri "Değişiklik yok" diye geri çevirir: yalnız değişeni yaz */
+      if (annText !== metinOf(u)) { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement', p_changes: { value: metinOf(u) }, p_reason: 'Panelden güncelleme duyurusu' }); annText = metinOf(u); }
+      if (!annOn) { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_active', p_changes: { value: true }, p_reason: 'Panelden güncelleme duyurusu' }); annOn = true; }
       toast('Duyuru oyunculara gönderildi', 'ok'); navigate('updates');
-    } catch (err) { toast(err.message, 'err'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Gönder'; }
+    } catch (err) { toast(err.message, 'error'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Gönder'; }
   }));
   const off = $('#annOff', c);
   if (off) off.addEventListener('click', async () => {
     off.disabled = true;
     try { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_active', p_changes: { value: false }, p_reason: 'Panelden duyuru kaldirildi' }); toast('Duyuru kaldırıldı', 'ok'); navigate('updates'); }
-    catch (err) { toast(err.message, 'err'); off.disabled = false; }
+    catch (err) { toast(err.message, 'error'); off.disabled = false; }
   });
   $$('[data-emo]', c).forEach((b) => b.addEventListener('click', async () => {
-    const e = b.dataset.emo;
+    const e = b.dataset.emo; if (b.classList.contains('on')) return;
     try {
       await rpc('admin_update_record', { p_table: 'game_config', p_key: 'app.announcement_emoji', p_changes: { value: e }, p_reason: 'Duyuru emojisi degistirildi' });
       $$('[data-emo]', c).forEach((x) => x.classList.toggle('on', x === b));
       const pv = $('#emoPrev', c); if (pv) pv.textContent = e;
       toast('Duyuru görünüşü güncellendi', 'ok');
-    } catch (err) { toast(err.message, 'err'); }
+    } catch (err) { toast(err.message, 'error'); }
   }));
 }
 
