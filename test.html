@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -2292,7 +2292,7 @@ html.kisa .sidenav .nlk{left:14px!important;bottom:0!important}
 .stw .sheet-head{padding-top:8px;padding-bottom:8px}.stw .sheet-head [data-close]{min-width:44px;min-height:44px;width:auto!important;padding:0 14px!important;border-radius:var(--k16)!important;font-size:var(--y16)!important;display:flex;align-items:center;gap:6px}
 .stx{gap:10px}.stban{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:var(--k10);border:1px solid #f0c46c;background:linear-gradient(100deg,#5a4318cc,#173a33aa);font-size:14px}.stban b{color:#ffe3a1}.stban span{color:var(--muted);font-size:var(--y12)}
 .stcol{display:flex;flex-direction:column;gap:8px;min-width:0}.stcol h4{margin:0;font-size:var(--y16)}.stvip{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stvip span{background:#ffffff0d;border-radius:10px;padding:7px 9px;font-size:var(--y14);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stw .prodcard{padding:8px 10px!important}.stw .prodcard .btn{min-height:42px;min-width:92px}.stw .prodcard .btn:disabled{opacity:.75}
+.stw .prodcard{padding:8px 10px!important}.stw .prodcard .btn{min-height:42px;min-width:92px}.stw .prodcard .btn:disabled{opacity:.75}.stw .prodcard .stt{min-width:0;overflow-wrap:anywhere}.stw .prodcard .fbn{overflow-wrap:anywhere}
 
 .pf-col>.pf-two{flex:none;margin-top:auto}.pffitg .pf-col:has(>.pf-two){display:flex;flex-direction:column;min-height:0;overflow:hidden}.pffitg .pf-col:has(>.pf-two)>.pf-sliders{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
 html body .pf-tabs button.on,html body .pf-mode button.on,html body .seg button.on{background:#f6c45324!important;color:#ffd98a!important;border:1.5px solid #f6c453!important;box-shadow:none!important;text-shadow:none!important}html body .pf-tabs button.on *{color:#ffd98a!important}
@@ -3414,7 +3414,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.1'
+  version: '4.3.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6524,7 +6524,7 @@ function siteArt(p, small) {
 }
 function projStats(p) {
   const pl = plotOf(p.plot_id);
-  if (p.mode === 'kira') return [['GÜNLÜK KİRA', '+' + money(rentDaily(p)), 'g'], ['MALİYET', money(p.total_cost), ''], ['AYLIK', money(p.monthly_rent), 'g']];
+  if (p.mode === 'kira') { const bld = projState(p) === 'build'; return [[bld ? 'BİTİNCE GÜNLÜK KİRA' : 'GÜNLÜK KİRA', '+' + money(rentDaily(p)), 'g'], ['MALİYET', money(p.total_cost), ''], [bld ? 'BİTİNCE AYLIK' : 'AYLIK', money(p.monthly_rent), 'g']]; }
   const land = p.mode === 'satis' && pl.district_id ? plotValue(pl) : 0;
   const rev = Number(p.expected_revenue) + land;
   return [[p.mode === 'hakedis' ? 'HAKEDİŞ' : 'SATIŞ GELİRİ', '+' + money(rev), 'g'], [land ? 'MALİYET (ARSA DAHİL)' : 'MALİYET', money(Number(p.total_cost) + land), ''], ['KÂR', (rev - land - p.total_cost >= 0 ? '+' : '') + money(rev - land - p.total_cost), rev - land - p.total_cost >= 0 ? 'g' : 'red']];
@@ -11946,6 +11946,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.2', d: '28 Aralık 2026', items: ['İnşaat sürerken kiralık binada "bitince günlük kira" yazar (yanıltıcı değil)', 'Mağazada uzun elmas yazısı karta sığar'] },
   { v: '4.3.1', d: '28 Aralık 2026', items: ['Elmasla hızlandırma düğmesi her ekranda aynı koyu mavi renkte ve daha okunur'] },
   { v: '4.3.0', d: '27 Aralık 2026', items: ['İnşaatı elmasla bitirmeden önce onay sorulur (50 elmas ve üstünde)', 'Bir bölüm yüklenemezse "Yeniden dene" düğmesi çıkar'] },
   { v: '4.2.9', d: '27 Aralık 2026', items: ['Şantiye sınırın dolduğunda sayaç hemen güncellenir', 'Üzerinde bina olan arsada artık satış düğmesi çıkmaz', 'Süresi dolan şantiye kararı ekranda kalmaz; verdiğin karar yeniden açılmaz', 'Günün fırsatı artık oyuncuların açtığı illerden seçilir', 'İngilizce ve Almancada eksik çeviriler tamamlandı'] },
