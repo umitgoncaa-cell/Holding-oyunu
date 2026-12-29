@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -2071,8 +2071,15 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 .evk-s em{flex:none;font-style:normal;font-weight:800;font-size:15px;text-align:right;white-space:nowrap;line-height:1.2}.evk .ko{color:#ff9d92}.evk .iy{color:#7fe3b1}.evk .dec-later{min-height:46px;margin-top:2px;padding:6px;flex:none}
 .evk.iyi{border-color:#4fd1a1;box-shadow:0 24px 70px #000c,0 0 44px #4fd1a144}.evk.iyi .evk-r{background:radial-gradient(circle at 50% 36%,#3b9a77,#17473a 62%,#0f2f28)}.evk.iyi .evk-u{color:#8fe8c4}.evk.kotu{border-color:#e0705f;box-shadow:0 24px 70px #000c,0 0 44px #e0705f44}.evk.kotu .evk-r{background:radial-gradient(circle at 50% 36%,#a8513f,#54241d 62%,#331511)}.evk.kotu .evk-u{color:#ffb3a8}
 .evk-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px;margin:3px 0 12px}.evk-k div{border-radius:15px;padding:9px 13px;background:#ffffff0f}.evk-k b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.evk-k span{font-size:max(12px,var(--fmin,0px));color:#b9cadb}.evk .btn.block{margin-top:auto;min-height:44px}
-@media (max-height:400px) and (orientation:landscape){.evpop,.evsonuc{padding:8px}.evk h3{font-size:18px;margin:4px 0 2px}.evk p{font-size:13px;margin-bottom:6px;line-height:1.28}.evk-m{padding:9px 13px 6px}.evk-l{gap:5px}.evk-s{padding:5px 10px}.evk-s .ik{width:34px;height:34px;font-size:18px;border-radius:10px}.evk-s b{font-size:14.5px}.evk .dec-later{min-height:44px;margin-top:0;padding:3px}}
+@media (max-height:400px) and (orientation:landscape){.decpop{padding:8px}.evk-r .soz{font-size:13px;padding:6px 9px}.evk .p2-et{margin-top:3px}.evk .sans{height:18px;line-height:18px;margin-top:4px}.evpop,.evsonuc{padding:8px}.evk h3{font-size:18px;margin:4px 0 2px}.evk p{font-size:13px;margin-bottom:6px;line-height:1.28}.evk-m{padding:9px 13px 6px}.evk-l{gap:5px}.evk-s{padding:5px 10px}.evk-s .ik{width:34px;height:34px;font-size:18px;border-radius:10px}.evk-s b{font-size:14.5px}.evk .dec-later{min-height:44px;margin-top:0;padding:3px}}
 @media (orientation:portrait) and (max-width:620px){.evk{grid-template-columns:1fr}.evk-r{min-height:0;height:130px}.evk-r .npc{width:130px}}
+.evk.san{background:#1d1710;border-color:#f09a3e;box-shadow:0 24px 70px #000c,0 0 44px #f09a3e44}.evk-r.san{background:linear-gradient(180deg,#f3a552,#b45a24 55%,#5a3116)}.evk-r .vinc{position:absolute;inset:0;width:100%;height:100%}.evk.san .evk-u{color:#ffc58a}.evk.san .evk-u .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evk.san p{color:#e3d7ca}
+.evk-r .soz{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#fff6e6;color:#2a1a0a;font-weight:700;font-size:14px;line-height:1.25;padding:8px 11px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 16px #0006}
+.evk-s.san{background:linear-gradient(180deg,#3b2c1c,#2a1f14);border-color:#8a5d2f}.evk-s .vrs{float:right;font-style:normal;font-weight:600;font-size:max(12px,var(--fmin,0px));color:#ffc58a;margin-left:8px;white-space:normal}
+.evk .p2-et{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}.evk .p2-et i{font-style:normal;font-weight:700;font-size:max(12.5px,var(--fmin,0px));line-height:1.3;padding:2px 8px;border-radius:7px;background:#ffffff14;color:#dbe6e9}.evk .p2-et i.ko{background:#ff7a6e24;color:#ffb3aa}.evk .p2-et i.iy{background:#4fd1a124;color:#8fe8c4}
+.evk .p2-et.iyi,.evk .p2-et.kotu{position:relative;padding-left:15px}.evk .p2-et.iyi::before,.evk .p2-et.kotu::before{content:"";position:absolute;left:1px;top:7px;width:8px;height:8px;border-radius:50%;background:#7fe3b1}.evk .p2-et.kotu::before{background:#ff9d92}
+.evk .sans{display:flex;height:20px;border-radius:7px;overflow:hidden;margin-top:6px;font-size:max(12px,var(--fmin,0px));font-weight:800;line-height:20px;color:#10201a;text-align:center}.evk .sans i,.evk .sans u{display:block;font-style:normal;text-decoration:none;background:#7fe3b1}.evk .sans u{background:#ff9d92}.evk .sans .sol{opacity:.3}
+.evk .p2-et.buyuk{gap:8px;margin:12px 0}.evk .p2-et.buyuk i{font-size:17px;padding:8px 13px;border-radius:12px}
 .dec-bar.ev{border-color:#6f8fd0;background:linear-gradient(160deg,#1b2a44,#16252b)}.ev-not{text-align:center;color:var(--muted);font-size:max(12px,var(--fmin,0px));padding-bottom:2px}
 .dec-later{display:block;width:100%;margin-top:8px;padding:9px;border:0;background:none;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer}
 @media (max-height:460px) and (orientation:landscape){.askbox.decbox{padding:12px 14px 6px}.decbox .dec-row>.npc{width:54px;height:54px}.decbox h3{font-size:17px;margin:3px 0 2px}.askbox.decbox p{margin-bottom:8px;font-size:13px}.decbox .dec-opt{min-height:52px;padding:8px 11px}.dec-later{margin-top:4px;padding:7px}}
@@ -3473,7 +3480,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.2'
+  version: '4.4.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5202,7 +5209,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5307,6 +5314,7 @@ function pvRun(k) {
   if (k === 'up') return tierNudgeBox(hlvOf(2)).then((ok) => { if (ok) tierSheet(); });
   if (k === 'wait') { WAIT.pv = (WAIT.pv + 1) % (Object.keys(WAIT_DEF).length + 1); return waitPaint(); }
   if (k === 'oner') { ONER.pv = (ONER.pv + 1) % 4; onerPaint(); const s = $('#onerSlot'); if (s && ONER.pv) s.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  if (k === 'sant') { const pj = G.projects.find((p) => p.status === 'insaat') || G.projects[0] || {}; G.decisions = [{ id: 'pv', project_id: pj.id, title: 'Zeminde su çıktı', body: 'Kazı alanına yeraltı suyu doluyor. Drenaj pahalı ama kesin çözüm.', default_choice: 0, expires_at: new Date(Date.now() + 4 * 36e5).toISOString(), options: [{ v: 2, label: 'Drenaj yaptır', cost_rate: 0.019 }, { v: 2, p: 0.6, label: 'Pompayla idare et', win: {}, lose: { time: 0.438, quality: -14 } }] }].concat((G.decisions || []).filter((x) => x.id !== 'pv')); DEC.later.delete('pv'); decPaint(); return decPop(); }
   if (k === 'olay') { if (!G.event || G.event.id !== 'pv') G.pvEv = G.event; G.event = { id: 'pv', icon: '📱', title: 'Kiracı şikâyeti viral oldu', body: 'Bir kiracının binan hakkındaki şikâyet videosu sosyal medyada yayıldı.', expires_at: new Date(Date.now() + 12 * 36e5).toISOString(), choices: [{ label: 'Özür dile ve hemen onar', hint: 'Masraflı, itibar korunur', cost: 90751000, cap: 0.1, sans: false }, { label: 'Görmezden gel', hint: 'Riskli', cost: 0, sans: true }], def: 0 }; decPaint(); return evPop(true); }
   if (k === 'ilkb') return askBox('🏗️ İlk binan seni bekliyor', 'Arsa hediye. İnşaat bedeli kasandan ödenir. İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' }).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda ilk inşaatı başlar.', 'ok'); });
   if (k === 'recap') return seasonRecap(true, RECAP_MOCK);
@@ -10704,6 +10712,33 @@ function decBarHtml() {
 }
 function decPaint() { if (G.tab === 'home' && G.profile) { const v = $('#view'); if (v) homeExtras(v); } }
 function decClose() { if (DEC.el) { DEC.el.remove(); DEC.el = null; DEC.id = null; } }
+/* 4.4.3: şantiye sahnesi. Solda vinç ve Hüsnü Usta'nın sözü, sağda seçenekler; şansa bağlı seçenekte olasılık çubuğu */
+const DEC_SOZ = {
+  'Fırtına uyarısı': 'Patron, fırtına geliyor. Vinçler risk altında!', 'Taşeron ekip zam istiyor': 'Patron, ekip zam istiyor.', 'Beton tedarikçisi gecikti': 'Patron, beton bugün gelmiyor!',
+  'Ucuz malzeme teklifi': 'Patron, ucuz malzeme buldum ama içim rahat değil.', 'Mimardan cephe önerisi': 'Patron, mimar yeni bir cephe çizmiş.', 'Komşulardan gürültü şikâyeti': 'Patron, komşular gürültüden şikâyetçi.',
+  'Kazıda tarihi kalıntı çıktı': 'Patron, kazıda tarihi kalıntı çıktı!', 'Zeminde su çıktı': 'Patron, zeminde su çıktı!', 'Gazete şantiyeyi görmek istiyor': 'Patron, gazeteciler kapıda.',
+  'Denetim öncesi hazırlık': 'Patron, denetim yaklaşıyor. Hazır mıyız?', 'Yeşil bina belgesi': 'Patron, yeşil belge alalım mı?', 'Toplu alıcı kapıda': 'Patron, peşin parayla gelen bir alıcı var.',
+  'Vinç arızalandı': 'Patron, vinç durdu!', 'Gece vardiyası teklifi': 'Patron, gece de çalışalım mı?'
+};
+const decSahne = (soz) => `<div class="evk-r san"><svg class="vinc" viewBox="0 0 270 322" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="206" cy="96" r="34" fill="#ffe0a0" opacity=".75"/><path d="M52 322V96h12v226zM20 104h190v8H20zM58 74L24 104M58 74l130 30M58 74v24" stroke="#2c190b" stroke-width="5" fill="#2c190b"/><path d="M168 112v46" stroke="#2c190b" stroke-width="3"/><path d="M150 158h36v16h-36z" fill="#2c190b"/><path d="M0 270h270v52H0z" fill="#3c210f"/></svg>${soz ? `<div class="soz">${esc(soz)}</div>` : ''}${npcPortrait('usta')}<div class="ad"><b>${esc(NPC.usta.name)}</b><span>${esc(NPC.usta.role)}</span></div></div>`;
+const decCubuk = (p, cik) => `<span class="sans"><i style="width:${p}%"${cik === false ? ' class="sol"' : ''}>%${p}</i><u style="width:${100 - p}%"${cik === true ? ' class="sol"' : ''}>%${100 - p}</u></span>`;
+function decSec(o, pj) {
+  if (!o.v || o.p == null) return p2Sonuc(o, pj);
+  const p = Math.round(o.p * 100);
+  return `${decCubuk(p)}<span class="p2-et iyi">${p2Etki(o.win || {}, pj)}</span><span class="p2-et kotu">${p2Etki(o.lose || {}, pj)}</span>`;
+}
+/* Yalnız şansa bağlı seçimde sonuç kartı açılır; kesin sonuç seçerken zaten yazdığı için kısa bildirim yeter */
+function decSonuc(d, o, pj, etk, r) {
+  const kaz = /^Şans yaver/.test(r || ''), kayb = /^Aksilik/.test(r || '');
+  if (!o || o.p == null || !(kaz || kayb) || !freeUi()) return false;
+  const el = document.createElement('div'); el.className = 'askback evsonuc';
+  el.innerHTML = `<div class="evk san ${kaz ? 'iyi' : 'kotu'}" role="dialog" aria-modal="true">${decSahne(kaz ? 'Oldu bu iş patron!' : 'Olmadı patron, kusura bakma.')}<div class="evk-m">
+    <div class="evk-u"><span>${esc(pj ? projectName(pj) : 'Şantiye kararı')}</span></div><h3>${kaz ? 'Şans yaver gitti' : 'Aksilik çıktı'}</h3><p><span>Seçimin</span>: <b>${esc(o.label)}</b></p>
+    ${decCubuk(Math.round(o.p * 100), kaz)}<div class="p2-et buyuk">${kaz ? etk[0] : etk[1]}</div><button type="button" class="btn primary block" data-close>Tamam usta</button></div></div>`;
+  el.addEventListener('click', (x) => { if (x.target === el || x.target.closest('[data-close]')) { el.remove(); setTimeout(decPop, 600); } });
+  document.body.appendChild(el); sfx(kaz ? 'odul' : 'hata');
+  return true;
+}
 /* Pencere: başka bir pencere, soru ya da proje tasarımı açıkken araya girmez; onlar kapanınca çıkar */
 function decPop() {
   if (!G.profile || document.hidden || DEC.el) return;
@@ -10712,11 +10747,11 @@ function decPop() {
   const d = l[0]; if (!d) return;
   const pj = G.projects.find((p) => p.id === d.project_id), el = document.createElement('div');
   el.className = 'askback decpop';
-  el.innerHTML = `<div class="askbox decbox" role="dialog" aria-modal="true"><div class="dec-row">${npcPortrait('usta')}<div class="grow">
-    <div class="dec-top"><span class="eyebrow">ŞANTİYE KARARI${pj ? ' · ' + esc(projectName(pj)) : ''}</span><span class="dec-left">${l.length > 1 ? esc(l.length) + ' karar · ' : ''}<span data-kald="${esc(d.expires_at)}">${esc(dur(new Date(d.expires_at) - Date.now()))} kaldı</span></span>${sayBtn('dec:' + d.id)}</div>
-    <h3>${esc(d.title)}</h3><p>${esc(d.body || '')}</p></div></div>
-    <div class="dec-opts">${(d.options || []).map((o, i) => `<button type="button" class="dec-opt ${i === d.default_choice ? 'def' : ''}" data-dec="${esc(d.id)}:${i}"><b>${esc(o.label)}</b>${p2Sonuc(o, pj)}${i === d.default_choice ? '<em>Süre dolunca bu seçilir</em>' : ''}</button>`).join('')}</div>
-    <button type="button" class="dec-later" data-declater>Sonra karar ver</button></div>`;
+  el.innerHTML = `<div class="evk san" role="dialog" aria-modal="true">${decSahne(DEC_SOZ[d.title])}<div class="evk-m">
+    <div class="evk-u"><span class="grow">${esc(pj ? projectName(pj) : 'Şantiye kararı')}</span>${l.length > 1 ? `<span>${esc(l.length)} karar</span>` : ''}<span data-kald="${esc(d.expires_at)}">${esc(dur(new Date(d.expires_at) - Date.now()))} kaldı</span>${sayBtn('dec:' + d.id)}</div>
+    <h3>${esc(d.title)}</h3><p>${esc(d.body || '')}</p>
+    <div class="evk-l">${(d.options || []).map((o, i) => `<button type="button" class="evk-s san" data-dec="${esc(d.id)}:${i}"><span class="g"><b>${esc(o.label)}${i === d.default_choice ? '<em class="vrs">Süre dolunca bu seçilir</em>' : ''}</b>${decSec(o, pj)}</span></button>`).join('')}</div>
+    <button type="button" class="dec-later" data-declater>Sonra karar ver</button></div></div>`;
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-declater]')) { DEC.later.add(String(d.id)); decClose(); setTimeout(decPop, 350); } });
   document.body.appendChild(el); DEC.el = el; DEC.id = String(d.id);
   if (optOn('vibrate') && navigator.vibrate) { try { navigator.vibrate([30, 60, 30]); } catch (_) { /* yok */ } }
@@ -10724,6 +10759,7 @@ function decPop() {
 /* Sunucu kararları 5 dakikada bir üretir; oyun 10 saniyede bir bakar, yeni karar en geç 10 saniyede ekrana düşer */
 async function decSync() {
   if (!G.profile || !G.uid || document.hidden || DEC.busy || $('#app').classList.contains('hidden')) return;
+  if ((G.decisions || []).some((d) => d.id === 'pv')) return decPop(); /* test önizlemesi açıkken yenilenmez */
   if (!(G.decisions || []).length && !G.projects.some((p) => p.status === 'insaat')) return;
   DEC.busy = true;
   try {
@@ -11674,14 +11710,16 @@ document.addEventListener('click', async (e) => {
     const d = (G.decisions || []).find((x) => String(x.id) === id), o = d && (d.options || [])[Number(i)], pj = d && G.projects.find((p) => p.id === d.project_id);
     if (o && o.cost_rate && pj) { const amt = Math.round(Number(pj.total_cost) * Number(o.cost_rate) / 1000) * 1000; if (Number(G.profile.cash) < amt) { toast('Kasada yeterli para yok: ' + full(amt) + ' gerekiyor', 'err'); return; } }
     /* ekran beklemez: kart ve pencere hemen kalkar, süre uzaması anında görünür */
+    const etk = o && o.p != null ? [p2Etki(o.win || {}, pj), p2Etki(o.lose || {}, pj)] : null;
     DEC.sending.add(id); DEC.mine.add(id);
     G.decisions = (G.decisions || []).filter((x) => String(x.id) !== id);
     if (DEC.id === id) decClose();
+    if (id === 'pv') { G.decisions = G.decisions.filter((x) => x.id !== 'pv'); DEC.sending.delete(id); DEC.mine.delete(id); decPaint(); if (o.p != null) DEC.pvN = !DEC.pvN; if (!decSonuc(d, o, pj, etk, o.p == null ? '' : DEC.pvN ? 'Şans yaver gitti.' : 'Aksilik çıktı.')) toast('Önizleme: gerçek kararda seçimin uygulanır.', 'ok'); return; }
     $$(`[data-dec^="${id}:"]`).forEach((b) => { const c = b.closest('.dec-card'); if (c) c.remove(); else b.disabled = true; });
     decPaint();
     try {
       const r = await call('resolve_decision', { p_id: Number(id), p_choice: Number(i) });
-      toast('Karar uygulandı' + (o ? ' · ' + o.label : '') + ': ' + p2Cum((r && r.result) || 'Değişiklik yok'), 'ok');
+      if (!decSonuc(d, o, pj, etk, r && r.result)) toast('Karar uygulandı' + (o ? ' · ' + o.label : '') + ': ' + p2Cum((r && r.result) || 'Değişiklik yok'), 'ok');
       DEC.sending.delete(id);
       loadAll().then(() => softRender()).catch(() => {});
     } catch (err) {
@@ -12249,6 +12287,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.3', d: '29 Aralık 2026', items: ['Şantiye kararları resimli yeni kartla gelir; Hüsnü Usta durumu anlatır, şansa bağlı seçenekte olasılık çubukla görünür', 'Şansa bağlı seçimin sonucu aynı kartta gösterilir'] },
   { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları resimli yeni kartla ekrana gelir, sonucu aynı kartta büyük rakamlarla görürsün; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
   { v: '4.4.1', d: '29 Aralık 2026', items: ['Müdür iş yapamıyorsa nedeni kartında yazar; tek dokunuşla düzeltebilirsin', 'Müdüre kasandaki paradan yüksek bir sınır verirsen oyun uyarır'] },
   { v: '4.4.0', d: '29 Aralık 2026', items: ['Oyun günü hızlandı: 10 gerçek dakika 1 oyun günü; kira ve maaş eskisi gibi gerçek saatle işler', 'Orta boy inşaatlar kısaldı: 10 milyonluk iş yaklaşık 25 dakika, 100 milyonluk iş yaklaşık 2,5 saat', 'İl müdürleri sen oyuna girmezsen 12 saat sonra durur (VIP’te 48 saat)', 'Müdürler sekmesine “Müdürlerin mesaisi” kartı geldi: 50 elmasla +12 saat ek mesai alabilirsin, kullanmadığın saat saklanır'] },
