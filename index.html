@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1296,6 +1296,67 @@ html.force-land .topbar{padding-top:6px!important}
 .tabbar .in::-webkit-scrollbar{display:none}
 .tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
 .gm-mode.off{opacity:.45}
+.al{display:grid;gap:9px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.al-h{display:flex;flex-direction:column;gap:7px;margin:0!important;padding:11px 13px!important}.al-ust{display:flex;align-items:center;gap:12px}.al-ust b{font-size:19px;white-space:nowrap;color:#ffd27a}.al .lockbar{flex:1;display:block;height:8px;border-radius:9px;background:#0006;overflow:hidden}.al .lockbar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c98f2e,#ffd27a)}
+.al-map{border-radius:12px;background:radial-gradient(90% 90% at 50% 40%,#17323c,#0d1b22);padding:6px}.al-map .trmap{width:100%;height:auto;max-height:calc(var(--appH,100vh) - 215px);min-height:130px}.al-map .il{fill:#2a4651;stroke:#0d1b22;stroke-width:.9;cursor:pointer}.al-map .il.var{stroke:#5b3d0a}.al-map .il.sel{stroke:#fff;stroke-width:2.6}
+.al-sec{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--muted);font-size:var(--y12)}.al-sec b{color:var(--text);font-size:15px}.al-sec .btn{margin-left:auto}
+.al-yan{min-width:0}.al-b{margin:0!important;height:100%;box-sizing:border-box;padding:11px 13px!important;display:flex;flex-direction:column;gap:3px}.al-sat{display:grid;grid-template-columns:minmax(0,1fr) 58px 40px;align-items:center;gap:8px;min-height:27px;font-size:var(--y12)}.al-sat>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al-sat b{text-align:right;font-variant-numeric:tabular-nums}.al-sat.tam>span,.al-sat.tam b{color:#7ee2a8}.al-b small{margin-top:auto;padding-top:5px;line-height:1.35}
+.al-rkl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.al-rk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#22393f,#182a31);border:1px solid var(--line);min-width:0}.al-rk .gsi{width:24px;height:24px;flex:none}.al-rk>div{min-width:0}.al-rk small,.al-rk em{display:block;font-style:normal;font-size:var(--y11);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al-rk b{display:block;font-size:16px}
+@media (orientation:portrait) and (max-width:700px){.al{grid-template-columns:1fr}}
+.hg-raf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.hg-raf:empty{display:none}
+.hg-cip{position:relative;display:flex;align-items:center;gap:10px;min-height:max(52px,calc(41px / var(--z,1)));padding:6px 14px 6px 8px;border-radius:14px;border:1px solid #cbb98a;background:linear-gradient(180deg,#f7efdb,#e9dcbd);color:#2a2418;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.hg-cip .hg-ct{flex:1;min-width:0}.hg-cip b{display:block;font-size:14px;line-height:1.2;font-weight:800}.hg-cip small{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.25;color:#5d5136}
+.hg-cip u{flex:none;width:10px;height:10px;border-radius:50%;background:#c4362c}.hg-cip.ok{background:#1c343d;border-color:#2f4d57;color:#dbe6e9}.hg-cip.ok small{color:#a9bdc4}
+.hg-ik{flex:none;width:34px;height:38px;border-radius:4px;background:#fffaf0;border:1px solid #b7a578;padding:5px 4px;box-sizing:border-box;transform:rotate(-4deg)}.hg-ik::before{content:"";display:block;height:4px;background:#2a2418;border-radius:1px;margin-bottom:3px}.hg-ik i{display:block;height:17px;background:repeating-linear-gradient(#8a7d5e 0 2px,transparent 2px 5px)}
+.hg-arka{padding:calc(8px + var(--safe-t,0px)) calc(12px + var(--safe-r,0px)) calc(8px + var(--safe-b,0px)) calc(12px + var(--safe-l,0px))}
+.hg-kagit{width:min(760px,100%);max-height:calc(var(--appH,100vh) - 16px);display:flex;flex-direction:column;background:#f6eedb;color:#241f15;border-radius:6px;box-shadow:0 20px 60px #000b;overflow:hidden;text-align:left}
+.hg-kay{overflow-y:auto;padding:10px 18px 12px;min-height:0;-webkit-overflow-scrolling:touch}
+.hg-bas{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;border-bottom:3px double #241f15;padding-bottom:5px;font-size:max(12px,var(--fmin,0px));line-height:1.2}.hg-bas>span:last-child{text-align:right}
+.hg-kagit h2,.hg-kagit h3{font-family:Georgia,"Noto Serif","Times New Roman",serif;color:#17130b;margin:0;letter-spacing:-.01em}.hg-bas h2{font-size:27px;line-height:1;font-weight:700}
+.hg-on{display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);gap:16px;padding:10px 0;align-items:center}
+.hg-on figure{margin:0}.hg-on figure svg{display:block;width:100%;height:142px;border:1px solid #241f15;filter:sepia(.35) saturate(.85)}.hg-on figcaption{font-size:max(12px,var(--fmin,0px));color:#5a4f39;padding-top:3px;line-height:1.25}
+.hg-man small{font-size:max(12px,var(--fmin,0px));font-weight:800;color:#a32a20}.hg-man h3{font-size:clamp(22px,3.5vw,31px);line-height:1.1;margin:3px 0 6px;overflow-wrap:anywhere}.hg-man p{margin:0;font-size:15.5px;line-height:1.4;color:#3b3425}
+.hg-sut{display:flex;border-top:1px solid #241f15;padding-top:8px}.hg-sut section{flex:1;min-width:0;padding:0 12px;border-left:1px solid #b9ab88}.hg-sut section:first-child{padding-left:0;border-left:0}.hg-sut .hg-us{flex:1.5;padding-right:0}
+.hg-kagit h4{margin:0 0 2px;font-size:max(12px,var(--fmin,0px));font-weight:800;color:#a32a20}.hg-sut b{font-size:14px;line-height:1.25}.hg-sut p{margin:1px 0 0;font-size:max(12.5px,var(--fmin,0px));line-height:1.3;color:#3b3425}.hg-hv{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.hg-esk{border-top:1px solid #b9ab88;margin-top:10px;padding-top:8px}.hg-esk p{display:flex;gap:10px;margin:2px 0;font-size:13px;line-height:1.35}.hg-esk time{flex:none;width:58px;color:#6d6149}
+.hg-alt{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:7px 14px;background:#eadfc4;border-top:1px solid #cbbd98}
+.hg-t{min-height:max(44px,calc(41px / var(--z,1)));padding:0 18px;border-radius:10px;border:1px solid #8a7d5e;background:transparent;color:#241f15;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.hg-t.ana{background:#1b3a42;border-color:#1b3a42;color:#ffe2a0}
+@media (max-width:700px),(max-height:340px){.hg-kay{padding:7px 12px 9px}.hg-bas h2{font-size:22px}.hg-on{padding:7px 0;gap:12px}.hg-on figure svg{height:104px}.hg-man h3{font-size:21px}.hg-man p{font-size:14px}.hg-sut{flex-wrap:wrap;row-gap:8px}.hg-sut .hg-us{flex:1 0 100%;padding:6px 0 0;border-left:0;border-top:1px solid #b9ab88}.hg-alt{padding:5px 12px}}
+
+.hb-cip{display:flex;align-items:center;gap:10px;min-height:max(52px,calc(41px / var(--z,1)));padding:6px 14px 6px 8px;border-radius:14px;border:1px solid #3f78a0;background:linear-gradient(180deg,#1f4a68,#173a54);color:#eef6fa;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.hb-ik{flex:none;width:52px;height:40px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:#0f2a3f}.hb-ik>svg:not(.gsi){width:100%;height:100%;display:block}.hb-ik .gsi{width:26px;height:26px;color:#ffd98a}
+.hb-ct{flex:1;min-width:0}.hb-ct b{display:block;font-size:14px;line-height:1.2;font-weight:800}.hb-ct small{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.25;color:#bcd6e6}.hb-ct i{display:block;height:4px;border-radius:4px;background:#0c2436;margin-top:3px;overflow:hidden}.hb-ct u{display:block;height:100%;background:#ffc95c}
+.hb-arka{padding:calc(8px + var(--safe-t,0px)) calc(12px + var(--safe-r,0px)) calc(8px + var(--safe-b,0px)) calc(12px + var(--safe-l,0px))}
+.hb-kutu{width:min(780px,100%);max-height:calc(var(--appH,100vh) - 16px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid #3f78a0;background:#132c3d;color:#eaf3f7;text-align:left;box-shadow:0 20px 60px #000b}
+.hb-ust{display:flex;align-items:flex-start;gap:10px;padding:10px 8px 6px 16px;flex:none}.hb-ust>div{flex:1;min-width:0}.hb-kutu h3{margin:0;font-size:20px;line-height:1.15}.hb-ust p,.hb-ust small{margin:2px 0 0;font-size:max(13px,var(--fmin,0px));line-height:1.3;color:#b9d2e0}
+.hb-x{flex:none;width:max(44px,calc(41px / var(--z,1)));height:max(44px,calc(41px / var(--z,1)));border:0;border-radius:12px;background:#ffffff12;color:#eaf3f7;font-size:17px;cursor:pointer}
+.hb-liste{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;overflow-y:auto;padding:4px 16px 14px;min-height:0;-webkit-overflow-scrolling:touch}
+.hb-tur{display:block;padding:0 0 8px;border-radius:13px;border:1px solid #34617f;background:#1a3b51;color:inherit;font:inherit;text-align:left;overflow:hidden;cursor:pointer}.hb-tur:active{border-color:#ffc95c}.hb-res{display:block;height:78px;overflow:hidden}.hb-res svg{display:block;width:100%;height:100%}.hb-tur b{display:block;font-size:14px;line-height:1.2;padding:6px 10px 1px}.hb-tur small{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.3;color:#b9d2e0;padding:0 10px}.hb-tur small+small{color:#ffd98a}
+.hb-iki{flex-direction:row;height:min(330px,calc(var(--appH,100vh) - 16px))}.hb-sah{position:relative;flex:0 0 44%;background:#1f4a66;overflow:hidden}.hb-sah svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hb-sah em{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;font-weight:700;background:#0c2230d9;border-radius:8px;padding:3px 8px}.hb-yz{position:absolute;left:12px;top:10px;background:#0c2230d9;border-radius:12px;padding:5px 12px 6px}.hb-yz b{display:block;font-size:26px;line-height:1.05;color:#ffd98a}.hb-yz span{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.2}
+.hb-sag{flex:1;min-width:0;display:flex;flex-direction:column}.hb-kay{flex:1;overflow-y:auto;padding:0 16px 6px;min-height:0}.hb-kay p{margin:7px 0 0;font-size:14px;line-height:1.35}.hb-kay .hb-not{font-size:max(12px,var(--fmin,0px));color:#a3bfce;margin-top:3px}.hb-iyi{color:#8fe8c4}.hb-gr{color:#b9d2e0}.hb-gr>span:first-child{font-weight:700;margin-right:5px}
+.hb-kay ul{list-style:none;margin:0;padding:0}.hb-kay li{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid #2b5069;font-size:14px;line-height:1.25}.hb-kay li>span{flex:1;min-width:0}.hb-kay li>b{text-align:right}.hb-kay li>i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #5d8ba8;box-sizing:border-box;display:grid;place-items:center}.hb-kay li.ok>i{border:0;background:#1f7f5c}.hb-kay li .gsi{width:14px;height:14px}
+.hb-sag footer{flex:none;display:flex;gap:8px;padding:8px 14px 10px 16px}.hb-sag footer .btn{min-height:max(44px,calc(41px / var(--z,1)))}.hb-sag footer .primary{flex:1}
+@media (max-width:640px),(max-height:340px){.hb-kutu h3{font-size:18px}.hb-iki .hb-sah{flex-basis:38%}.hb-kay p,.hb-kay li{font-size:13px}.hb-kay li{padding:4px 0}.hb-sag footer{padding:6px 10px 8px 16px}.hb-res{height:66px}.hb-yz b{font-size:22px}}
+
+.mp-cip{display:flex;align-items:center;gap:10px;min-height:max(52px,calc(41px / var(--z,1)));padding:6px 14px 6px 8px;border-radius:14px;border:1px solid #2f4d57;background:#1c343d;color:#dbe6e9;font:inherit;text-align:left;cursor:pointer;min-width:0}.mp-cip.yeni{border-color:#5fae8c;background:linear-gradient(180deg,#235a4a,#1a4438)}
+.mp-ct{flex:1;min-width:0}.mp-ct b{display:block;font-size:14px;line-height:1.2;font-weight:800}.mp-ct small{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.25;color:#b9d3ca}
+.mp-zarf{position:relative;flex:none;width:44px;height:31px;border-radius:5px;background:#f3ead4;overflow:hidden}.mp-zarf::before{content:"";position:absolute;left:6px;right:6px;top:-22px;height:31px;background:#e2d3ae;border:1.5px solid #b59f6c;transform:rotate(45deg);width:31px}.mp-zarf::after{content:"";position:absolute;left:50%;top:9px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#c4362c}.mp-cip:not(.yeni) .mp-zarf{opacity:.65}
+.mp-arka{padding:calc(8px + var(--safe-t,0px)) calc(12px + var(--safe-r,0px)) calc(8px + var(--safe-b,0px)) calc(12px + var(--safe-l,0px))}
+.mp-kutu{width:min(780px,100%);height:min(346px,calc(var(--appH,100vh) - 16px));display:flex;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px #000b;text-align:left}
+.mp-mek{flex:1.45;min-width:0;display:flex;flex-direction:column;background:#faf4e6;color:#2b2619}.mp-gon{flex:none;display:flex;align-items:center;gap:11px;padding:11px 14px 9px;border-bottom:1px dashed #c9b98f}.mp-gon>div{flex:1;min-width:0}.mp-gon b{display:block;font-size:17px;line-height:1.2}.mp-gon small{display:block;font-size:max(13px,var(--fmin,0px));line-height:1.25;color:#695d42}
+.mp-yuz{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid #2c8f70}.mp-pul{float:right;width:44%;height:148px;margin:2px 0 8px 16px;padding:6px 6px 16px;background:#fff;box-shadow:0 3px 10px #0003;box-sizing:border-box;transform:rotate(2deg)}.mp-pul svg{width:100%;height:100%;display:block}
+.mp-yazi{flex:1;overflow-y:auto;padding:10px 18px;min-height:0}.mp-yazi p{margin:0 0 7px;font-size:16.5px;line-height:1.45}.mp-yazi .mp-dil{font-weight:700;color:#17614a}.mp-yazi small{font-size:max(12px,var(--fmin,0px));color:#7a6d50}
+.mp-mek footer{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:6px 14px 11px}.mp-t{min-height:max(44px,calc(41px / var(--z,1)));padding:0 18px;border-radius:12px;border:1px solid #a89a75;background:transparent;color:#2b2619;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.mp-t.ana{background:#1f6b52;border-color:#1f6b52;color:#fff}
+.mp-def{flex:1;min-width:0;display:flex;flex-direction:column;background:#17342f;color:#e6f1ed}.mp-def header{flex:none;display:flex;align-items:center;padding:8px 8px 4px 16px}.mp-def h3{flex:1;margin:0;font-size:17px;line-height:1.2}.mp-x{width:max(44px,calc(41px / var(--z,1)));height:max(44px,calc(41px / var(--z,1)));border:0;border-radius:12px;background:#ffffff12;color:inherit;font-size:17px;cursor:pointer}
+.mp-kay{flex:1;overflow-y:auto;padding:2px 16px 12px;min-height:0}.mp-kay p{margin:6px 0;font-size:max(13px,var(--fmin,0px));line-height:1.4;color:#bcd3cb}.mp-kay .mp-not{font-size:max(12px,var(--fmin,0px));color:#9bb8ae;margin-top:10px}.mp-kay .mp-say b{font-size:22px;color:#ffd98a}
+.mp-soz{background:#21483f;border-radius:12px;padding:9px 12px}.mp-soz small,.mp-soz>span{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.3;color:#bcd3cb}.mp-soz>b{display:block;font-size:16px;line-height:1.25}.mp-soz p{margin:4px 0 0}.mp-soz>div{display:flex;gap:7px;margin-top:7px}.mp-k{flex:1;min-height:max(42px,calc(41px / var(--z,1)));border-radius:10px;border:1px solid #5fae8c;background:#1a3a33;color:#e6f1ed;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.mp-sat{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #2c5148;font-size:13.5px;line-height:1.3}.mp-sat .gsi{flex:none;width:18px;height:18px;color:#7fe3b1}
+@media (max-width:640px),(max-height:340px){.mp-yazi p{font-size:15px;line-height:1.38;margin-bottom:5px}.mp-yazi{padding:8px 14px}.mp-pul{height:132px}.mp-gon{padding:8px 12px 7px}.mp-mek footer{padding:5px 12px 8px}.mp-yuz{width:46px;height:46px}.mp-def header{padding-left:12px}.mp-kay{padding:2px 12px 10px}}
+
+body:has(.sheet-back,.gkap,.askback) .notepop{visibility:hidden!important}@media (max-width:640px){.cb-s button{font-size:12.5px;padding:4px}}
+.cb-l{display:flex;flex-direction:column;gap:6px;margin:10px 0}.cb-l>div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:#0f1f2570}.cb-l i{font-style:normal;font-weight:800;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#f0c46c22;color:#f0c46c}.cb-l b{display:block}.cb-l small{color:var(--muted)}.cb-l .green{font-weight:700}.cb-l.bek{opacity:.45}
+.cb-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cb-s button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#0f1f25;color:var(--text);font:inherit;font-weight:700;cursor:pointer}.cb-s button.on{border-color:#f0c46c;background:#f0c46c1f;color:#ffd27a}
+@media (orientation:landscape) and (min-width:560px){.sheet:has(.cb){max-width:720px!important}.cb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.cb .cb-l{margin:0}.cb .kv{margin-top:10px}}
 .gkap{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;background:#04101699;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l))}
 .gk{width:min(640px,100%);max-height:100%;display:grid;grid-template-columns:minmax(130px,31%) minmax(0,1fr);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1f363f,#13232a);border:1.5px solid #c49a3c;box-shadow:0 24px 70px #000c;color:var(--text)}
 .gk-sol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 10px;background:radial-gradient(90% 70% at 50% 40%,#6b521f,#2a2311 75%)}.gk-sol svg{width:min(118px,78%);border-radius:50%;border:4px solid #ffc247;box-shadow:0 8px 20px #0007}
@@ -1933,7 +1994,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .k3-kilit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;padding:11px 14px;margin-bottom:10px;border:1px solid #6b5320;border-radius:14px;background:linear-gradient(180deg,#2b2413,#1b1c17)}.k3-kilit .gsi{width:20px;height:20px}.k3-kilit span{color:#d9c591;font-size:var(--y12)}.k3-kilit i{grid-column:1/-1;height:6px;border-radius:9px;background:#0006;overflow:hidden}.k3-kilit u{display:block;height:100%;background:#f0c46c;border-radius:9px}
 @media (orientation:landscape) and (max-width:860px){.view .k1-kasa .kstats>div{flex-direction:column!important;align-items:flex-start!important;gap:0!important}.view .k1-kasa .kstats b{margin-left:0!important}}
 @media (max-width:760px){#view .tnbar #tnSort{max-width:128px;font-size:12px!important;padding-left:9px!important}#view .tnkar{white-space:nowrap!important;font-size:12px;letter-spacing:-.01em}#view .k2-dos #tnSend{padding-left:6px!important;padding-right:6px!important}.cp-grid .cp-row>.grow>b{white-space:normal}.goalcard.deal small{white-space:normal!important}}
-.cp-acik{margin:0 0 10px;color:var(--muted);font-size:var(--y12)}.cp-iki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px 10px}.cp-iki .cp-row{margin:0;padding:11px 12px}
+#view .k1-dh{flex-wrap:wrap;gap:0 8px}.cp-acik{margin:0 0 10px;color:var(--muted);font-size:var(--y12)}.cp-iki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px 10px}.cp-iki .cp-row{margin:0;padding:11px 12px}
 .cp-kaz{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:2px}.cp-kaz b{display:inline!important;color:var(--text)}.cp-kind{font-style:normal!important;margin-left:0!important}.cp-ad{display:flex;align-items:center;gap:8px;min-width:0}.cp-ad .cp-kind{flex:none}@media (max-width:860px){.cp-ad{flex-direction:column;align-items:flex-start;gap:3px}.cp-ad b{max-width:100%}#view .k3-kur .rkpc>b{display:block;white-space:nowrap;text-overflow:ellipsis}}
 .ln2{display:grid;gap:12px}.ln2>div{min-width:0}@media (orientation:landscape) and (min-width:560px){.sheet:has(.ln2){max-width:760px!important}.ln2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.ln2>div:first-child{display:flex;flex-direction:column;gap:11px}.ln2>.kv{background:#0f1f2580;border:1px solid var(--line);border-radius:14px;padding:12px 14px}}
 .spnot{display:none}@media (orientation:landscape) and (max-height:500px){.sp2 .spmap{align-self:stretch;display:flex;flex-direction:column;min-height:0}.sp2 .spmap .mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}.sp2 .spmap .trmap{width:100%;max-height:100%}.sp2 .spmap .zoombtns{position:absolute;float:none;top:auto;right:10px;bottom:10px;margin:0;flex-direction:row}.sp2 .spnot{display:block;flex:none;margin:8px 4px 0;font-size:var(--y12);line-height:1.35;color:var(--muted)}}
@@ -3523,7 +3584,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.6'
+  version: '4.4.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4386,7 +4447,7 @@ const GI_EMO = { '💰': 'para', '💎': 'elmas', '⭐': 'itibar', '🌟': 'itib
 const gem = (e) => (GI_EMO[e] ? gi(GI_EMO[e]) : e);
 const lic = (k, cls = '') => `<svg class="lic ${cls}" aria-hidden="true"><use href="#ln-${k}"/></svg>`;
 const WXI = { gunesli: 'gunes', yagmurlu: 'yagmur', karli: 'kar', firtina: 'firtina' };
-const WX = { gunesli: { icon: '☀️', name: 'Güneşli' }, yagmurlu: { icon: '🌧️', name: 'Yağmurlu' }, karli: { icon: '❄️', name: 'Karlı' }, firtina: { icon: '⛈️', name: 'Fırtına' } };
+const WX = { gunesli: { icon: '☀️', name: 'Güneşli' }, yagmurlu: { icon: '🌧️', name: 'Yağmurlu' }, karli: { icon: '❄️', name: 'Kar yağışlı' }, firtina: { icon: '⛈️', name: 'Fırtına' } };
 const cityOfProject = (p) => { const pl = plotOf(p.plot_id); return pl.district_id ? districtOf(pl.district_id).city_id : null; };
 const weatherOf = (cityId) => ((G.weather && G.weather.cities) || []).find((c) => c.city_id === cityId) || null;
 function mainWeather() {
@@ -4574,6 +4635,7 @@ const COMP = {
 const compNeed = (k) => Number(cfg('compete.' + ({ tresults: 'tenders' }[k] || k) + '_tier', 0)) || COMP[k].need;
 const MORE_ITEMS = [
   ...Object.keys(COMP).map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
+  { tab: 'album', name: 'Türkiye albümü', emo: '🗺️' },
   { tab: 'profile', name: 'Profil ve ayarlar', emo: '👤' },
   { act: 'options', name: 'Seçenekler', emo: '⚙️' },
   { act: 'store', name: 'Mağaza', emo: '🛍️' },
@@ -4581,7 +4643,7 @@ const MORE_ITEMS = [
   { act: 'updates', name: 'Güncellemeler', emo: '🆕' },
   { act: 'feedback', name: 'Geri bildirim', emo: '💬' }
 ];
-const MORE_TABS = new Set(['profile', ...Object.keys(COMP)]);
+const MORE_TABS = new Set(['album', 'profile', ...Object.keys(COMP)]);
 function navLocked(t) {
   if (!G.profile) return 0;
   if (COMP[t]) { const n = compNeed(t); return myTier() >= n ? 0 : n; }
@@ -4624,7 +4686,7 @@ function moreSheet() {
   const yakinda = gizli.length ? `<div class="more-sec">YAKINDA AÇILACAK</div><p class="muted small" style="margin:0 2px 8px">Seviyen yetince bu bölümler soldaki menüye eklenir.</p><div class="more-grid">${gizli.map((g) => `<button type="button" class="more-tile lock" data-gz="${esc(g.tab)}"><span class="lk">${gi('kilit')}</span><span class="mi">${g.ic}</span><span>${esc(g.ad)}${g.sv ? `<small>Holding Sv.${g.sv}</small>` : ''}</span></button>`).join('')}</div>` : '';
   sheet({
     title: '··· Daha fazla',
-    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>${yakinda}`,
+    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp || (it.tab === 'album' && !fikirOn('album')) ? '' : tile(it, i))).join('')}</div>${yakinda}`,
     onOpen: (form, close) => {
       form.classList.add('more-sheet');
       $$('[data-gz]', form).forEach((el) => el.addEventListener('click', () => { close(null); setTimeout(() => setTab(el.dataset.gz), 120); }));
@@ -4769,6 +4831,7 @@ function kutSync() { /* her veri yenilemesinden sonra: inşaattan çıkan binala
   const ns = (G.notifications || []).filter((n) => n.player_id === G.uid), top = ns.reduce((a, n) => Math.max(a, Number(n.id)), 0);
   if (!ilk) for (const n of ns) if (Number(n.id) > KUT.notif && /ihaleyi kazand/i.test(n.title || '')) KUT.q.push({ k: 'ihale', t: Date.now(), body: n.body || '' });
   if (ilk) setTimeout(() => { if (!GERI.on) geriKur(); }, 3000);
+  try { hbBak(); mpBak(); } catch (_) { /* yok */ }
   KUT.seen = now; KUT.uid = G.uid; KUT.notif = Math.max(ilk ? 0 : KUT.notif, top);
   if (bitti.length) { KUT.took = Date.now(); const b = KUT.q.find((x) => x.k === 'teslim'); if (b) b.l.push(...bitti); else KUT.q.push({ k: 'teslim', t: Date.now(), l: bitti }); }
 }
@@ -4838,9 +4901,27 @@ window.paraUcur = (d) => {
    Sıra: açık pencere, tasarımda bir adım geri, il haritasından Türkiye, bölümden ana ekran. Ana ekranda iki kez basınca çıkar. */
 const GERI = { on: false, cik: 0, n: 0, atla: false };
 /* Chrome, dokunuş olmadan eklenen geçmiş kaydını geri tuşunda atlar; bu yüzden dokunuş varken 8 kayıtlık stok tutulur */
+/* 4.4.7 (onay bekliyor: canlıda fikir.cikis açılınca). Sv.1-2 oyuncuların 20'sinden 19'u süren inşaatı olmadan çıkıyordu; geri gelmek için sebebi kalmıyor.
+   Ana ekranda geri tuşuna basınca, süren inşaat yoksa ve kasa yetiyorsa günde bir kez teklif edilir */
+const fikirOn = (k) => FEAT_TEST || cfg('fikir.' + k, false) === true;
+const binaBasla = () => (p1Acik() ? p1Basla() : !G.companies.length ? createCompanySheet() : cokluAcik() ? cokluBina() : sonrakiAcik() ? sonrakiBina() : freePlots().length ? projectWizard() : landGo());
+const cikisUygun = () => !!G.profile && fikirOn('cikis') && !siteActive() && !siteFull() && !G.projects.some(isDue) && Number(G.profile.cash) >= 3e6 && lsGet('hs_cikis_' + G.uid) !== new Date().toDateString();
+function cikisKart(ornek) {
+  if ($('#gkap')) return; if (!ornek) lsSet('hs_cikis_' + G.uid, new Date().toDateString());
+  const el = document.createElement('div'); el.id = 'gkap'; el.className = 'gkap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Çıkmadan önce bir bina başlat');
+  const uz = cfg('build.long_on', false) === true ? Number(cfg('build.long_hours', 8)) || 8 : 0;
+  el.innerHTML = `<div class="gk"><div class="gk-sol"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#npc-usta"/></svg><div class="gk-v"><b>0 şantiye</b></div></div>
+    <div class="gk-sag"><small class="gk-ey">Usta başı</small><h2>Çıkmadan önce bir bina başlat</h2><p>Şu an süren inşaatın yok. Başlatırsan sen yokken yapılır, döndüğünde teslim edip paranı alırsın.</p>
+      <ul>${G.profile ? `<li><span>Kasandaki para</span> <b>${esc(money(G.profile.cash))}</b></li>` : ''}${uz && (ornek || cokluAcik()) ? `<li>Uzun inşaat ${esc(uz)} saat sürer ve daha çok kazandırır</li>` : ''}</ul>
+      <div class="gk-d"><button type="button" class="btn primary" data-ck="go">Bina başlat</button><button type="button" class="btn" data-ck="x">Şimdi çıkacağım</button></div></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-ck]'); if (!b) return; el.remove(); if (ornek) return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); if (b.dataset.ck === 'go') return binaBasla(); geriCik(); });
+}
+function geriCik() { const n = GERI.n; GERI.on = false; GERI.cik = Date.now(); toast('Çıkmak için geri tuşuna bir daha bas', ''); if (n) { GERI.atla = true; history.go(-n); } setTimeout(geriKur, 2700); }
 function geriKur() { try { let n = Number(history.state && history.state.hs) || 0; while (n < 8) history.pushState({ hs: ++n }, ''); GERI.n = n; GERI.on = true; } catch (_) { /* yok */ } }
 function geriYap() { /* true: oyun içinde bir şey yapıldı */
   if (KUT.el) { kutKapat(); return true; }
+  { const c = $('#gkap [data-ck=x]'); if (c) { $('#gkap').remove(); return false; } if ($('#gkap')) return true; }
   const tik = (el) => { if (!el) return false; el.click(); return true; };
   const ask = $$('.askback').pop(); if (ask) { if (!tik($('[data-a="0"],[data-declater],[data-evlater],[data-close]', ask))) ask.remove(); return true; }
   const sb = $$('.sheet-back:not([data-closing])').pop(); if (sb) { if (!tik($('[data-close]', sb))) sb.remove(); return true; }
@@ -4854,6 +4935,7 @@ function geriYap() { /* true: oyun içinde bir şey yapıldı */
   }
   if (G.tab === 'projects' && G.projOpen) { setTab('projects'); return true; }
   if (G.tab !== 'home') { setTab('home'); return true; }
+  if (cikisUygun()) { cikisKart(); return true; }
   return false;
 }
 window.addEventListener('popstate', (e) => {
@@ -4961,7 +5043,7 @@ function render(arg) {
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, legacy: viewLegacy, land: viewLand,
-    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
+    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders, album: viewAlbum }[G.tab];
   const is = Promise.resolve(fn(v, arg)), tab = G.tab;
   is.then(() => { if (G.tab === tab) introMount(v); }).catch((err) => { if (G.tab !== tab) return; /* sarmal kutu: yatay ekranda doğrudan .view altındaki şeritler gizlenir */ v.innerHTML = `<div class="stack"><div class="banner red">${esc(errText(err))}<div class="muted small" style="margin-top:4px">${esc(T('Paran ve inşaatların yerinde.'))}</div><button type="button" class="btn sm" id="vRetry" style="margin-top:8px">${esc(T('Yeniden dene'))}</button></div></div>`; const rb = $('#vRetry', v); if (rb) rb.addEventListener('click', () => render(arg)); });
   FX.enter = false;
@@ -5009,10 +5091,10 @@ async function p1Basla() {
 }
 /* ---------- 4.3.6: ilk üç binada tek dokunuşla teklif (sunucu: next_build_go; önce fiyatı gösterir, onaysız para harcamaz) ---------- */
 const sonrakiAcik = () => !!(STARTER.st && STARTER.st.next_open === true) && G.companies.length > 0 && G.projects.length > 0 && G.projects.length < Number(cfg('next_build.max_projects', 0)) && !siteFull() && !(Number(G.profile.prestige) > 0);
-async function sonrakiBina() {
+async function sonrakiBina(ornek) {
   if (P1.busy) return;
   P1.busy = true; let o;
-  try { o = await call('next_build_go', { p_dry: true }); }
+  try { o = ornek || await call('next_build_go', { p_dry: true }); }
   catch (err) { P1.busy = false; if (STARTER.st) STARTER.st.next_open = false; toast(errText(err), 'err'); if (freePlots().length) projectWizard(); else landGo(); return; }
   P1.busy = false;
   if ($('.sheet-back')) return;
@@ -5022,13 +5104,32 @@ async function sonrakiBina() {
     body: `<p style="margin:0"><b>${esc(o.district)}, ${esc(o.city)}</b><br><span>${esc(nf0.format(o.area))} m²</span> · <span>Apartman</span> · <span>${esc(o.floors)} kat</span></p>
       <div class="kv"><span>Arsa</span><span>${o.mine ? 'Senin' : esc(full(o.land))}</span><span>İnşaat bedeli</span><span>${esc(full(o.cost))}</span><span>Satınca kasana girer</span><span class="green">${esc(full(o.revenue))}</span><span>Kârın</span><span class="green">${esc(full(o.profit))}</span><span>Süre</span><span>${esc(dk)} dakika</span></div>
       <p class="muted small" style="margin:8px 0 0">Kendin seçmek istersen Arsalar ekranı her zaman açık.</p>`,
-    onSubmit: async () => { const r = await call('next_build_go', { p_dry: false, p_plot: o.plot, p_max: o.total }); STARTER.at = 0; await tazele(loadAll()); return r; }
+    onSubmit: async () => { if (ornek) return null; const r = await call('next_build_go', { p_dry: false, p_plot: o.plot, p_max: o.total }); STARTER.at = 0; await tazele(loadAll()); return r; }
   }).then((r) => {
-    if (!r) return;
+    if (ornek || !r) return;
     setTab('projects'); renderHud(); starterLoad(true);
     toast('İnşaat başladı! ' + dk + ' dakika sonra binanı teslim edebilirsin.', 'ok');
     setTimeout(() => pushAsk(r.project), 1500);
   });
+}
+/* 4.4.7 (onay bekliyor: sunucu next_build_set + next_build.set_on): boştaki parayla en çok üç bina birden; önce öneri görünür, onaysız para harcanmaz */
+const cokluAcik = () => cfg('next_build.set_on', false) === true && sonrakiAcik();
+const CB_ORNEK = (uz) => ({ n: 2, total: 9900000, profit: uz ? 1730000 : 1390000, minutes: uz ? 480 : 5, cash_after: 5100000, items: [{ city: 'Bolu', district: 'Merkez', area: 420, floors: 4, total: 5300000, profit: uz ? 930000 : 750000 }, { city: 'Bolu', district: 'Gerede', area: 360, floors: 4, total: 4600000, profit: uz ? 800000 : 640000 }] });
+async function cokluBina(ornek) {
+  if (P1.busy || $('.sheet-back')) return; P1.busy = true; let uz = false, o; const say = (m) => (m >= 60 ? nf0.format(Math.round(m / 60)) + ' saat' : nf0.format(m) + ' dakika');
+  const al = (u) => (ornek ? Promise.resolve(CB_ORNEK(u)) : call('next_build_set', { p_dry: true, p_long: u }));
+  try { o = await al(false); } catch (_) { P1.busy = false; return sonrakiBina(); }
+  P1.busy = false;
+  const uzun = cfg('build.long_on', false) === true, ciz = () => `<div class="cb-l">${o.items.map((x, i) => `<div><i>${i + 1}</i><span><b>${esc(x.district)}, ${esc(x.city)}</b><small><span>${esc(nf0.format(x.area))} m²</span> · <span>${esc(x.floors)} kat</span> · <span>${esc(money(x.total))}</span></small></span><span class="green">+${esc(money(x.profit))}</span></div>`).join('')}</div>`;
+  const kv = () => `<span>Toplam bedel</span><span>${esc(full(o.total))}</span><span>Satınca kârın</span><span class="green">+${esc(full(o.profit))}</span><span>Süre</span><span>${esc(say(Number(o.minutes)))}</span><span>Kasanda kalır</span><span>${esc(full(o.cash_after))}</span>`;
+  sheet({ title: 'Kasanı çalıştır', submit: `${o.n} binayı başlat · ${money(o.total)}`, cancel: 'Şimdi değil',
+    body: `<div class="cb"><div id="cbL">${ciz()}</div><div>${uzun ? `<div class="cb-s"><button type="button" data-cb="0" class="on">Kısa inşaat</button><button type="button" data-cb="1">${esc(Number(cfg('build.long_hours', 8)) || 8)} saatlik inşaat</button></div>` : ''}<div class="kv" id="cbK">${kv()}</div></div></div>`,
+    onOpen: (form) => $$('[data-cb]', form).forEach((b) => b.addEventListener('click', async () => {
+      const u = b.dataset.cb === '1', t = $('[type=submit]', form); if (u === uz || form.dataset.bek) return; form.dataset.bek = '1'; if (t) t.disabled = true; $('#cbL', form).firstElementChild.classList.add('bek');
+      try { o = await al(u); uz = u; $$('[data-cb]', form).forEach((x) => x.classList.toggle('on', x === b)); if (t) t.textContent = T(`${o.n} binayı başlat · ${money(o.total)}`); } catch (err) { toast(errText(err), 'err'); }
+      $('#cbL', form).innerHTML = ciz(); $('#cbK', form).innerHTML = kv(); delete form.dataset.bek; if (t) t.disabled = false; })),
+    onSubmit: async () => { if (ornek) return null; const r = await call('next_build_set', { p_dry: false, p_plots: o.items.map((x) => x.plot), p_max: o.total, p_long: uz }); STARTER.at = 0; await tazele(loadAll()); return r; }
+  }).then((r) => { if (ornek || !r) return; setTab('projects'); renderHud(); starterLoad(true); toast(`${r.n} inşaat başladı! Bitince teslim edip paranı alırsın.`, 'ok'); setTimeout(() => pushAsk((r.items[0] || {}).project), 1500); });
 }
 /* 4.3.6: arsası olup hiç inşaatı olmayan oyuncu geri dönünce günde bir kez hatırlatılır */
 const hesapDk = () => (G.profile && G.profile.created_at ? (Date.now() - new Date(G.profile.created_at)) / 6e4 : 1e9);
@@ -5095,12 +5196,13 @@ document.addEventListener('click', async (e) => {
   catch (err) { toast(errText(err), 'err'); ONER.at = 0; b.disabled = false; }
 });
 function arsaHatirla(n) {
-  if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || !freePlots().length) return;
+  if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || (!freePlots().length && !(fikirOn('cikis') && Number(G.profile.cash) >= 3e6))) return;
   const key = 'hs_arsa_' + G.uid + '_' + new Date().toDateString(); if (lsGet(key)) return;
   if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => arsaHatirla((n || 0) + 1), 5000); return; }
   lsSet(key, '1');
-  askBox('Arsan hazır, binanı başlat', 'Boş arsan inşaat bekliyor. Bina dikince para kazandırır.', { ok: 'Binamı başlat', no: 'Sonra' })
-    .then((ok) => { if (ok) (p1Acik() ? p1Basla() : sonrakiAcik() ? sonrakiBina() : projectWizard()); });
+  const ars = freePlots().length > 0;
+  askBox(ars ? 'Arsan hazır, binanı başlat' : 'Kasandaki parayı çalıştır', ars ? 'Boş arsan inşaat bekliyor. Bina dikince para kazandırır.' : 'Süren inşaatın yok. Yeni bir arsa seçip bina dik, paran büyüsün.', { ok: ars ? 'Binamı başlat' : 'Yeni bina başlat', no: 'Sonra' })
+    .then((ok) => { if (ok) binaBasla(); });
 }
 function p1Kendi() {
   if (!G.companies.length) { P1.kendi = true; return createCompanySheet(); }
@@ -5184,7 +5286,7 @@ function goalHtml() {
   if (!o) return k1Vitrin('', 'goalCard', '');
   return k1Vitrin(o.k, 'goalCard', `<span class="gi">${gem(o.ico)}</span><div class="grow"><div class="chtop"><span class="chlbl">ŞİMDİ YAP</span></div><b>${esc(o.t)}</b><small>${esc(o.s)}</small>${o.pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(o.pct * 100))}%"></i></div>` : ''}</div><button type="button" class="btn primary" id="goalBtn" data-ga="${o.act}">${esc(o.b)}</button>${o.act === 'ilk' ? P1_KENDI : ''}`);
 }
-function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'sonra') return sonrakiBina(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'projects') { const hz = dueProjects()[0]; G.projFilter = 'all'; if (hz) G.projFeat = hz.id; } if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
+function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'sonra') return cokluAcik() ? cokluBina() : sonrakiBina(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'projects') { const hz = dueProjects()[0]; G.projFilter = 'all'; if (hz) G.projFeat = hz.id; } if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
 function goalBind(v) {
   const b = $('#goalBtn', v); if (!b) return;
   b.addEventListener('click', () => nowGo(b.dataset.ga));
@@ -5255,7 +5357,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button><button type="button" data-pv="cik">Fikir 1: Çıkmadan önce</button><button type="button" data-pv="sira">Fikir 2: Sıradaki bina</button><button type="button" data-pv="alb">Fikir 3: Türkiye albümü</button><button type="button" data-pv="albo">Fikir 4: Bölge ödülü</button><button type="button" data-pv="cok">Fikir 5: Kasanı çalıştır</button><button type="button" data-pv="gaz">Fikir 6: Holding Gazetesi</button><button type="button" data-pv="hay">Fikir 7: Hayalindeki bina</button><button type="button" data-pv="pos">Fikir 8: Mahalle postası</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5346,6 +5448,14 @@ async function starterClaim(n, btn) {
   } catch (err) { STARTER.busy = false; STARTER.at = 0; toast(errText(err), 'err'); if (btn) btn.disabled = false; starterRefresh(); }
 }
 function pvRun(k) {
+  if (k === 'cik') return cikisKart(true);
+  if (k === 'sira') return sonrakiBina({ district: 'Merkez', city: 'Bolu', area: 320, floors: 4, mine: false, land: 1450000, cost: 5200000, total: 6650000, revenue: 7900000, profit: 1250000, minutes: 8 });
+  if (k === 'alb') return setTab('album');
+  if (k === 'cok') return cokluBina(true);
+  if (k === 'gaz') return hgOrnek();
+  if (k === 'hay') return hbOrnek();
+  if (k === 'pos') return mpOrnek();
+  if (k === 'albo') return askBox('Ege bölgesi tamamlandı', 'Ege’deki 8 ilin hepsinde bina bitirdin. Bölge ödülün hazır: 15 elmas.', { ok: 'Ödülü al', no: 'Sonra' }).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda ödül hesaba geçer.', 'ok'); });
   if (k === 'gunc' || k === 'gunc2') { updKart(k === 'gunc', true); return; }
   if (k === 'chain') {
     STARTER.pv = STARTER.pv % 5 + 1;
@@ -6157,6 +6267,7 @@ function viewHome(v) {
     <div class="k1-ust"><div id="starterSlot">${starterSlotHtml()}</div><div class="k1-yan">${kasaCardHtml()}<div id="q1Ana">${q1Satir()}</div>${dnLine()}</div></div>
     <div id="waitSlot">${waitHtml()}</div>
     <div id="onerSlot">${onerHtml()}</div>
+    <div id="yfSlot" class="hg-raf">${[hgCip(), hbCip(), mpCip()].join('')}</div>
     <div class="duo k1-odul"><div id="passSlot">${rewSlotHtml()}</div>${dealHtml()}</div>
     <div id="first3Slot">${first3Html()}</div>
     <div id="perfSlot">${perfCardHtml()}</div>
@@ -6580,7 +6691,7 @@ function projectSheetOld(p) {
 
 
 /* ---------- Projeler ekranı ---------- */
-const TITLES = { tpub: 'İhaleler', legacy: 'Miras Eserleri', invest: 'Yatırımlar', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
+const TITLES = { album: 'Türkiye albümü', tpub: 'İhaleler', legacy: 'Miras Eserleri', invest: 'Yatırımlar', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
   company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
@@ -6595,7 +6706,7 @@ const NAME_SUFFIX = { apartman: ['Konutları', 'Apartmanı', 'Evleri', 'Park'], 
 function projectName(p) {
   if (p.custom_name) return p.custom_name;
   const pl = plotOf(p.plot_id), d = districtOf(pl.district_id || (G.places || {})[p.plot_id]);
-  if (!d.id && !p.tender_id && (!pl.id || !pl.district_id)) return ptName(p.type, p.floors) + ' #' + String(p.id).slice(0, 4).toUpperCase();
+  if (!d.id && !p.tender_id && (!pl.id || !pl.district_id)) return T(ptName(p.type, p.floors)) + ' #' + String(p.id).slice(0, 4).toUpperCase();
   const r = seeded(p.id), list = p.type === 'fabrika' ? NAME_SUFFIX_FAB : NAME_SUFFIX[y8Tur(p)] || NAME_SUFFIX.diger;
   const place = d.name && d.name !== 'Merkez' ? d.name : (cityOf(d.city_id).name || (p.tender_id ? 'Kamu' : ''));
   return (place ? place + ' ' : '') + list[Math.floor(r() * list.length)];
@@ -7413,7 +7524,7 @@ const tnOk = (t) => !tnBuyuk(t) && (G.profile.tier || 1) >= t.min_tier && (G.pro
 const TNP = {};
 const tnPuanOku = (t) => { const x = TNP[t.id]; return x && Date.now() - x.at < 3e5 ? x.d : null; };
 /* listede il zaten altta yazar: addaki il tekrarı atılır (kalan ad büyük harfle başlıyorsa) */
-const ihaleAd = (t) => { const a = String(t.title || ''), il = String(cityOf(t.city_id).name || '') + ' '; return a.startsWith(il) && /^[A-ZÇĞİÖŞÜ]/.test(a.slice(il.length)) ? a.slice(il.length) : a; };
+const ihaleAd = (t) => { if (window.LANG && window.LANG !== 'tr') return String(t.title || ''); /* çeviride mahalle adı tek başına kalıp kelime gibi çevrilmesin (Güneşli > Sonnig) */ const a = String(t.title || ''), il = String(cityOf(t.city_id).name || '') + ' '; return a.startsWith(il) && /^[A-ZÇĞİÖŞÜ]/.test(a.slice(il.length)) ? a.slice(il.length) : a; };
 function tnPuanHtml(t, amt) {
   const d = tnPuanOku(t), f = amt ? Number(t.estimated_cost) / amt * 60 : 0, top = d ? f + Number(d.taban) : f, h = d && d.hedef != null ? Number(d.hedef) : 0;
   return `<small>${d ? (h ? 'Puanın' : 'Toplam puanın') : 'Fiyat puanın'}</small><b id="tnScore" class="${h ? (top >= h ? 'g' : 'tnaz') : ''}">${amt ? esc(nf0.format(Math.round(top))) + (h ? ` <i>/ ${esc(nf0.format(Math.round(h)))}</i>` : '') : ''}</b>`;
@@ -7806,7 +7917,7 @@ const CARD_ICONS = [['Holding bonusların', 'kalite', '#4fd1a1'], ['Şirket değ
   ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
   ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c'],
   ['Son kapanan ihaleler', 'ihale', '#7cb6ff'], ['Bu haftanın ihale kralları', 'siralama', '#f0c46c'], ['Arkadaşını davet et', 'ortaklik', '#4fd1a1'],
-  ['En yüksek kira', 'bakiye', '#4fd1a1'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
+  ['En yüksek kira', 'bakiye', '#4fd1a1'], ['Bölgeler', 'harita', '#7cb6ff'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
 let CARD_ICON_MAP = null;
 function cardIconOf(title) {
   if (!CARD_ICON_MAP) { CARD_ICON_MAP = new Map(); for (const [k, i, c] of CARD_ICONS) { CARD_ICON_MAP.set(k, [i, c]); CARD_ICON_MAP.set(T(k), [i, c]); } }
@@ -11198,6 +11309,261 @@ document.addEventListener('visibilitychange', () => { wakeSync(); });
 ['pointerdown', 'fullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { if (!WAKE.lock) wakeSync(); }, { passive: true }));
 /* ---------- 2.46 Rekabet: İhale Sonuçları, Rakipler, Liderler ---------- */
 const CP = { city: null };
+/* ---------- 4.4.7: Türkiye albümü (onay bekliyor: canlıda fikir.album). Bina yaptığın iller haritada dolar; bölgeler tamamlanır; rekorların durur. Yalnız okur ---------- */
+const ALB = { uid: null, at: 0, d: null, pv: 0, sel: null };
+async function albVeri() {
+  if (ALB.d && ALB.uid === G.uid && Date.now() - ALB.at < 3e5) return ALB.d;
+  const uid = G.uid, K = 'id,plot_id,type,floors,status,total_cost,expected_revenue,mode,custom_name';
+  let ars = []; for (let i = 0; i < 6; i++) { const r = await q(sb.from('projects').select(K).eq('archived', true).order('id').range(i * 1000, i * 1000 + 999)); ars = ars.concat(r); if (r.length < 1000) break; }
+  const l = G.projects.concat(ars).filter((p) => p.plot_id && p.status !== 'insaat' && p.status !== 'iptal'), yer = Object.assign({}, G.places || {});
+  for (const x of G.plots) yer[x.id] = x.district_id;
+  const eks = [...new Set(l.map((p) => p.plot_id).filter((x) => !yer[x]))];
+  for (let i = 0; i < eks.length && i < 3000; i += 150) (await q(sb.from('plots').select('id,district_id').in('id', eks.slice(i, i + 150)))).forEach((x) => { yer[x.id] = x.district_id; });
+  const say = {}; let kat = 0, kar = null, yuk = null;
+  l.forEach((p) => { const c = districtOf(yer[p.plot_id]).city_id; if (c) say[c] = (say[c] || 0) + 1; kat += Number(p.floors) || 0; const k = p.mode === 'satis' ? Number(p.expected_revenue) - Number(p.total_cost) : 0; if (k > 0 && (!kar || k > kar.k)) kar = { k, p }; if (!yuk || Number(p.floors) > Number(yuk.floors)) yuk = p; });
+  if (uid !== G.uid) return null;
+  ALB.uid = uid; ALB.at = Date.now(); return (ALB.d = { say, kat, kar, yuk, n: l.length });
+}
+async function viewAlbum(v) {
+  v.innerHTML = `<div class="stack">${mtIsk('satir', 4)}</div>`;
+  const oda = cfg('album.reward_on', false) === true, [d, m, od] = await Promise.all([albVeri(), loadMap(), oda ? call('album_status', {}).catch(() => []) : []]); if (G.tab !== 'album' || !d) return;
+  const bol = {}; G.cities.forEach((c) => { const b = bol[c.region] = bol[c.region] || { n: 0, v: 0 }; b.n++; if (d.say[c.id]) b.v++; });
+  const tam = Object.values(bol).filter((b) => b.v === b.n).length, il = Object.keys(d.say).length, enc = Math.max(1, ...Object.values(d.say)), pl = {}; G.cities.forEach((c) => { pl[String(c.plate)] = c; });
+  const renk = (n) => (n ? `hsl(43 ${Math.round(58 + 22 * Math.min(1, n / enc * 3))}% ${Math.round(44 + 18 * Math.min(1, Math.log(1 + n) / Math.log(1 + enc)))}%)` : '');
+  const rk = (ik, t, b, s) => `<div class="al-rk">${gi(ik)}<div><small>${t}</small><b>${b}</b>${s ? `<em>${s}</em>` : ''}</div></div>`;
+  v.innerHTML = `<div class="al"><div class="card al-h"><div class="al-ust"><b><span>${esc(il)} / ${esc(G.cities.length)} il</span></b><i class="lockbar"><u style="width:${(il / Math.max(1, G.cities.length) * 100).toFixed(1)}%"></u></i></div>
+      <div class="al-map"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">${Object.entries(m.paths).map(([p, y]) => { const c = pl[p], n = c ? d.say[c.id] || 0 : 0; return `<path d="${y}" class="il${n ? ' var' : ''}" data-al="${c ? esc(c.id) : ''}"${n ? ` style="fill:${renk(n)}"` : ''}></path>`; }).join('')}</svg></div>
+      <div class="al-sec" id="alSec"><span>Bir ile dokun: kaç binan olduğunu gör.</span></div></div>
+    <div class="al-yan"><div class="card al-b"><h3 style="margin:0 0 6px">Bölgeler</h3>${Object.entries(bol).sort((a, b) => b[1].v / b[1].n - a[1].v / a[1].n || a[1].n - b[1].n).map(([k, b]) => `<div class="al-sat${b.v === b.n ? ' tam' : ''}"><span>${esc(k)}</span><i class="lockbar"><u style="width:${(b.v / b.n * 100).toFixed(0)}%"></u></i><b>${(od || []).some((x) => x.region === k && x.ready) ? `<button type="button" class="btn sm primary" data-alo="${esc(k)}">Al</button>` : b.v === b.n ? gi('onay') : `${esc(b.v)}/${esc(b.n)}`}</b></div>`).join('')}<small class="muted">${tam ? `<span>${esc(tam)} bölge tamam.</span> ` : ''}<span>Bölgedeki her ilde bir bina bitirince bölge tamamlanır.</span></small></div></div>
+    <div class="al-rkl">${rk('holding', 'Bitirdiğin bina', esc(nf0.format(d.n)))}${rk('seviye', 'Toplam kat', esc(nf0.format(d.kat)))}${d.yuk ? rk('kupa', 'En yüksek binan', `<span>${esc(d.yuk.floors)} kat</span>`, esc(projectName(d.yuk))) : ''}${d.kar ? rk('kar', 'En kârlı satışın', '+' + esc(money(d.kar.k)), esc(projectName(d.kar.p))) : ''}</div></div>`;
+  $('.al-map svg', v).addEventListener('click', (e) => { const p = e.target.closest('[data-al]'); if (!p || !p.dataset.al) return; $$('.il.sel', v).forEach((x) => x.classList.remove('sel')); p.classList.add('sel'); p.parentNode.appendChild(p);
+    const c = cityOf(Number(p.dataset.al)), n = d.say[c.id] || 0; $('#alSec', v).innerHTML = `<b>${esc(c.name)}</b><span>${n ? esc(n) + ' bina' : 'Henüz binan yok'}</span><button type="button" class="btn sm${n ? '' : ' primary'}" data-alg="${esc(c.plate)}">Arsalarına bak</button>`; });
+  $$('[data-alo]', v).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('album_claim', { p_region: b.dataset.alo }); sfx('odul'); toast(`Bölge ödülü: +${nf0.format(r.diamonds)} elmas`, 'ok'); await refresh(); if (G.tab === 'album') viewAlbum(v); } catch (err) { toast(errText(err), 'err'); b.disabled = false; } }));
+  v.onclick = (e) => { const b = e.target.closest('[data-alg]'); if (!b || G.tab !== 'album') return; G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: b.dataset.alg }); setTab('land'); };
+}
+/* ---------- Holding Gazetesi (onay bekliyor: canlıda fikir.gazete). Önek: hg ----------
+   BAĞLAMA
+   1) stil.css -> head.html stillerinin sonuna. Bu dosya -> game.js, viewAlbum bölümünün arkasına.
+   2) Ana ekran: viewHome içindeki <div id="onerSlot"> satırının ALTINA (üç modül aynı kutuyu paylaşır, bir kez eklenir):
+        <div id="yfSlot" class="hg-raf">${[typeof hgCip === 'function' ? hgCip() : '', typeof hbCip === 'function' ? hbCip() : '', typeof mpCip === 'function' ? mpCip() : ''].join('')}</div>
+   3) İsteğe bağlı kalıcı yer: MORE_ITEMS'a { act: 'gazete', emo: '📰', name: 'Holding Gazetesi' } ve moreSheet içinde if (it.act === 'gazete') return hgAc(); (fikirOn('gazete') kapalıyken süz)
+   4) pvRun: if (k === 'gazete') return hgOrnek();
+   Anahtar: fikir.gazete. Sunucu gerekmez; yalnız okur. Kayıt: localStorage hs_gazete_<uid> (son 8 sayının başlığı). */
+const HG = { k: '' };
+const hgOku = () => { try { const d = JSON.parse(lsGet('hs_gazete_' + G.uid) || '[]'); return Array.isArray(d) ? d : []; } catch (_) { return []; } };
+const hgSec = (l, s) => l[Math.floor(seeded(dnGun() + s + G.uid)() * l.length)];
+const hgBugun = () => new Date().toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long', timeZone: 'Europe/Istanbul' });
+const HG_USTA = [
+  'Kötü hava inşaatı yavaşlatır. Hava her saat başı değişir.',
+  'Sattığın bina parasını hemen verir. Kiraya verdiğin bina her gün kira getirir.',
+  'Usta ekibi, mühendis ve şantiye şefi inşaatı hızlandırır.',
+  'Satış uzmanı, sattığın binanın kârını artırır.',
+  'Mimar, binanın kalite puanını yükseltir.',
+  'Finans müdürü kredi faizini düşürür.',
+  'Holding seviyen arttıkça daha büyük arsaya bina yapabilirsin.'
+];
+/* Manşet yalnız oyuncunun gerçek verisinden seçilir: {us, bas, sp, p, b} */
+function hgManset(once) {
+  const now = Date.now(), l = G.projects.filter((p) => !p.tender_id && p.status !== 'iptal' && p.status !== 'yikildi');
+  const yeni = l.filter((p) => p.status !== 'insaat' && p.completed_at && now - new Date(p.completed_at) < 864e5).sort((a, b) => Number(b.total_cost) - Number(a.total_cost));
+  const il = (p) => projCity(p), yer = (p) => (il(p) ? `${il(p)} · ${ptOf(p.type).name} · ${p.floors} kat` : `${ptOf(p.type).name} · ${p.floors} kat`);
+  if (once && Number(once.sv) < myTier()) return { us: 'ŞİRKET HABERİ', bas: `Holding Sv.${myTier()} oldu`, sp: `Yeni unvan: ${T(tierName(myTier()))}. Artık daha büyük arsalara bina yapabilirsin.`, p: yeni[0] || l[0] };
+  if (yeni.length) {
+    const p = yeni[0], kar = kutKar(p);
+    return { us: 'SON 24 SAAT', bas: `${projectName(p)} kapılarını açtı`, sp: yeni.length > 1 ? `Son 24 saatte ${yeni.length} bina teslim edildi. En büyüğü manşetimizde.` : p.mode === 'kira' ? 'Bina teslim edildi, ilk kiracılar yerleşiyor.' : kar > 0 ? `Bina satıldı. Kâr: ${money(kar)}` : 'Bina teslim edildi.', p, alt: yer(p) };
+  }
+  const hazir = l.filter(isDue)[0]; if (hazir) return { us: 'BUGÜN', bas: `${projectName(hazir)} tamamlandı`, sp: 'İnşaat bitti. Teslim etmen bekleniyor.', p: hazir, alt: yer(hazir), b: ['Teslim et', 'projects'] };
+  const sur = l.filter((p) => p.status === 'insaat').sort((a, b) => projPct(b) - projPct(a))[0];
+  if (sur) return { us: 'ŞANTİYEDEN', bas: `${projectName(sur)} yükseliyor`, sp: `İnşaatın %${Math.floor(projPct(sur))} kadarı tamam.`, p: sur, alt: yer(sur), b: ['Şantiyeye git', 'projects'] };
+  const kira = l.filter((p) => p.status === 'kirada' && p.completed_at).map((p) => ({ p, g: Math.floor((now - new Date(p.completed_at)) / 864e5) }));
+  const yil = kira.filter((x) => [7, 14, 30, 60, 100, 200, 365].includes(x.g)).sort((a, b) => b.g - a.g)[0];
+  if (yil) return { us: 'YIL DÖNÜMÜ', bas: `${projectName(yil.p)} ${yil.g} gündür seninle`, sp: `Günlük kirası ${money(rentDaily(yil.p))}.`, p: yil.p, alt: yer(yil.p) };
+  const bit = l.filter((p) => p.status === 'teslim' || p.status === 'kirada');
+  if (bit.length) { const p = hgSec(bit, 'm'); return { us: 'ŞEHRİN YÜZLERİ', bas: `Günün binası: ${projectName(p)}`, sp: p.completed_at ? `Teslim tarihi: ${new Date(p.completed_at).toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}` : 'Holdinginin eserlerinden biri.', p, alt: yer(p) }; }
+  return { us: 'YENİ HOLDİNG', bas: 'Şehir ilk binanı bekliyor', sp: 'İlk binan bitince manşet senin olacak.', p: null };
+}
+function hgVeri() {
+  const g = dnGun(), h = hgOku(), once = h.find((x) => x.g !== g) || null, m = hgManset(once), w = ((G.weather && G.weather.cities) || []).slice(0, 2);
+  const ins = G.projects.filter((p) => p.status === 'insaat' && !isDue(p)).sort((a, b) => new Date(a.finish_at) - new Date(b.finish_at));
+  return { m, eski: h.filter((x) => x.g !== g).slice(0, 6), no: Math.max(1, Math.floor((Date.now() - new Date(G.profile.created_at)) / 864e5) + 1), kasa: Number(G.profile.cash), fark: once && once.kasa != null ? Number(G.profile.cash) - Number(once.kasa) : null, ins, w,
+    usta: HG_USTA[Math.floor(Date.parse(g) / 864e5) % HG_USTA.length] };
+}
+const hgOkundu = () => { const h = hgOku()[0]; return !!h && h.g === dnGun(); };
+function hgKaydet(d) { const g = dnGun(), h = hgOku(); lsSet('hs_gazete_' + G.uid, JSON.stringify([h[0] && h[0].g === g ? Object.assign(h[0], { b: d.m.bas }) : { g, b: d.m.bas, kasa: Math.round(d.kasa), sv: myTier() }].concat(h.filter((x) => x.g !== g)).slice(0, 8))); }
+function hgCip() {
+  if (!fikirOn('gazete') || !G.profile) return '';
+  const ok = hgOkundu();
+  return `<button type="button" class="hg-cip${ok ? ' ok' : ''}" data-hg="ac"><span class="hg-ik" aria-hidden="true"><i></i></span><span class="hg-ct"><b>Holding Gazetesi</b><small>${ok ? 'Yarın yeni sayı çıkar' : 'Bugünkü sayı hazır'}</small></span>${ok ? '' : '<u aria-hidden="true"></u>'}</button>`;
+}
+function hgAc(ornek) {
+  if ($('.askback,.sheet-back')) return;
+  const d = ornek || hgVeri(), m = d.m, ins = d.ins[0]; if (!m.p) m.alt = 'Temsilî çizim'; if (!ornek) hgKaydet(d);
+  const el = document.createElement('div'); el.className = 'askback hg-arka'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Holding Gazetesi');
+  const foto = siteArt(m.p || { id: 'hg-ornek', type: 'apartman', floors: 6, status: 'teslim' });
+  el.innerHTML = `<div class="hg-kagit"><div class="hg-kay">
+      <header class="hg-bas"><span>${ornek ? 'ÖRNEK SAYI' : `<span>Sayı ${esc(nf0.format(d.no))}</span>`}</span><h2>Holding Gazetesi</h2><span>${esc(hgBugun())}</span></header>
+      <div class="hg-on"><figure>${foto}${m.alt ? `<figcaption>${esc(m.alt)}</figcaption>` : ''}</figure><div class="hg-man"><small>${esc(m.us)}</small><h3>${esc(m.bas)}</h3><p>${esc(m.sp)}</p></div></div>
+      <div class="hg-sut"><section><h4>Kasa</h4><b>${esc(money(d.kasa))}</b>${d.fark != null && Math.abs(d.fark) >= 1 ? `<p>Önceki sayıdan beri ${d.fark > 0 ? '+' : '−'}${esc(money(Math.abs(d.fark)))}</p>` : '<p>Değişimi sonraki sayıda yazarız.</p>'}</section>
+        <section><h4>Şantiyeler</h4>${ins ? `<b>${esc(d.ins.length)} inşaat sürüyor</b><p>İlk bitiş: ${esc(dnZaman(new Date(ins.finish_at).getTime()))}</p>` : '<b>Süren inşaat yok</b><p>Yeni bir bina yarının haberi olur.</p>'}</section>
+        ${d.w.length ? `<section><h4>Hava</h4>${d.w.map((c) => `<p class="hg-hv"><span data-noi18n>${esc(c.city)}</span> <b>${esc(c.weather === 'karli' ? 'Kar yağışlı' : (WX[c.weather] || {}).name || '')}</b></p>`).join('')}</section>` : ''}
+        <section class="hg-us"><h4>Ustanın köşesi</h4><p>${esc(d.usta)}</p></section></div>
+      ${d.eski.length ? `<div class="hg-esk"><h4>Önceki sayılar</h4>${d.eski.map((x) => `<p><time>${esc(new Date(x.g + 'T12:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' }))}</time><span>${esc(x.b)}</span></p>`).join('')}</div>` : ''}
+    </div><footer class="hg-alt"><button type="button" class="hg-t" data-close>Kapat</button><button type="button" class="hg-t ana" data-hgit="${m.b ? 'projects' : siteFull() ? 'projects' : 'bina'}">${m.b ? esc(m.b[0]) : siteFull() ? 'Şantiyelere git' : 'Yeni bina başlat'}</button></footer></div>`;
+  const kapat = () => { el.remove(); hgBoya(); };
+  el.addEventListener('click', (e) => { const g = e.target.closest('[data-hgit]'); if (e.target !== el && !g && !e.target.closest('[data-close]')) return; kapat(); if (!g) return; if (ornek) return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); if (g.dataset.hgit === 'projects') setTab('projects'); else binaBasla(); });
+  document.body.appendChild(el);
+}
+function hgBoya() { const c = $('[data-hg=ac]'); if (c && G.tab === 'home') c.outerHTML = hgCip(); }
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-hg=ac]')) hgAc(); });
+/* Örnek veri: hiçbir şey kaydetmez. Entegrasyonda adı çakışmasın diye ornek() yerine hgOrnek() kullanılır. */
+function hgOrnek() {
+  hgAc({ no: 12, kasa: 18400000, fark: 3250000, ins: [{ finish_at: new Date(Date.now() + 5 * 36e5).toISOString() }, {}], w: [{ city: 'Bolu', weather: 'karli' }, { city: 'İzmir', weather: 'gunesli' }], usta: HG_USTA[1],
+    eski: [{ g: '2026-12-28', b: 'Göl Evleri yükseliyor' }, { g: '2026-12-27', b: 'Şehir ilk binanı bekliyor' }],
+    m: { us: 'SON 24 SAAT', bas: 'Göl Evleri kapılarını açtı', sp: 'Bina satıldı. Kâr: ' + money(1250000), alt: 'Bolu · Apartman · 6 kat', p: { id: 'hg-ornek-2', type: 'apartman', floors: 6, status: 'teslim' } } });
+}
+
+/* ---------- Hayalimdeki bina (onay bekliyor: canlıda fikir.hayal). Önek: hb ----------
+   Oyuncu bir bina türü seçer; hedefe yaklaştıkça çizimdeki bina kat kat yükselir. O türden bina başlatıp bitirince hayal gerçekleşir.
+   BAĞLAMA
+   1) stil.css -> head.html sonu. Bu dosya -> game.js, viewAlbum bölümünün arkasına (gazete modülünden sonra).
+   2) Ana ekrandaki #yfSlot içinde hbCip() (kutunun kodu gazete/kod.js notunda).
+   3) kutSync() sonuna: try { hbBak(); } catch (_) { }   (hayal binası teslim edilince bir kez kutlar)
+   4) pvRun: if (k === 'hayal') return hbOrnek();
+   Anahtar: fikir.hayal. Ödül yok; yalnız okur. Kayıt: localStorage hs_hayal_<uid> = {t, f, sv, at, ok:[{t,ad,g}]}. */
+const hbOku = () => { try { return JSON.parse(lsGet('hs_hayal_' + G.uid) || '{}') || {}; } catch (_) { return {}; } };
+const hbYaz = (d) => lsSet('hs_hayal_' + G.uid, JSON.stringify(d));
+const hbKat = (t) => Math.max(1, Number((t.tr || {}).min) || 1);
+/* quote_project ile aynı çarpanlar (taban alan 0,4 · standart yapı); malzeme, donatı ve personel etkisi yok: bu yüzden "yaklaşık" yazılır */
+const hbAlan = (t) => Math.max(300, Number(t.min_area) || 0);
+function hbBedel(t) { const v = hbAlan(t) * 0.4 * hbKat(t) * Number(t.cost_m2) * Number(cfg('market.construction_index', 1)), b = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1)); return Math.ceil(v / b) * b; }
+const hbSvBedel = (a, b) => HLV().filter((x) => Number(x.tier) > a && Number(x.tier) <= b).reduce((s, x) => s + Number(x.cost), 0);
+const hbTurler = () => G.types.filter((t) => t.tr && Number(t.cost_m2) > 0).sort((a, b) => Number(a.min_tier) - Number(b.min_tier) || hbBedel(a) - hbBedel(b));
+function hbDurum(d) {
+  const t = G.types.find((x) => x.id === d.t); if (!t) return null;
+  const kasa = Math.max(0, Number(G.profile.cash)), ms = Number(t.min_tier) || 1, bas = Math.min(Number(d.sv) || 1, myTier()), bedel = hbBedel(t), top = hbSvBedel(bas, ms) + bedel, kalanSv = hbSvBedel(myTier(), ms);
+  const var_ = hbSvBedel(bas, Math.min(myTier(), ms)) + kasa, p = G.projects.filter((x) => x.type === d.t && !x.tender_id && new Date(x.started_at) > new Date(d.at)).sort((a, b) => (a.status === 'insaat') - (b.status === 'insaat'))[0] || null;
+  const kl = G.projects.filter((x) => x.status === 'teslim' && x.mode === 'satis' && kutKar(x) > 0).sort((a, b) => new Date(b.completed_at || 0) - new Date(a.completed_at || 0)).slice(0, 10), ort = kl.length ? kl.reduce((s, x) => s + kutKar(x), 0) / kl.length : 0;
+  const eksik = Math.max(0, kalanSv + bedel - kasa);
+  return { t, ms, bedel, kalanSv, eksik, kasa, p, pct: p ? (p.status === 'insaat' ? projPct(p) : 100) : Math.min(100, var_ / top * 100), n: ort > 0 && eksik > 0 ? Math.ceil(eksik / ort) : 0, ort };
+}
+/* Hayal binası çizimi: yüzde kadar katı bitmiş görünür */
+const hbCizim = (t, f, pct) => { const n = Date.now(), d = 1e9, a = Math.max(0.02, Math.min(1, pct / 100)); return siteArt(a >= 1 ? { id: 'hb-' + t, type: t, floors: f, status: 'teslim' } : { id: 'hb-' + t, type: t, floors: f, status: 'insaat', started_at: new Date(n - d * a).toISOString(), finish_at: new Date(n + d * (1 - a)).toISOString() }); };
+function hbCip() {
+  if (!fikirOn('hayal') || !G.profile || !G.types.length) return '';
+  const d = hbOku(), s = d.t ? hbDurum(d) : null;
+  const alt = !s ? 'Büyük hedefini seç' : s.p ? (s.p.status === 'insaat' ? 'Yapımda' : 'Gerçek oldu') : s.pct < 1 ? 'Hedefin seçildi' : `%${Math.floor(s.pct)} hazır`;
+  return `<button type="button" class="hb-cip" data-hb="ac"><span class="hb-ik" aria-hidden="true">${s ? hbCizim(s.t.id, hbKat(s.t), s.pct) : gi('hedef')}</span><span class="hb-ct"><b>${s ? esc(s.t.name) : 'Hayalindeki bina'}</b><small>${alt}</small>${s ? `<i><u style="width:${Math.max(3, s.pct).toFixed(0)}%"></u></i>` : ''}</span></button>`;
+}
+function hbPencere(ic, tik) {
+  const el = document.createElement('div'); el.className = 'askback hb-arka'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Hayalindeki bina'); el.innerHTML = ic;
+  const kapat = () => { el.remove(); const c = $('[data-hb=ac]'); if (c && G.tab === 'home') c.outerHTML = hbCip(); };
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) return kapat(); const b = e.target.closest('[data-hbt],[data-hbg]'); if (b) tik(b, kapat, el); });
+  document.body.appendChild(el); return el;
+}
+function hbSecAc(ornek) {
+  const l = hbTurler(), yk = l.find((t) => Number(t.min_tier) === myTier() + 1);
+  hbPencere(`<div class="hb-kutu"><header class="hb-ust"><div><h3>Hayalindeki binayı seç</h3><p>Hedefine yaklaştıkça bina kat kat yükselir. İstediğin zaman değiştirirsin.</p></div><button type="button" class="hb-x" data-close aria-label="Kapat">✕</button></header>
+    <div class="hb-liste">${l.map((t) => `<button type="button" class="hb-tur" data-hbt="${esc(t.id)}"><span class="hb-res">${siteArt({ id: 'hbs-' + t.id, type: t.id, floors: hbKat(t), status: 'teslim' }, true).replace('viewBox="0 0 900 300"', 'viewBox="' + (hbKat(t) > 9 ? '225 50 450 240' : hbKat(t) > 2 || Y8W[t.id] ? '265 84 385 205' : '285 105 330 185') + '"')}</span><b>${esc(t.name)}</b><small>${Number(t.min_tier) > myTier() ? `Holding Sv.${esc(t.min_tier)}${t === yk ? ' · <span>Sana yakın</span>' : ''}` : 'Seviyen yeterli'}</small><small>Yaklaşık ${esc(money(hbBedel(t)))}</small></button>`).join('')}</div></div>`,
+  (b, kapat) => { kapat(); if (ornek) return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); hbYaz(Object.assign(hbOku(), { t: b.dataset.hbt, sv: myTier(), at: new Date().toISOString(), kut: 0 })); sfx('dokun'); hbAc(); });
+}
+function hbAc(ornek) {
+  if ($('.askback,.sheet-back')) return;
+  const d = ornek ? ornek.d : hbOku(), s = ornek ? ornek.s : d.t ? hbDurum(d) : null; if (!s) return hbSecAc();
+  const bitti = s.p && s.p.status !== 'insaat', yap = s.p && !bitti, svOk = myTier() >= s.ms || (ornek && s.svOk), hazir = !s.p && s.eksik <= 0;
+  const is = ornek ? ['bina', 'Bir bina daha başlat'] : bitti ? ['yeni', 'Yeni hayal seç'] : yap ? ['projects', 'Şantiyeye git'] : !svOk && s.kasa >= Number(hlvOf(myTier() + 1).cost) ? ['tier', 'Seviye atla'] : hazir ? ['land', 'Arsa bul'] : siteFull() ? ['projects', 'Şantiyelere git'] : ['bina', 'Bir bina daha başlat'];
+  const adim = (ok, b, k) => `<li class="${ok ? 'ok' : ''}"><i>${ok ? gi('onay') : ''}</i><span>${b}</span><b>${k}</b></li>`;
+  hbPencere(`<div class="hb-kutu hb-iki"><div class="hb-sah">${hbCizim(s.t.id, hbKat(s.t), s.pct)}<div class="hb-yz"><b>%${esc(Math.floor(s.pct))}</b><span>${bitti ? 'Gerçek oldu' : yap ? 'Yapımda' : 'Hedefe yakınlık'}</span></div>${ornek ? '<em>Örnek</em>' : ''}</div>
+    <div class="hb-sag"><header class="hb-ust"><div><small>Hayalindeki bina</small><h3>${esc(s.t.name)}</h3></div><button type="button" class="hb-x" data-close aria-label="Kapat">✕</button></header>
+      <div class="hb-kay">${bitti ? `<p>Bu bina artık şehrin bir parçası. Bir sonraki büyük hedefini seçebilirsin.</p>` : `<ul>${adim(svOk, `<span>Holding Sv.${esc(s.ms)}</span>`, svOk ? 'Tamam' : esc(money(s.kalanSv)))}${adim(!!s.p || hazir, '<span>İnşaat parası</span>', '≈ ' + esc(money(s.bedel)))}${adim(!!s.p, `<span>En az ${esc(nf0.format(hbAlan(s.t)))} m² arsa</span>`, s.p ? 'Tamam' : 'Ayrıca alınır')}</ul>
+        ${s.p ? '' : hazir ? '<p class="hb-iyi">Paran yetiyor. Şimdi uygun arsayı bul.</p>' : `<p>Kalan: <b>${esc(money(s.eksik))}</b></p>${s.n && s.n <= 300 ? `<p>Son satışlarındaki kârla yaklaşık ${esc(s.n)} bina uzaktasın.</p>` : ''}`}<p class="hb-not">Standart yapı, en küçük boy için tahmindir.</p>`}
+        ${d.ok && d.ok.length ? `<p class="hb-gr"><span>Gerçekleşen hayaller</span> ${d.ok.map((x) => `<span>${esc(T(ptOf(x.t).name))}</span>`).join(', ')}</p>` : ''}</div>
+      <footer>${bitti ? '' : '<button type="button" class="btn" data-hbg="yeni">Değiştir</button>'}<button type="button" class="btn primary" data-hbg="${is[0]}">${is[1]}</button></footer></div></div>`,
+  (b, kapat) => { const k = b.dataset.hbg; kapat(); if (ornek && k !== 'yeni') return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); if (k === 'yeni') return hbSecAc(ornek); if (k === 'projects') return setTab('projects'); if (k === 'tier') return tierSheet(); if (k === 'bina') return binaBasla();
+    G.landFilter = { zoning: (s.t.zonings || ['konut'])[0], maxSel: '-1', maxPrice: Math.max(0, Math.round(s.kasa - s.bedel)) || Math.round(s.kasa), view: 'map' }; G.landTab = 'market'; setTab('land'); });
+}
+/* Teslim edilen hayal bir kez kutlanır ve listeye yazılır */
+function hbBak() {
+  if (!G.profile || !fikirOn('hayal')) return; const d = hbOku(); if (!d.t || d.kut) return; const s = hbDurum(d); if (!s || !s.p || s.p.status === 'insaat') return;
+  d.kut = 1; d.ok = [{ t: d.t, g: dnGun() }].concat((d.ok || []).filter((x) => x.t !== d.t)).slice(0, 25); hbYaz(d); toast('Hayalindeki bina gerçek oldu: ' + s.t.name, 'ok');
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-hb=ac]')) hbAc(); });
+/* Örnek veri: kaydetmez */
+function hbOrnek() { const t = G.types.find((x) => x.id === 'rezidans') || G.types[0]; hbAc({ d: { ok: [{ t: 'villa' }] }, s: { t, ms: Number(t.min_tier), bedel: hbBedel(t), kalanSv: 250000000, eksik: 187000000, kasa: 82000000, p: null, pct: 62, n: 14, svOk: false } }); }
+
+/* ---------- Mahalle postası (onay bekliyor: canlıda fikir.posta). Önek: mp ----------
+   Teslim ettiğin binaların (kurgusal) sakinlerinden günde bir mektup gelir. Bazı mektuplarda bir dilek vardır; söz verip yerine getirince "Komşu defteri"ne işlenir. Süre ve ceza yok.
+   BAĞLAMA
+   1) stil.css -> head.html sonu. Bu dosya -> game.js, viewAlbum bölümünün arkasına (gazete modülünden sonra).
+   2) Ana ekrandaki #yfSlot içinde mpCip() (kutunun kodu gazete/kod.js notunda).
+   3) kutSync() sonuna: try { mpBak(); } catch (_) { }   (tutulan sözü bir kez kutlar)
+   4) pvRun: if (k === 'posta') return mpOrnek();
+   Anahtar: fikir.posta. Ödül yok; yalnız okur. Kayıt: localStorage hs_posta_<uid> = {g:okunan gün, soz:{k,c,il,ad,at}, tut:[{k,il,ad,g}]}. */
+const mpOku = () => { try { return JSON.parse(lsGet('hs_posta_' + G.uid) || '{}') || {}; } catch (_) { return {}; } };
+const mpYaz = (d) => lsSet('hs_posta_' + G.uid, JSON.stringify(d));
+const mpIl = (p) => districtOf(plotOf(p.plot_id).district_id || (G.places || {})[p.plot_id]).city_id;
+const MP_AD = ['Ayşe Hanım', 'Kemal Bey', 'Zeynep Hanım', 'Orhan Bey', 'Fatma Hanım', 'Cemal Bey', 'Leyla Hanım', 'Tarık Bey', 'Sibel Hanım', 'Nihat Bey', 'Canan Hanım', 'Rıfat Bey'];
+const MP_EV = ['apartman', 'villa', 'site', 'yurt', 'rezidans', 'karma'], MP_KONUK = ['otel', 'butikotel', 'tatilkoyu'];
+const MP_MEK = {
+  ev: ['Sabahları balkonda çay içiyoruz. Bu evi çok sevdik.', 'Çocuklar yeni odalarına hemen alıştı. Ustalarının eline sağlık.', 'Komşularla tanıştık, akşamları kapının önünde sohbet ediyoruz.', 'Taşınırken koltuk kapıdan zor geçti. Şimdi en sevdiğimiz köşe orası.', 'Kedim pencerenin önünü kendine ayırdı. Manzarayı o izliyor.'],
+  dukkan: ['Dükkânın ilk müşterisi komşumuz oldu. Çayını biz ısmarladık.', 'Tabelayı astık, kapıyı açtık. Hayırlı olsun diyen çok oldu.', 'Vitrini kendimiz süsledik. Gelip geçen durup bakıyor.'],
+  san: ['Yükleme alanı geniş, kamyonlar artık sırada beklemiyor.', 'Makineler yerine kuruldu. İlk ürünümüz bugün yola çıktı.', 'Mola yerini çok sevdik. Çaylar artık sıcak içiliyor.'],
+  is: ['Yeni iş yerimiz ferah. Çalışanlar da memnun.', 'İlk toplantımızı yeni binada yaptık. Herkes pencere kenarını istedi.', 'Taşınma bitti, işler başladı. Bina bize uğurlu geldi.'],
+  konuk: ['İlk konuklarımız bir gün daha kalmak istedi.', 'Kahvaltı salonu her sabah doluyor. Bina çok beğeniliyor.', 'Konuk defterine ilk not yazıldı: “Yine geleceğiz.”']
+};
+/* Dilekler: yalnız Sv.1'de yapılabilen türler; tutuldu mu, oyuncunun kendi projelerinden bakılır */
+const MP_DIL = {
+  bina: { y: (il) => `${il} için bir bina daha yapar mısın?`, k: 'Yeni bir bina', ok: () => true },
+  dukkan: { y: (il) => `${il} için dükkân ve ofis yapar mısın?`, k: 'Dükkân ve ofis', ok: (p) => p.type === 'dukkan' },
+  villa: { y: (il) => `${il} için müstakil villa yapar mısın?`, k: 'Müstakil villa', ok: (p) => p.type === 'villa' },
+  apartman: { y: (il) => `${il} için yeni bir apartman yapar mısın?`, k: 'Apartman', ok: (p) => p.type === 'apartman' },
+  luks: { y: (il) => `${il} için lüks bir bina yapar mısın?`, k: 'Lüks bina', ok: (p) => p.quality_tier === 'luks' }
+};
+function mpMektup() {
+  const l = G.projects.filter((p) => !p.tender_id && (p.status === 'kirada' || p.status === 'teslim') && p.completed_at).sort((a, b) => new Date(b.completed_at) - new Date(a.completed_at)).slice(0, 60);
+  if (!l.length) return null;
+  const r = seeded(dnGun() + G.uid + 'posta'); r(); const p = l[Math.floor(r() * l.length)], tur = MP_EV.includes(p.type) ? 'ev' : MP_KONUK.includes(p.type) ? 'konuk' : ['fabrika', 'lojistik'].includes(p.type) ? 'san' : ['dukkan', 'avm'].includes(p.type) ? 'dukkan' : 'is', c = mpIl(p), il = c ? cityOf(c).name : '';
+  const gun = Math.floor(Date.parse(dnGun()) / 864e5), dk = Object.keys(MP_DIL), k = il && gun % 2 === 0 ? dk[Math.floor(r() * dk.length)] : null;
+  return { p, ad: MP_AD[Math.floor(r() * MP_AD.length)], y: MP_MEK[tur][(gun + G.uid.charCodeAt(0)) % MP_MEK[tur].length], bina: projectName(p), il, c, k, gun: Math.max(0, Math.floor((Date.now() - new Date(p.completed_at)) / 864e5)) };
+}
+const mpTutan = (s) => (s && MP_DIL[s.k] ? G.projects.filter((p) => !p.tender_id && new Date(p.started_at) > new Date(s.at) && String(mpIl(p)) === String(s.c) && MP_DIL[s.k].ok(p)).sort((a, b) => (a.status === 'insaat') - (b.status === 'insaat'))[0] || null : null);
+function mpCip() {
+  if (!fikirOn('posta') || !G.profile || !G.projects.some((p) => !p.tender_id && (p.status === 'kirada' || p.status === 'teslim') && p.completed_at)) return '';
+  const d = mpOku(), yeni = d.g !== dnGun();
+  return `<button type="button" class="mp-cip${yeni ? ' yeni' : ''}" data-mp="ac"><span class="mp-zarf" aria-hidden="true"></span><span class="mp-ct"><b>Mahalle postası</b><small>${yeni ? 'Yeni mektup var' : d.soz ? `Sözün: ${esc(MP_DIL[d.soz.k] ? MP_DIL[d.soz.k].k : '')}` : 'Yarın yeni mektup gelir'}</small></span></button>`;
+}
+function mpAc(ornek) {
+  if ($('.askback,.sheet-back')) return;
+  const m = ornek ? ornek.m : mpMektup(), d = ornek ? ornek.d : mpOku(); if (!m) return;
+  if (!ornek && d.g !== dnGun()) { d.g = dnGun(); mpYaz(d); }
+  const soz = d.soz, tp = ornek ? null : mpTutan(soz), tut = d.tut || [], el = document.createElement('div'); el.className = 'askback mp-arka'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Mahalle postası');
+  const sor = m.k && !soz && !(tut[0] && tut[0].g === dnGun());
+  el.innerHTML = `<div class="mp-kutu"><div class="mp-mek"><div class="mp-gon"><span class="mp-yuz">${k3Yuz(m.ad, 'satis')}</span><div><b>${esc(m.ad)}</b><small>${esc(m.bina)}</small></div></div>
+      <div class="mp-yazi"><span class="mp-pul">${siteArt(m.p, true).replace('viewBox="0 0 900 300"', 'viewBox="265 60 370 235"')}</span><p>Merhaba,</p><p>${esc(m.y)}</p>${m.k && (sor || soz) ? `<p class="mp-dil">${esc(MP_DIL[m.k].y(m.il))}</p>` : ''}<small>${m.gun > 0 ? `Bina ${esc(m.gun)} gün önce teslim edildi.` : 'Bina bugün teslim edildi.'}</small></div>
+      <footer>${sor ? '<button type="button" class="mp-t" data-close>Şimdi değil</button><button type="button" class="mp-t ana" data-mps="soz">Söz ver</button>' : '<button type="button" class="mp-t ana" data-close>Teşekkür et</button>'}</footer></div>
+    <aside class="mp-def"><header><h3>Komşu defteri</h3><button type="button" class="mp-x" data-close aria-label="Kapat">✕</button></header><div class="mp-kay">
+      ${soz ? `<div class="mp-soz"><small>Verdiğin söz</small><b>${esc(MP_DIL[soz.k].k)}</b><span>${esc(soz.il)}</span><p>${tp ? 'Yapımda. Bitince deftere işlenir.' : 'Acelesi yok, süresi dolmaz.'}</p>${tp ? '' : '<div><button type="button" class="mp-k" data-mps="git">Arsa bul</button><button type="button" class="mp-k" data-mps="birak">Bırak</button></div>'}</div>` : ''}
+      ${tut.length ? `<p class="mp-say"><b>${esc(tut.length)}</b> <span>söz tuttun</span></p>${tut.slice(0, 12).map((x) => `<div class="mp-sat">${gi('onay')}<span><b>${esc((MP_DIL[x.k] || {}).k || '')}</b> <span>${esc(x.il)}</span></span></div>`).join('')}` : soz ? '' : '<p class="mp-bos">Bir dileğe söz verirsen burada görünür. Tuttuğun sözler defterde kalır.</p>'}
+      <p class="mp-not">${ornek ? 'Örnek mektup.' : 'Sakinler oyunun kurgu karakterleridir.'}</p></div></aside></div>`;
+  const kapat = () => { el.remove(); const c = $('[data-mp=ac]'); if (c && G.tab === 'home') c.outerHTML = mpCip(); };
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mps]'); if (!b) { if (e.target === el || e.target.closest('[data-close]')) kapat(); return; }
+    if (ornek) { kapat(); return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); }
+    const k = b.dataset.mps, x = mpOku();
+    if (k === 'soz') { x.soz = { k: m.k, c: m.c, il: m.il, ad: m.ad, at: new Date().toISOString() }; mpYaz(x); sfx('dokun'); el.remove(); return mpAc(); }
+    if (k === 'birak') { delete x.soz; mpYaz(x); el.remove(); return mpAc(); }
+    kapat(); const c = cityOf(soz.c), t = G.types.find((y) => y.id === soz.k); G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: c.plate ? String(c.plate) : null, zoning: t ? t.zonings[0] : '' }); setTab('land');
+  });
+  document.body.appendChild(el);
+}
+/* Söz verilen bina teslim edilince bir kez deftere işlenir */
+function mpBak() {
+  if (!G.profile || !fikirOn('posta')) return; const d = mpOku(), p = mpTutan(d.soz); if (!p || p.status === 'insaat') return;
+  d.tut = [{ k: d.soz.k, il: d.soz.il, ad: d.soz.ad, g: dnGun() }].concat(d.tut || []).slice(0, 60); delete d.soz; mpYaz(d); toast('Sözünü tuttun. Komşu defterine işlendi.', 'ok');
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-mp=ac]')) mpAc(); });
+/* Örnek veri: kaydetmez */
+function mpOrnek() { mpAc({ m: { p: { id: 'mp-ornek', type: 'apartman', floors: 5, status: 'kirada' }, ad: 'Leyla Hanım', y: MP_MEK.ev[0], bina: 'Göl Evleri', il: 'Bolu', c: 0, k: 'dukkan', gun: 3 }, d: { tut: [{ k: 'villa', il: 'İzmir' }, { k: 'bina', il: 'Bolu' }] } }); }
+
 const cpRank = (i) => `<span class="cp-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>`;
 function cpHead(k, sub) {
   return `<p class="cp-acik">${esc(sub || COMP[k].info)}</p>`;
@@ -12367,6 +12733,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.7', d: '30 Aralık 2026', items: ['Holding Gazetesi, Hayalindeki bina ve Mahalle postası ana ekranda: her gün yeni bir şey seni bekler', 'Türkiye albümü: bina yaptığın iller haritada dolar, tamamladığın her bölge 15 elmas kazandırır', 'Çıkmadan önce bir bina başlat; boştaki paranla birden çok binayı aynı anda kur', 'Otomatik müdür kasada para azken binayı kiraya bağlamaz, satar', 'Türkiye albümünü “Daha fazla” menüsünde bulursun'] },
   { v: '4.4.6', d: '29 Aralık 2026', items: ['Güncelle ve gir: yeni sürüm çıkınca oyun açılırken tek tuşla güncellenir, herkes en güncel sürümle oynar', 'Oyun içindeyken yeni sürüm çıkarsa uygun anda haber verilir; istersen bir kez 10 dakika ertelersin'] },
   { v: '4.4.5', d: '29 Aralık 2026', items: ['Küçük telefonlarda “+ Yeni proje” ve ihale düğmeleri artık hep görünür', 'Rakipler, Liderler ve İhale Sonuçları ekranları sadeleşti; listeler daha yukarıda başlar', 'Amblem seçmemiş oyuncular kürsüde ve sıralamada adlarına göre çizilen bir amblemle görünür', 'Başlangıç ili ekranında harita alanı büyüdü', 'Kredi çekerken tutar ve hesap yan yana, kaydırmadan görünür', 'Süresi dolan açık artırmada “Sonuçlanıyor” yazar', '3D binalarda dükkân vitrinleri, ağaçlar ve çitler daha gerçekçi','Banka müdürü Elif Hanım’ın resmi yenilendi'] },
   { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür', 'Küçük telefonlarda üst çubukta tarihin başlığa binmesi düzeltildi'] },
