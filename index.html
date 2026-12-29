@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1394,13 +1394,17 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 }
 /* 4.3.5: kısa ekranda il seçilince kart küçülür, liste görünür kalır */
 .spkisa{display:none}
+.sp2 .spsel.empty .btn{margin-top:8px}
+.lniki{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.lniki label{min-width:0;margin:0}.lniki select{width:100%;min-width:0}
+@media (orientation:landscape) and (max-height:420px){#sidenav button.navlock,#sidenav button.navsoon{display:none!important}}
+@media (orientation:landscape) and (max-width:700px){body .k2-tek{flex-wrap:wrap;gap:6px}body .k2-tek>div{flex:1 1 100%}#view .k2-tek>.btn{flex:1 1 100%;min-height:40px;justify-content:center}.sp2 .spcity .sprec{padding-left:5px;padding-right:5px;letter-spacing:-.02em}.sp2 .spcity{gap:6px}}
 @media (orientation:landscape) and (max-height:500px){
 .sp2 .spsel .btn{min-height:56px}
 .sp2 .spsel .sprec{display:none!important}
 .sp2 .spside>.dim{display:none}
 .sp2 .spside .sptools{margin-bottom:6px}
 }
-@media (orientation:landscape) and (max-height:345px){
+@media (orientation:landscape) and (max-height:415px){
 .sp2 .spsel .spstats{display:none}
 .sp2 .spsel-h .spkisa{display:block}
 .sp2.secili .sptools{display:none}
@@ -3444,7 +3448,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.5'
+  version: '4.3.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4532,11 +4536,15 @@ function moreSheet() {
       ${lk ? `<span class="lk">${gi('kilit')}</span>` : ''}${b ? `<i class="mb">${b > 9 ? '9+' : b}</i>` : ''}
       <span class="mi">${ico}</span><span>${esc(it.name)}${lk ? `<small>Holding Sv.${lk}</small>` : it.act === 'notif' ? '<small>üst çubuktan da açılır</small>' : ''}</span></button>`;
   };
+  /* 4.3.6: kısa ekranda menüden gizlenen kilitli bölümler burada durur; açılınca menüye kendiliğinden döner */
+  const gizli = $$('#sidenav button.navlock,#sidenav button.navsoon').filter((b) => !b.offsetParent && b.dataset.tab).map((b) => ({ tab: b.dataset.tab, ad: (b.querySelector('span') || b).textContent.trim(), ic: (b.querySelector('svg') || { outerHTML: '' }).outerHTML, sv: navLocked(b.dataset.tab) || (b.dataset.tab === 'legacy' ? Number(cfg('legacy.min_tier', 7)) : 0) }));
+  const yakinda = gizli.length ? `<div class="more-sec">YAKINDA AÇILACAK</div><p class="muted small" style="margin:0 2px 8px">Seviyen yetince bu bölümler soldaki menüye eklenir.</p><div class="more-grid">${gizli.map((g) => `<button type="button" class="more-tile lock" data-gz="${esc(g.tab)}"><span class="lk">${gi('kilit')}</span><span class="mi">${g.ic}</span><span>${esc(g.ad)}${g.sv ? `<small>Holding Sv.${g.sv}</small>` : ''}</span></button>`).join('')}</div>` : '';
   sheet({
     title: '··· Daha fazla',
-    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>`,
+    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>${yakinda}`,
     onOpen: (form, close) => {
       form.classList.add('more-sheet');
+      $$('[data-gz]', form).forEach((el) => el.addEventListener('click', () => { close(null); setTimeout(() => setTab(el.dataset.gz), 120); }));
       $$('[data-mi]', form).forEach((el) => el.addEventListener('click', () => {
         const it = MORE_ITEMS[Number(el.dataset.mi)];
         close(null);
@@ -4700,7 +4708,7 @@ KUT.go = {};
 function kutSayac(o, sel, v, f) { const e = $(sel, o); if (e) countTo(e, 0, v, f, 900); }
 function kutTeslim(q) {
   const l = q.l, p = l.find((x) => (S8.y.get(x.id) || {}).ok) || l.find((x) => x.status !== 'kirada') || l[0], kare = s8Kare(p), sat = l.filter((x) => x.status !== 'kirada'), kira = l.filter((x) => x.status === 'kirada'), kar = sat.reduce((a, x) => a + kutKar(x), 0), kg = kira.reduce((a, x) => a + rentDaily(x), 0);
-  const n = nowList()[0], sir = n && ['wiz', 'land', 'tier', 'tsl'].includes(n.act) ? n : null; KUT.go = { sir: () => nowGo(sir.act), tm: () => {} };
+  const n = nowList()[0], sir = n && ['wiz', 'land', 'tier', 'tsl', 'sonra'].includes(n.act) ? n : null; KUT.go = { sir: () => nowGo(sir.act), tm: () => {} };
   const o = kutAc(`<div class="kut-art"${kare ? '' : b3dAttr(p, 'l')}>${kare ? '' : siteArt(p)}<span class="kut-dam">TESLİM EDİLDİ</span></div>
     <div class="kut-yazi"><h3>${l.length > 1 ? esc(l.length) + ' bina teslim edildi' : esc(projectName(p))}</h3>
       <div class="kut-say">${sat.length ? `<div><span>Kârın</span><b class="${kar < 0 ? 'red' : 'green'}" id="kutK"></b></div>` : ''}${kira.length ? `<div><span>Günlük kira</span><b class="green" id="kutR"></b></div>` : ''}<div><span>Kasan</span><b>${esc(money(G.profile.cash))}</b></div></div>
@@ -4912,9 +4920,48 @@ async function p1Basla() {
   try { await loadAll(); } catch (_) { /* sonraki yenilemede */ }
   P1.busy = false;
   const dk = Math.max(1, Math.ceil(Number(r.minutes) || 1));
-  setTab('projects'); renderHud();
+  setTab('projects'); renderHud(); starterLoad(true);
   toast(`İnşaat başladı! ${r.gift ? 'Arsa hediye, inşaat' : 'İnşaat'} bedeli ${money(r.cost)}. ${dk} dakika sonra teslim edebilirsin.`, 'ok');
   setTimeout(() => pushAsk(r.project), 1500);
+}
+/* ---------- 4.3.6: ilk üç binada tek dokunuşla teklif (sunucu: next_build_go; önce fiyatı gösterir, onaysız para harcamaz) ---------- */
+const sonrakiAcik = () => !!(STARTER.st && STARTER.st.next_open === true) && G.companies.length > 0 && G.projects.length > 0 && G.projects.length < Number(cfg('next_build.max_projects', 0)) && !siteFull() && !(Number(G.profile.prestige) > 0);
+async function sonrakiBina() {
+  if (P1.busy) return;
+  P1.busy = true; let o;
+  try { o = await call('next_build_go', { p_dry: true }); }
+  catch (err) { P1.busy = false; if (STARTER.st) STARTER.st.next_open = false; toast(errText(err), 'err'); if (freePlots().length) projectWizard(); else landGo(); return; }
+  P1.busy = false;
+  if ($('.sheet-back')) return;
+  const dk = Math.max(1, Math.ceil(Number(o.minutes) || 1));
+  sheet({
+    title: 'Sıradaki binan', submit: 'Başlat · ' + money(o.total), cancel: 'Şimdi değil',
+    body: `<p style="margin:0"><b>${esc(o.district)}, ${esc(o.city)}</b><br><span>${esc(nf0.format(o.area))} m²</span> · <span>Apartman</span> · <span>${esc(o.floors)} kat</span></p>
+      <div class="kv"><span>Arsa</span><span>${o.mine ? 'Senin' : esc(full(o.land))}</span><span>İnşaat bedeli</span><span>${esc(full(o.cost))}</span><span>Satınca kasana girer</span><span class="green">${esc(full(o.revenue))}</span><span>Kârın</span><span class="green">${esc(full(o.profit))}</span><span>Süre</span><span>${esc(dk)} dakika</span></div>
+      <p class="muted small" style="margin:8px 0 0">Kendin seçmek istersen Arsalar ekranı her zaman açık.</p>`,
+    onSubmit: async () => { const r = await call('next_build_go', { p_dry: false, p_plot: o.plot, p_max: o.total }); STARTER.at = 0; await tazele(loadAll()); return r; }
+  }).then((r) => {
+    if (!r) return;
+    setTab('projects'); renderHud(); starterLoad(true);
+    toast('İnşaat başladı! ' + dk + ' dakika sonra binanı teslim edebilirsin.', 'ok');
+    setTimeout(() => pushAsk(r.project), 1500);
+  });
+}
+/* 4.3.6: arsası olup hiç inşaatı olmayan oyuncu geri dönünce günde bir kez hatırlatılır */
+const hesapDk = () => (G.profile && G.profile.created_at ? (Date.now() - new Date(G.profile.created_at)) / 6e4 : 1e9);
+/* menüden taşınan bölümlerin yeni yeri, eski oyuncuya bir kez söylenir */
+function yeniYerNotu(n) {
+  if (lsGet('hs_yer436') === '1' || !G.profile || hesapDk() < 60 || !$$('#sidenav button.navlock,#sidenav button.navsoon').some((b) => !b.offsetParent)) return;
+  if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => yeniYerNotu((n || 0) + 1), 5000); return; }
+  lsSet('hs_yer436', '1'); toast('Kilitli bölümler artık “Daha fazla” içinde. Açılınca menüye geri gelir.', 'info');
+}
+function arsaHatirla(n) {
+  if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || !freePlots().length) return;
+  const key = 'hs_arsa_' + G.uid + '_' + new Date().toDateString(); if (lsGet(key)) return;
+  if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => arsaHatirla((n || 0) + 1), 5000); return; }
+  lsSet(key, '1');
+  askBox('Arsan hazır, binanı başlat', 'Boş arsan inşaat bekliyor. Bina dikince para kazandırır.', { ok: 'Binamı başlat', no: 'Sonra' })
+    .then((ok) => { if (ok) (p1Acik() ? p1Basla() : sonrakiAcik() ? sonrakiBina() : projectWizard()); });
 }
 function p1Kendi() {
   if (!G.companies.length) { P1.kendi = true; return createCompanySheet(); }
@@ -4955,7 +5002,8 @@ function nowList() {
     out.push({ k: 'up', ico: '⬆️', t: `Paran yetiyor: Sv.${tp.next.tier} ${tp.next.name}`, s: `Bedeli ${fmt(Number(tp.next.cost))}. ${gr > 0 ? `İlk geçişte ${fmt(gr)} destek alırsın. ` : ''}${tp.next.max_plot ? `${nf0.format(tp.next.max_plot)} m²’ye kadar arsa alabilirsin. ` : 'Arsa sınırı kalkar. '}${u.length ? 'Açılır: ' + u.join(', ') + '.' : ''}`, b: 'Seviye atla', act: 'tier', tier: 1 }); }
   const fr = freePlots(), full = siteFull(), yk = !full && tslPlot();
   if (yk) out.push({ k: 'step', ico: '📐', t: 'Yarım kalan projen: ' + (districtOf(yk.district_id).name || 'arsan'), s: 'Tasarımın saklandı, kaldığın yerden devam et.', b: 'Devam et', act: 'tsl' });
-  if (fr.length && !full) out.push({ k: 'step', ico: '🏗️', t: fr.length > 1 ? `${fr.length} boş arsan bekliyor` : 'Boş arsan bekliyor', s: 'Üstüne bina başlat, para kazanmaya devam et.', b: 'Proje başlat', act: 'wiz' });
+  if (!yk && sonrakiAcik() && (lim == null ? !act : act < lim)) out.push(fr.length ? { k: 'step', ico: '🏗️', t: 'Arsan hazır, binanı başlat', s: 'Maliyeti ve kârı görürsün, onaylayınca inşaat başlar.', b: 'Binamı başlat', act: 'sonra' } : { k: 'step', ico: '🏘️', t: 'Sıradaki binanı başlat', s: 'Kasana uygun arsayı biz bulalım. Fiyatı görüp onaylarsın.', b: 'Uygun arsayı bul', act: 'sonra' });
+  else if (fr.length && !full) out.push({ k: 'step', ico: '🏗️', t: fr.length > 1 ? `${fr.length} boş arsan bekliyor` : 'Boş arsan bekliyor', s: 'Üstüne bina başlat, para kazanmaya devam et.', b: 'Proje başlat', act: 'wiz' });
   else if (!full && (lim == null ? !act : act < lim)) out.push(cash >= 1500000 ? { k: 'step', ico: '🏘️', t: lim != null ? `Şantiye ${act}/${lim} · yeni bina başlat` : 'Yeni bina başlat', s: act ? 'Boş şantiyen var. Bir arsa al, inşaatı başlat.' : 'Şu an hiç inşaatın yok. Bir arsa al, inşaatı başlat.', b: 'Arsa seç', act: 'land' }
     : { k: 'step', ico: '📋', t: 'Kamu ihalesine teklif ver', s: 'Kasan arsaya az. İhalede arsa gerekmez, kazanırsan hakediş alırsın.', b: 'İhaleler', act: 'tender' });
   { const dr = dayRates(); if (dr.net < 0) out.push({ k: 'go', ico: '📉', t: `Her gün ${money(-dr.net)} eksiye gidiyorsun`, s: 'Maaş ve taksitler kira gelirinden fazla. Kiralık bina yap ya da krediyi azalt.', b: 'Krediler', act: 'bank' }); }
@@ -4997,7 +5045,7 @@ function goalHtml() {
   if (!o) return k1Vitrin('', 'goalCard', '');
   return k1Vitrin(o.k, 'goalCard', `<span class="gi">${gem(o.ico)}</span><div class="grow"><div class="chtop"><span class="chlbl">ŞİMDİ YAP</span></div><b>${esc(o.t)}</b><small>${esc(o.s)}</small>${o.pct != null ? `<div class="gbar"><i style="width:${Math.max(2, Math.floor(o.pct * 100))}%"></i></div>` : ''}</div><button type="button" class="btn primary" id="goalBtn" data-ga="${o.act}">${esc(o.b)}</button>${o.act === 'ilk' ? P1_KENDI : ''}`);
 }
-function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'projects') { const hz = dueProjects()[0]; G.projFilter = 'all'; if (hz) G.projFeat = hz.id; } if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
+function nowGo(a) { if (a === 'ilk') return p1Basla(); if (a === 'sonra') return sonrakiBina(); if (a === 'tsl') { const p = tslPlot(); return p ? pflowStart(p) : projectWizard(); } if (a === 'tier') return tierSheet(); if (a === 'wiz') return projectWizard(); if (a === 'projects') { const hz = dueProjects()[0]; G.projFilter = 'all'; if (hz) G.projFeat = hz.id; } if (a === 'land') { G.landTab = 'market'; return setTab('land'); } if (a === 'next') return !G.companies.length ? createCompanySheet() : landGo(); setTab({ tender: 'tenders', projects: 'projects', bank: 'bank', rank: 'rank' }[a] || 'home'); }
 function goalBind(v) {
   const b = $('#goalBtn', v); if (!b) return;
   b.addEventListener('click', () => nowGo(b.dataset.ga));
@@ -5032,6 +5080,7 @@ function starterGo(k) {
   if (k === 'deliver') return ['Projelere git', () => setTab('projects')];
   if (k === 'tier') return [(tierProgress() || {}).pct >= 1 ? 'Seviye atla' : 'Neler açılır?', () => tierSheet()];
   if (k !== 'second' && dueProjects().length) return ['Projelere git', () => setTab('projects')];
+  if (sonrakiAcik() && (k === 'second' || !siteActive())) return [freePlots().length ? 'Binamı başlat' : 'Uygun arsayı bul', sonrakiBina];
   if (freePlots().length) return ['Proje başlat', () => projectWizard()];
   if (k !== 'second' && G.projects.some((p) => p.status === 'insaat')) return ['Projelere git', () => setTab('projects')];
   return ['Arsa al', landGo];
@@ -8465,11 +8514,11 @@ function loanSheet(o) {
   const col = o.collateral || [];
   sheet({
     title: 'Kredi çek', submit: 'Krediyi çek',
-    body: `<label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+    body: `<div class="lniki"><label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+      <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label></div>
       <label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
       <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
         <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div>
-      <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label>
       <div class="kv"><span>Limit</span><span id="lLim">—</span><span>Günlük faiz</span><span id="lRate">—</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
         <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>`,
     onOpen: (form) => {
@@ -8485,6 +8534,7 @@ function loanSheet(o) {
         $('#lInt', form).textContent = ok ? full(tot - a) : '—';
         $('#lTot', form).textContent = ok ? full(tot) : '—';
         $('#lInst', form).textContent = ok ? full(tot / d) : '—';
+        const sb1 = $('button[type="submit"]', form); if (sb1 && !sb1.disabled) sb1.textContent = ok ? 'Krediyi çek · günde ' + money(tot / d) : 'Krediyi çek';
       };
       $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => { form.amount.value = nf0.format(Math.floor((st().lim * Number(b.dataset.f)) / 1000) * 1000); upd(); }));
       form.amount.addEventListener('input', upd);
@@ -9690,7 +9740,7 @@ async function startGame(isNew) {
     $('#tabbar').classList.remove('hidden');
     setTab('home');
     startTicker(); flowLoad();
-    setTimeout(dailyModalMaybe, 1600);
+    setTimeout(dailyModalMaybe, 1600); setTimeout(arsaHatirla, 9000); setTimeout(yeniYerNotu, 4000);
     armAutoFullscreen();
     if (isNew) toast('Hoş geldin! Kasana ' + full(G.profile.cash) + ' başlangıç sermayesi yüklendi.', 'ok');
     else if (await comebackShow()) { /* dönüş hediyesi açıldı */ }
@@ -9985,7 +10035,7 @@ function startCityPicker() {
     let filter = '', sort = 'rec', band = '', selId = null;
     const card = () => {
       const x = info.find((i) => i.r.city_id === selId);
-      if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span></div>`;
+      if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span><button type="button" class="btn primary block" id="spBen">⭐ Benim için seç</button></div>`;
       return `<div class="spsel" style="--bc:${x.band[2]}"><div class="spsel-h"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span><div class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')}</span><span class="spkisa">${esc(money(x.small))}'den</span></div><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span></div>
         <div class="spstats"><div><small>Arsa</small><b>${esc(money(x.small))}'den</b></div><div><small>Ort. m²</small><b>${esc(money(Math.round(x.med * pm * li)))}</b></div><div><small>İlçe</small><b>${esc(x.n)}</b></div><div><small>Nüfus</small><b>${esc(nf0.format(x.r.population || 0))}</b></div></div>
         ${x.rec ? REC : ''}<div class="muted small">${esc(x.band[0] === 'pahali' ? 'Arsa pahalı: başlangıç paran burada ancak bir küçük projeye yeter. Kira ve satış geliri yüksektir.' : x.band[3])}</div>
@@ -10003,7 +10053,8 @@ function startCityPicker() {
       $('#spSel', el).innerHTML = card(); el.classList.toggle('secili', !!selId);
       $$('.trmap .il', el).forEach((p) => p.classList.toggle('sel', byPlate[p.dataset.pl] && byPlate[p.dataset.pl].r.city_id === selId));
       $$('.spcity', el).forEach((b) => b.classList.toggle('on', Number(b.dataset.city) === selId));
-      const go = $('#spGo', el);
+      const go = $('#spGo', el), ben = $('#spBen', el);
+      if (ben) ben.addEventListener('click', () => { const l = info.filter((x) => x.rec), x = l[Math.floor(Math.random() * l.length)] || info[0]; if (x) pick(x.r.city_id); });
       if (go) go.addEventListener('click', start);
     };
     const drawMapBands = () => $$('.trmap .il', el).forEach((p) => { const x = byPlate[p.dataset.pl]; p.classList.toggle('dim', !!band && !!x && x.band[0] !== band); });
@@ -11986,6 +12037,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.6', d: '29 Aralık 2026', items: ['Yeni oyuncular için “Uygun arsayı bul”: ilk üç binada oyun kasana uyan arsayı bulur, fiyatı görüp tek dokunuşla başlatırsın', 'İlk üç binanda belediye denetimi ceza kesmez', 'Boş arsan varken geri dönünce oyun seni inşaata götürür', 'Başlangıç ili seçerken “Benim için seç” tuşu geldi', 'Oyunun ilk 10 dakikasında daha az pencere açılır', 'Kısa ekranlarda menü satırları büyüdü: henüz kilitli bölümler “Daha fazla” içine taşındı, açılınca menüye geri gelir', 'Kredi çekerken günlük taksit tuşun üstünde yazar', 'Küçük telefonda açık artırma fiyatı tuşun altında kalmaz'] },
   { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar', 'Ana ekrandaki “Projelere git” tuşu doğrudan teslime hazır binayı açar', 'Küçük telefonlarda sağ üstte çıkan haber kartı daha az yer kaplar'] },
   { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
   { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
@@ -13229,6 +13281,8 @@ async function awayShow() {
 function dailyModalMaybe() {
   const d = G.quests && G.quests.daily;
   if (!d || d.claimed_today || !G.companies) return;
+  /* 4.3.6: ilk 10 dakikada üst üste pencere açılmaz; ödül Görevler'de durur, pencere sonra çıkar */
+  if (hesapDk() < 10) { setTimeout(dailyModalMaybe, 6e4); return; }
   const key = 'hs_dm_' + G.uid + '_' + new Date().toDateString();
   if (lsGet(key)) return;
   if ($('.kut') || $('.sheet-back') || $('.askback') || $('.startpick') || $('#app').classList.contains('hidden')) { setTimeout(dailyModalMaybe, 4000); return; }
