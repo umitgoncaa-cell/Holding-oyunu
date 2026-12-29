@@ -4349,6 +4349,9 @@ function updateClock() {
       const x = lv >= 3 ? p.slice(0, 2) : hv && lv < 2 ? p.concat(lv ? hv.split(' ')[0] : hv) : p;
       td.innerHTML = gi('takvim') + ' ' + esc(x.join(' · ').replace('{t}', gd.time)) + `<span class="dprog"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>`; };
     ciz(); while (td.offsetWidth && td.scrollWidth > td.clientWidth + 1 && (Number(td.dataset.lv) || 0) < 3) { td.dataset.lv = (Number(td.dataset.lv) || 0) + 1; ciz(); }
+    /* 4.4.4: tarih yazısının boyu değişince (gün, ay, hava, kısaltma) üst çubuk yeniden sığdırılır; hızlı takvimde bu sık olur */
+    { const s = td.textContent.length + '|' + td.dataset.lv; if (td._fit !== s) { td._fit = s; try { fitAll(); } catch (_) { /* açılışta henüz hazır değil */ } } }
+    fitKoru();
   }
 }
 /* ---------- Paket 2: simge ailesi. gi(ad) = <symbol id="g-ad">; gem(emoji) = karşılığı varsa simge, yoksa emojinin kendisi ---------- */
@@ -5871,6 +5874,14 @@ function fitTop() {
   tb.classList.remove('d1', 'd2', 'd3', 'd4', 'd5');
   if (window.innerWidth <= window.innerHeight) return;
   for (let i = 1; i <= 5 && !ok(); i++) tb.classList.add('d' + i);
+  try { updateClock(); } catch (_) { /* tarih kutusu yeni genişliğine göre hemen yazılır */ }
+}
+/* 4.4.4: saat her yazıldığında son denetim. Başlık sıkışmışsa (tarih ya da hava yazısı sonradan uzadıysa) sıradaki öğe hemen gizlenir; hiçbir şeyi geri açmaz, onu fitTop yapar */
+function fitKoru() {
+  const tb = $('.topbar'); if (!tb || window.innerWidth <= window.innerHeight) return;
+  const L = $('.tb-left', tb), ti = $('#tbTitle'); if (!L || !ti || !ti.offsetWidth) return;
+  const dar = () => L.clientWidth > 0 && ti.scrollWidth + 4 > L.clientWidth; /* yalnız başlık sıkışınca; sağ taraftaki taşmaya fitTop bakar */
+  for (let i = 1; i <= 5 && dar(); i++) tb.classList.add('d' + i);
 }
 /* Sığmayan düğme satırları yana kayar; devamı varsa kenarı yumuşayarak solar */
 const ROWS = '.tnbar,.pjbar,.rkbar,.hxtop,.gm-tools,.chips,.tabs,.qtiles';
@@ -5887,7 +5898,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 let fitQ = 0;
 function fitAll() { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(() => { fitTop(); $$(ROWS).forEach(rowFade); }); }
 document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.matches && t.matches(ROWS)) rowFade(t); }, { capture: true, passive: true });
-{ let last = ''; new MutationObserver(() => { const k = [$('#tbTitle'), $('#hudBalance'), $('#hudDia'), $('#hudRep')].map((e) => (e ? e.textContent.length : 0)).join() + ($('#tbHelp') && $('#tbHelp').className) + $('#tbTitle').textContent; if (k !== last) { last = k; fitAll(); } }).observe($('.topbar'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] }); }
+{ let last = ''; new MutationObserver(() => { const k = [$('#tbTitle'), $('#hudBalance'), $('#hudDia'), $('#hudRep')].map((e) => (e ? e.textContent.length : 0)).join() + ($('#tbHelp') && $('#tbHelp').className) + $('#tbTitle').textContent + '|' + (($('#tbDay') && $('#tbDay').dataset.base) || '') /* 4.4.4: takvim hızlandı; tarih ya da hava yazısı değişince çubuk yeniden sığdırılır */; if (k !== last) { last = k; fitAll(); } }).observe($('.topbar'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] }); }
 new MutationObserver((l) => { if (l.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && (n.matches(ROWS) || n.querySelector(ROWS))))) fitAll(); }).observe($('#view'), { childList: true, subtree: true });
 window.addEventListener('resize', () => setTimeout(fitAll, 60)); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 const RAGE = { el: null, n: 0, t: 0, last: 0, sent: 0, mut: 0 };
@@ -12317,7 +12328,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür'] },
+  { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür', 'Küçük telefonlarda üst çubukta tarihin başlığa binmesi düzeltildi'] },
   { v: '4.4.3', d: '29 Aralık 2026', items: ['Şantiye kararları resimli yeni kartla gelir; Hüsnü Usta durumu anlatır, şansa bağlı seçenekte olasılık çubukla görünür', 'Şansa bağlı seçimin sonucu aynı kartta gösterilir'] },
   { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları resimli yeni kartla ekrana gelir, sonucu aynı kartta büyük rakamlarla görürsün; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
   { v: '4.4.1', d: '29 Aralık 2026', items: ['Müdür iş yapamıyorsa nedeni kartında yazar; tek dokunuşla düzeltebilirsin', 'Müdüre kasandaki paradan yüksek bir sınır verirsen oyun uyarır'] },
