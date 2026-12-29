@@ -1395,13 +1395,16 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 /* 4.3.5: kısa ekranda il seçilince kart küçülür, liste görünür kalır */
 .spkisa{display:none}
 .sp2 .spsel.empty .btn{margin-top:8px}
+.lniki{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.lniki label{min-width:0;margin:0}.lniki select{width:100%;min-width:0}
+@media (orientation:landscape) and (max-height:420px){#sidenav button.navlock,#sidenav button.navsoon{display:none!important}}
+@media (orientation:landscape) and (max-width:700px){body .k2-tek{flex-wrap:wrap;gap:6px}body .k2-tek>div{flex:1 1 100%}#view .k2-tek>.btn{flex:1 1 100%;min-height:40px;justify-content:center}.sp2 .spcity .sprec{padding-left:5px;padding-right:5px;letter-spacing:-.02em}.sp2 .spcity{gap:6px}}
 @media (orientation:landscape) and (max-height:500px){
 .sp2 .spsel .btn{min-height:56px}
 .sp2 .spsel .sprec{display:none!important}
 .sp2 .spside>.dim{display:none}
 .sp2 .spside .sptools{margin-bottom:6px}
 }
-@media (orientation:landscape) and (max-height:345px){
+@media (orientation:landscape) and (max-height:415px){
 .sp2 .spsel .spstats{display:none}
 .sp2 .spsel-h .spkisa{display:block}
 .sp2.secili .sptools{display:none}
@@ -4533,11 +4536,15 @@ function moreSheet() {
       ${lk ? `<span class="lk">${gi('kilit')}</span>` : ''}${b ? `<i class="mb">${b > 9 ? '9+' : b}</i>` : ''}
       <span class="mi">${ico}</span><span>${esc(it.name)}${lk ? `<small>Holding Sv.${lk}</small>` : it.act === 'notif' ? '<small>üst çubuktan da açılır</small>' : ''}</span></button>`;
   };
+  /* 4.3.6: kısa ekranda menüden gizlenen kilitli bölümler burada durur; açılınca menüye kendiliğinden döner */
+  const gizli = $$('#sidenav button.navlock,#sidenav button.navsoon').filter((b) => !b.offsetParent && b.dataset.tab).map((b) => ({ tab: b.dataset.tab, ad: (b.querySelector('span') || b).textContent.trim(), ic: (b.querySelector('svg') || { outerHTML: '' }).outerHTML, sv: navLocked(b.dataset.tab) || (b.dataset.tab === 'legacy' ? Number(cfg('legacy.min_tier', 7)) : 0) }));
+  const yakinda = gizli.length ? `<div class="more-sec">YAKINDA AÇILACAK</div><p class="muted small" style="margin:0 2px 8px">Seviyen yetince bu bölümler soldaki menüye eklenir.</p><div class="more-grid">${gizli.map((g) => `<button type="button" class="more-tile lock" data-gz="${esc(g.tab)}"><span class="lk">${gi('kilit')}</span><span class="mi">${g.ic}</span><span>${esc(g.ad)}${g.sv ? `<small>Holding Sv.${g.sv}</small>` : ''}</span></button>`).join('')}</div>` : '';
   sheet({
     title: '··· Daha fazla',
-    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>`,
+    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>${yakinda}`,
     onOpen: (form, close) => {
       form.classList.add('more-sheet');
+      $$('[data-gz]', form).forEach((el) => el.addEventListener('click', () => { close(null); setTimeout(() => setTab(el.dataset.gz), 120); }));
       $$('[data-mi]', form).forEach((el) => el.addEventListener('click', () => {
         const it = MORE_ITEMS[Number(el.dataset.mi)];
         close(null);
@@ -4942,6 +4949,12 @@ async function sonrakiBina() {
 }
 /* 4.3.6: arsası olup hiç inşaatı olmayan oyuncu geri dönünce günde bir kez hatırlatılır */
 const hesapDk = () => (G.profile && G.profile.created_at ? (Date.now() - new Date(G.profile.created_at)) / 6e4 : 1e9);
+/* menüden taşınan bölümlerin yeni yeri, eski oyuncuya bir kez söylenir */
+function yeniYerNotu(n) {
+  if (lsGet('hs_yer436') === '1' || !G.profile || hesapDk() < 60 || !$$('#sidenav button.navlock,#sidenav button.navsoon').some((b) => !b.offsetParent)) return;
+  if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => yeniYerNotu((n || 0) + 1), 5000); return; }
+  lsSet('hs_yer436', '1'); toast('Kilitli bölümler artık “Daha fazla” içinde. Açılınca menüye geri gelir.', 'info');
+}
 function arsaHatirla(n) {
   if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || !freePlots().length) return;
   const key = 'hs_arsa_' + G.uid + '_' + new Date().toDateString(); if (lsGet(key)) return;
@@ -8501,11 +8514,11 @@ function loanSheet(o) {
   const col = o.collateral || [];
   sheet({
     title: 'Kredi çek', submit: 'Krediyi çek',
-    body: `<label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+    body: `<div class="lniki"><label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+      <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label></div>
       <label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
       <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
         <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div>
-      <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label>
       <div class="kv"><span>Limit</span><span id="lLim">—</span><span>Günlük faiz</span><span id="lRate">—</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
         <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>`,
     onOpen: (form) => {
@@ -8521,6 +8534,7 @@ function loanSheet(o) {
         $('#lInt', form).textContent = ok ? full(tot - a) : '—';
         $('#lTot', form).textContent = ok ? full(tot) : '—';
         $('#lInst', form).textContent = ok ? full(tot / d) : '—';
+        const sb1 = $('button[type="submit"]', form); if (sb1 && !sb1.disabled) sb1.textContent = ok ? 'Krediyi çek · günde ' + money(tot / d) : 'Krediyi çek';
       };
       $$('[data-f]', form).forEach((b) => b.addEventListener('click', () => { form.amount.value = nf0.format(Math.floor((st().lim * Number(b.dataset.f)) / 1000) * 1000); upd(); }));
       form.amount.addEventListener('input', upd);
@@ -9726,7 +9740,7 @@ async function startGame(isNew) {
     $('#tabbar').classList.remove('hidden');
     setTab('home');
     startTicker(); flowLoad();
-    setTimeout(dailyModalMaybe, 1600); setTimeout(arsaHatirla, 9000);
+    setTimeout(dailyModalMaybe, 1600); setTimeout(arsaHatirla, 9000); setTimeout(yeniYerNotu, 4000);
     armAutoFullscreen();
     if (isNew) toast('Hoş geldin! Kasana ' + full(G.profile.cash) + ' başlangıç sermayesi yüklendi.', 'ok');
     else if (await comebackShow()) { /* dönüş hediyesi açıldı */ }
@@ -12023,7 +12037,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.3.6', d: '29 Aralık 2026', items: ['Yeni oyuncular için “Uygun arsayı bul”: ilk üç binada oyun kasana uyan arsayı bulur, fiyatı görüp tek dokunuşla başlatırsın', 'İlk üç binanda belediye denetimi ceza kesmez', 'Boş arsan varken geri dönünce oyun seni inşaata götürür', 'Başlangıç ili seçerken “Benim için seç” tuşu geldi', 'Oyunun ilk 10 dakikasında daha az pencere açılır'] },
+  { v: '4.3.6', d: '29 Aralık 2026', items: ['Yeni oyuncular için “Uygun arsayı bul”: ilk üç binada oyun kasana uyan arsayı bulur, fiyatı görüp tek dokunuşla başlatırsın', 'İlk üç binanda belediye denetimi ceza kesmez', 'Boş arsan varken geri dönünce oyun seni inşaata götürür', 'Başlangıç ili seçerken “Benim için seç” tuşu geldi', 'Oyunun ilk 10 dakikasında daha az pencere açılır', 'Kısa ekranlarda menü satırları büyüdü: henüz kilitli bölümler “Daha fazla” içine taşındı, açılınca menüye geri gelir', 'Kredi çekerken günlük taksit tuşun üstünde yazar', 'Küçük telefonda açık artırma fiyatı tuşun altında kalmaz'] },
   { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar', 'Ana ekrandaki “Projelere git” tuşu doğrudan teslime hazır binayı açar', 'Küçük telefonlarda sağ üstte çıkan haber kartı daha az yer kaplar'] },
   { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
   { v: '4.3.3', d: '28 Aralık 2026', items: ['Yatay telefonda başlangıç ili seçiminde il listesi artık ekranı doldurur; altta boş alan kalmaz, tek bakışta daha çok il görünür', 'Küçük ekranlarda üst çubukta oyun başlığı uzun kasa tutarıyla üst üste binmez'] },
