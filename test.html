@@ -2061,7 +2061,19 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 .decbox .dec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.decbox .eyebrow{color:#f0c46c;flex:1;min-width:0}.decbox .dec-left{font-size:12px;color:var(--muted);white-space:nowrap}
 .decbox h3{margin:6px 0 4px;font-size:19px}.askbox.decbox p{margin:0 0 12px;font-size:14px;line-height:1.4;text-align:left;color:#cfdde2}
 .decbox .dec-opt{padding:11px 13px;min-height:62px}.decbox .dec-opt b{font-size:15.500px}.decbox .dec-opt span{font-size:13px}.decbox .dec-opt.def{border-color:#8a6a2c}
-.askbox.evbox{border-color:#6f8fd0;background:linear-gradient(170deg,#1b2a44,#12232a 62%)}.evbox .dec-row>.npc{border-color:#8fb4ff}.evbox .dec-later{min-height:38px}.evbox .eyebrow{color:#a9c6ff}.dec-bar.ev{border-color:#6f8fd0;background:linear-gradient(160deg,#1b2a44,#16252b)}.ev-not{text-align:center;color:var(--muted);font-size:max(12px,var(--fmin,0px));padding-bottom:2px}
+.evk{width:min(700px,100%);max-height:calc(var(--appH,100vh) - 20px);border-radius:22px;overflow:hidden;background:#0f1c2b;border:1.5px solid #7fa6ef;box-shadow:0 24px 70px #000c,0 0 44px #5f8fe044;display:grid;grid-template-columns:minmax(150px,37%) minmax(0,1fr);text-align:left;animation:fxPop .26s cubic-bezier(.2,.9,.3,1.25) both}
+.evk-r{position:relative;min-height:236px;background:radial-gradient(circle at 50% 36%,#4a6fb8,#1a2c4d 62%,#12203a);overflow:hidden}.evk-r .sil{position:absolute;left:0;bottom:0;width:100%;height:46%;opacity:.55}.evk-r .em{position:absolute;left:10%;top:8%;font-size:clamp(58px,10vw,92px);line-height:1;filter:drop-shadow(0 8px 14px #0008);transform:rotate(-7deg)}
+.evk-r .npc{position:absolute;right:-12px;bottom:-20px;width:min(186px,74%);height:auto;aspect-ratio:1;border:0;box-shadow:none;margin:0}.evk-r .ad{position:absolute;left:10px;bottom:10px;background:#081221e0;border-radius:10px;padding:4px 9px;font-size:max(12px,var(--fmin,0px));line-height:1.25;max-width:70%}.evk-r .ad b{display:block;font-size:14px;color:#ffd98a}.evk-r .ad span{display:block}
+.evk-m{padding:13px 16px 10px;display:flex;flex-direction:column;min-width:0;overflow-y:auto}.evk-u{display:flex;align-items:center;gap:10px;font-size:max(12px,var(--fmin,0px));color:#a9c6ff}.evk-u i{flex:1;height:5px;border-radius:5px;background:#ffffff1f;overflow:hidden}.evk-u u{display:block;height:100%;background:#8fb4ff}
+.evk h3{font-size:21px;margin:6px 0 3px;line-height:1.14}.evk p{margin:0 0 9px;font-size:14px;line-height:1.35;color:#cbd9e4}.evk-l{display:flex;flex-direction:column;gap:7px}
+.evk-s{display:flex;align-items:center;gap:11px;width:100%;padding:8px 12px;border-radius:15px;background:linear-gradient(180deg,#203550,#172840);border:1.5px solid #37558a;color:#eef5f6;font:inherit;text-align:left;cursor:pointer}.evk-s:active{border-color:var(--acc);transform:scale(.99)}.evk-s:disabled{opacity:.5}
+.evk-s .ik{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#ffffff14}.evk-s .g{flex:1;min-width:0}.evk-s b{display:block;font-size:15.5px;line-height:1.2}.evk-s small{display:block;font-size:max(12px,var(--fmin,0px));line-height:1.3;color:#b9cadb;font-weight:500}.evk-s .g small span+span::before{content:" · "}.evk-s .sa{color:#ffd08a}
+.evk-s em{flex:none;font-style:normal;font-weight:800;font-size:15px;text-align:right;white-space:nowrap;line-height:1.2}.evk .ko{color:#ff9d92}.evk .iy{color:#7fe3b1}.evk .dec-later{min-height:46px;margin-top:2px;padding:6px;flex:none}
+.evk.iyi{border-color:#4fd1a1;box-shadow:0 24px 70px #000c,0 0 44px #4fd1a144}.evk.iyi .evk-r{background:radial-gradient(circle at 50% 36%,#3b9a77,#17473a 62%,#0f2f28)}.evk.iyi .evk-u{color:#8fe8c4}.evk.kotu{border-color:#e0705f;box-shadow:0 24px 70px #000c,0 0 44px #e0705f44}.evk.kotu .evk-r{background:radial-gradient(circle at 50% 36%,#a8513f,#54241d 62%,#331511)}.evk.kotu .evk-u{color:#ffb3a8}
+.evk-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px;margin:3px 0 12px}.evk-k div{border-radius:15px;padding:9px 13px;background:#ffffff0f}.evk-k b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.evk-k span{font-size:max(12px,var(--fmin,0px));color:#b9cadb}.evk .btn.block{margin-top:auto;min-height:44px}
+@media (max-height:400px) and (orientation:landscape){.evpop,.evsonuc{padding:8px}.evk h3{font-size:18px;margin:4px 0 2px}.evk p{font-size:13px;margin-bottom:6px;line-height:1.28}.evk-m{padding:9px 13px 6px}.evk-l{gap:5px}.evk-s{padding:5px 10px}.evk-s .ik{width:34px;height:34px;font-size:18px;border-radius:10px}.evk-s b{font-size:14.5px}.evk .dec-later{min-height:44px;margin-top:0;padding:3px}}
+@media (orientation:portrait) and (max-width:620px){.evk{grid-template-columns:1fr}.evk-r{min-height:0;height:130px}.evk-r .npc{width:130px}}
+.dec-bar.ev{border-color:#6f8fd0;background:linear-gradient(160deg,#1b2a44,#16252b)}.ev-not{text-align:center;color:var(--muted);font-size:max(12px,var(--fmin,0px));padding-bottom:2px}
 .dec-later{display:block;width:100%;margin-top:8px;padding:9px;border:0;background:none;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer}
 @media (max-height:460px) and (orientation:landscape){.askbox.decbox{padding:12px 14px 6px}.decbox .dec-row>.npc{width:54px;height:54px}.decbox h3{font-size:17px;margin:3px 0 2px}.askbox.decbox p{margin-bottom:8px;font-size:13px}.decbox .dec-opt{min-height:52px;padding:8px 11px}.dec-later{margin-top:4px;padding:7px}}
 /* 2.86.0 İhaleler vitrini */
@@ -4777,7 +4789,7 @@ function geriKur() { try { let n = Number(history.state && history.state.hs) || 
 function geriYap() { /* true: oyun içinde bir şey yapıldı */
   if (KUT.el) { kutKapat(); return true; }
   const tik = (el) => { if (!el) return false; el.click(); return true; };
-  const ask = $$('.askback').pop(); if (ask) { if (!tik($('[data-a="0"],[data-declater],[data-close]', ask))) ask.remove(); return true; }
+  const ask = $$('.askback').pop(); if (ask) { if (!tik($('[data-a="0"],[data-declater],[data-evlater],[data-close]', ask))) ask.remove(); return true; }
   const sb = $$('.sheet-back:not([data-closing])').pop(); if (sb) { if (!tik($('[data-close]', sb))) sb.remove(); return true; }
   if (GD.el) { gdEnd(); return true; }
   if (GTIP.el) { hideTip(); return true; } if (GD.tip) { gdTipHide(); return true; }
@@ -5295,7 +5307,7 @@ function pvRun(k) {
   if (k === 'up') return tierNudgeBox(hlvOf(2)).then((ok) => { if (ok) tierSheet(); });
   if (k === 'wait') { WAIT.pv = (WAIT.pv + 1) % (Object.keys(WAIT_DEF).length + 1); return waitPaint(); }
   if (k === 'oner') { ONER.pv = (ONER.pv + 1) % 4; onerPaint(); const s = $('#onerSlot'); if (s && ONER.pv) s.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  if (k === 'olay') { if (!G.event || G.event.id !== 'pv') G.pvEv = G.event; G.event = { id: 'pv', icon: '📱', title: 'Kiracı şikâyeti viral oldu', body: 'Bir kiracının binan hakkındaki şikâyet videosu sosyal medyada yayıldı.', expires_at: new Date(Date.now() + 12 * 36e5).toISOString(), choices: [{ label: 'Özür dile ve hemen onar', hint: 'Masraflı, itibar korunur', cost: 90751000, cap: 0.1 }, { label: 'Görmezden gel', hint: 'Riskli', cost: 0 }] }; decPaint(); return evPop(true); }
+  if (k === 'olay') { if (!G.event || G.event.id !== 'pv') G.pvEv = G.event; G.event = { id: 'pv', icon: '📱', title: 'Kiracı şikâyeti viral oldu', body: 'Bir kiracının binan hakkındaki şikâyet videosu sosyal medyada yayıldı.', expires_at: new Date(Date.now() + 12 * 36e5).toISOString(), choices: [{ label: 'Özür dile ve hemen onar', hint: 'Masraflı, itibar korunur', cost: 90751000, cap: 0.1, sans: false }, { label: 'Görmezden gel', hint: 'Riskli', cost: 0, sans: true }], def: 0 }; decPaint(); return evPop(true); }
   if (k === 'ilkb') return askBox('🏗️ İlk binan seni bekliyor', 'Arsa hediye. İnşaat bedeli kasandan ödenir. İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' }).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda ilk inşaatı başlar.', 'ok'); });
   if (k === 'recap') return seasonRecap(true, RECAP_MOCK);
   if (k === 'push') return pushAskBox(10 * 6e4, Number(cfg('push.reward', 0)) > 0).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda telefon izin penceresi açılır.', 'ok'); });
@@ -9456,18 +9468,39 @@ function evBarHtml() {
   return `<div class="dec-bar ev"><span class="dec-ico">${esc(e.icon || '📰')}</span><div class="grow"><b>${esc(e.title)}</b>
     <span class="small muted">Holding olayı · <span data-kald="${esc(e.expires_at)}">${esc(dur(new Date(e.expires_at) - Date.now()))} kaldı</span></span></div><button type="button" class="btn sm primary" data-evopen>Karar ver</button></div>`;
 }
+/* Sahne tasarımı: solda olayın resmi ve karakter, sağda seçenekler; sonuç aynı sahnede yeşil (iyi) ya da kırmızı (kötü) olur */
+const evKim = (e) => (NPC[e.npc] ? e.npc : /^(👷|🧱|⛑|🪨|⚡|🌧|✊|🏚|🏺)/u.test(e.icon || '') ? 'usta' : 'asistan');
+const evSahne = (ik, id) => `<div class="evk-r"><svg class="sil" viewBox="0 0 270 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150V80h30V50h34v40h18V30h30v60h22V62h36v40h20V44h34v46h22V70h24v80z" fill="#0a1526"/></svg><span class="em">${esc(ik || '📰')}</span>${npcPortrait(id)}<div class="ad"><b>${esc(NPC[id].name)}</b><span>${esc(NPC[id].role)}</span></div></div>`;
+function evSonuc(r, e, secim) {
+  const sans = ((e.choices || []).find((c) => c.label === secim) || {}).sans !== false;
+  const ca = Number(r.cash) || 0, rep = Number(r.reputation || r.rep) || 0, im = Number(r.income_mult) || 1, gec = Number(r.build_delay_min) || 0, bol = Number(r.region) || 0, xp = Number(r.xp) || 0;
+  const kira = im !== 1 && Number(r.hours) > 0 ? im - 1 : 0, kotu = rep < 0 || kira < 0 || bol < 0 || (sans && ((ca < 0 && rep <= 0 && kira <= 0 && gec >= 0 && bol <= 0) || (gec > 0 && rep <= 0))) /* bilerek ödenen kesin bedel kötü sonuç sayılmaz */, iyi = !kotu && (ca > 0 || rep > 0 || kira > 0 || gec < 0 || bol > 0);
+  const kt = [], ek = (v, t, i) => kt.push(`<div><b class="${i ? 'iy' : 'ko'}">${v}</b><span>${t}</span></div>`), is = (x) => (x > 0 ? '+' : '−');
+  if (ca) ek(is(ca) + esc(money(Math.abs(ca))), ca > 0 ? 'kasana girdi' : 'kasandan çıktı', ca > 0);
+  if (rep) ek(is(rep) + esc(nf0.format(Math.abs(rep))) + ' ⭐', 'itibar', rep > 0);
+  if (kira) ek(is(kira) + '%' + esc(nf0.format(Math.abs(kira) * 100)), `kira geliri · ${esc(r.hours)} saat`, kira > 0);
+  if (gec) ek(is(gec) + esc(nf0.format(Math.abs(gec))) + ' ' + T('dk'), 'inşaat süresi', gec < 0);
+  if (bol) ek(is(bol) + '%' + esc(nf0.format(Math.abs(bol) * 100)), 'bölge değeri', bol > 0);
+  if (xp) ek('+' + esc(nf0.format(xp)) + ' XP', 'deneyim', true);
+  const el = document.createElement('div'); el.className = 'askback evsonuc';
+  el.innerHTML = `<div class="evk ${kotu ? 'kotu' : iyi ? 'iyi' : ''}" role="dialog" aria-modal="true">${evSahne(kotu ? '😟' : iyi ? '👏' : '👍', NPC[r.npc] ? r.npc : evKim(e))}<div class="evk-m">
+    <div class="evk-u"><span>Kararın uygulandı</span></div><h3>${esc(r.text || 'Kararın uygulandı.')}</h3><p><span>Seçimin</span>: <b>${esc(secim || r.choice_label || '')}</b></p>
+    ${kt.length ? `<div class="evk-k">${kt.join('')}</div>` : '<p>Kasan ve itibarın değişmedi.</p>'}<button type="button" class="btn primary block" data-close>Tamam</button></div></div>`;
+  el.addEventListener('click', (x) => { if (x.target === el || x.target.closest('[data-close]')) el.remove(); });
+  document.body.appendChild(el); sfx(kotu ? 'hata' : iyi ? 'odul' : 'para');
+}
 function evPop(zorla) {
   const e = evNow();
   if (EVP.el && (!e || EVP.id !== String(e.id))) evClose();
   if (!e || !G.profile || document.hidden || EVP.el || (!zorla && evSonra(e.id))) return;
   if ($('.kut,.sheet-back,.askback,.startpick,.pf-head,.tipcard,.intro-card') || $('#app').classList.contains('hidden')) return;
-  const id = NPC[e.npc] ? e.npc : 'asistan', n = NPC[id], el = document.createElement('div');
+  const el = document.createElement('div'), son = new Date(e.expires_at) - Date.now();
   el.className = 'askback decpop evpop';
-  el.innerHTML = `<div class="askbox decbox evbox" role="dialog" aria-modal="true"><div class="dec-row">${npcPortrait(id)}<div class="grow">
-    <div class="dec-top"><span class="eyebrow">HOLDİNG OLAYI · ${esc(n.name)}</span><span class="dec-left"><span data-kald="${esc(e.expires_at)}">${esc(dur(new Date(e.expires_at) - Date.now()))} kaldı</span></span>${sayBtn('ev:' + e.id)}</div>
-    <h3>${esc(e.title)}</h3><p>${esc(e.body || '')}</p></div></div>
-    <div class="dec-opts">${(e.choices || []).map((c, i) => { const k = evCost(c); return `<button type="button" class="dec-opt" data-choice="${i}"><b>${esc(c.label)}</b><span class="p2-et">${c.hint ? `<i>${esc(c.hint)}</i>` : ''}<i class="${k ? 'ko' : 'iy'}">${k ? 'En fazla −' + esc(money(k)) : 'Para ödemezsin'}</i></span></button>`; }).join('')}</div>
-    <button type="button" class="dec-later" data-evlater>Sonra karar ver</button><div class="ev-not">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
+  el.innerHTML = `<div class="evk" role="dialog" aria-modal="true">${evSahne(e.icon, evKim(e))}<div class="evk-m">
+    <div class="evk-u"><span>Holding olayı</span><i><u style="width:${Math.max(3, Math.min(100, son / 432e5 * 100)).toFixed(0)}%"></u></i><span data-kald="${esc(e.expires_at)}">${esc(dur(son))} kaldı</span>${sayBtn('ev:' + e.id)}</div>
+    <h3>${esc(e.title)}</h3><p>${esc(e.body || '')}</p>
+    <div class="evk-l">${(e.choices || []).map((c, i) => { const k = evCost(c); return `<button type="button" class="evk-s" data-choice="${i}"><span class="ik">${k ? '💸' : c.sans ? '🎲' : '✅'}</span><span class="g"><b>${esc(c.label)}</b><small>${c.hint ? `<span>${esc(c.hint)}</span>` : ''}${c.sans == null ? '' : `<span class="${c.sans ? 'sa' : ''}">${c.sans ? 'Şansa bağlı' : 'Sonuç kesin'}</span>`}${Number(e.def) === i ? '<span>Süre dolunca bu seçilir</span>' : ''}</small></span><em class="${k ? 'ko' : 'iy'}">${k ? `−${esc(money(k))}<small>en fazla</small>` : 'Bedava'}</em></button>`; }).join('')}</div>
+    <button type="button" class="dec-later" data-evlater>Sonra karar ver</button></div></div>`;
   el.addEventListener('click', (x) => {
     const b = x.target.closest('[data-choice]'); if (b) return chooseEvent(b);
     if (x.target === el || x.target.closest('[data-evlater]')) { lsSet('hs_ev_' + G.uid, String(e.id)); evClose(); decPaint(); }
@@ -9478,22 +9511,16 @@ function evPop(zorla) {
 setInterval(() => evPop(), 5000);
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-evopen]')) evPop(true); });
 async function chooseEvent(b) {
+  const ev0 = G.event || {}, sec0 = ((ev0.choices || [])[Number(b.dataset.choice)] || {}).label;
   { const c = ((G.event || {}).choices || [])[Number(b.dataset.choice)] || {}, k = evCost(c);
     if (k >= Number(G.profile.cash) * 0.05 && k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
-  if (G.event && G.event.id === 'pv') { G.event = G.pvEv || null; evClose(); decPaint(); return toast('Önizleme: gerçek olayda seçimin uygulanır.', 'ok'); }
+  if (G.event && G.event.id === 'pv') { G.event = G.pvEv || null; evClose(); decPaint(); return evSonuc(b.dataset.choice === '0' ? { text: 'Hızlı tepkin takdir topladı.', cash: -90751000, rep: 6 } : { text: 'Tepki büyüdü, bazı kiracılar taşındı.', rep: -25, income_mult: 0.9, hours: 24 }, ev0, sec0); }
   $$('[data-choice]').forEach((x) => { x.disabled = true; });
   try {
     const r = await call('resolve_event', { p_event: G.event.id, p_choice: Number(b.dataset.choice) });
-    const parts = [];
-    if (Number(r.cash)) parts.push((Number(r.cash) > 0 ? '+' : '') + full(r.cash));
-    if (Number(r.income_mult) !== 1 && Number(r.hours) > 0) parts.push(`kira geliri ${pct(Number(r.income_mult) - 1, 0)} (${r.hours} sa)`);
-    if (Number(r.build_delay_min)) parts.push(`inşaat ${Number(r.build_delay_min) > 0 ? '+' : ''}${r.build_delay_min} dk`);
-    if (Number(r.reputation || r.rep)) parts.push(`${Number(r.reputation || r.rep) > 0 ? '+' : ''}${r.reputation || r.rep} itibar`);
-    if (Number(r.xp)) parts.push(`+${r.xp} XP`);
     G.event = null; evClose(); decPaint();
     await refresh();
-    if (Number(r.region)) parts.push(`bölge değeri ${Number(r.region) > 0 ? '+' : ''}${Math.round(Number(r.region) * 100)}%`);
-    sheet({ title: 'Sonuç', body: `${r.npc && NPC[r.npc] ? `<div class="row" style="gap:12px;margin-bottom:8px">${npcPortrait(r.npc, true)}<div><b>${esc(NPC[r.npc].name)}</b><div class="dim small">${esc(NPC[r.npc].role)}</div></div></div>` : ''}<p style="margin:0;font-size:16px">${esc(r.text || 'Kararın uygulandı.')}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
+    evSonuc(r, ev0, sec0);
   } catch (err) { toast(errText(err), 'err'); $$('[data-choice]').forEach((x) => { x.disabled = false; }); }
 }
 
@@ -12222,7 +12249,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları artık uyarı kartıyla ekrana gelir; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
+  { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları resimli yeni kartla ekrana gelir, sonucu aynı kartta büyük rakamlarla görürsün; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
   { v: '4.4.1', d: '29 Aralık 2026', items: ['Müdür iş yapamıyorsa nedeni kartında yazar; tek dokunuşla düzeltebilirsin', 'Müdüre kasandaki paradan yüksek bir sınır verirsen oyun uyarır'] },
   { v: '4.4.0', d: '29 Aralık 2026', items: ['Oyun günü hızlandı: 10 gerçek dakika 1 oyun günü; kira ve maaş eskisi gibi gerçek saatle işler', 'Orta boy inşaatlar kısaldı: 10 milyonluk iş yaklaşık 25 dakika, 100 milyonluk iş yaklaşık 2,5 saat', 'İl müdürleri sen oyuna girmezsen 12 saat sonra durur (VIP’te 48 saat)', 'Müdürler sekmesine “Müdürlerin mesaisi” kartı geldi: 50 elmasla +12 saat ek mesai alabilirsin, kullanmadığın saat saklanır'] },
   { v: '4.3.9', d: '29 Aralık 2026', items: ['Ana ekranın alt bölümü düzenlendi: iki sütun aynı hizada başlar, kart araları eşit, boş alanda son haberler görünür', 'Piyasa kartı ana ekranda sol sütunun altına geçti'] },
