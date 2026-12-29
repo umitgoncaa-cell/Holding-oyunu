@@ -25,10 +25,10 @@ function prismGeo(saw) {
   return g;
 }
 function crownGeo(seed) {
-  const g = new T.IcosahedronGeometry(.5, 2), p = g.attributes.position, R = rng(seed), k = [R() * 6, R() * 6, R() * 6];
+  const g = new T.IcosahedronGeometry(.5, 4), p = g.attributes.position, R = rng(seed), k = [R() * 6, R() * 6, R() * 6];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const n = 1 + .16 * Math.sin(x * 9 + k[0]) * Math.cos(y * 8 + k[1]) + .1 * Math.sin(z * 11 + k[2]);
+    const n = 1 + .085 * Math.sin(x * 8 + k[0]) * Math.cos(y * 7 + k[1]) + .05 * Math.sin(z * 9 + k[2]) + .022 * Math.sin(x * 23 + k[1]) * Math.sin(y * 21 + z * 19 + k[0]);
     p.setXYZ(i, x * n, y * n * .92, z * n);
   }
   const nr = g.attributes.normal, v = new T.Vector3();
@@ -75,6 +75,7 @@ const TX = {
   lattice: () => ptex('lattice', 64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.strokeRect(3.5, 3.5, w - 7, h - 7); g.lineWidth = 4.5; g.beginPath(); g.moveTo(4, 4); g.lineTo(w - 4, h - 4); g.moveTo(w - 4, 4); g.lineTo(4, h - 4); g.stroke(); }),
   net: () => ptex('net', 64, 64, (g, w, h) => { g.fillStyle = 'rgba(52,140,96,.74)'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(20,70,48,.55)'; g.lineWidth = 1; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 8, 0); g.lineTo(i * 8, h); g.moveTo(0, i * 8); g.lineTo(w, i * 8); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, 0, w, 6); }),
   hoard: () => ptex('hoard', 128, 96, (g, w, h) => { g.fillStyle = '#e9edf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f5fae'; g.fillRect(0, h * .32, w, h * .68); g.fillStyle = '#f2b705'; g.fillRect(0, h * .28, w, 5); g.strokeStyle = 'rgba(0,0,0,.14)'; for (let x = 0; x < w; x += 8) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, h); g.stroke(); } }),
+  leaf: () => ptex('leaf', 128, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, '#dfe6d6'); gr.addColorStop(1, '#8a9a86'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const Q = rng(77); for (let i = 0; i < 900; i++) { const y = Q() * h; g.fillStyle = Q() < .55 ? `rgba(20,48,16,${.08 + Q() * .16})` : `rgba(250,255,214,${.08 + Q() * .2})`; g.beginPath(); g.ellipse(Q() * w, y, 1.4 + Q() * 2.4, 1 + Q() * 1.5, Q() * 3, 0, 7); g.fill(); } }, [2, 1]),
   water: () => ptex('water', 128, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#39b6d8'); gr.addColorStop(1, '#1b86b8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.4; for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y - 5, x + 16, y + 1); g.stroke(); } }),
   court: () => ptex('court', 256, 144, (g, w, h) => { g.fillStyle = '#2f7d6a'; g.fillRect(0, 0, w, h); g.fillStyle = '#c86a44'; g.fillRect(14, 12, w - 28, h - 24); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(14, 12, w - 28, h - 24); g.beginPath(); g.moveTo(w / 2, 12); g.lineTo(w / 2, h - 12); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 18, 0, 7); g.stroke(); g.strokeRect(14, h / 2 - 22, 34, 44); g.strokeRect(w - 48, h / 2 - 22, 34, 44); }),
   heli: () => ptex('heli', 128, 128, (g, w, h) => { g.fillStyle = '#4a4f55'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f4d21f'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = '900 72px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 64, 68); }),
@@ -91,7 +92,7 @@ const M_ = {
   conc2: () => col('#8f8c85', .95), steel: () => col('#8c949b', .45, .8), dark: () => col('#2b2e33', .7), white: () => col('#f1f2f0', .7),
   wood: () => mat('m-wood', () => new T.MeshStandardMaterial({ map: TX.wood(), roughness: .85 })),
   glassDark: () => col('#1c2a36', .08, .85), rail: () => col('#a9cfe0', .08, .3, { transparent: true, opacity: .38 }),
-  trunk: () => col('#6a4b33', 1), leaf: (i) => col(['#3f7d3a', '#4f8f43', '#356d33', '#5b9a4a'][i % 4], 1), pine: () => col('#2f5f3a', 1),
+  trunk: () => col('#6a4b33', 1), leaf: (i) => mat('m-leaf' + i % 4, () => new T.MeshStandardMaterial({ map: TX.leaf(), color: ['#4a8c42', '#5a9c4b', '#417c3b', '#69a855'][i % 4], roughness: 1 })), pine: () => mat('m-pine', () => new T.MeshStandardMaterial({ map: TX.leaf(), color: '#3b7347', roughness: 1 })),
   roof: () => mat('m-roof', () => new T.MeshStandardMaterial({ map: TX.roof(), roughness: 1 })),
   tile: () => mat('m-tile', () => new T.MeshStandardMaterial({ map: TX.tile(), roughness: .85 })),
   lattice: (u, v, color = '#f2b705') => mat('m-lat' + u + '|' + v + color, () => new T.MeshStandardMaterial({ map: repTex(TX.lattice(), u, v), color, alphaTest: .5, side: T.DoubleSide, roughness: .55, metalness: .25 })),
@@ -142,6 +143,25 @@ function drawWin(g, go, ge, x, y, w, h, pal, R, lit, tall) {
   go.fillStyle = 'rgb(0,26,175)'; go.fillRect(x, y, w, h);
   if (ge && R() < lit) { const e = ge.createLinearGradient(x, y, x, y + h); const warm = R() < .8; e.addColorStop(0, warm ? '#ffd27a' : '#dfeaff'); e.addColorStop(1, warm ? '#ffb24a' : '#b9cdf5'); ge.fillStyle = e; ge.fillRect(x, y, w, h); ge.fillStyle = 'rgba(0,0,0,.35)'; ge.fillRect(x + w / 2 - .9, y, 1.8, h); if (R() < .4) { ge.fillStyle = 'rgba(0,0,0,.4)'; ge.fillRect(x, y, w * .3, h); } }
 }
+/* Dükkân vitrini: raf, ürün ve manken karartıları hem gündüz camında hem gece ışığında görünür (rastgelelik ayrı: cephenin kalanı değişmez) */
+function drawShop(g, ge, x, y, w, h, n, seed, lit) {
+  const pw = w / n, U = ['#c0503f', '#3b7fb5', '#e0a63a', '#4c9a6a', '#8a5aa8', '#d9d2c2'];
+  const paint = (c, gece) => {
+    const Q = rng(seed); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    if (gece) { const l = c.createLinearGradient(0, y, 0, y + h); l.addColorStop(0, '#e8b667'); l.addColorStop(.35, '#b98745'); l.addColorStop(1, '#5e4323'); c.fillStyle = l; c.fillRect(x, y, w, h); }
+    else { const l = c.createLinearGradient(x, y, x + w * .4, y + h); l.addColorStop(0, '#22303b'); l.addColorStop(1, '#4b6472'); c.fillStyle = l; c.fillRect(x, y, w, h); }
+    for (let i = 0; i < n; i++) {
+      const px = x + i * pw, t = Q();
+      if (t < .62) for (let r = 0; r < 3; r++) { const sy = y + h * (.36 + r * .24); c.fillStyle = gece ? '#3a2816' : '#141c22'; c.fillRect(px + pw * .08, sy, pw * .84, Math.max(1, h * .03)); for (let q = 0; q < 5; q++) { const hh = h * (.07 + Q() * .1); c.globalAlpha = gece ? .8 : .72; c.fillStyle = pick(Q, U); c.fillRect(px + pw * (.11 + q * .162), sy - hh, pw * .12, hh); c.globalAlpha = 1; } }
+      else if (t < .86) { c.fillStyle = gece ? '#2f2013' : '#10171c'; const mx = px + pw * (.35 + Q() * .3), u = h * .1; c.beginPath(); c.arc(mx, y + h * .3, u * .62, 0, 7); c.fill(); c.fillStyle = pick(Q, U); c.fillRect(mx - u * .9, y + h * .38, u * 1.8, h * .3); c.fillStyle = gece ? '#2f2013' : '#10171c'; c.fillRect(mx - u * .6, y + h * .68, u * 1.2, h * .24); }
+      else { c.fillStyle = gece ? '#f3cf8d' : '#6f8b9a'; c.fillRect(px + pw * .18, y + h * .12, pw * .64, h * .88); c.fillStyle = gece ? '#4a3319' : '#1b252c'; c.fillRect(px + pw * .7, y + h * .5, pw * .06, h * .14); }
+    }
+    if (!gece) { c.fillStyle = 'rgba(214,234,244,.16)'; c.beginPath(); c.moveTo(x + w * .08, y); c.lineTo(x + w * .3, y); c.lineTo(x + w * .16, y + h); c.lineTo(x - w * .06, y + h); c.fill(); }
+    c.fillStyle = gece ? '#000' : '#20262c'; for (let i = 1; i < n; i++) c.fillRect(x + i * pw - 1, y, 2, h); c.fillRect(x, y + h - 2, w, 2);
+    c.restore();
+  };
+  paint(g, false); if (ge && lit > 0) paint(ge, true);
+}
 const DRAW = {
   apt(g, go, ge, W, H, cols, rows, cw, ch, pal, R, o) {
     g.fillStyle = pal.wall; g.fillRect(0, 0, W, H);
@@ -159,9 +179,8 @@ const DRAW = {
           const sg = g.createLinearGradient(x, y0, x + w, y0 + ch); sg.addColorStop(0, '#2b3c4a'); sg.addColorStop(1, '#5a7d93'); g.fillStyle = sg; g.fillRect(x + 2, y0 + ch * .36, w - 4, ch * .58);
           g.fillStyle = pick(R, ['#c0392b', '#1f6fb2', '#2e8b57', '#d68910', '#6c3483', '#17202a', '#b03a2e']); g.fillRect(x, y0 + ch * .1, w, ch * .22);
           g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x + w * .18, y0 + ch * .17, w * .64, ch * .07);
-          g.fillStyle = '#20262c'; for (let i = 1; i < span * 2; i++) g.fillRect(x + i * w / (span * 2) - 1, y0 + ch * .36, 2, ch * .6);
           go.fillStyle = 'rgb(0,24,180)'; go.fillRect(x + 2, y0 + ch * .36, w - 4, ch * .58);
-          if (ge && o.lit > 0) { ge.fillStyle = '#ffdc9a'; ge.fillRect(x + 2, y0 + ch * .36, w - 4, ch * .58); ge.fillStyle = 'rgba(255,255,255,.9)'; ge.fillRect(x + w * .18, y0 + ch * .17, w * .64, ch * .07); }
+          drawShop(g, ge, x + 2, y0 + ch * .36, w - 4, ch * .58, span * 2, 97 + c * 31 + cols, o.lit); if (ge && o.lit > 0) { ge.fillStyle = 'rgba(255,255,255,.9)'; ge.fillRect(x + w * .18, y0 + ch * .17, w * .64, ch * .07); }
           c += span;
         }
         continue;
@@ -283,10 +302,12 @@ function mesh(parent, geo, material, sx, sy, sz, x, y, z, cast = true) { const m
 function tree(B, R, x, z, s = 1, pine = false) {
   const h = (pine ? 5.5 : 3.2 + R() * 1.6) * s;
   B.cyl(M_.trunk(), .16 * s, h * (pine ? .3 : .55), x, 0, z);
-  if (pine) { B.put('cone', M_.pine(), 2.6 * s, h * .55, 2.6 * s, x, h * .5, z); B.put('cone', M_.pine(), 2 * s, h * .45, 2 * s, x, h * .78, z); return; }
+  if (pine) { const dn = R() * 6; for (const [k, y, q] of [[2.8, .36, .4], [2.3, .54, .36], [1.75, .72, .32], [1.1, .88, .26]]) B.put('cone', M_.pine(), k * s, h * q, k * s, x, h * y, z, 0, dn + y * 9, 0); return; }
   const lm = M_.leaf(Math.floor(R() * 4)), r = (2.4 + R() * 1.2) * s;
   B.put('crown' + Math.floor(R() * 3), lm, r, r * .9, r, x, h * .55 + r * .32, z, 0, R() * 6, 0);
-  B.put('crown' + Math.floor(R() * 3), M_.leaf(Math.floor(R() * 4)), r * .7, r * .66, r * .7, x + r * .3, h * .55 + r * .62, z + r * .12, 0, R() * 6, 0);
+  const c2 = Math.floor(R() * 3), l2 = M_.leaf(Math.floor(R() * 4)), a2 = R() * 6;
+  B.put('crown' + c2, l2, r * .72, r * .68, r * .72, x + r * .26, h * .55 + r * .6, z + r * .12, 0, a2, 0);
+  B.put('crown' + (c2 + 1) % 3, lm, r * .62, r * .54, r * .62, x - r * .34, h * .55 + r * .3, z + r * .2, 0, a2 + 2, 0);
 }
 const CARS = ['#c0392b', '#f4f4f2', '#1c2833', '#5d6d7e', '#2471a3', '#d5d8dc', '#7d3c98', '#196f3d', '#e0a526'];
 function car(B, R, x, z, ry, color) {
@@ -310,9 +331,11 @@ function truck(B, R, x, z, ry, kind = 'box', color = '#e8e8e6') {
 }
 function person(B, R, x, y, z, vest = true) {
   const ry = R() * 6; B.at(x, y, z, ry);
-  B.box(col(pick(R, ['#2c3e50', '#34495e', '#1b2631']), 1), .32, .82, .2, 0, 0, 0);
-  B.box(col(vest ? pick(R, ['#f39c12', '#e9d21f', '#e67e22']) : pick(R, ['#c0392b', '#2e86c1', '#f4f4f2', '#27ae60']), .9), .4, .6, .24, 0, .82, 0);
-  B.put('sph', col('#e0b48f', 1), .24, .26, .24, 0, 1.56, 0); if (vest) B.put('sph', col(pick(R, ['#f4d21f', '#f4f4f2', '#e67e22']), .5), .3, .2, .3, 0, 1.66, 0);
+  const pan = col(pick(R, ['#2c3e50', '#34495e', '#1b2631']), 1), ust = col(vest ? pick(R, ['#f39c12', '#e9d21f', '#e67e22']) : pick(R, ['#c0392b', '#2e86c1', '#f4f4f2', '#27ae60']), .9), ten = col('#e0b48f', 1);
+  for (const q of [-1, 1]) { B.put('box', pan, .14, .8, .17, q * .09, .42, q * .07, q * -.13, 0, 0); B.box(M_.dark(), .15, .08, .27, q * .09, 0, q * .12); B.put('cyl', ust, .12, .5, .12, q * .25, 1.13, q * -.05, q * .22, 0, q * .12); B.put('sph', ten, .11, .12, .11, q * .28, .86, q * -.1); }
+  B.box(ust, .36, .5, .22, 0, .8, 0); B.put('sph', ust, .46, .22, .24, 0, 1.31, 0); B.cyl(ten, .055, .12, 0, 1.36, 0);
+  B.put('sph', ten, .24, .27, .25, 0, 1.58, 0);
+  if (vest) B.put('sph', col(pick(R, ['#f4d21f', '#f4f4f2', '#e67e22']), .5), .3, .2, .3, 0, 1.68, 0); else B.put('sph', col(['#2b1d14', '#4a3020', '#1a1a1e', '#7a5230'][Math.floor(Math.abs(x * 7 + z * 3)) % 4], 1), .27, .2, .28, 0, 1.66, -.02);
   B.at();
 }
 function lamp(S, x, z, ry) {
@@ -325,7 +348,7 @@ function sign(S, text, w, h, x, y, z, ry = 0, bg = '#c0392b', fg = '#fff') {
   const lit = S.L.night > .3, m = mat('sg' + text + bg + (lit ? 1 : 0), () => new T.MeshStandardMaterial(Object.assign({ map: signTex(text, bg, fg), roughness: .5 }, lit ? { emissiveMap: signTex(text, bg, fg), emissive: new T.Color('#fff'), emissiveIntensity: 1.6 } : {})));
   const p = mesh(S.g, 'box', [col(bg, .6), col(bg, .6), col(bg, .6), col(bg, .6), m, m], w, h, .25, x, y, z); p.rotation.y = ry; return p;
 }
-function hedge(B, x1, z1, x2, z2) { const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz); B.put('box', col('#3d6f38', 1), len, .9, .7, (x1 + x2) / 2, .45, (z1 + z2) / 2, 0, -Math.atan2(dz, dx), 0); }
+function hedge(B, x1, z1, x2, z2) { const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz); B.put('box', mat('m-cit', () => new T.MeshStandardMaterial({ map: repTex(TX.leaf(), 9, 1), color: '#4a8240', roughness: 1 })), len, .9, .7, (x1 + x2) / 2, .45, (z1 + z2) / 2, 0, -Math.atan2(dz, dx), 0); }
 
 /* ---------- Bina gövdesi ---------- */
 function addBlock(S, b) {
@@ -720,7 +743,14 @@ function plan(spec, S) {
       const B = S.B; mesh(S.g, 'plane', M_.tex('grass'), 30, 1, 14, 0, .06, 9, false);
       const wm = mat('waterm', () => new T.MeshStandardMaterial({ map: TX.water(), roughness: .06, metalness: .3, envMapIntensity: 1.6 })); B.box(col('#d9d4c8', .9), 11, .12, 6, -6, .05, 9); mesh(S.g, 'plane', wm, 9.6, 1, 4.6, -6, .2, 9, false);
       B.box(col('#c86a44', .9), 7, .06, 6, 8, .05, 9); B.box(col('#e74c3c', .6), .2, 2.2, .2, 6, 0, 8); B.box(col('#e74c3c', .6), .2, 2.2, .2, 8.4, 0, 8); B.box(col('#f1c40f', .6), 2.8, .14, .2, 7.2, 2.2, 8); B.put('box', col('#3498db', .5), 1, .08, 3, 10, 1.1, 9.6, -.5, 0, 0);
-      B.box(col('#e9e4d8', .9), 5, 3, 3, 0, 0, 16.5); B.box(M_.dark(), 5.6, .2, 3.6, 0, 3, 16.5);
+      { /* güvenlik kulübesi: taş kuşak, cam, kapı ve bariyer */
+        const gk = S.L.night > .3, cam = gk ? col('#ffd98a', .4, 0, { emissive: '#e8b667', emissiveIntensity: .9 }) : M_.glassDark(), ker = col('#5f6b73', .6, .3);
+        B.box(col('#e9e4d8', .9), 4, 2.7, 2.8, 0, 0, 16.5); B.box(col('#8d8478', .95), 4.08, .75, 2.88, 0, 0, 16.5); B.box(M_.dark(), 5, .22, 3.8, 0, 2.7, 16.6); B.box(col('#d2a94e', .5, .3), 5.04, .07, 3.84, 0, 2.92, 16.6);
+        B.box(ker, 2.3, 1.3, .06, -.65, .95, 17.92); B.box(cam, 2.1, 1.12, .06, -.65, 1.04, 17.95); B.box(ker, .06, 1.12, .08, -.65, 1.04, 17.97);
+        B.box(ker, .98, 2.2, .06, 1.25, .06, 17.92); B.box(col('#3f5b70', .5, .2), .82, 2.05, .06, 1.25, .1, 17.95);
+        for (const q of [-1, 1]) { B.box(ker, .06, 1.2, 1.7, q * 2.02, .95, 16.5); B.box(cam, .06, 1.02, 1.5, q * 2.05, 1.04, 16.5); }
+        B.box(col('#e2b23a', .5), .36, 1.05, .36, 3, 0, 17.4); for (let i = 0; i < 6; i++) B.box(col(i % 2 ? '#f4f4f2' : '#c9372c', .6), .72, .12, .1, 3.5 + i * .72, .92, 17.4);
+      }
       for (let i = 0; i < 9; i++) tree(B, R, -24 + i * 6 + R() * 2, 15 + R() * 2, .8 + R() * .4, R() < .25);
       for (const [tx, tz] of [[-27, -14], [27, -14], [-9, -1], [10, -2], [-27, 4], [27, 5]]) tree(B, R, tx, tz, 1);
     };
