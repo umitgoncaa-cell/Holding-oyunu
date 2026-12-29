@@ -2061,6 +2061,7 @@ body[data-tab=rank] #view .list>.item.me{background:#c49a3c1f!important}
 .decbox .dec-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.decbox .eyebrow{color:#f0c46c;flex:1;min-width:0}.decbox .dec-left{font-size:12px;color:var(--muted);white-space:nowrap}
 .decbox h3{margin:6px 0 4px;font-size:19px}.askbox.decbox p{margin:0 0 12px;font-size:14px;line-height:1.4;text-align:left;color:#cfdde2}
 .decbox .dec-opt{padding:11px 13px;min-height:62px}.decbox .dec-opt b{font-size:15.500px}.decbox .dec-opt span{font-size:13px}.decbox .dec-opt.def{border-color:#8a6a2c}
+.askbox.evbox{border-color:#6f8fd0;background:linear-gradient(170deg,#1b2a44,#12232a 62%)}.evbox .dec-row>.npc{border-color:#8fb4ff}.evbox .dec-later{min-height:38px}.evbox .eyebrow{color:#a9c6ff}.dec-bar.ev{border-color:#6f8fd0;background:linear-gradient(160deg,#1b2a44,#16252b)}.ev-not{text-align:center;color:var(--muted);font-size:max(12px,var(--fmin,0px));padding-bottom:2px}
 .dec-later{display:block;width:100%;margin-top:8px;padding:9px;border:0;background:none;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer}
 @media (max-height:460px) and (orientation:landscape){.askbox.decbox{padding:12px 14px 6px}.decbox .dec-row>.npc{width:54px;height:54px}.decbox h3{font-size:17px;margin:3px 0 2px}.askbox.decbox p{margin-bottom:8px;font-size:13px}.decbox .dec-opt{min-height:52px;padding:8px 11px}.dec-later{margin-top:4px;padding:7px}}
 /* 2.86.0 İhaleler vitrini */
@@ -5189,7 +5190,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5294,6 +5295,7 @@ function pvRun(k) {
   if (k === 'up') return tierNudgeBox(hlvOf(2)).then((ok) => { if (ok) tierSheet(); });
   if (k === 'wait') { WAIT.pv = (WAIT.pv + 1) % (Object.keys(WAIT_DEF).length + 1); return waitPaint(); }
   if (k === 'oner') { ONER.pv = (ONER.pv + 1) % 4; onerPaint(); const s = $('#onerSlot'); if (s && ONER.pv) s.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  if (k === 'olay') { if (!G.event || G.event.id !== 'pv') G.pvEv = G.event; G.event = { id: 'pv', icon: '📱', title: 'Kiracı şikâyeti viral oldu', body: 'Bir kiracının binan hakkındaki şikâyet videosu sosyal medyada yayıldı.', expires_at: new Date(Date.now() + 12 * 36e5).toISOString(), choices: [{ label: 'Özür dile ve hemen onar', hint: 'Masraflı, itibar korunur', cost: 90751000, cap: 0.1 }, { label: 'Görmezden gel', hint: 'Riskli', cost: 0 }] }; decPaint(); return evPop(true); }
   if (k === 'ilkb') return askBox('🏗️ İlk binan seni bekliyor', 'Arsa hediye. İnşaat bedeli kasandan ödenir. İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' }).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda ilk inşaatı başlar.', 'ok'); });
   if (k === 'recap') return seasonRecap(true, RECAP_MOCK);
   if (k === 'push') return pushAskBox(10 * 6e4, Number(cfg('push.reward', 0)) > 0).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda telefon izin penceresi açılır.', 'ok'); });
@@ -6086,7 +6088,7 @@ function viewHome(v) {
       <button type="button" class="mapcta k1-harita" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button><div class="a2-cift"><div id="p2Ana">${p2Satir()}</div><div id="a2Ana">${a2Satir()}</div></div>
     </div></div>
     <div class="dmore"><div class="dm-k" id="dmSol">
-      <div id="guideSlot"></div><div id="testerSlot">${testerHtml()}</div><div id="newsSlot">${newsHtml()}</div>${eventHtml()}${dailyHtml()}${firstSteps}
+      <div id="guideSlot"></div><div id="testerSlot">${testerHtml()}</div><div id="newsSlot">${newsHtml()}</div>${dailyHtml()}${firstSteps}
       ${kat('piyasa', 'finans', '#7cb6ff', 'Piyasa', `Maliyet ×${esc(nf2.format(cfg('market.construction_index', 1)))} · arsa ×${esc(nf2.format(landIdx()))} · enflasyon %${esc(nf1.format(cfg('market.inflation', 0) * 100))} · faiz %${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}`, `<div class="grid2">
       <div class="stat"><div class="k">İnşaat maliyeti</div><div class="v">×${esc(nf2.format(cfg('market.construction_index', 1)))}</div></div>
       <div class="stat"><div class="k">Arsa ve gelir çarpanı</div><div class="v">×${esc(nf2.format(landIdx()))}</div></div>
@@ -6109,7 +6111,6 @@ function viewHome(v) {
   $$('[data-go]', v).forEach((el) => el.addEventListener('click', () => { if (el.dataset.go === 'daily') { const d = $('#dailyBtn'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else setTab(el.dataset.go); }));
   $('#homeMap', v).addEventListener('click', () => { const hc = homeCity(); G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: hc ? String(hc.plate) : null }); setTab('land'); });
   loadFlowToday();
-  $$('[data-choice]', v).forEach((b) => b.addEventListener('click', () => chooseEvent(b)));
   const adb = $('#adCash');
   if (adb) adb.addEventListener('click', () => adFlow('cash'));
   const db = $('#dailyBtn');
@@ -9445,19 +9446,41 @@ function notePop() {
 const npcPortrait = (id, big) => `<div class="npc ${big ? 'big' : ''}"><svg viewBox="0 0 120 120"><use href="#npc-${esc(id)}"/></svg></div>`;
 /* 2.77.0: olay seçeneğinin en yüksek bedeli; sunucudaki kasa sınırıyla aynı hesap */
 const evCost = (c) => (Number(c.cost) > 0 ? Math.min(Number(c.cost), Math.floor(Math.max(0, Number(G.profile.cash)) * Number(c.cap || 0.1))) : 0);
-function eventHtml() {
-  const e = G.event;
-  if (!e) return '';
-  const npc = NPC[e.npc];
-  return `<div class="card evcard ${npc ? 'hasnpc' : ''}"><div class="row">${npc ? npcPortrait(e.npc) : `<div class="ico" style="font-size:26px">${esc(e.icon || '📰')}</div>`}
-    <div class="grow">${npc ? `<div class="npcname">${esc(npc.name)} · <span>${esc(npc.role)}</span></div>` : ''}<h3 style="margin:0">${esc(e.title)}</h3><div class="dim small" data-left="${esc(e.expires_at)}">Kalan: ${esc(dur(new Date(e.expires_at) - Date.now()))}</div></div>${sayBtn('ev:' + e.id)}</div>
-    <p style="margin:10px 0 2px">${esc(e.body)}</p>
-    ${(e.choices || []).map((c, i) => `<button class="btn choice ${i === 0 ? 'primary' : ''}" data-choice="${i}">${esc(c.label)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}<small class="evcost">${evCost(c) ? 'En fazla −' + esc(full(evCost(c))) : 'Para ödemezsin'}</small></button>`).join('')}
-    <div class="dim small" style="margin-top:8px">Bir olay kasanın en fazla %${esc(nf0.format(Number(((e.choices || [])[0] || {}).cap || 0.1) * 100))} kadarını alabilir. Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
+/* 4.4.2: holding olayı da şantiye kararı gibi uyarı kartıyla ekrana düşer. "Sonra" denirse ana ekranın üstünde şerit olarak bekler */
+const EVP = { el: null, id: null };
+const evNow = () => { const e = G.event; return e && new Date(e.expires_at) > Date.now() ? e : null; };
+const evSonra = (id) => lsGet('hs_ev_' + G.uid) === String(id);
+function evClose() { if (EVP.el) { EVP.el.remove(); EVP.el = null; EVP.id = null; } }
+function evBarHtml() {
+  const e = evNow(); if (!e) return '';
+  return `<div class="dec-bar ev"><span class="dec-ico">${esc(e.icon || '📰')}</span><div class="grow"><b>${esc(e.title)}</b>
+    <span class="small muted">Holding olayı · <span data-kald="${esc(e.expires_at)}">${esc(dur(new Date(e.expires_at) - Date.now()))} kaldı</span></span></div><button type="button" class="btn sm primary" data-evopen>Karar ver</button></div>`;
 }
+function evPop(zorla) {
+  const e = evNow();
+  if (EVP.el && (!e || EVP.id !== String(e.id))) evClose();
+  if (!e || !G.profile || document.hidden || EVP.el || (!zorla && evSonra(e.id))) return;
+  if ($('.kut,.sheet-back,.askback,.startpick,.pf-head,.tipcard,.intro-card') || $('#app').classList.contains('hidden')) return;
+  const id = NPC[e.npc] ? e.npc : 'asistan', n = NPC[id], el = document.createElement('div');
+  el.className = 'askback decpop evpop';
+  el.innerHTML = `<div class="askbox decbox evbox" role="dialog" aria-modal="true"><div class="dec-row">${npcPortrait(id)}<div class="grow">
+    <div class="dec-top"><span class="eyebrow">HOLDİNG OLAYI · ${esc(n.name)}</span><span class="dec-left"><span data-kald="${esc(e.expires_at)}">${esc(dur(new Date(e.expires_at) - Date.now()))} kaldı</span></span>${sayBtn('ev:' + e.id)}</div>
+    <h3>${esc(e.title)}</h3><p>${esc(e.body || '')}</p></div></div>
+    <div class="dec-opts">${(e.choices || []).map((c, i) => { const k = evCost(c); return `<button type="button" class="dec-opt" data-choice="${i}"><b>${esc(c.label)}</b><span class="p2-et">${c.hint ? `<i>${esc(c.hint)}</i>` : ''}<i class="${k ? 'ko' : 'iy'}">${k ? 'En fazla −' + esc(money(k)) : 'Para ödemezsin'}</i></span></button>`; }).join('')}</div>
+    <button type="button" class="dec-later" data-evlater>Sonra karar ver</button><div class="ev-not">Süre dolarsa varsayılan seçenek uygulanır.</div></div>`;
+  el.addEventListener('click', (x) => {
+    const b = x.target.closest('[data-choice]'); if (b) return chooseEvent(b);
+    if (x.target === el || x.target.closest('[data-evlater]')) { lsSet('hs_ev_' + G.uid, String(e.id)); evClose(); decPaint(); }
+  });
+  document.body.appendChild(el); EVP.el = el; EVP.id = String(e.id);
+  if (optOn('vibrate') && navigator.vibrate) { try { navigator.vibrate([30, 60, 30]); } catch (_) { /* yok */ } }
+}
+setInterval(() => evPop(), 5000);
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-evopen]')) evPop(true); });
 async function chooseEvent(b) {
   { const c = ((G.event || {}).choices || [])[Number(b.dataset.choice)] || {}, k = evCost(c);
     if (k >= Number(G.profile.cash) * 0.05 && k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
+  if (G.event && G.event.id === 'pv') { G.event = G.pvEv || null; evClose(); decPaint(); return toast('Önizleme: gerçek olayda seçimin uygulanır.', 'ok'); }
   $$('[data-choice]').forEach((x) => { x.disabled = true; });
   try {
     const r = await call('resolve_event', { p_event: G.event.id, p_choice: Number(b.dataset.choice) });
@@ -9467,6 +9490,7 @@ async function chooseEvent(b) {
     if (Number(r.build_delay_min)) parts.push(`inşaat ${Number(r.build_delay_min) > 0 ? '+' : ''}${r.build_delay_min} dk`);
     if (Number(r.reputation || r.rep)) parts.push(`${Number(r.reputation || r.rep) > 0 ? '+' : ''}${r.reputation || r.rep} itibar`);
     if (Number(r.xp)) parts.push(`+${r.xp} XP`);
+    G.event = null; evClose(); decPaint();
     await refresh();
     if (Number(r.region)) parts.push(`bölge değeri ${Number(r.region) > 0 ? '+' : ''}${Math.round(Number(r.region) * 100)}%`);
     sheet({ title: 'Sonuç', body: `${r.npc && NPC[r.npc] ? `<div class="row" style="gap:12px;margin-bottom:8px">${npcPortrait(r.npc, true)}<div><b>${esc(NPC[r.npc].name)}</b><div class="dim small">${esc(NPC[r.npc].role)}</div></div></div>` : ''}<p style="margin:0;font-size:16px">${esc(r.text || 'Kararın uygulandı.')}</p>${parts.length ? `<p class="muted" style="margin:10px 0 0">${esc(parts.join(' · '))}</p>` : ''}` });
@@ -10636,7 +10660,7 @@ function decisionCard(d) {
 
 /* ---------- Ana ekran ekleri ---------- */
 function homeExtras(v) {
-  const parts = [liveEventCard(), decBarHtml()];
+  const parts = [liveEventCard(), decBarHtml(), evBarHtml()];
   const html = parts.filter(Boolean).join('');
   const slot = $('#hxSlot', v), old = $('.hx-wrap', v);
   if (slot) slot.innerHTML = html ? `<div class="hx-wrap">${html}</div>` : '';
@@ -12198,7 +12222,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
+  { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları artık uyarı kartıyla ekrana gelir; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
   { v: '4.4.1', d: '29 Aralık 2026', items: ['Müdür iş yapamıyorsa nedeni kartında yazar; tek dokunuşla düzeltebilirsin', 'Müdüre kasandaki paradan yüksek bir sınır verirsen oyun uyarır'] },
   { v: '4.4.0', d: '29 Aralık 2026', items: ['Oyun günü hızlandı: 10 gerçek dakika 1 oyun günü; kira ve maaş eskisi gibi gerçek saatle işler', 'Orta boy inşaatlar kısaldı: 10 milyonluk iş yaklaşık 25 dakika, 100 milyonluk iş yaklaşık 2,5 saat', 'İl müdürleri sen oyuna girmezsen 12 saat sonra durur (VIP’te 48 saat)', 'Müdürler sekmesine “Müdürlerin mesaisi” kartı geldi: 50 elmasla +12 saat ek mesai alabilirsin, kullanmadığın saat saklanır'] },
   { v: '4.3.9', d: '29 Aralık 2026', items: ['Ana ekranın alt bölümü düzenlendi: iki sütun aynı hizada başlar, kart araları eşit, boş alanda son haberler görünür', 'Piyasa kartı ana ekranda sol sütunun altına geçti'] },
