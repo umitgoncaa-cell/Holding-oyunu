@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.8"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1395,7 +1395,8 @@ body[data-tab=profile] .pchip{background:linear-gradient(135deg,#f6cf74,#e2a53f)
 /* 4.3.5: kısa ekranda il seçilince kart küçülür, liste görünür kalır */
 .spkisa{display:none}
 .sp2 .spsel.empty .btn{margin-top:8px}
-.lniki{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.lniki label{min-width:0;margin:0}.lniki select{width:100%;min-width:0}
+#sidenav #homeDot:not(:empty){width:auto;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font:800 11px/18px inherit;font-family:inherit;font-size:11px;line-height:18px;color:#fff;background:#c2352c;text-align:center;font-style:normal;border:0;top:2px;left:calc(50% + 13px);right:auto;box-sizing:border-box}html.kisa #sidenav #homeDot:not(:empty){left:auto;right:0;top:50%;transform:translateY(-50%)}@media (orientation:landscape) and (max-height:400px){#view .k2-dos .k2-uz{display:none}#view .k2-dos .tnh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view .k2-dos .tnh .grow{min-width:0}#view .k2-dos .tnk em{display:none}#view .k2-dos .tnk .yet b{color:var(--green,#5fe0a0)}#view .k2-dos .tnk .yet b::after{content:' ✓'}#view .k2-dos .tnk .az b{color:#ff9a8a}#view .k2-dos .tnbid{padding-top:4px;padding-bottom:4px;gap:4px}#view .k2-dos .tnbid .tnsc{margin-top:-7px;line-height:1.1}#view .k2-dos .tnrs{padding-top:4px}}
+.tnrs .tnpu small{white-space:nowrap}.tnrs .tnpu{cursor:pointer}.tnrs .tnpu small{text-decoration:underline dotted;text-underline-offset:2px}.tnrs b.tnaz{color:#ffb454}.tnrs #tnScore i{font-style:normal;font-weight:600;opacity:.75;font-size:.82em}.lniki{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.lniki label{min-width:0;margin:0}.lniki select{width:100%;min-width:0}
 @media (orientation:landscape) and (max-height:420px){#sidenav button.navlock,#sidenav button.navsoon{display:none!important}}
 @media (orientation:landscape) and (max-width:700px){body .k2-tek{flex-wrap:wrap;gap:6px}body .k2-tek>div{flex:1 1 100%}#view .k2-tek>.btn{flex:1 1 100%;min-height:40px;justify-content:center}.sp2 .spcity .sprec{padding-left:5px;padding-right:5px;letter-spacing:-.02em}.sp2 .spcity{gap:6px}}
 @media (orientation:landscape) and (max-height:500px){
@@ -3448,7 +3449,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.7'
+  version: '4.3.8'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4358,7 +4359,8 @@ function renderHud() {
   $('#hudIncome').textContent = T(TIER[(p.tier || 1) - 1]) + ' · ' + T('gelir') + ' ' + money(dr.inc) + T('/gün') + (sal >= 1 ? ' · ' + T('maaş') + ' ' + money(sal) : '') + ' · ' + G.companies.length + ' ' + T('şirketler');
   const qs = G.quests;
   const claimable = !!qs && ((qs.daily && !qs.daily.claimed_today) || (qs.quests || []).some((x) => !x.claimed && Number(x.progress) >= Number(x.target)) || (qs.chests || []).some((c) => !c.opened && c.done >= c.total));
-  $('#homeDot').classList.toggle('hidden', !claimable);
+  /* 4.3.8: nokta yerine hazır ödül sayısı (Ana ekrandayken kart zaten görünür) */
+  { const hd = $('#homeDot'), n = odulList().length; hd.textContent = n > 9 ? '9+' : n || ''; hd.classList.toggle('hidden', !(n || claimable)); }
   const tp = tierProgress();
   $('#hudXp').style.width = (tp ? Math.round(tp.pct * 100) : 100) + '%';
   $('#hudXpText').textContent = tp ? `${tierName(myTier())} · Sv.${tp.next.tier} için ${money(tp.next.cost)}${tp.pct >= 1 ? ' · yükseltebilirsin!' : ''}` : `${tierName(myTier())} · en üst seviye`;
@@ -5151,9 +5153,10 @@ async function odulAl(list, btn) {
 /* 3.3.0: bekleyen ödüller tek kartta; adım noktaları korunur */
 function rewSlotHtml() {
   const all = odulList(), ilk = all.filter((x) => x.k.startsWith('ilk')).length, kart = all.some((x) => x.k === 'kart');
-  if (all.length > 1 && G.projects.length && !(ilk === all.length)) {
+  /* 4.3.8: tek ödül de görünür (önceden yalnız iki ve üstü çıkıyordu) */
+  if (all.length && G.projects.length && ilk !== all.length && !(all.length === 1 && kart)) {
     const ad = [...new Set(all.map((x) => (x.k.startsWith('ilk') ? 'İlk gün' : x.k.startsWith('f3') ? 'İlk 3 Gün' : x.k === 'gun' ? 'Günlük ödül' : x.k[0] === 'q' ? 'Görevler' : x.k[0] === 's' ? 'Sandık' : x.k === 'kart' ? 'Sezon kartı' : x.k === 'yol' ? 'Holding yolu' : 'Rehber')))];
-    return `<div class="goalcard up"><span class="gi">${gi('hediye')}</span><div class="grow"><b>${esc(all.length)} ödülün hazır</b><small>${esc(ad.map((x) => T(x)).join(' · '))}</small></div><button type="button" class="btn alt" data-rewgo>Ödülleri al</button></div>`;
+    return `<div class="goalcard up"><span class="gi">${gi('hediye')}</span><div class="grow"><b>${esc(all.length)} ödülün hazır</b><small>${esc(ad.map((x) => T(x)).join(' · '))}</small></div><button type="button" class="btn primary" data-rewgo>Ödülleri al</button></div>`;
   }
   return rewSlotEski(kart);
 }
@@ -7242,6 +7245,30 @@ const tnMyBid = (t) => { const mine = new Set(G.companies.map((c) => c.id)); ret
 /* 4.3.7: Sv.1-2 ihaleleri küçük şirketlere ayrılmıştır (sunucu: tender_small_ok) */
 const tnBuyuk = (t) => Number(t.min_tier) <= 2 && Number(cfg('tender.small_max_tier', 0)) > 0 && (G.profile.tier || 1) > Number(cfg('tender.small_max_tier', 0));
 const tnOk = (t) => !tnBuyuk(t) && (G.profile.tier || 1) >= t.min_tier && (G.profile.reputation || 0) >= t.min_reputation;
+/* 4.3.8: toplam puan = fiyat + itibar + kalite + ek (sunucu: tender_score_info); hedef son kazananların ortanca puanıdır */
+const TNP = {};
+const tnPuanOku = (t) => { const x = TNP[t.id]; return x && Date.now() - x.at < 3e5 ? x.d : null; };
+function tnPuanHtml(t, amt) {
+  const d = tnPuanOku(t), f = amt ? Number(t.estimated_cost) / amt * 60 : 0, top = d ? f + Number(d.taban) : f, h = d && d.hedef != null ? Number(d.hedef) : 0;
+  return `<small>${d ? (h ? 'Puan / hedef' : 'Toplam puanın') : 'Fiyat puanın'}</small><b id="tnScore" class="${h ? (top >= h ? 'g' : 'tnaz') : ''}">${amt ? esc(nf0.format(Math.round(top))) + (h ? ` <i>/ ${esc(nf0.format(Math.round(h)))}</i>` : '') : ''}</b>`;
+}
+async function tnPuanAl(t, bitti) {
+  if (tnPuanOku(t)) return;
+  try { const d = await call('tender_score_info', { p_tender: t.id }); if (d && isFinite(Number(d.taban))) { TNP[t.id] = { at: Date.now(), d }; bitti(); } } catch (_) { /* yalnız fiyat puanı görünür */ }
+}
+function tnPuanAc(t, amt) {
+  const d = tnPuanOku(t), f = Number(t.estimated_cost) / amt * 60; if (!d) return toast('Fiyat puanın ' + nf1.format(f), 'info');
+  const h = d.hedef != null ? Number(d.hedef) : 0, top = f + Number(d.taban);
+  sheet({ title: 'Puanın nasıl oluşuyor?', submit: null, cancel: 'Kapat', body: `<div class="kv"><span>Fiyat</span><span>${esc(nf1.format(f))}</span><span>İtibar</span><span>${esc(nf1.format(d.itibar))}</span><span>Kalite</span><span>${esc(nf1.format(d.kalite))}</span>${Number(d.ek) > 0 ? `<span>Ek puan</span><span>${esc(nf1.format(d.ek))}</span>` : ''}<span>Toplam puanın</span><span><b>${esc(nf1.format(top))}</b></span>${h ? `<span>Son kazananların puanı</span><span>${esc(nf1.format(h))}</span>` : ''}</div>
+    <p class="muted small" style="margin:8px 0 0">${h && top < h ? 'Puanı yükseltmek için fiyatı düşür. Bina teslim ettikçe itibarın, kaliteli bina yaptıkça kalite puanın artar.' : 'En yüksek puan kazanır. Kazananların puanı yol gösterir, kazanmayı garanti etmez.'}</p>` });
+}
+const TN_NEDEN = { fiyat: 'Kazanan daha düşük fiyat verdi.', itibar: 'Kazananın itibarı ve kalitesi daha yüksekti.', puan: 'Rakip holdingin puanı daha yüksekti.', kasa: 'Kapanışta kasan inşaat maliyetine yetmedi.', ortak: 'Yeterli ortak daveti kabul etmedi.' };
+async function tnSonucAc() {
+  let l; try { l = await call('my_tender_results'); } catch (err) { return toast(errText(err), 'err'); }
+  if (!l || !l.length) return toast('Henüz sonuçlanan teklifin yok', 'info');
+  sheet({ title: 'Tekliflerinin sonucu', submit: null, body: l.map((x) => `<div class="row" style="border-bottom:1px solid var(--line);padding:7px 0;gap:10px"><div class="grow" style="min-width:0"><b>${esc(x.title)}</b><div class="dim small">${esc(dt(x.closes_at))}${x.rakip ? ' · ' + esc(x.rakip) : ''}</div>${x.won ? '' : `<div class="small">${esc(TN_NEDEN[x.neden] || TN_NEDEN.puan)}</div>`}</div>
+      <div style="text-align:right;flex:none"><span class="chip ${x.won ? 'green' : ''}">${x.won ? 'Kazandın' : 'Kaybettin'}</span>${x.puan != null ? `<div class="dim small">${esc(nf0.format(Math.round(x.puan)))}${!x.won && x.kazanan != null ? ' / ' + esc(nf0.format(Math.round(x.kazanan))) : ''} puan</div>` : ''}</div></div>`).join('') });
+}
 const tnRival = (t) => !!t.rival_id && t.has_rival === true;
 const tnCost = (t) => Number(t.estimated_cost) * 0.8 * Number(cfg('market.construction_index', 1));
 function tnList(f) {
@@ -7253,7 +7280,7 @@ function tnFeatHtml(t) {
   const p = G.profile, mb = tnMyBid(t), ok = tnOk(t), est = Number(t.estimated_cost), cost = tnCost(t);
   const lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * tnTavan(t) / 1000) * 1000, short = cost - Number(p.cash);
   const rv = tnRival(t) ? `<b class="tnrv">● ${esc(rivalName(t.rival_id))}</b>` : '<b>Henüz yok</b>';
-  const res = (amt) => `<div class="tnrs"><div><small>Fiyat puanın</small><b id="tnScore">${amt ? esc(nf1.format((est / amt) * 60)) : ''}</b></div><div><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div><small>Rakip teklif</small>${rv}</div></div>`;
+  const res = (amt) => `<div class="tnrs"><div class="tnpu" id="tnPuan" role="button" tabindex="0">${tnPuanHtml(t, amt)}</div><div><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div><small>Rakip teklif</small>${rv}</div></div>`;
   const a1 = a1Not(t); let box, foot = '';
   if (mb) {
     box = `<div class="tnbid done"><div class="tntp"><small>✓ Teklifin verildi · keşfe göre %${esc(nf0.format(Number(mb.amount) / est * 100))}</small><b class="g">${esc(full(mb.amount))}</b></div>${res(Number(mb.amount))}</div>`;
@@ -7281,7 +7308,6 @@ function tnDraw(v) {
   if (G.tab !== 'tpub' || G.tenderTab !== 'public') return;
   const p = G.profile, f = ['all', 'rival', 'mine'].includes(G.tnFilter) ? G.tnFilter : 'all', list = tnList(f);
   const sel = list.find((t) => t.id === G.tnSel) || list[0];
-  const results = TN.done.filter((t) => tnMyBid(t));
   const fc = (k, t) => `<button type="button" class="tf ${f === k ? 'on' : ''}" data-tnf="${k}">${t} <span>${esc(tnList(k).length)}</span></button>`;
   const row = (t) => { const mb = tnMyBid(t), ok = tnOk(t);
     return `<button type="button" class="tnr k2-ir ${sel && t.id === sel.id ? 'on' : ''}${ok || mb ? '' : ' lock'}" data-tn="${esc(t.id)}"><span class="tni">${typeIco(y8Tur(t), '🏛️')}</span>
@@ -7290,7 +7316,7 @@ function tnDraw(v) {
   v.innerHTML = `${banners()}${invitesHtml()}<div class="tnbar"><div class="chips">${G.tab === 'tpub' ? `<button type="button" data-tt="public" class="on">${gi('ihale')} Kamu ihaleleri</button><button type="button" data-tt="auction">${gi('tokmak')} Açık artırma</button><i class="tnsep"></i>` : ''}${fc('all', 'Tümü')}${fc('rival', 'Rakipli')}${fc('mine', 'Tekliflerim')}</div>
       <span class="tnme">${esc(TIER[(p.tier || 1) - 1])} · ${gi('itibar')} ${esc(nf0.format(p.reputation || 0))}</span>
       <select id="tnSort" aria-label="Sırala">${[['uygun', 'Kasana uygun'], ['buyuk', 'En büyük'], ['kucuk', 'En küçük'], ['sure', 'Süresi az']].map(([k, t]) => `<option value="${k}" ${(G.tnSort || 'uygun') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      ${results.length ? `<button type="button" class="btn sm" id="tnRes">Sonuçlar · ${esc(results.length)}</button>` : ''}<button type="button" class="btn sm" id="tnInfo" aria-label="İhaleler nasıl işler">?</button></div>
+      <button type="button" class="btn sm" id="tnRes">Sonuçlar</button><button type="button" class="btn sm" id="tnInfo" aria-label="İhaleler nasıl işler">?</button></div>
     ${sel ? `<div class="tnx"><div id="tnFeat">${tnFeatHtml(sel)}</div><div class="tnl"><div class="tnrows">${list.map(row).join('')}</div></div></div>`
       : `<div class="card">${f === 'all' ? mtBos('teklif', 'Şu an açık ihale yok; yenileri birkaç dakikada bir açılır.', 'Açık artırmaya bak', 'artirma') : f === 'mine' ? mtBos('teklif', 'Açık ihalelerde teklifin yok; bir ihale seçip ilk teklifini ver.', 'Bütün ihaleleri gör', 'ihale') : mtBos('teklif', 'Rakibin teklif verdiği açık ihale yok.', 'Bütün ihaleleri gör', 'ihale')}</div>`}`;
   $$('[data-tt]', v).forEach((b) => b.addEventListener('click', () => { G.tenderTab = b.dataset.tt; render(); }));
@@ -7298,9 +7324,7 @@ function tnDraw(v) {
   $('#tnSort', v).addEventListener('change', (e) => { G.tnSort = e.target.value; G.tnTop = 0; tnDraw(v); });
   $('#tnInfo', v).addEventListener('click', () => sheet({ title: 'İhaleler nasıl işler?', submit: null,
     body: '<p style="margin:0">Teklifler kapalı zarfla verilir. Kazananı puan belirler: fiyat %60, itibar %25, kalite %15. Rakip holdingler de teklif verir; onları geçmek için fiyat ve itibarın yeterli olmalı.</p>' + (cfg('rival.brain_on', false) === true ? '<p style="margin:0">İhalenin üst şeridindeki uyarılar: fiyat savaşı bölgesinde rakip düşük teklif verir, güç toplayan rakibin teklifi yüksek olabilir, bir ile odaklanan rakip oradaki ihaleleri kovalar. Ayrıntısı Rakipler ekranında.</p>' : '') + '<p style="margin:0">Teklif verirken teminat ödersin; kaybedersen iade edilir. Kazanırsan proje şirketine verilir, bitince hakedişi alırsın.</p><p class="dim small" style="margin:0">Teklif keşif bedelinin %70 ile %110’u arasında olmalı. Bir ihaleye yalnızca bir teklif verebilirsin. İhale kapandığında kasanda inşaat maliyeti kadar para yoksa ihaleyi kaybedersin.</p>' }));
-  { const b = $('#tnRes', v); if (b) b.addEventListener('click', () => sheet({ title: 'Tekliflerinin sonucu', submit: null, body: results.map((t) => { const mb = tnMyBid(t), won = mb && t.winner_bid_id === mb.id;
-      return `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div class="grow">${esc(t.title)}<div class="dim small">${esc(dt(t.closes_at))} · ${esc(TENDER_ST[t.status] || t.status)}${!t.winner_bid_id && tnRival(t) ? ' · 🏆 ' + esc(rivalName(t.rival_id)) + ' kazandı' : ''}</div></div>
-        <span class="chip ${won ? 'green' : ''}">${won ? 'Kazandın' : 'Kaybettin'}${mb.score ? ' · ' + esc(nf1.format(mb.score)) + ' puan' : ''}</span></div>`; }).join('') })); }
+  { const b = $('#tnRes', v); if (b) b.addEventListener('click', () => tnSonucAc()); }
   { const rw = $('.tnrows', v); if (rw) { rw.scrollTop = G.tnTop || 0; rw.addEventListener('scroll', () => { G.tnTop = rw.scrollTop; }, { passive: true }); } }
   $$('[data-tn]', v).forEach((b) => b.addEventListener('click', () => {
     const t = TN.open.find((x) => x.id === b.dataset.tn); if (!t) return;
@@ -7316,10 +7340,12 @@ function tnBind(v, t) {
   const form = $('#tnForm', v), est = Number(t.estimated_cost), cost = tnCost(t);
   if (form) {
     const upd = () => { const a = Number(form.amount.value), pr = $('#tnProfit', form);
-      $('#tnAmt', form).textContent = full(a); $('#tnPct', form).textContent = '%' + nf0.format((a / est) * 100); $('#tnScore', form).textContent = nf1.format((est / a) * 60);
+      $('#tnAmt', form).textContent = full(a); $('#tnPct', form).textContent = '%' + nf0.format((a / est) * 100); $('#tnPuan', form).innerHTML = tnPuanHtml(t, a);
       pr.textContent = (a - cost < 0 ? '−' : '+') + money(Math.abs(a - cost)); pr.className = a - cost < 0 ? 'red' : 'g';
       const ts = $('#tnSend', v); if (ts) ts.innerHTML = `<span class="tnkar${a - cost < 0 ? ' zarar' : ''}">${a - cost < 0 ? 'Teklifi gönder · zarar −' + esc(money(cost - a)) : 'Teklifi gönder · kâr +' + esc(money(a - cost))}</span>`; };
     form.amount.addEventListener('input', upd); upd();
+    $('#tnPuan', form).addEventListener('click', () => tnPuanAc(t, Number(form.amount.value)));
+    tnPuanAl(t, () => { const f = $('#tnForm'); if (f) f.amount.dispatchEvent(new Event('input')); });
   }
   const send = $('#tnSend', v);
   if (send && form) send.addEventListener('click', async () => {
@@ -12041,6 +12067,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.8', d: '29 Aralık 2026', items: ['İhalede toplam puanın ve son kazananların puanı görünür; puanına dokununca fiyat, itibar ve kalite payı açılır', 'Kaybettiğin ihalenin nedeni “Sonuçlar” içinde yazar', 'Ana ekran, tek bir ödülün hazır olsa bile haber verir; hazır ödül sayısı menüde de görünür'] },
   { v: '4.3.7', d: '29 Aralık 2026', items: ['Küçük ihaleler artık küçük şirketlere ayrıldı: Holding Sv.5 ve üstü şirketler Sv.1 ve Sv.2 ihalelerine giremez'] },
   { v: '4.3.6', d: '29 Aralık 2026', items: ['Yeni oyuncular için “Uygun arsayı bul”: ilk üç binada oyun kasana uyan arsayı bulur, fiyatı görüp tek dokunuşla başlatırsın', 'İlk üç binanda belediye denetimi ceza kesmez', 'Boş arsan varken geri dönünce oyun seni inşaata götürür', 'Başlangıç ili seçerken “Benim için seç” tuşu geldi', 'Oyunun ilk 10 dakikasında daha az pencere açılır', 'Kısa ekranlarda menü satırları büyüdü: henüz kilitli bölümler “Daha fazla” içine taşındı, açılınca menüye geri gelir', 'Kredi çekerken günlük taksit tuşun üstünde yazar', 'Küçük telefonda açık artırma fiyatı tuşun altında kalmaz'] },
   { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar', 'Ana ekrandaki “Projelere git” tuşu doğrudan teslime hazır binayı açar', 'Küçük telefonlarda sağ üstte çıkan haber kartı daha az yer kaplar'] },
