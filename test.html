@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1913,6 +1913,19 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .md-d.yeni>p{margin:8px 13px 0}.md-d.yeni .k3-iller{padding:2px 12px 10px}
 @media (orientation:portrait),(max-width:619px){.md2{grid-template-columns:1fr;height:auto!important}.md-lb{max-height:38vh}.md-d{overflow:visible}}
 @media (max-height:400px) and (orientation:landscape){.md-r{min-height:40px;padding:3px 9px}.md-f{width:44px;height:44px}.md-d>header{padding:6px 10px}.md-d>header h3{font-size:16px}.md-kt{padding:6px 10px 3px}.md-il{padding:2px 11px 4px}}
+.k1-bim>i.k1-taslak{left:27%;right:27%;bottom:9%;height:58%;border-radius:5px 5px 0 0;background:repeating-linear-gradient(90deg,#0000 0 8px,#24505f 8px 13px),repeating-linear-gradient(180deg,#ffe0a033 0 7px,#24505f 7px 14px),#24505f;box-shadow:inset 0 4px 0 #3a6c7c,0 6px 0 2px #1b3c48;animation:k1tas 1.5s ease-in-out infinite alternate}.k1-bina.b1 .k1-taslak{height:34%!important}.k1-bina.b2 .k1-taslak{height:48%!important}@keyframes k1tas{from{filter:brightness(.85)}to{filter:brightness(1.2)}}@media (prefers-reduced-motion:reduce){.k1-taslak{animation:none!important}}
+.view .k1-kasa .kspark{opacity:.2!important;pointer-events:none}
+.duo .goalcard.deal b{display:block;white-space:normal;overflow:visible}.goalcard.deal .dlk{color:#7ee2a8;white-space:nowrap}@media (max-width:640px){.goalcard.deal .wleft{display:none}}
+.pf-mal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff17;font-size:var(--y12);color:var(--muted)}.pf-mal b{font-size:var(--y14);color:var(--text)}
+#view .k2-ir .tnn b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
+.k2-lot.bitti{opacity:.62}.k2-lot.bitti .pa{filter:grayscale(.6)}
+.k3-kilit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;padding:11px 14px;margin-bottom:10px;border:1px solid #6b5320;border-radius:14px;background:linear-gradient(180deg,#2b2413,#1b1c17)}.k3-kilit .gsi{width:20px;height:20px}.k3-kilit span{color:#d9c591;font-size:var(--y12)}.k3-kilit i{grid-column:1/-1;height:6px;border-radius:9px;background:#0006;overflow:hidden}.k3-kilit u{display:block;height:100%;background:#f0c46c;border-radius:9px}
+@media (orientation:landscape) and (max-width:860px){.view .k1-kasa .kstats>div{flex-direction:column!important;align-items:flex-start!important;gap:0!important}.view .k1-kasa .kstats b{margin-left:0!important}}
+@media (max-width:760px){#view .tnbar #tnSort{max-width:128px;font-size:12px!important;padding-left:9px!important}#view .tnkar{white-space:nowrap!important;font-size:12px;letter-spacing:-.01em}#view .k2-dos #tnSend{padding-left:6px!important;padding-right:6px!important}.cp-grid .cp-row>.grow>b{white-space:normal}.goalcard.deal small{white-space:normal!important}}
+.cp-acik{margin:0 0 10px;color:var(--muted);font-size:var(--y12)}.cp-iki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px 10px}.cp-iki .cp-row{margin:0;padding:11px 12px}
+.cp-kaz{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:2px}.cp-kaz b{display:inline!important;color:var(--text)}.cp-kind{font-style:normal!important;margin-left:0!important}.cp-ad{display:flex;align-items:center;gap:8px;min-width:0}.cp-ad .cp-kind{flex:none}@media (max-width:860px){.cp-ad{flex-direction:column;align-items:flex-start;gap:3px}.cp-ad b{max-width:100%}#view .k3-kur .rkpc>b{display:block;white-space:nowrap;text-overflow:ellipsis}}
+.ln2{display:grid;gap:12px}.ln2>div{min-width:0}@media (orientation:landscape) and (min-width:560px){.sheet:has(.ln2){max-width:760px!important}.ln2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.ln2>div:first-child{display:flex;flex-direction:column;gap:11px}.ln2>.kv{background:#0f1f2580;border:1px solid var(--line);border-radius:14px;padding:12px 14px}}
+.spnot{display:none}@media (orientation:landscape) and (max-height:500px){.sp2 .spmap{align-self:stretch;display:flex;flex-direction:column;min-height:0}.sp2 .spmap .mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}.sp2 .spmap .trmap{width:100%;max-height:100%}.sp2 .spmap .zoombtns{position:absolute;float:none;top:auto;right:10px;bottom:10px;margin:0;flex-direction:row}.sp2 .spnot{display:block;flex:none;margin:8px 4px 0;font-size:var(--y12);line-height:1.35;color:var(--muted)}}
 .cm-neden{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#e8a04a1f;border-bottom:1px solid #e8a04a55;font-size:var(--y12);line-height:1.3;color:#ffd9a6}.cm-neden .grow{min-width:0}.cm-neden .btn{flex:none}
 .awmsh{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:7px 10px;border:1px solid var(--acc);border-radius:12px}.awmsh .grow{min-width:0}.awmsh small{display:block;color:var(--muted)}.awmsh .btn{white-space:nowrap}
 .sb-offer{margin-top:12px;border:1px solid var(--line2);border-radius:14px;padding:12px;background:var(--card)}.sb-offer .row{gap:10px;align-items:center}.sb-offer .btn{white-space:nowrap}
@@ -2306,6 +2319,8 @@ html:not([lang=tr]) .sc-leg{flex-direction:column;gap:calc(6*var(--v))}.sc-leg s
 .tnbar,.pjbar,.rkbar,.hxtop,.gm-tools{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tnbar::-webkit-scrollbar,.pjbar::-webkit-scrollbar,.rkbar::-webkit-scrollbar,.hxtop::-webkit-scrollbar,.gm-tools::-webkit-scrollbar{display:none}
 .tnbar .chips,.pjbar .chips,.rkbar .chips{flex:1 0 auto!important;overflow:visible!important}.tnbar>*,.pjbar>*,.rkbar>*{flex-shrink:0}
+.pjbar,.tnbar{overflow:visible}.tnbar .chips,.pjbar .chips{flex:1 1 0!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}.tnbar .chips::-webkit-scrollbar,.pjbar .chips::-webkit-scrollbar{display:none}.tnbar .chips>*,.pjbar .chips>*{flex:none}
+@media (max-width:900px){.pjbar .genis{display:none}#pOps{min-width:44px;justify-content:center}.tnbar #tnInfo{display:none}}@media (max-width:760px){.tnbar #tnSort{max-width:112px}.tnkar{white-space:nowrap}.k2-dos .tnf .btn{font-size:var(--y12)}}
 @media (orientation:landscape) and (max-width:760px){.tnbar{gap:5px}.tnbar .chips{gap:4px!important}html body .tnbar .chips button{padding-left:8px!important;padding-right:8px!important}.tnbar .chips button[data-tt] svg{display:none}.tnbar select{padding-left:8px;padding-right:4px;font-size:var(--y12)}}
 .sg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
 .sl{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),#0000)}
@@ -3407,16 +3422,14 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 </symbol>
 <symbol id="npc-banka" viewBox="0 0 120 120">
   <rect width="120" height="120" rx="60" fill="#1f4f4a"/>
-  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#26303a"/>
-  <path d="M48 84l12 18 12-18" fill="#f4f7f8"/><path d="M57 88h6l2 22h-10z" fill="#1f7a6e"/>
-  <path d="M30 98h14v4H30z" fill="#f4f7f8"/>
-  <rect x="50" y="68" width="20" height="18" fill="#e2b48c"/>
-  <ellipse cx="60" cy="50" rx="22" ry="26" fill="#f0c49c"/>
-  <path d="M38 50c-4-22 10-32 26-30 14 2 22 12 18 30-2-8-6-14-12-16-8 6-20 8-32 16z" fill="#8a5a33"/>
-  <circle cx="50" cy="52" r="2.4" fill="#2a1a10"/><circle cx="70" cy="52" r="2.4" fill="#2a1a10"/>
-  <path d="M45 46l9-1M66 45l9 1" stroke="#6b4426" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M60 53v8l-3 1" stroke="#c99671" stroke-width="2" fill="none"/>
-  <path d="M51 66c5 4 13 4 18 0" stroke="#a0473a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M34 78c-7-34 2-61 26-61s33 27 26 61c-3 6-9 8-14 6H48c-5 2-11 0-14-6z" fill="#a8652f"/>
+  <path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="#22384a"/><path d="M48 84l12 17 12-17-4-3H52z" fill="#fff"/><path d="M48 84l12 17-7 10-13-22zM72 84l-12 17 7 10 13-22z" fill="#2f5168"/>
+  <path d="M30 100h15v4H30z" fill="#f4c24d"/>
+  <rect x="51.500" y="67" width="17" height="18" fill="#e0ab82"/><ellipse cx="60" cy="52" rx="20.500" ry="24" fill="#f3c7a1"/>
+  <path d="M38 55c-3-23 7-36 23-36 15 0 24 12 21 35-3-8-7-14-11-17-9 5-21 6-27 5-3 4-5 8-6 13z" fill="#a8652f"/><path d="M44 42c6 1 18 0 27-5" stroke="#c98549" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="51.500" cy="53" r="2.500" fill="#22160e"/><circle cx="68.500" cy="53" r="2.500" fill="#22160e"/><path d="M47.500 50.500c1.500-2 5.500-2.500 7.500-.5M65 50c2-2 6-1.500 7.500.5" stroke="#22160e" stroke-width="1.600" fill="none" stroke-linecap="round"/>
+  <path d="M46 46.500l9-1.500M65 45l9 1.500" stroke="#7a4520" stroke-width="2.100" stroke-linecap="round"/><path d="M60 54v7l-3 1" stroke="#cf9a72" stroke-width="2" fill="none"/>
+  <path d="M52 66.500c4 4.500 12 4.500 16 0-4-1.200-12-1.200-16 0z" fill="#b8323f"/><circle cx="39.500" cy="62" r="2.500" fill="#f4c24d"/><circle cx="80.500" cy="62" r="2.500" fill="#f4c24d"/>
 </symbol>
 <symbol id="npc-emlak" viewBox="0 0 120 120">
   <rect width="120" height="120" rx="60" fill="#1f5a4c"/><circle cx="60" cy="16" r="11" fill="#6b3f22"/>
@@ -3499,7 +3512,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.4'
+  version: '4.4.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5135,7 +5148,7 @@ const k1Spec = (s) => ` data-b3d="${esc(JSON.stringify(Object.assign(s, { bare: 
 function k1Bina(p) {
   const s = b3dSpec(p), d = isDue(p), ins = p.status === 'insaat', f = Number(p.floors) || 1, boy = f > 16 ? 4 : f > 8 ? 3 : f > 3 ? 2 : 1;
   const t = ins ? (d ? 'Hazır' : '%' + Math.floor(projPct(p))) : p.status === 'kirada' ? 'Kirada' : 'Satıldı';
-  return [boy, `<button type="button" class="k1-bina b${boy} ${ins ? 'ins' : p.status === 'kirada' ? 'kira' : 'sat'}" data-dnb="${esc(p.id)}" aria-label="${esc(projectName(p))}"><span class="k1-bim${b3dOn() ? '' : ' duz'}"${b3dOn() ? k1Spec(Object.assign(s, { hour: K1_SA[k1Saat()] })) + ` data-b3i="${esc('k1' + p.id)}"` : ''}>${b3dOn() ? '<i></i>' : siteArt(p, true)}</span><em${ins && !d ? ` data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}"` : ''}>${esc(t)}</em></button>`];
+  return [boy, `<button type="button" class="k1-bina b${boy} ${ins ? 'ins' : p.status === 'kirada' ? 'kira' : 'sat'}" data-dnb="${esc(p.id)}" aria-label="${esc(projectName(p))}"><span class="k1-bim${b3dOn() ? '' : ' duz'}"${b3dOn() ? k1Spec(Object.assign(s, { hour: K1_SA[k1Saat()] })) + ` data-b3i="${esc('k1' + p.id)}"` : ''}>${b3dOn() ? '<i class="k1-taslak"></i>' : siteArt(p, true)}</span><em${ins && !d ? ` data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}"` : ''}>${esc(t)}</em></button>`];
 }
 /* En çok 5 bina: önce iki şantiye, sonra kiradakilerin en yükseği; eksikse satılanlar. En yüksek bina ortada durur */
 function k1Sira() {
@@ -5685,6 +5698,14 @@ function emb(name, me) {
   const e = me ? embMine() : (EMB.map && name != null && amHas(EMB.map, name) ? amParse(EMB.map[name]) : null);
   return e ? amMini(e) + ' ' : '';
 }
+/* 4.4.5: amblem seçmemiş oyuncu boş kalkanla görünmesin; adından hep aynı çıkan sade bir amblem çizilir (yalnız kürsüde ve sıralama satırında) */
+function embVars(name, tier) {
+  let n = 2166136261; for (const c of String(name || '?')) n = Math.imul(n ^ c.codePointAt(0), 16777619) >>> 0;
+  const sec = (l, k) => l[(n >>> k) % l.length], hf = amHarf([...String(name || '')].find((c) => amHas(AM_ABC, c.toLocaleUpperCase('tr-TR'))) || '');
+  return { s: sec(['kalkan', 'arma', 'altigen', 'kare', 'sancak'], 2), p: sec(['duz', 'bolme', 'serit', 'sivri'], 7), i: sec(AM_SADE, 12), c: sec(['mavi', 'yesil', 'turkuaz', 'lacivert', 'gumus', 'bronz', 'kizil', 'mor'], 17), h: hf, lv: amLv(tier) };
+}
+const AM_SADE = Object.keys(AM_SYM).slice(0, 8);
+const embSira = (x) => emb(x.name, x.me) || (embOn() ? amMini(embVars(x.name, x.tier)) : '');
 function embLoad(cb) {
   if (!embOn() || EMB.busy || (EMB.map && Date.now() - EMB.at < 3e5)) return;
   EMB.busy = true; const first = !EMB.map, v2 = embV2(), uid = G.uid;
@@ -5924,7 +5945,7 @@ function dealHtml() {
   const c = cityOf(d.city_id), l = dealLeft(d), op = regionOpen(d.city_id), pr = Math.round(Number(d.pct) * 100);
   if (!c.name) return '';
   return `<div class="goalcard deal"><span class="gi">${gi('firsat')}</span><div class="grow"><div class="chtop"><span class="chlbl">GÜNÜN FIRSATI</span><span class="wleft" data-kald="${esc(d.ends_at)}">${esc(dur(new Date(d.ends_at) - Date.now()))} kaldı</span></div>
-      <b>${esc(c.name)} · <span>Kira ve satış kârı +%${esc(pr)}</span></b><small>${l ? `Bugün burada başlattığın ilk ${esc(d.max)} binada geçerli · ${esc(l)} hakkın var` : 'Bugünkü haklarını kullandın; yarın yeni bir il seçilir'}</small></div>
+      <b>${esc(c.name)} · <span class="dlk">+%${esc(pr)} kâr</span></b><small>${l ? `Kira ve satışta, bugün ${esc(l)} binada` : 'Bugünkü haklarını kullandın; yarın yeni bir il seçilir'}</small></div>
     ${l ? `<button type="button" class="btn alt" data-dealgo>${op ? 'Arsalara git' : 'İli gör'}</button>` : ''}</div>`;
 }
 document.addEventListener('click', (e) => {
@@ -5998,7 +6019,7 @@ async function invShare(s) {
 }
 function invHtml(s) {
   const pend = Array.isArray(s.pending) ? s.pending : [];
-  return `<h3 style="margin:0">${gi('ortaklik')} Arkadaşını davet et</h3><div class="muted small">Arkadaşın senin kodunla başlayıp Sv.2 olunca <b>ikiniz de ${esc(s.reward)} 💎</b> kazanırsınız.</div>
+  return `<h3 style="margin:0">Arkadaşını davet et</h3><div class="muted small">Arkadaşın senin kodunla başlayıp Sv.2 olunca <b>ikiniz de ${esc(s.reward)} 💎</b> kazanırsınız.</div>
     <div class="invcode"><div class="grow"><div class="k">Davet kodun</div><b>${esc(s.code)}</b></div><button type="button" class="btn sm" id="invCopy">Kopyala</button><button type="button" class="btn sm primary" id="invShare">Paylaş</button></div>
     <div class="muted small" style="margin-top:8px">Davet ettiklerin: <b>${esc(s.invited)}</b> · ödül aldığın: <b>${esc(s.rewarded)}</b> / ${esc(s.max)}${pend.length ? ' · Sv.2 bekleniyor: ' + esc(pend.slice(0, 3).join(', ')) + (pend.length > 3 ? ' +' + esc(pend.length - 3) : '') : ''}</div>
     ${s.inviter ? `<div class="invby">Seni davet eden: <b>${esc(s.inviter)}</b> · ${s.my_rewarded ? 'ödülünü aldın ✓' : 'Sv.2 olunca ikiniz de ' + esc(s.reward) + ' 💎 kazanacaksınız'}</div>` : s.can_redeem ? '<button type="button" class="btn block" id="invEnter" style="margin-top:10px">Davet kodum var</button>' : ''}`;
@@ -6472,10 +6493,11 @@ async function loadFlowToday() {
     if (my !== FLOW.tk) return;
     const el = $('#flowToday');
     FLOW.base = { inc, out }; const fx = flowState();
-    if (el) el.innerHTML = `<span class="mtl">Bugün</span> giren <b class="green" id="flIn">+${esc(full(inc + fx.inc))}</b> · çıkan <b class="red" id="flOut">−${esc(full(out + fx.out))}</b>`;
+    if (el) el.innerHTML = `<span class="mtl">Bugün</span> giren <b class="green" id="flIn">+${esc(akisKisa(inc + fx.inc))}</b> · çıkan <b class="red" id="flOut">−${esc(akisKisa(out + fx.out))}</b>`;
   } catch (_) { /* sessizce geç */ }
 }
 /* Biten projeleri ve biriken geliri sessizce işler (buton yok) */
+const akisKisa = (v) => (Math.abs(v) >= 1e7 ? money(v) : full(v));
 async function autoCollect() {
   if (G.autoBusy || blocked() || cfg('app.maintenance', false)) return;
   G.autoBusy = true; G.lastCollect = Date.now();
@@ -6753,7 +6775,7 @@ function viewProjects(v) {
   const list = all.filter((p) => f === 'all' || projState(p) === f);
   let feat = list.find((p) => p.id === G.projFeat) || list[0];
   const chip = (k, t) => `<button class="${f === k ? 'on' : ''}" data-pf="${k}">${t} <span>· ${cnt[k]}</span></button>`;
-  v.innerHTML = `${banners()}<div class="pjbar"><div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>${all.length ? `${G.ins && Number(G.ins.value) > 0 && !G.ins.active ? '<button type="button" class="btn sm pjwarn" id="pIns">⚠️ Sigortasız</button>' : ''}<button type="button" class="btn sm" id="pOps">⋯ İşlemler</button><button type="button" class="btn sm primary" id="pNew2">+ Yeni proje</button>` : ''}</div>
+  v.innerHTML = `${banners()}<div class="pjbar"><div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>${all.length ? `${G.ins && Number(G.ins.value) > 0 && !G.ins.active ? '<button type="button" class="btn sm pjwarn" id="pIns">⚠️ Sigortasız</button>' : ''}<button type="button" class="btn sm" id="pOps" aria-label="İşlemler">⋯<span class="genis"> <span>İşlemler</span></span></button><button type="button" class="btn sm primary" id="pNew2">+ Yeni proje</button>` : ''}</div>
     ${!all.length ? `<div class="card">${mtBos('proje', G.companies.length ? 'Henüz projen yok; bir arsa alıp ilk binanı başlat.' : 'Henüz projen yok; önce şirketini kur.', G.companies.length ? '+ Yeni proje' : 'Şirket kur', '', 1, 'pNew')}</div>`
       : `<div class="pjx"><div id="featBox">${feat ? featHtml(feat) : `<div class="card">${mtBos('proje', 'Bu süzgeçte proje yok.', 'Bütün projeleri göster', 'hepsi')}</div>`}</div>
         <div class="pjl"><div class="pjrows">${list.slice(0, G.projShow || 30).map((p) => { const st = projState(p); return `<button type="button" class="pjr k2-pr ${st} ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><span class="pjt"${b3dAttr(p, 's')}>${siteArt(p, 1)}</span><span class="pjn"><b>${esc(projectName(p))}</b>${st === 'build' ? `<span class="pjb"><i style="width:${projPct(p)}%" data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"></i></span>` : `<small>${[projCity(p) ? `<i>${esc(projCity(p))}</i>` : '', `<i class="k2-uz">${esc(ptV(p).name)}</i>`, p.floors && !parkMi(p) ? `<i>${esc(p.floors)} kat</i>` : ''].filter(Boolean).join(' ')}</small>`}</span>
@@ -6889,7 +6911,7 @@ function featHtml(p) {
         <div class="pjs ${st}">${st === 'build' ? `<b data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${esc(Math.floor(pc))}</b><small data-kald="${esc(p.finish_at)}">${esc(dur(new Date(p.finish_at) - Date.now()))} kaldı</small>` : `<b>${STATE_TXT[st]}</b>`}</div></div></div>
     <div class="pjf">${st === 'build' ? `<div class="pjb"><i style="width:${pc}%" data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"></i></div>` : ''}
       <div class="pjk"><div class="pjq">${projStats(p).map(([k, val, c]) => `<div><small>${k}</small><b class="${c}">${esc(val)}</b></div>`).join('')}</div>
-      <div class="pjg">${st === 'build' ? `<button type="button" class="btn speedbtn" data-speed="${esc(p.id)}">${gi('hiz')} Hızlandır</button>` : ''}${st === 'dmg' ? `<button type="button" class="btn danger" data-repair="${esc(p.id)}">🔧 Onar · ${esc(money(p.repair_cost))}</button>` : ''}${st === 'rent' ? `<button type="button" class="btn green" data-sellb="${esc(p.id)}">💰 Sat</button>` : ''}
+      <div class="pjg">${st === 'build' ? `<button type="button" class="btn speedbtn" data-speed="${esc(p.id)}">${gi('hiz')} Hızlandır</button>` : ''}${st === 'dmg' ? `<button type="button" class="btn danger" data-repair="${esc(p.id)}">🔧 Onar · ${esc(money(p.repair_cost))}</button>` : ''}${st === 'rent' ? `<button type="button" class="btn green" data-sellb="${esc(p.id)}">${gi('para')} <span>Sat</span></button>` : ''}
         ${st === 'due' ? '<button type="button" class="btn green" disabled>Teslim ediliyor…</button>' : `<button type="button" class="btn alt" data-feat="${esc(p.id)}">Projeye git ›</button>`}</div></div></div></div>`;
 }
 function bindFeat(v) {
@@ -6958,7 +6980,7 @@ function viewCompanies(v) {
   const sirket = (c) => { const pr = myProjects(c.id), n = pr.filter((p) => p.status === 'insaat').length;
     return `<div class="k3-tabela tap" data-co="${esc(c.id)}"><div class="k3-tb"><b data-noi18n>${esc(c.name)}</b><small>${esc(TIER[(G.profile.tier || 1) - 1])}</small></div><div class="k3-ts"><span>${esc(staffOf(c.id).length)} personel</span><span>${esc(pr.length)} proje${n ? ' (' + n + ' süren)' : ''}</span><i aria-hidden="true">›</i></div>${ekKatki(c)}</div>`; };
   v.innerHTML = `${banners()}
-    <div class="k3-serit"><svg><use href="#i-hat"/></svg>${st.length ? `<div class="k3-kisi"><b class="${personelSinir() && st.length >= personelSinir() ? 'acc' : ''}">${esc(st.length)}${personelSinir() ? ' / ' + esc(personelSinir()) : ''}</b><span>çalışan</span>${personelSinir() && st.length >= personelSinir() ? ' <span class="acc">Kadro dolu</span>' : ''}</div><div><b class="red">${esc(money(gunlukPersonel()))}/gün</b><span>toplam maaş</span></div><div><b class="${loyaltyCls(avg)}">${esc(nf0.format(avg))}</b><span>ort. sadakat</span></div>` : '<h2>Ekibini kur</h2>'}<span class="grow"></span><button class="btn ${list.length ? 'alt' : 'primary'} sm" id="newCo">+ Şirket kur</button></div>
+    <div class="k3-serit"><svg><use href="#i-hat"/></svg>${st.length ? `<div class="k3-kisi"><b class="${personelSinir() && st.length >= personelSinir() ? 'acc' : ''}">${esc(st.length)}${personelSinir() ? ' / ' + esc(personelSinir()) : ''}</b><span>çalışan</span>${personelSinir() && st.length >= personelSinir() ? ' <span class="acc">· dolu</span>' : ''}</div><div><b class="red">${esc(money(gunlukPersonel()))}/gün</b><span>toplam maaş</span></div><div><b class="${loyaltyCls(avg)}">${esc(nf0.format(avg))}</b><span>ort. sadakat</span></div>` : '<h2>Ekibini kur</h2>'}<span class="grow"></span><button class="btn ${list.length ? 'alt' : 'primary'} sm" id="newCo">+ Şirket kur</button></div>
     ${!list.length ? `<div class="card">${mtBos('ekip', 'Henüz şirketin yok; çalışan alabilmek için önce şirketini kur.', 'Şirket kur', 'sirket')}</div>` : `<div class="ekduo">
       <div class="stack" style="gap:10px;min-width:0">${st.length ? `<div class="card"><div class="h-head"><h3>Çalışanların</h3></div><div class="k3-prsler">${st.map((s) => ekKart(s)).join('')}</div></div>` : ''}
         <div class="card"><div class="h-head"><h3>Bugünün adayları</h3><span class="muted small">Her gün yenilenir</span></div><div id="ekAday"></div></div></div>
@@ -7225,7 +7247,7 @@ function projectWizard(c, plot) {
       <div class="wzseg wzty" id="wTypes"></div>
       <div class="wz2"><div><div class="wzh"><span class="wzl">Kat sayısı</span></div><div class="wzstep"><button type="button" id="wMinus">−</button><div><b id="wFl">1</b><span id="wFmx">/ 1 kat</span></div><button type="button" id="wPlus">+</button></div></div>
         <div><div class="wzh"><span class="wzl">Kalite</span></div><div class="wzseg">${Object.entries(QS).map(([k, q]) => `<button type="button" data-q="${k}" class="${k === 'standart' ? 'on' : ''}"><b>${q[0]}</b><span>${q[1]}</span></button>`).join('')}</div></div></div>
-      <div class="wzh"><span class="wzl">Bitince</span><div class="wzseg sm"><button type="button" data-m="satis" class="on"><b>💰 Sat</b></button><button type="button" data-m="kira"><b>🔑 Kiraya ver</b></button></div></div>
+      <div class="wzh"><span class="wzl">Bitince</span><div class="wzseg sm"><button type="button" data-m="satis" class="on"><b>${gi('para')} <span>Sat</span></b></button><button type="button" data-m="kira"><b>${gi('anahtar')} <span>Kiraya ver</span></b></button></div></div>
       <details class="wzmore"><summary>Ayrıntılar</summary><div id="wMore"></div></details>
       <div class="wzhint" id="wFhint"></div></div></div>`,
     onOpen: (form) => {
@@ -7378,9 +7400,11 @@ const tnOk = (t) => !tnBuyuk(t) && (G.profile.tier || 1) >= t.min_tier && (G.pro
 /* 4.3.8: toplam puan = fiyat + itibar + kalite + ek (sunucu: tender_score_info); hedef son kazananların ortanca puanıdır */
 const TNP = {};
 const tnPuanOku = (t) => { const x = TNP[t.id]; return x && Date.now() - x.at < 3e5 ? x.d : null; };
+/* listede il zaten altta yazar: addaki il tekrarı atılır (kalan ad büyük harfle başlıyorsa) */
+const ihaleAd = (t) => { const a = String(t.title || ''), il = String(cityOf(t.city_id).name || '') + ' '; return a.startsWith(il) && /^[A-ZÇĞİÖŞÜ]/.test(a.slice(il.length)) ? a.slice(il.length) : a; };
 function tnPuanHtml(t, amt) {
   const d = tnPuanOku(t), f = amt ? Number(t.estimated_cost) / amt * 60 : 0, top = d ? f + Number(d.taban) : f, h = d && d.hedef != null ? Number(d.hedef) : 0;
-  return `<small>${d ? (h ? 'Puan / hedef' : 'Toplam puanın') : 'Fiyat puanın'}</small><b id="tnScore" class="${h ? (top >= h ? 'g' : 'tnaz') : ''}">${amt ? esc(nf0.format(Math.round(top))) + (h ? ` <i>/ ${esc(nf0.format(Math.round(h)))}</i>` : '') : ''}</b>`;
+  return `<small>${d ? (h ? 'Puanın' : 'Toplam puanın') : 'Fiyat puanın'}</small><b id="tnScore" class="${h ? (top >= h ? 'g' : 'tnaz') : ''}">${amt ? esc(nf0.format(Math.round(top))) + (h ? ` <i>/ ${esc(nf0.format(Math.round(h)))}</i>` : '') : ''}</b>`;
 }
 async function tnPuanAl(t, bitti) {
   if (tnPuanOku(t)) return;
@@ -7427,7 +7451,7 @@ function tnFeatHtml(t) {
       <input type="range" name="amount" min="${lo}" max="${hi}" step="1000" value="${Math.round(est * 0.95 / 1000) * 1000}" aria-label="Teklif tutarı">
       <div class="tnsc"><span>◀ Kazanma şansı artar</span><span>Kârın artar ▶</span></div>${res(0)}
       ${G.companies.length > 1 ? `<label class="tnco">Şirket<select name="co">${G.companies.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="co" value="${esc((G.companies[0] || {}).id || '')}">`}</form>`;
-    foot = `<small>Düşük teklif puanı artırır, kârı azaltır. Bir ihaleye bir teklif verilir.</small>${G.guildMember ? `<button type="button" class="btn" data-tnsheet>${gi('ortaklik')} Ortakla</button>` : ''}<button type="button" class="btn primary" id="tnSend">Teklifi gönder</button>`;
+    foot = `<small>Düşük teklif puanı artırır, kârı azaltır. Bir ihaleye bir teklif verilir.</small>${G.guildMember ? `<button type="button" class="btn" data-tnsheet>${gi('ortaklik')} Ortakla gir</button>` : ''}<button type="button" class="btn primary" id="tnSend">Teklifi gönder</button>`;
   }
   return `<div class="tnv k2-dos"><div class="k2-bas">${a1 ? `<b class="a1-uy" title="${esc(a1[1])}">${gi('duello')} <span>${esc(a1[0])}</span></b>` : `<b>${gi('ihale')} <span>Kamu ihalesi</span></b>`}<span class="tnt"><b data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</b></span></div><div class="tnh"><span class="tni big">${typeIco(y8Tur(t), '🏛️')}</span><div class="grow"><h2>${esc(t.title)}</h2>
       <p>${esc(cityOf(t.city_id).name || '')} · ${esc(TIER[t.min_tier - 1])} ve en az ${gi('itibar')} ${esc(nf0.format(t.min_reputation))}${ok ? (mb ? '' : '<span class="g k2-uz"> · ✓ Teklif verebilirsin</span>' + (short > 0 ? ` · <span class="tnw">kapanışa kadar ${esc(money(cost))} gerekir</span>` : '')) : ' · <span class="red">' + gi('kilit') + ' kilitli</span>'}${Number(t.min_partners) > 0 ? ' · 🤝 konsorsiyum' : ''}</p></div></div>
@@ -7441,7 +7465,7 @@ function tnDraw(v) {
   const fc = (k, t) => `<button type="button" class="tf ${f === k ? 'on' : ''}" data-tnf="${k}">${t} <span>${esc(tnList(k).length)}</span></button>`;
   const row = (t) => { const mb = tnMyBid(t), ok = tnOk(t);
     return `<button type="button" class="tnr k2-ir ${sel && t.id === sel.id ? 'on' : ''}${ok || mb ? '' : ' lock'}" data-tn="${esc(t.id)}"><span class="tni">${typeIco(y8Tur(t), '🏛️')}</span>
-      <span class="tnn"><b>${esc(t.title)}</b><small>${esc(cityOf(t.city_id).name || '')}${tnRival(t) ? ` · <i class="tnrv">● ${esc(rivalName(t.rival_id))}</i>` : ''}${Number(t.min_partners) > 0 ? ' · 🤝' : ''}${ok || mb ? '' : ' · ' + gi('kilit') + ' kilitli'}</small></span>
+      <span class="tnn"><b>${esc(ihaleAd(t))}</b><small>${esc(cityOf(t.city_id).name || '')}${tnRival(t) ? ` · <i class="tnrv">● ${esc(rivalName(t.rival_id))}</i>` : ''}${Number(t.min_partners) > 0 ? ' · 🤝' : ''}${ok || mb ? '' : ' · ' + gi('kilit') + ' kilitli'}</small></span>
       <span class="tne">${mb ? `<b class="g">✓ ${esc(money(mb.amount))}</b>` : `<b>${esc(money(t.estimated_cost))}</b>`}<small data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</small></span></button>`; };
   v.innerHTML = `${banners()}${invitesHtml()}<div class="tnbar"><div class="chips">${G.tab === 'tpub' ? `<button type="button" data-tt="public" class="on">${gi('ihale')} Kamu ihaleleri</button><button type="button" data-tt="auction">${gi('tokmak')} Açık artırma</button><i class="tnsep"></i>` : ''}${fc('all', 'Tümü')}${fc('rival', 'Rakipli')}${fc('mine', 'Tekliflerim')}</div>
       <span class="tnme">${esc(TIER[(p.tier || 1) - 1])} · ${gi('itibar')} ${esc(nf0.format(p.reputation || 0))}</span>
@@ -7768,7 +7792,9 @@ const CARD_ICONS = [['Holding bonusların', 'kalite', '#4fd1a1'], ['Şirket değ
   ['Dünya projeleri', 'harita', '#7cb6ff'], ['Yan şirketler', 'cimento', '#e39a5a'], ['Yıldız yöneticiler', 'itibar', '#f0c46c'], ['Holding vitrini', 'kalite', '#c9a0ff'], ['Genel müdür', 'profil', '#f0c46c'],
   ['Çalışanların', 'isci', '#f0c46c'], ['Bugünün adayları', 'isci', '#7cb6ff'], ['Miras Eserleri', 'kalite', '#f0c46c'], ['Müdürsüz iller', 'harita', '#7cb6ff'], ['İl müdürleri', 'harita', '#4fd1a1'], ['Rakip holdingler', 'siralama', '#ff8f7a'], ['Banka kredisi', 'kredi', '#7cb6ff'], ['Kredilerim', 'bakiye', '#ff8f7a'], ['Hesap hareketleri', 'bakiye', '#4fd1a1'],
   ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
-  ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c']];
+  ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c'],
+  ['Son kapanan ihaleler', 'ihale', '#7cb6ff'], ['Bu haftanın ihale kralları', 'siralama', '#f0c46c'], ['Arkadaşını davet et', 'ortaklik', '#4fd1a1'],
+  ['En yüksek kira', 'bakiye', '#4fd1a1'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
 let CARD_ICON_MAP = null;
 function cardIconOf(title) {
   if (!CARD_ICON_MAP) { CARD_ICON_MAP = new Map(); for (const [k, i, c] of CARD_ICONS) { CARD_ICON_MAP.set(k, [i, c]); CARD_ICON_MAP.set(T(k), [i, c]); } }
@@ -8064,7 +8090,7 @@ function drawMap(byCity, mine) {
     side = ds ? gmDistSide(ds, byDist[ds], myDist[ds] || 0, ready, mt) : gmCitySide(cc, reg.get(Number(cc.id)), byDist, ilce.length, ready, G.plots.filter((pl) => idset.has(Number(pl.district_id))).length);
   }
   const tools = sel ? `<button type="button" class="gb" id="mapBack">‹ Türkiye</button><select id="mapCity" class="citysel">${(() => { const srt = G.cities.slice().sort((x, y) => x.name.localeCompare(y.name, 'tr')), o = (c) => `<option value="${esc(c.plate)}" ${String(c.plate) === sel ? 'selected' : ''}>${regionOpen(c.id) ? '📍' : '🔒'} ${esc(c.name)}</option>`; return srt.filter((c) => regionOpen(c.id)).map(o).join('') + srt.filter((c) => !regionOpen(c.id)).map(o).join(''); })()}</select>${landTools()}`
-    : `${homeCity() ? `<button type="button" class="gb on" id="mapHome">📍 ${esc(homeCity().name)}</button>` : ''}<span class="landtools"><button type="button" class="btn sm" data-view="list">☰ Liste</button><button type="button" class="btn sm" data-lt="mine">Arsalarım (${esc(G.plots.length)})</button><button type="button" class="btn sm" data-lt="players">🤝 İlanlar</button></span>`;
+    : `${homeCity() ? `<button type="button" class="gb on" id="mapHome">${gi('arsa')} ${esc(homeCity().name)}</button>` : ''}<span class="landtools"><button type="button" class="btn sm" data-view="list">☰ Liste</button><button type="button" class="btn sm" data-lt="mine">Arsalarım (${esc(G.plots.length)})</button><button type="button" class="btn sm" data-lt="players">🤝 İlanlar</button></span>`;
   box.innerHTML = `<div class="gm${sel ? ' gcity' : ''}"><div class="gm-map mapwrap pz"><div class="gm-tools">${f.butce ? `<button type="button" class="gb on" id="butceAll">💰 Bütçene uygun arsalar · Tümünü göster</button>` : ''}${tools.replace(/class="btn sm"/g, 'class="gb"')}</div>
       <div class="gm-sv"><svg viewBox="${vb}" class="trmap gmsvg" role="img" aria-label="${esc(title)}" preserveAspectRatio="xMidYMid meet">${svgIn}</svg></div>
       <div class="gm-lg">${legend}</div><div class="zoombtns"><button type="button" id="zReset" class="hidden" aria-label="Sıfırla" title="Haritayı sıfırla">⟲</button><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button></div>
@@ -8434,13 +8460,13 @@ async function landAuctions() {
   const body = $('#landBody');
   const r = await call('get_auctions');
   if (!document.body.contains(body)) return;
-  const act = r.active || [];
+  const bitti = (a) => new Date(a.ends_at) <= Date.now(), act = (r.active || []).slice().sort((a, b) => bitti(a) - bitti(b)); /* süresi dolanlar sona */
   body.innerHTML = `<details class="k2-nasil"><summary>Açık artırma nasıl işler?</summary><p class="muted small">Devlet düzenli olarak değerli arsaları açık artırmaya çıkarır. Sen de boş arsanı açık artırmaya koyabilirsin. Teklifin geçilirse paran hemen iade edilir; son 2 dakikada gelen teklif süreyi uzatır. Satıcıdan %${esc(nf1.format(Number(r.fee) * 100))} kesinti alınır.</p></details>
-    ${act.length ? `<div class="list k2-artir">${act.map((a) => `<div class="item tap k2-lot${a.i_lead ? ' lider' : ''}" data-auc="${esc(a.id)}"><div class="pa">${plotArt({ id: a.id, zoning: a.zoning, area_m2: a.area_m2 }, plotFacts({ id: a.id, area_m2: a.area_m2 }), '')}<span class="k2-sat">${gi(a.is_state ? 'holding' : 'tokmak')} <span>${a.is_state ? 'Devlet' : esc(a.seller || 'Oyuncu')}</span></span></div><div class="k2-li">
+    ${act.length ? `<div class="list k2-artir">${act.map((a) => `<div class="item tap k2-lot${a.i_lead ? ' lider' : ''}${bitti(a) ? ' bitti' : ''}" data-auc="${esc(a.id)}"><div class="pa">${plotArt({ id: a.id, zoning: a.zoning, area_m2: a.area_m2 }, plotFacts({ id: a.id, area_m2: a.area_m2 }), '')}<span class="k2-sat">${gi(a.is_state ? 'holding' : 'tokmak')} <span>${a.is_state ? 'Devlet' : esc(a.seller || 'Oyuncu')}</span></span></div><div class="k2-li">
       <div class="t">${esc(a.city)} / ${esc(a.district || '')}</div>
       <div class="s"><span class="k2-tur ${esc(a.zoning)}">${esc(ZONING[a.zoning] || a.zoning)}</span> <span>${esc(nf0.format(a.area_m2))} m²</span><span>değer ${esc(money(a.value))}</span></div>
-      <div class="k2-tek"><div><small>${a.current_bid ? 'En yüksek teklif' : 'Başlangıç fiyatı'}</small><b>${esc(money(a.current_bid || a.start_price))}</b></div>${a.i_lead ? '<span class="chip green">Sende</span>' : a.is_mine ? '<span class="chip">Senin</span>' : '<span class="btn sm primary">Teklif ver</span>'}</div>
-      <div class="s k2-son"><span data-left="${esc(a.ends_at)}">Kalan: ${esc(dur(new Date(a.ends_at) - Date.now()))}</span>${a.current_bid ? `<span>${esc(a.bid_count)} teklif</span>` : ''}</div></div></div>`).join('')}</div>` : `<div class="card">${mtBos('cekic', 'Şu an açık artırma yok; yenisi en geç iki saat içinde gelir.', 'Kamu ihalelerine bak', 'ihale')}</div>`}
+      <div class="k2-tek"><div><small>${a.current_bid ? 'En yüksek teklif' : 'Başlangıç fiyatı'}</small><b>${esc(money(a.current_bid || a.start_price))}</b></div>${a.i_lead ? '<span class="chip green">Sende</span>' : a.is_mine ? '<span class="chip">Senin</span>' : bitti(a) ? '' : '<span class="btn sm primary">Teklif ver</span>'}</div>
+      <div class="s k2-son"><span data-left="${esc(a.ends_at)}" data-bit="Sonuçlanıyor">${new Date(a.ends_at) <= Date.now() ? 'Sonuçlanıyor' : 'Kalan: ' + esc(dur(new Date(a.ends_at) - Date.now()))}</span>${a.current_bid ? `<span>${esc(a.bid_count)} teklif</span>` : ''}</div></div></div>`).join('')}</div>` : `<div class="card">${mtBos('cekic', 'Şu an açık artırma yok; yenisi en geç iki saat içinde gelir.', 'Kamu ihalelerine bak', 'ihale')}</div>`}
     ${(r.history || []).length ? `<div class="card" style="margin-top:12px"><h3>Geçmiş</h3>${r.history.map((h) => `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0">
       <div class="grow">${esc(h.city)} / ${esc(h.district || '')}<div class="dim small">${esc(dt(h.settled_at))}</div></div>
       <span class="chip ${h.role === 'winner' ? 'green' : ''}">${h.role === 'winner' ? 'Kazandın' : h.role === 'seller' ? (h.status === 'sold' ? 'Sattın' : h.status === 'cancelled' ? 'İptal' : 'Satılmadı') : 'Kaybettin'}</span></div>`).join('')}</div>` : ''}`;
@@ -8492,8 +8518,8 @@ function listSheet(pl) {
 async function viewFinance(v) {
   const shOn = FEAT_TEST || !!cfg('shares.on', false);
   if (G.finTab !== 'market' && !(shOn && G.finTab === 'shares')) G.finTab = 'loan';
-  v.innerHTML = `${banners()}<div class="tabs"><button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">🏦 Kredi${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button>
-    <button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">📈 Borsa</button>${shOn ? `<button data-ft="shares" class="${G.finTab === 'shares' ? 'on' : ''}">🏢 Holding hisseleri</button>` : ''}</div>
+  v.innerHTML = `${banners()}<div class="tabs"><button data-ft="loan" class="${G.finTab === 'loan' ? 'on' : ''}">${gi('para')} <span>Kredi</span>${G.loans.length ? ' (' + esc(G.loans.length) + ')' : ''}</button>
+    <button data-ft="market" class="${G.finTab === 'market' ? 'on' : ''}">${gi('firsat')} <span>Borsa</span></button>${shOn ? `<button data-ft="shares" class="${G.finTab === 'shares' ? 'on' : ''}">${gi('holding')} <span>Holding hisseleri</span></button>` : ''}</div>
     <div id="finBody" class="stack">${mtIsk('satir', 4)}</div>`;
   $$('[data-ft]', v).forEach((b) => b.addEventListener('click', () => { G.finTab = b.dataset.ft; render(); }));
   return G.finTab === 'loan' ? viewLoans() : G.finTab === 'shares' ? viewShares() : viewMarket();
@@ -8674,13 +8700,13 @@ function loanSheet(o) {
   const col = o.collateral || [];
   sheet({
     title: 'Kredi çek', submit: 'Krediyi çek',
-    body: `<div class="lniki"><label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
+    body: `<div class="ln2"><div><div class="lniki"><label>Teminat<select name="col"><option value="">Teminatsız</option>${col.map((c) => `<option value="${esc(c.id)}">📍 ${esc(c.city)} / ${esc(c.district)} · +${esc(money(c.extra))}</option>`).join('')}</select></label>
       <label>Vade<select name="days">${(o.terms || [7, 14, 30]).map((d) => `<option value="${esc(d)}" ${d === 14 ? 'selected' : ''}>${esc(d)} gün</option>`).join('')}</select></label></div>
       <label>Tutar (₺)<input name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="En az 100.000"></label>
       <div class="quick"><button type="button" class="btn sm" data-f=".25">%25</button><button type="button" class="btn sm" data-f=".5">%50</button>
-        <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div>
+        <button type="button" class="btn sm" data-f=".75">%75</button><button type="button" class="btn sm" data-f="1">Limit</button></div></div>
       <div class="kv"><span>Limit</span><span id="lLim">—</span><span>Günlük faiz</span><span id="lRate">—</span><span>Toplam faiz</span><span id="lInt" class="red">—</span>
-        <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div>`,
+        <span>Toplam geri ödeme</span><span id="lTot">—</span><span>Günlük taksit</span><span id="lInst">—</span></div></div>`,
     onOpen: (form) => {
       const st = () => {
         const c = col.find((x) => x.id === form.col.value);
@@ -9300,7 +9326,7 @@ function seasonDraw(s) {
       : `<span class="rkav s8av yok dim">${md}</span><b class="dim">Henüz boş</b><small>İlk puanı alan çıkar</small>`}<div class="rkst"><em>${i + 1}</em>${w[i] ? `<span class="rkpz">${esc(nf0.format(w[i]))} ${gi('elmas')}</span>` : ''}</div></div>`; };
   let n = 0;
   const rows = top.map((x) => { const out = !!x.out_of_race, rk = out ? 0 : ++n; if (rk && rk <= 3) return '';
-    const q2 = q2On(); return `<div class="rkr${q2 ? ' q2-rk' : ''}${x.me ? ' me' : ''}${out ? ' out' : ''}"><span class="rkn">${out ? '–' : rk}</span>${q2 ? `<span class="q2-am${q2C(x)}"${q2D(x)}>${emb(x.name, x.me)}</span>` : ''}<span class="rknm"><b>${q2 ? '' : emb(x.name, x.me)}${esc(x.name)}${x.champion ? ' ' + gi('tac') : ''}${x.me ? ' (sen)' : ''}</b>${q2Alt(esc(TIER[Number(x.tier) - 1] || '') + (out ? ' · yarış dışı' : ''), x) || '<small></small>'}</span><b class="rkp">${pts(x.points)}</b></div>`; }).join('');
+    const q2 = q2On(); return `<div class="rkr${q2 ? ' q2-rk' : ''}${x.me ? ' me' : ''}${out ? ' out' : ''}"><span class="rkn">${out ? '–' : rk}</span>${q2 ? `<span class="q2-am${q2C(x)}"${q2D(x)}>${embSira(x)}</span>` : ''}<span class="rknm"><b>${q2 ? '' : emb(x.name, x.me)}${esc(x.name)}${x.champion ? ' ' + gi('tac') : ''}${x.me ? ' (sen)' : ''}</b>${q2Alt(esc(TIER[Number(x.tier) - 1] || '') + (out ? ' · yarış dışı' : ''), x) || '<small></small>'}</span><b class="rkp">${pts(x.points)}</b></div>`; }).join('');
   let me;
   if (meRow && meRow.out_of_race) me = `<b>Yarış dışısın</b><span class="rkmp">${pts(myP)}</span><small class="grow">Bu hesap haftalık yarışta sıralanmaz.</small>`;
   else if (mi === 0) me = `<b>${gi('tac')} Lidersin</b><span class="rkmp">${pts(myP)}</span><i class="rkprog"><u style="width:100%"></u></i><small>${run[1] ? `2. sıradaki ${esc(run[1].name)} ile farkın <b>${esc(nf0.format(Math.max(0, Math.floor(Number(run[0].points) - Number(run[1].points)))))} puan</b>` : 'Şu an tek yarışan sensin'}</small>`;
@@ -9399,7 +9425,7 @@ async function prestigeCard() {
   const s = await call('prestige_status', {});
   if (G.tab !== 'profile' || !$('#prestigeBox')) return;
   const prog = Math.min(100, (Number(s.net_worth) / Number(s.required)) * 100);
-  box.innerHTML = `<div class="row"><div class="grow"><h3 style="margin:0">✨ Prestij ${s.prestige ? esc(s.prestige) : ''}</h3>
+  box.innerHTML = `<div class="row"><div class="grow"><h3 style="margin:0">${gi('gorunum')} <span>Prestij</span> ${s.prestige ? esc(s.prestige) : ''}</h3>
       <div class="muted small">Kalıcı bonusların: kira +%${esc(Math.round(s.income_bonus * 100))} · inşaat hızı +%${esc(Math.round(s.speed_bonus * 100))}</div></div></div>
     <div class="prog" style="margin-top:10px"><i style="width:${prog}%"></i></div>
     <div class="muted small" style="margin-top:4px">Net servet ${esc(money(s.net_worth))} / ${esc(money(s.required))}</div>
@@ -9862,7 +9888,7 @@ function flowPaint() {
   if (G.tab !== 'home') return;
   const kn = $('.kasacard .knum'); if (kn && !kn.classList.contains('cnt-up') && !kn.classList.contains('cnt-down')) put(kn, full(x.cash));
   const a = $('#flIn'), b = $('#flOut'), n = $('#flNet');
-  if (FLOW.base) { put(a, '+' + full(FLOW.base.inc + x.inc)); put(b, '−' + full(FLOW.base.out + x.out)); }
+  if (FLOW.base) { put(a, '+' + akisKisa(FLOW.base.inc + x.inc)); put(b, '−' + akisKisa(FLOW.base.out + x.out)); }
   if (n) { put(n, (x.sec < 0 ? '−' : '+') + full(Math.abs(x.sec))); n.className = x.sec < 0 ? 'red' : 'green'; }
   { const d = dayRates(), kn2 = $('#kNet'); put($('#kGel'), d.inc >= 1 ? '+' + money(d.inc) : '—'); put($('#kMaas'), d.sal >= 1 ? '−' + money(d.sal) : '—'); if (kn2) { put(kn2, dayNetTxt(d.net)); put($('#kNetL'), T(mtNetL(d.net))); kn2.className = d.net < 0 ? 'red' : 'green'; } }
 }
@@ -9877,7 +9903,7 @@ function startTicker() {
       const par = el.parentElement;
       if (par && par.classList.contains('stg')) { par.classList.toggle('done', Date.now() >= f); par.classList.toggle('run', Date.now() >= s && Date.now() < f); }
     });
-    $$('[data-left]').forEach((el) => { el.textContent = 'Kalan: ' + dur(new Date(el.dataset.left) - Date.now()); });
+    $$('[data-left]').forEach((el) => { const k = new Date(el.dataset.left) - Date.now(); el.textContent = k <= 0 && el.dataset.bit ? T(el.dataset.bit) : 'Kalan: ' + dur(k); });
     $$('[data-kald]').forEach((el) => { el.textContent = kaldiTxt(el.dataset.kald); });
     $$('[data-pdst]').forEach((el) => { const pp = G.projects.find((x) => x.id === el.dataset.pdst); if (pp) { const n = projStageNow(pp); el.textContent = n.name + ' · ' + n.sub; } });
     $$('[data-pct]').forEach((el) => { el.textContent = '%' + Math.floor(projPct({ started_at: el.dataset.ps, finish_at: el.dataset.pf })); });
@@ -10225,7 +10251,7 @@ function startCityPicker() {
     info.forEach((x) => { x.band = x.med < q1 ? BANDS[0] : x.med < q2 ? BANDS[1] : BANDS[2]; });
     /* 2.67.3: ucuz iller içinde en kalabalık 10 il yeni başlayanlara önerilir */
     info.filter((x) => x.band[0] === 'ucuz').sort((a, b) => b.r.population - a.r.population).slice(0, 10).forEach((x) => { x.rec = true; });
-    const REC = '<span class="sprec">⭐ Yeni başlayana önerilir</span>';
+    const REC = `<span class="sprec">${gi('itibar')} <span>Yeni başlayana önerilir</span></span>`;
     const byPlate = {};
     info.forEach((x) => { byPlate[String(x.r.plate)] = x; });
     const el = document.createElement('div');
@@ -10233,7 +10259,7 @@ function startCityPicker() {
     let filter = '', sort = 'rec', band = '', selId = null;
     const card = () => {
       const x = info.find((i) => i.r.city_id === selId);
-      if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span><button type="button" class="btn primary block" id="spBen">⭐ Benim için seç</button></div>`;
+      if (!x) return `<div class="spsel empty"><b>Haritadan ya da listeden bir il seç</b><span>81 ilin hepsi başlangıç için açık.</span><button type="button" class="btn primary block" id="spBen">Benim için seç</button></div>`;
       return `<div class="spsel" style="--bc:${x.band[2]}"><div class="spsel-h"><span class="plate">${esc(String(x.r.plate).padStart(2, '0'))}</span><div class="grow"><b>${esc(x.r.name)}</b><span>${esc(x.r.region || '')}</span><span class="spkisa">${esc(money(x.small))}'den</span></div><span class="spband" style="background:${x.band[2]}">${esc(x.band[1])}</span></div>
         <div class="spstats"><div><small>Arsa</small><b>${esc(money(x.small))}'den</b></div><div><small>Ort. m²</small><b>${esc(money(Math.round(x.med * pm * li)))}</b></div><div><small>İlçe</small><b>${esc(x.n)}</b></div><div><small>Nüfus</small><b>${esc(nf0.format(x.r.population || 0))}</b></div></div>
         ${x.rec ? REC : ''}<div class="muted small">${esc(x.band[0] === 'pahali' ? 'Arsa pahalı: başlangıç paran burada ancak bir küçük projeye yeter. Kira ve satış geliri yüksektir.' : x.band[3])}</div>
@@ -10281,7 +10307,7 @@ function startCityPicker() {
     el.innerHTML = `<div class="spin"><div class="sphead"><div><div class="eyebrow">Hoş geldin · başlangıç</div><h2>Başlangıç ilini seç</h2>
         <p class="muted">81 ilin hepsinden başlayabilirsin. O ilin bütün ilçelerinde arsa alırsın; diğer illeri sonra açarsın. Bu seçim bir kez yapılır.</p></div></div>
       <div class="spgrid"><div class="spmap card"><div class="splegend">${BANDS.map((b) => `<button type="button" data-band="${b[0]}"><i style="background:${b[2]}"></i>${esc(b[1])}</button>`).join('')}<span class="dim small">arsa fiyatına göre</span></div>
-          <div class="mapwrap pz"><div class="zoombtns"><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button><button type="button" id="zReset" class="hidden" aria-label="Sıfırla">⟲</button></div><div class="spmapload dim">Harita yükleniyor…</div></div></div>
+          <div class="mapwrap pz"><div class="zoombtns"><button type="button" id="zIn" aria-label="Yakınlaştır">+</button><button type="button" id="zOut" aria-label="Uzaklaştır">−</button><button type="button" id="zReset" class="hidden" aria-label="Sıfırla">⟲</button></div><div class="spmapload dim">Harita yükleniyor…</div></div><p class="spnot">Seçtiğin ilin bütün ilçelerinde arsa alırsın. Diğer illeri sonra açarsın; başlangıç ili bir kez seçilir.</p></div>
         <div class="spside"><div id="spSel"></div>
           <div class="sptools"><input id="spQ" placeholder="İl ya da bölge ara…" autocomplete="off"><div class="seg" id="spSort"><button type="button" data-s="rec" class="on">Önerilen</button><button type="button" data-s="pop">Nüfus</button><button type="button" data-s="cheap">Ucuz</button><button type="button" data-s="plate">Plaka</button></div></div>
           <div class="dim small" style="margin:6px 2px"><span id="spCount"></span></div>
@@ -10928,7 +10954,7 @@ try { if (localStorage.getItem('hs_3d_v') !== '2') { localStorage.setItem('hs_3d
 function b3dOn() { return !B3.off && optOn('g3d', true) && !!window.WebGL2RenderingContext; }
 function b3dLoad() {
   if (B3.mod) return Promise.resolve(B3.mod);
-  if (!B3.loading) B3.loading = import('./bina3d.js?v=' + CONFIG.version).then((m) => { B3.mod = m.default; if (lsGet('hs_3d_force') === '1') B3.mod.force = true; return B3.mod; }).catch((e) => { B3.off = true; try { console.warn('3D yüklenemedi:', e && e.message); } catch (_) { /* yok */ } throw e; });
+  if (!B3.loading) B3.loading = import((FEAT_TEST ? './bina3d-test.js?v=' : './bina3d.js?v=') + CONFIG.version).then((m) => { B3.mod = m.default; if (lsGet('hs_3d_force') === '1') B3.mod.force = true; return B3.mod; }).catch((e) => { B3.off = true; try { console.warn('3D yüklenemedi:', e && e.message); } catch (_) { /* yok */ } throw e; });
   return B3.loading;
 }
 /* 2.74.0 Oyuna geçiş: yükleme bitince ışık kapısı büyür, parlama dağılırken oyun ortaya çıkar. Yalnızca transform ve opacity kullanır. */
@@ -10999,7 +11025,7 @@ async function b3dTimed(fn, mp) {
   return u;
 }
 function b3dRequest(el) {
-  const [w, h] = b3dSize(el), key = 'd2|' + el.dataset.b3d + '|' + w + 'x' + h, id = el.dataset.b3i;
+  const [w, h] = b3dSize(el), key = 'd3|' + el.dataset.b3d + '|' + w + 'x' + h, id = el.dataset.b3i;
   el.dataset.b3key = key;
   if (B3.urls.has(key)) return b3dApply(el, B3.urls.get(key), true);
   if (id && B3.last.has(id)) b3dApply(el, B3.last.get(id), true);
@@ -11124,7 +11150,7 @@ function s8Harita(svg) {
 }
 /* Kürsü: amblem büyük, sıra küçük madalyada; amblemi olmayanda madalya. İki halin yeri aynı boydadır */
 function s8Av(x, i) {
-  const e = !embOn() ? null : x.me ? embMine() : (EMB.map && amHas(EMB.map, x.name) ? amParse(EMB.map[x.name]) : null);
+  const e = !embOn() ? null : x.me ? embMine() : ((EMB.map && amHas(EMB.map, x.name) ? amParse(EMB.map[x.name]) : null) || embVars(x.name, x.tier));
   return e ? `<span class="rkav s8av${q2C(x)}"${q2D(x)}>${embBuyuk(e, 96)}<i>${i + 1}</i></span>` : `<span class="rkav s8av yok${q2C(x)}"${q2D(x)}>${['🥇', '🥈', '🥉'][i]}</span>`;
 }
 function s8Kursu() { /* amblemler geç geldi: ekran baştan kurulmaz */
@@ -11161,7 +11187,7 @@ document.addEventListener('visibilitychange', () => { wakeSync(); });
 const CP = { city: null };
 const cpRank = (i) => `<span class="cp-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>`;
 function cpHead(k, sub) {
-  return `<div class="cp-head"><span style="font-size:34px">${COMP[k].emo}</span><div class="grow"><h2>${esc(COMP[k].name)}</h2><div class="muted small">${esc(sub || COMP[k].info)}</div></div></div>`;
+  return `<p class="cp-acik">${esc(sub || COMP[k].info)}</p>`;
 }
 const KIND_TXT = { me: 'SEN', rival: 'RAKİP', player: 'OYUNCU', none: 'TEKLİF YOK' };
 async function viewTResults(v) {
@@ -11172,9 +11198,9 @@ async function viewTResults(v) {
   v.innerHTML = cpHead('tresults') + `<div class="cp-kpis"><div><small>Bu hafta teklif verdiğin</small><b>${esc(mw.bids || 0)}</b></div><div><small>Bu hafta kazandığın</small><b class="green">${esc(mw.wins || 0)}</b></div><div><small>Kazanma oranın</small><b>${mw.bids ? '%' + esc(Math.round(mw.wins / mw.bids * 100)) : '—'}</b></div></div>
     <div class="cp-grid"><div class="card"><h3 style="margin:0 0 8px">Son kapanan ihaleler</h3>
       ${(d.list || []).map((t) => `<div class="cp-row ${t.winner_kind === 'me' ? 'me' : ''}"><div class="grow"><b>${esc(t.title)}</b><span>${esc(t.city || '')} · tahmini ${esc(money(t.estimated))} · ${esc(t.bids)} teklif · ${esc(agoTxt(t.closes_at))}</span>
-        <span style="display:block">${t.winner ? `Kazanan: <b style="color:var(--text)">${esc(t.winner)}</b>` : 'Kazanan çıkmadı'}<i class="cp-kind ${t.winner_kind}">${KIND_TXT[t.winner_kind] || ''}</i>${t.my_bid != null && t.winner_kind !== 'me' ? ` · senin teklifin ${esc(money(t.my_bid))}` : ''}</span></div>
-        <div class="cp-score">${t.amount ? esc(money(t.amount)) : '—'}<small>${t.amount && t.estimated ? '%' + esc(Math.round(Number(t.amount) / Number(t.estimated) * 100)) + ' tahminin' : ''}</small></div></div>`).join('') || '<div class="empty">Henüz sonuçlanan ihale yok.</div>'}</div>
-    <div class="card"><h3 style="margin:0 0 8px">Bu haftanın ihale kralları</h3>${(d.top_week || []).map((r, i) => `<div class="cp-row ${r.kind === 'me' ? 'me' : ''}">${cpRank(i)}<div class="grow"><b>${esc(r.name)}</b><i class="cp-kind ${r.kind}">${KIND_TXT[r.kind]}</i></div><div class="cp-score">${esc(r.wins)}<small>ihale</small></div></div>`).join('') || '<div class="muted small">Bu hafta kazanan yok.</div>'}
+        <span class="cp-kaz">${t.winner ? `<span>Kazanan</span> <b>${esc(t.winner)}</b>` : 'Kazanan çıkmadı'}<i class="cp-kind ${t.winner_kind}">${KIND_TXT[t.winner_kind] || ''}</i>${t.my_bid != null && t.winner_kind !== 'me' ? ` · senin teklifin ${esc(money(t.my_bid))}` : ''}</span></div>
+        <div class="cp-score">${t.amount ? esc(money(t.amount)) : '—'}<small>${t.amount && t.estimated ? 'tahmine göre %' + esc(Math.round(Number(t.amount) / Number(t.estimated) * 100)) : ''}</small></div></div>`).join('') || '<div class="empty">Henüz sonuçlanan ihale yok.</div>'}</div>
+    <div class="card"><h3 style="margin:0 0 8px">Bu haftanın ihale kralları</h3>${(d.top_week || []).map((r, i) => `<div class="cp-row ${r.kind === 'me' ? 'me' : ''}">${cpRank(i)}<div class="grow cp-ad"><b>${esc(r.name)}</b><i class="cp-kind ${r.kind}">${KIND_TXT[r.kind]}</i></div><div class="cp-score">${esc(r.wins)}<small>ihale</small></div></div>`).join('') || '<div class="muted small">Bu hafta kazanan yok.</div>'}
       <button type="button" class="btn primary block" style="margin-top:8px" data-gotab="tenders">Açık ihalelere git ›</button></div></div>`;
   $$('[data-gotab]', v).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.gotab)));
 }
@@ -11232,7 +11258,7 @@ function viewRivals(v) { return cfg('rival.brain_on', false) === true ? a1View(v
 function a1Eski(v) {
   const rs = (G.rivals || []).slice().sort((a, b) => Number(b.net_worth) - Number(a.net_worth));
   const max = Math.max(1, ...rs.map((r) => Number(r.strength) || 0));
-  v.innerHTML = cpHead('rivals') + `<div class="card">${rs.map((r, i) => `<div class="cp-row">${cpRank(i)}<span class="rv-logo" style="background:${esc(r.color)}">${esc(r.name.slice(0, 1))}</span><div class="grow"><b>${esc(r.name)}</b><span>${esc(r.motto || '')}${r.home_city_id ? ' · merkez ' + esc((G.cities.find((c) => c.id === r.home_city_id) || {}).name || '') : ''}</span>
+  v.innerHTML = cpHead('rivals') + `<div class="cp-iki">${rs.map((r, i) => `<div class="cp-row">${cpRank(i)}<span class="rv-logo" style="background:${esc(r.color)}">${esc(r.name.slice(0, 1))}</span><div class="grow"><b>${esc(r.name)}</b><span>${esc(r.motto || '')}${r.home_city_id ? ' · merkez ' + esc((G.cities.find((c) => c.id === r.home_city_id) || {}).name || '') : ''}</span>
       <div class="lockbar" style="margin-top:5px"><i style="width:${Math.round((Number(r.strength) || 0) / max * 100)}%;background:${esc(r.color)}"></i></div></div><div class="cp-score">${esc(r.wins)} ihale<small>${esc(money(r.net_worth))}</small></div></div>`).join('') || '<div class="empty">Rakip yok.</div>'}
     <div class="dim small">Çubuk rakibin teklif gücünü gösterir. Güçlü rakiplerin girdiği ihalelerde daha iyi teklif ve yüksek itibar gerekir.</div></div>`;
 }
@@ -11240,7 +11266,7 @@ async function viewLeaders(v) {
   v.innerHTML = cpHead('leaders') + mtIsk('kart', 4);
   const d = await call('competition', { p_section: 'leaders' });
   if (G.tab !== 'leaders') return;
-  const box = (t, emo, arr, fmt) => `<div class="card"><h3 style="margin:0 0 8px">${emo} ${esc(t)}</h3>${(arr || []).map((r, i) => `<div class="cp-row ${r.me ? 'me' : ''}">${cpRank(i)}${q2C(r) ? `<span class="q2-am q2-cer" data-q2="1">${emb(r.name, r.me)}</span>` : ''}<div class="grow"><b>${esc(r.name)}${r.me ? ' (sen)' : ''}</b>${q2Un(r)}</div><div class="cp-score">${fmt(r.v)}</div></div>`).join('') || '<div class="muted small">Henüz kimse yok.</div>'}</div>`;
+  const box = (t, emo, arr, fmt) => `<div class="card"><h3 style="margin:0 0 8px">${esc(t)}</h3>${(arr || []).map((r, i) => `<div class="cp-row ${r.me ? 'me' : ''}">${cpRank(i)}${q2C(r) ? `<span class="q2-am q2-cer" data-q2="1">${emb(r.name, r.me)}</span>` : ''}<div class="grow"><b>${esc(r.name)}${r.me ? ' (sen)' : ''}</b>${q2Un(r)}</div><div class="cp-score">${fmt(r.v)}</div></div>`).join('') || '<div class="muted small">Henüz kimse yok.</div>'}</div>`;
   const ciz = () => { v.innerHTML = cpHead('leaders') + `<div class="cp-lead">${box('En yüksek kira', '💰', d.rent, (x) => esc(money(x)) + '<small>/gün</small>')}${box('En çok bina', '🏢', d.buildings, (x) => esc(x) + '<small>bina</small>')}${box('En çok ihale', '📋', d.tenders, (x) => esc(x) + '<small>ihale</small>')}${box('Bu hafta en çok teslim', '🔑', d.delivered_week, (x) => esc(x) + '<small>proje</small>')}${box('En çok ilde inşaat', '🗺️', d.cities, (x) => esc(x) + '<small>il</small>')}</div>`; };
   ciz(); if (q2On()) embLoad(() => { if (G.tab === 'leaders') ciz(); });
 }
@@ -11575,7 +11601,7 @@ async function loadMiras() {
   const bil = (w) => `<div class="k3-eb"><span><b>${esc(money(w.cost))}</b><small>bedel</small></span><span><b>${esc(w.days)} gün</b><small>süre</small></span><span><b>+${esc(nf0.format(w.reputation))} ${gi('itibar')}</b><small>itibar</small></span></div>`;
   const tus = (w) => w.done ? '<span class="chip green">✓ Açıldı</span>' : run && run.id === w.id ? (w.ready ? `<button type="button" class="btn primary" data-mclaim="${esc(w.id)}">Aç</button>` : `<span class="chip acc" data-kald="${esc(w.finish_at)}">${esc(dur(new Date(w.finish_at) - Date.now()))} kaldı</span><button type="button" class="btn" data-mspeed="${esc(w.id)}" data-c="${esc(w.speed)}">${gi('hiz')} <span>Hızlandır</span> · ${esc(nf0.format(w.speed))} ${gi('elmas')}</button>`)
     : on1 && on1.id === w.id ? `<button type="button" class="btn ${Number(G.profile.cash) >= Number(w.cost) ? 'primary' : ''}" data-mstart="${esc(w.id)}">Başlat</button>${Number(G.profile.cash) >= Number(w.cost) ? '' : `<small class="k3-eks">${esc(money(Number(w.cost) - Number(G.profile.cash)))} daha gerekli</small>`}` : '';
-  box.innerHTML = `<div class="k3-miras">${m.open ? '' : `<div class="banner warn">Miras Eserleri Holding Sv.${esc(m.min_tier)} ile açılır.</div>`}
+  box.innerHTML = `<div class="k3-miras">${m.open ? '' : `<div class="k3-kilit">${gi('kilit')}<b>Miras Eserleri Holding Sv.${esc(m.min_tier)} ile açılır.</b><span>Şu an Sv.${esc(myTier())}</span><i><u style="width:${Math.round(Math.min(1, myTier() / Math.max(1, Number(m.min_tier))) * 100)}%"></u></i></div>`}
     <div class="k3-mu"><div class="grow"><div class="k3-pul">${ws.map((w) => `<i class="${w.done ? 'ok' : on1 && on1.id === w.id ? 'su' : ''}"></i>`).join('')}<b>${esc(doneN)} / ${esc(ws.length)}</b></div><p>Adını yaşatacak 8 büyük eser. Sırayla yapılır, para kazandırmaz; itibar ve unvan verir.${q2On() ? ` <span class="q2-mi">${m.title ? 'Unvanın sıralamada adının yanında görünür.' : 'Açtığın eserin unvanı sıralamada adının yanında görünür.'}</span>` : ''}</p></div>${m.title ? `<div class="k3-unv"><small>Unvanın</small><b>${gi('tac')} <span>${esc(m.title)}</span></b></div>` : ''}</div>
     ${on1 ? `<div class="k3-vit">${res(on1)}<div class="k3-vb"><small class="eyebrow">${run ? 'YAPIMI SÜRÜYOR' : 'SIRADAKİ ESER'}</small><h3>${esc(on1.name)}</h3><p>${esc(on1.descr)}</p>${bil(on1)}<div class="k3-vt"><span class="k3-od">${gi('tac')} <span>“${esc(on1.title)}”</span></span><span class="grow"></span>${tus(on1)}</div></div></div>` : ''}
     <div class="k3-eserler">${ws.map((w, i) => (on1 && on1.id === w.id ? '' : `<div class="k3-esr${w.done ? ' ok' : ' kl'}">${res(w)}<em>${w.done ? '✓' : gi('kilit')}</em><div class="k3-pl"><b>${esc(w.name)}</b><small>“${esc(w.title)}”</small></div><p>${esc(w.descr)}</p>${w.done ? `<div class="k3-eb"><span class="k3-acik">Açıldı</span><span><b>+${esc(nf0.format(w.reputation))} ${gi('itibar')}</b></span></div>` : `<div class="k3-eb"><span><b>${esc(money(w.cost))}</b></span><span><b>${esc(w.days)} gün</b></span><span><b>+${esc(nf0.format(w.reputation))} ${gi('itibar')}</b></span></div>`}</div>`)).join('')}</div></div>`;
@@ -12252,12 +12278,12 @@ function pflowDraw(fromQuote) {
     const st = projState(pr), PT = { build: 'ŞANTİYE AKTİF', due: 'TESLİM EDİLİYOR', rent: 'KİRADA', done: pr.mode === 'hakedis' ? 'HAKEDİŞ ALINDI' : 'SATILDI', dmg: 'HASARLI' }[st], gain = projStats(pr).find((x) => x[0] === 'KÂR');
     const big = st === 'rent' ? ['Günlük kira', '+' + money(rentDaily(pr)), 'green'] : st === 'done' && gain ? ['Bu binadan kârın', gain[1], gain[2] === 'red' ? 'red' : 'green'] : null;
     const act = st === 'rent' ? ['Binayı yönet', 'proj'] : st === 'done' ? ['Yeni bina başlat', 'new'] : st === 'due' ? ['Projelere git', 'list'] : [st === 'dmg' ? 'Onarıma git' : 'Proje sayfası', 'proj'];
-    box.innerHTML = head('Arsa portföyü', `${esc(d.name || '')} · Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}`, projectName(pr), '<button type="button" class="btn sm" id="pfRen">✏️ Adını değiştir</button>') + `<div class="pf-grid site k2-san">
+    box.innerHTML = head('Arsa portföyü', `${esc(d.name || '')} · Ada ${esc(fx.ada)} / Parsel ${esc(fx.parsel)}`, projectName(pr), '<button type="button" class="btn sm" id="pfRen">Adını değiştir</button>') + `<div class="pf-grid site k2-san">
       <div class="pf-col pf-sitecol">${pfScene(sv, ins ? 'build' : 'done', pc)}<span class="pf-stag ${st}"><i></i>${ins ? 'İNŞAAT SÜRÜYOR · %<b id="pfPc">' + esc(Math.floor(pc)) + '</b>' : PT}</span></div>
       <div class="pf-col"><div class="pf-stats"><div><span>ALAN</span><b>${esc(nf0.format(pl.area_m2))} m²</b></div><div><span>EMSAL</span><b>${esc(nf2.format(fx.emsal))}</b></div><div><span>CEPHE</span><b>${esc(fx.front)} m</b></div><div><span>DONATI</span><b>${esc(am2)}</b></div></div>
-        <div class="glassy pf-side"><div class="row"><span class="eyebrow st-${st}">${PT}</span><span class="grow"></span>${ins ? `<span class="small" data-kald="${esc(pr.finish_at)}">${esc(dur(new Date(pr.finish_at) - Date.now()))} kaldı</span>` : ''}</div>
+        <div class="glassy pf-side">${ins ? `<div class="row"><span class="grow small muted">Teslime kalan</span><span class="small" data-kald="${esc(pr.finish_at)}">${esc(dur(new Date(pr.finish_at) - Date.now()))} kaldı</span></div>` : ''}
           ${big ? `<div class="pf-big"><small>${big[0]}</small><b class="${big[2]}">${esc(big[1])}</b></div>` : `<h3 style="margin:6px 0">${cur ? esc(STAGE_ICON[cur.stage - 1] + ' ' + cur.name) : st === 'dmg' ? '🔧 Bina hasar gördü' : '🏁 İnşaat bitti'}</h3>`}${ins ? `<div class="pbar"><i id="pfBar" style="width:${pc}%"></i></div>` : ''}
-          <div class="pf-stats in"><div><span>TÜR</span><b>${esc(ptName(pr.type, pr.floors))}</b></div><div><span>KAT</span><b>${esc(pr.floors)}</b></div><div><span>${trOn() ? 'STANDART' : 'KALİTE'}</span><b>${esc(qName(pr.type, pr.quality_tier))}</b></div><div><span>${ins ? 'BİTİNCE' : 'KULLANIM'}</span><b>${pr.mode === 'kira' ? 'Kiralık' : pr.mode === 'hakedis' ? 'Kamu işi' : 'Satılık'}</b></div></div>
+          <div class="pf-stats in"><div><span>TÜR</span><b>${esc(ptName(pr.type, pr.floors))}</b></div><div><span>KAT</span><b>${esc(pr.floors)}</b></div><div><span>KALİTE</span><b>${esc(qName(pr.type, pr.quality_tier))}</b></div><div><span>${ins ? 'BİTİNCE' : 'KULLANIM'}</span><b>${pr.mode === 'kira' ? 'Kiralık' : pr.mode === 'hakedis' ? 'Kamu işi' : 'Satılık'}</b></div></div>${Number(pr.total_cost) > 0 ? `<div class="pf-mal"><span>İnşaat maliyeti</span><b>${esc(money(pr.total_cost))}</b></div>` : ''}
           ${ins ? '<button type="button" class="btn block pf-fast" id="pfFast">⚡ Hemen bitir</button>' : ''}</div>
         <button type="button" class="btn primary block" id="pfProj">${act[0]}</button></div></div>`;
     $('#pfB', box).addEventListener('click', pflowBack);
@@ -12328,6 +12354,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.5', d: '29 Aralık 2026', items: ['Küçük telefonlarda “+ Yeni proje” ve ihale düğmeleri artık hep görünür', 'Rakipler, Liderler ve İhale Sonuçları ekranları sadeleşti; listeler daha yukarıda başlar', 'Amblem seçmemiş oyuncular kürsüde ve sıralamada adlarına göre çizilen bir amblemle görünür', 'Başlangıç ili ekranında harita alanı büyüdü', 'Kredi çekerken tutar ve hesap yan yana, kaydırmadan görünür', 'Süresi dolan açık artırmada “Sonuçlanıyor” yazar', '3D binalarda dükkân vitrinleri, ağaçlar ve çitler daha gerçekçi','Banka müdürü Elif Hanım’ın resmi yenilendi'] },
   { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür', 'Küçük telefonlarda üst çubukta tarihin başlığa binmesi düzeltildi'] },
   { v: '4.4.3', d: '29 Aralık 2026', items: ['Şantiye kararları resimli yeni kartla gelir; Hüsnü Usta durumu anlatır, şansa bağlı seçenekte olasılık çubukla görünür', 'Şansa bağlı seçimin sonucu aynı kartta gösterilir'] },
   { v: '4.4.2', d: '29 Aralık 2026', items: ['Seviye atlayabilecek duruma gelince ana ekranda neler kazanacağın yazar', 'Ana ekrandan tek dokunuşla telefon bildirimini açabilir ve bir ortaklığa katılabilirsin', 'Hiç inşaatı olmayan oyuncuya geri dönünce ilk binası tek tuşla önerilir', 'Holding olayları resimli yeni kartla ekrana gelir, sonucu aynı kartta büyük rakamlarla görürsün; “Sonra karar ver” dersen ana ekrandaki şeritte bekler', 'Kredi çekerken seçtiğin tutar tuşu renkli görünür'] },
