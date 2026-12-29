@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1891,6 +1891,7 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .card.survey{border-color:#3a5f8f;background:linear-gradient(160deg,#16294a,var(--bg2) 70%)}
 .msh{display:flex;align-items:center;gap:14px;border-color:var(--acc)}.msh .grow{min-width:0}.msh-s{flex:none;text-align:center;max-width:120px}.msh-s b{display:block;font-size:20px;line-height:1.15;color:var(--acc)}.msh-s span{display:block;font-size:var(--y11);line-height:1.2;color:var(--muted)}.msh .btn{flex:none;white-space:nowrap}
 @media (max-width:480px){.msh{flex-wrap:wrap}.msh .grow{flex:1 1 55%}.msh .btn{width:100%}}
+.cm-neden{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#e8a04a1f;border-bottom:1px solid #e8a04a55;font-size:var(--y12);line-height:1.3;color:#ffd9a6}.cm-neden .grow{min-width:0}.cm-neden .btn{flex:none}
 .awmsh{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:7px 10px;border:1px solid var(--acc);border-radius:12px}.awmsh .grow{min-width:0}.awmsh small{display:block;color:var(--muted)}.awmsh .btn{white-space:nowrap}
 .sb-offer{margin-top:12px;border:1px solid var(--line2);border-radius:14px;padding:12px;background:var(--card)}.sb-offer .row{gap:10px;align-items:center}.sb-offer .btn{white-space:nowrap}
 .opt-seg.four{grid-template-columns:repeat(4,1fr)}.opt-seg.four button{display:flex;flex-direction:column;align-items:center;gap:3px}.opt-seg.four i{font-style:normal;font-size:19px;line-height:1}
@@ -3456,7 +3457,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.0'
+  version: '4.4.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -11075,7 +11076,7 @@ const GM_KINDS = [
   { id: 'yeni', name: 'Yeni mezun müdür', skill: 55, salary: 150000, tier: 1, note: 'Basit işleri yürütür; kararlarda varsayılanı seçer, ekonomik kalite kullanır.' },
   { id: 'deneyimli', name: 'Deneyimli müdür', skill: 75, salary: 450000, tier: 2, note: 'Kârlı proje türünü seçer, şantiye kararlarını akıllıca verir.' },
   { id: 'yildiz', name: 'Yıldız CEO', skill: 95, salary: 1200000, tier: 3, note: 'En iyi yatırımı bulur, neredeyse hiç hata yapmaz.' }];
-const hAct = async (fn, params, okMsg) => { try { await call(fn, params); } catch (e) { toast(errText(e), 'err'); if (/^set_/.test(fn)) render(); /* kaydedilmeyen ayar eski yerine döner */ return false; } toast(okMsg, 'ok'); await tazele(refresh()); return true; };
+const hAct = async (fn, params, okMsg) => { try { await call(fn, params); } catch (e) { toast(errText(e), 'err'); if (/^set_/.test(fn)) render(); /* kaydedilmeyen ayar eski yerine döner */ return false; } if (okMsg) toast(okMsg, 'ok'); await tazele(refresh()); return true; };
 function gmCardHtml() {
   const tier = myTier(), gm = G.gm;
   return gm ? (() => {
@@ -11188,6 +11189,20 @@ function cmCityStats(cityId) {
     rentDay: projs.filter((p) => p.status === 'kirada').reduce((t, p) => t + rentDaily(p), 0), dmg: projs.filter((p) => p.status === 'hasarli').length,
     dec: (G.decisions || []).filter((d) => inCity(plotOf((G.projects.find((p) => p.id === d.project_id) || {}).plot_id))).length };
 }
+/* 4.4.1: müdür neden iş yapmıyor? Karttaki tek satır; düzeltilebiliyorsa yanında tuşu. (kural sunucuda: city_manager_tick) */
+function cmNeden(m, st) {
+  if (!m.auto || m.unpaid) return null;
+  const kasa = Number(G.profile.cash || 0), rz = Number(m.reserve || 0);
+  if (kasa - rz < 5e5) {
+    const yeni = CM_RES.filter((x) => x < rz && x <= kasa / 4).pop();
+    return rz > 0 && yeni != null && kasa - yeni >= 1e6
+      ? { t: `Para kullanamıyor: kasanda ${money(kasa)} var, ${money(rz)} bırakmasını istedin.`, b: yeni ? money(yeni) + ' ' + T('bırak') : 'Sınırı kaldır', k: 'rz', v: yeni }
+      : { t: 'Kasanda yeterli para yok; para gelince devam eder.' };
+  }
+  if (!st.free && !m.buy_land) return { t: 'Bu ilde boş arsan yok ve arsa alması kapalı.', b: 'Arsa alsın', k: 'arsa' };
+  if (siteFull()) return { t: 'Şantiye sınırın dolu; bir inşaat bitince devam eder.' };
+  return null;
+}
 function viewManagers(v) {
   const tier = myTier(), list = G.cityMgrs || [], slots = (G.hold && Number(G.hold.manager_slots)) || Math.max(1, tier);
   const open = (G.regions || []).filter((r) => r.unlocked).sort((a, b) => (list.some((x) => Number(x.city_id) === Number(b.city_id)) ? 1 : 0) - (list.some((x) => Number(x.city_id) === Number(a.city_id)) ? 1 : 0) || Number(b.my_plots || 0) - Number(a.my_plots || 0) || String(a.name).localeCompare(String(b.name), 'tr'));
@@ -11207,10 +11222,11 @@ function viewManagers(v) {
     const r = open.find((x) => Number(x.city_id) === Number(m.city_id)) || regionOf(Number(m.city_id)) || { name: (cityOf(m.city_id) || {}).name || '', city_id: m.city_id };
     const b = cmBonus(m), need = Number(m.level) * 100, st = cmCityStats(m.city_id), rep = (m.report || []).slice(0, 4), dis = m.auto ? '' : 'disabled';
     const resIdx = CM_RES.reduce((bi, x, i) => (Math.abs(x - Number(m.reserve || 0)) < Math.abs(CM_RES[bi] - Number(m.reserve || 0)) ? i : bi), 0);
-    const mx = Number(m.level) >= 10, me = mx ? 4 : Number(m.level) >= 7 ? 3 : Number(m.level) >= 4 ? 2 : 1, kid = 'cm' + m.id, ac = KAT.has(kid);
+    const mx = Number(m.level) >= 10, me = mx ? 4 : Number(m.level) >= 7 ? 3 : Number(m.level) >= 4 ? 2 : 1, kid = 'cm' + m.id, ac = KAT.has(kid), nd = cmNeden(m, st);
     const mini = (d, t, c = '') => `<div><b class="${c}">${esc(d)}</b><span>${t}</span></div>`;
     /* k3: kimlik kartı. Ücret satırı (.k3-ucret) ikinci bir kutu alacak yere sahiptir: günlük maaş eklenince yanına gelir */
-    return `<article class="k3-kim m${me}${m.auto ? '' : ' dur'}"><header><span class="k3-plaka">${plate(r)}</span><span class="grow"><span>${esc(r.name)}</span> İL MÜDÜRÜ</span><em class="${m.auto && !m.unpaid ? 'is' : ''}">${m.unpaid ? '❚❚ Maaş bekliyor' : m.auto ? '● Çalışıyor' : '❚❚ Yalnızca bonus'}</em></header>
+    return `<article class="k3-kim m${me}${m.auto ? '' : ' dur'}"><header><span class="k3-plaka">${plate(r)}</span><span class="grow"><span>${esc(r.name)}</span> İL MÜDÜRÜ</span><em class="${m.auto && !m.unpaid && !nd ? 'is' : ''}">${m.unpaid ? '❚❚ Maaş bekliyor' : nd ? '❚❚ İş bekliyor' : m.auto ? '● Çalışıyor' : '❚❚ Yalnızca bonus'}</em></header>
+      ${nd ? `<div class="cm-neden"><span class="grow">${esc(nd.t)}</span>${nd.b ? `<button type="button" class="btn sm primary" data-cmned="${esc(m.id)}" data-k="${nd.k}" data-v="${esc(nd.v ?? '')}">${esc(nd.b)}</button>` : ''}</div>` : ''}
       <div class="k3-kg"><div class="k3-foto">${k3Yuz(m.name, 'mudur')}<span class="k3-sv">Sv.${esc(m.level)}</span></div>
         <div class="k3-kb"><b class="k3-ad" data-noi18n>${esc(m.name)}</b>
           <div class="k3-cub"><span>Yetenek</span><i><u style="width:${esc(m.skill)}%"></u></i><b>${esc(m.skill)}</b></div>
@@ -11257,6 +11273,9 @@ function viewManagers(v) {
     hAct('set_city_manager', { p_id: b.dataset.cmmode, p_mode: b.dataset.mode }, ({ satis: 'Bu ildeki yeni projeler satılacak', kira: 'Bu ildeki yeni projeler kiraya verilecek' })[b.dataset.mode] || 'Bu ilde en kârlısı seçilecek');
   }));
   const opt = (id, o, msg) => hAct('set_city_manager_opts', { p_id: id, p_opts: o }, msg);
+  $$('[data-cmned]', v).forEach((b) => b.addEventListener('click', () => { b.disabled = true;
+    if (b.dataset.k === 'arsa') hAct('set_city_manager', { p_id: b.dataset.cmned, p_auto: null, p_buy_land: true }, 'Müdür bu ilde arsa da alacak');
+    else opt(b.dataset.cmned, { reserve: Number(b.dataset.v) || 0 }, 'Kasada bırakılacak: ' + (Number(b.dataset.v) ? money(Number(b.dataset.v)) : 'Yok')); }));
   $$('[data-cmq]', v).forEach((b) => b.addEventListener('click', () => { if (b.disabled || b.classList.contains('on')) return; opt(b.dataset.cmq, { quality: b.dataset.q }, 'Kalite: ' + b.querySelector('b').textContent); }));
   $$('[data-cmopt]', v).forEach((c) => c.addEventListener('change', () => opt(c.dataset.cmopt, { [c.dataset.k]: c.checked }, 'Ayar kaydedildi')));
   $$('[data-cmlp]', v).forEach((r) => {
@@ -11266,7 +11285,9 @@ function viewManagers(v) {
   $$('[data-cmres]', v).forEach((r) => {
     const lab = () => (CM_RES[Number(r.value)] ? money(CM_RES[Number(r.value)]) : 'Yok');
     r.addEventListener('input', () => { const o = $(`[data-rsv="${r.dataset.cmres}"]`, v); if (o) o.textContent = lab(); });
-    r.addEventListener('change', () => opt(r.dataset.cmres, { reserve: CM_RES[Number(r.value)] }, 'Kasada bırakılacak: ' + lab()));
+    r.addEventListener('change', () => { const y = CM_RES[Number(r.value)], az = y > 0 && Number(G.profile.cash || 0) - y < 5e5;
+      if (az) toast('Bu ayarla müdür çalışamaz: kasanda ' + money(G.profile.cash) + ' var.', 'err');
+      opt(r.dataset.cmres, { reserve: y }, az ? '' : 'Kasada bırakılacak: ' + lab()); });
   });
   $$('[data-cmfire]', v).forEach((b) => b.addEventListener('click', () => {
     const m = list.find((x) => x.id === b.dataset.cmfire);
@@ -12112,6 +12133,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.1', d: '29 Aralık 2026', items: ['Müdür iş yapamıyorsa nedeni kartında yazar; tek dokunuşla düzeltebilirsin', 'Müdüre kasandaki paradan yüksek bir sınır verirsen oyun uyarır'] },
   { v: '4.4.0', d: '29 Aralık 2026', items: ['Oyun günü hızlandı: 10 gerçek dakika 1 oyun günü; kira ve maaş eskisi gibi gerçek saatle işler', 'Orta boy inşaatlar kısaldı: 10 milyonluk iş yaklaşık 25 dakika, 100 milyonluk iş yaklaşık 2,5 saat', 'İl müdürleri sen oyuna girmezsen 12 saat sonra durur (VIP’te 48 saat)', 'Müdürler sekmesine “Müdürlerin mesaisi” kartı geldi: 50 elmasla +12 saat ek mesai alabilirsin, kullanmadığın saat saklanır'] },
   { v: '4.3.9', d: '29 Aralık 2026', items: ['Ana ekranın alt bölümü düzenlendi: iki sütun aynı hizada başlar, kart araları eşit, boş alanda son haberler görünür', 'Piyasa kartı ana ekranda sol sütunun altına geçti'] },
   { v: '4.3.8', d: '29 Aralık 2026', items: ['İhalede toplam puanın ve son kazananların puanı görünür; puanına dokununca fiyat, itibar ve kalite payı açılır', 'Kaybettiğin ihalenin nedeni “Sonuçlar” içinde yazar', 'Ana ekran, tek bir ödülün hazır olsa bile haber verir; hazır ödül sayısı menüde de görünür'] },
