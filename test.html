@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.3.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3448,7 +3448,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.3.6'
+  version: '4.3.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -7239,7 +7239,9 @@ async function viewTenders(v) {
 const TN_KOL = 'id,city_id,type,title,estimated_cost,deposit,min_tier,min_reputation,opens_at,closes_at,status,winner_bid_id,min_partners,rival_id,rival_note,has_rival';
 const TN = { open: [], done: [], bids: [] };
 const tnMyBid = (t) => { const mine = new Set(G.companies.map((c) => c.id)); return TN.bids.find((b) => b.tender_id === t.id && mine.has(b.company_id)); };
-const tnOk = (t) => (G.profile.tier || 1) >= t.min_tier && (G.profile.reputation || 0) >= t.min_reputation;
+/* 4.3.7: Sv.1-2 ihaleleri küçük şirketlere ayrılmıştır (sunucu: tender_small_ok) */
+const tnBuyuk = (t) => Number(t.min_tier) <= 2 && Number(cfg('tender.small_max_tier', 0)) > 0 && (G.profile.tier || 1) > Number(cfg('tender.small_max_tier', 0));
+const tnOk = (t) => !tnBuyuk(t) && (G.profile.tier || 1) >= t.min_tier && (G.profile.reputation || 0) >= t.min_reputation;
 const tnRival = (t) => !!t.rival_id && t.has_rival === true;
 const tnCost = (t) => Number(t.estimated_cost) * 0.8 * Number(cfg('market.construction_index', 1));
 function tnList(f) {
@@ -7256,6 +7258,8 @@ function tnFeatHtml(t) {
   if (mb) {
     box = `<div class="tnbid done"><div class="tntp"><small>✓ Teklifin verildi · keşfe göre %${esc(nf0.format(Number(mb.amount) / est * 100))}</small><b class="g">${esc(full(mb.amount))}</b></div>${res(Number(mb.amount))}</div>`;
     foot = '<small>Sonuç ihale kapanınca bildirilir. Kaybedersen teminatın iade edilir. Kapanışta kasanda inşaat maliyeti kadar para olmalı.</small>';
+  } else if (tnBuyuk(t)) {
+    box = `<div class="tnbid lock"><b>${gi('kilit')} Küçük şirketlere ayrılmış ihale</b><p>Şirketin bu ihale için fazla büyük. Listedeki daha büyük ihalelere teklif verebilirsin.</p></div>`;
   } else if (!ok) {
     box = `<div class="tnbid lock"><b>${gi('kilit')} Bu ihaleye henüz katılamazsın</b><p>Gereken: ${esc(TIER[t.min_tier - 1])} ve en az ${gi('itibar')} ${esc(nf0.format(t.min_reputation))}. Sende: ${esc(TIER[(p.tier || 1) - 1])}, ${gi('itibar')} ${esc(nf0.format(p.reputation || 0))}.</p></div>`;
   } else if (Number(t.min_partners) > 0) {
@@ -12037,6 +12041,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.3.7', d: '29 Aralık 2026', items: ['Küçük ihaleler artık küçük şirketlere ayrıldı: Holding Sv.5 ve üstü şirketler Sv.1 ve Sv.2 ihalelerine giremez'] },
   { v: '4.3.6', d: '29 Aralık 2026', items: ['Yeni oyuncular için “Uygun arsayı bul”: ilk üç binada oyun kasana uyan arsayı bulur, fiyatı görüp tek dokunuşla başlatırsın', 'İlk üç binanda belediye denetimi ceza kesmez', 'Boş arsan varken geri dönünce oyun seni inşaata götürür', 'Başlangıç ili seçerken “Benim için seç” tuşu geldi', 'Oyunun ilk 10 dakikasında daha az pencere açılır', 'Kısa ekranlarda menü satırları büyüdü: henüz kilitli bölümler “Daha fazla” içine taşındı, açılınca menüye geri gelir', 'Kredi çekerken günlük taksit tuşun üstünde yazar', 'Küçük telefonda açık artırma fiyatı tuşun altında kalmaz'] },
   { v: '4.3.5', d: '28 Aralık 2026', items: ['Başlangıç ili seçimi küçük telefonlarda daha rahat: il seçince de liste görünür, başla tuşu büyüdü', 'Proje tasarlarken kilitli bina türüne dokununca neden kilitli olduğu yazar', 'Ana ekrandaki “Projelere git” tuşu doğrudan teslime hazır binayı açar', 'Küçük telefonlarda sağ üstte çıkan haber kartı daha az yer kaplar'] },
   { v: '4.3.4', d: '28 Aralık 2026', items: ['Ortaklık sohbetinde "Gönder" tuşu anında yanıt verir; mesaj yanlışlıkla iki kez gönderilmez', 'Kilitli bir bina türüne basınca hangi Holding seviyesinde açılacağı yazar (artık sessiz kalmaz)'] },
