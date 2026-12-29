@@ -2032,7 +2032,12 @@ button,.btn,.tap,.chip,.qtile,.tile,.item,.sidenav button,.tabs button,.seg butt
 .k3-kilit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;padding:11px 14px;margin-bottom:10px;border:1px solid #6b5320;border-radius:14px;background:linear-gradient(180deg,#2b2413,#1b1c17)}.k3-kilit .gsi{width:20px;height:20px}.k3-kilit span{color:#d9c591;font-size:var(--y12)}.k3-kilit i{grid-column:1/-1;height:6px;border-radius:9px;background:#0006;overflow:hidden}.k3-kilit u{display:block;height:100%;background:#f0c46c;border-radius:9px}
 @media (orientation:landscape) and (max-width:860px){.view .k1-kasa .kstats>div{flex-direction:column!important;align-items:flex-start!important;gap:0!important}.view .k1-kasa .kstats b{margin-left:0!important}}
 @media (max-width:760px){#view .tnbar #tnSort{max-width:128px;font-size:12px!important;padding-left:9px!important}#view .tnkar{white-space:nowrap!important;font-size:12px;letter-spacing:-.01em}#view .k2-dos #tnSend{padding-left:6px!important;padding-right:6px!important}.cp-grid .cp-row>.grow>b{white-space:normal}.goalcard.deal small{white-space:normal!important}}
-#view .k1-dh{flex-wrap:wrap;gap:0 8px}#view .pd-btns .bk-tus{flex:0 1 auto;min-height:0}@media (max-width:700px){#view .pd-tile{padding-left:7px;padding-right:5px}#view .pd-tile b{white-space:nowrap;font-size:13px;letter-spacing:-.02em}#view .pd-tile span{letter-spacing:.02em}#view .pd-site .pd-nums b,#view .pd-site .pd-stats b,#view .pd-site b{overflow-wrap:normal;word-break:normal}}.cp-acik{margin:0 0 10px;color:var(--muted);font-size:var(--y12)}.cp-iki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px 10px}.cp-iki .cp-row{margin:0;padding:11px 12px}
+#view .k1-dh{flex-wrap:wrap;gap:0 8px}#view .pd-btns .bk-tus{flex:0 1 auto;min-height:0}@media (max-width:700px){#view .pd-tile{padding-left:7px;padding-right:5px}#view .pd-tile b{white-space:nowrap;font-size:13px;letter-spacing:-.02em}#view .pd-tile span{letter-spacing:.02em}#view .pd-site .pd-nums b,#view .pd-site .pd-stats b,#view .pd-site b{overflow-wrap:normal;word-break:normal}}.kut-yon{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#d9e6ea}@media (orientation:landscape) and (max-height:430px){.gm-side .gm-list:has(+.gm-go) button:nth-child(n+3){display:none}}
+.pr2-s{display:flex;flex-direction:column;gap:9px}.pr2-s .btn.block{margin:0;white-space:normal;line-height:1.25}.pr2-s .quick{margin:0}
+.gm-side .gm-list+.gm-go:last-child{box-shadow:0 4px 0 #1b7434,0 -10px 12px 6px #1c323a,0 10px 0 8px #1c323a}
+.k3-arma{padding-left:3px;padding-right:3px}.k3-arma.uz{width:54px!important}@media (max-width:700px){.k3-sr .k3-arma{width:50px;font-size:12px;letter-spacing:-.03em}.k3-sr .k3-arma.uz{width:58px!important}}
+.mgx.dolu .mgp{justify-content:flex-start!important;gap:12px}
+.cp-acik{margin:0 0 10px;color:var(--muted);font-size:var(--y12)}.cp-iki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px 10px}.cp-iki .cp-row{margin:0;padding:11px 12px}
 .cp-kaz{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:2px}.cp-kaz b{display:inline!important;color:var(--text)}.cp-kind{font-style:normal!important;margin-left:0!important}.cp-ad{display:flex;align-items:center;gap:8px;min-width:0}.cp-ad .cp-kind{flex:none}@media (max-width:860px){.cp-ad{flex-direction:column;align-items:flex-start;gap:3px}.cp-ad b{max-width:100%}#view .k3-kur .rkpc>b{display:block;white-space:nowrap;text-overflow:ellipsis}}
 .ln2{display:grid;gap:12px}.ln2>div{min-width:0}@media (orientation:landscape) and (min-width:560px){.sheet:has(.ln2){max-width:760px!important}.ln2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.ln2>div:first-child{display:flex;flex-direction:column;gap:11px}.ln2>.kv{background:#0f1f2580;border:1px solid var(--line);border-radius:14px;padding:12px 14px}}
 .spnot{display:none}@media (orientation:landscape) and (max-height:500px){.sp2 .spmap{align-self:stretch;display:flex;flex-direction:column;min-height:0}.sp2 .spmap .mapwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}.sp2 .spmap .trmap{width:100%;max-height:100%}.sp2 .spmap .zoombtns{position:absolute;float:none;top:auto;right:10px;bottom:10px;margin:0;flex-direction:row}.sp2 .spnot{display:block;flex:none;margin:8px 4px 0;font-size:var(--y12);line-height:1.35;color:var(--muted)}}
@@ -4883,20 +4888,22 @@ function kutKapat() { if (!KUT.el) return; const e = KUT.el; KUT.el = null; e.cl
 function kutAc(html, cls, ms) {
   if (KUT.el) kutKapat();
   const o = document.createElement('div'); o.className = 'kut ' + cls; o.setAttribute('role', 'dialog');
-  o.innerHTML = (fxReduce() ? '' : `<div class="kut-par">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15 + (i % 3) * 6}deg;--u:${90 + (i * 37) % 90}px;--g:${(i % 5) * 40}ms"></i>`).join('')}</div>`) + `<div class="kut-kart">${html}<small class="kut-ip">Kapatmak için ekrana dokun</small></div>`;
+  o.innerHTML = (fxReduce() ? '' : `<div class="kut-par">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15 + (i % 3) * 6}deg;--u:${90 + (i * 37) % 90}px;--g:${(i % 5) * 40}ms"></i>`).join('')}</div>`) + `<div class="kut-kart">${html}${/k-kal/.test(cls) ? '' : '<small class="kut-ip">Kapatmak için ekrana dokun</small>'}</div>`;
   const t0 = Date.now();
-  o.addEventListener('click', (e) => { if (Date.now() - t0 < 350) return; const b = e.target.closest('[data-kg]'); if (b) { kutKapat(); return KUT.go[b.dataset.kg](); } if (Date.now() - t0 > 350) kutKapat(); });
+  o.addEventListener('click', (e) => { if (Date.now() - t0 < 350) return; const b = e.target.closest('[data-kg]'); if (b) { kutKapat(); return KUT.go[b.dataset.kg](); } if (o.classList.contains('k-kal')) return; if (Date.now() - t0 > 350) kutKapat(); });
   document.body.appendChild(o); KUT.el = o; KUT.last = Date.now(); if (typeof b3dScan === 'function') b3dScan(); if (ms) setTimeout(() => { if (KUT.el === o) kutKapat(); }, ms); return o;
 }
 KUT.go = {};
 function kutSayac(o, sel, v, f) { const e = $(sel, o); if (e) countTo(e, 0, v, f, 900); }
+/* 4.4.8: ilk üç teslimde pencere kendiliğinden kapanmaz. Yeni oyuncuların çoğu ilk satıştan hemen sonra çıkıyordu; sıradaki adım gözünün önünde kalsın */
 function kutTeslim(q) {
   const l = q.l, p = l.find((x) => (S8.y.get(x.id) || {}).ok) || l.find((x) => x.status !== 'kirada') || l[0], kare = s8Kare(p), sat = l.filter((x) => x.status !== 'kirada'), kira = l.filter((x) => x.status === 'kirada'), kar = sat.reduce((a, x) => a + kutKar(x), 0), kg = kira.reduce((a, x) => a + rentDaily(x), 0);
-  const n = nowList()[0], sir = n && ['wiz', 'land', 'tier', 'tsl', 'sonra'].includes(n.act) ? n : null; KUT.go = { sir: () => nowGo(sir.act), tm: () => {} };
+  const n = nowList()[0], sir = n && ['wiz', 'land', 'tier', 'tsl', 'sonra'].includes(n.act) ? n : null; KUT.go = { sir: () => (q.ornek ? toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok') : nowGo(sir.act)), tm: () => {} };
+  const yeni = !!sir && (q.ornek || (starterDelivered() <= 3 && myTier() <= 2));
   const o = kutAc(`<div class="kut-art"${kare ? '' : b3dAttr(p, 'l')}>${kare ? '' : siteArt(p)}<span class="kut-dam">TESLİM EDİLDİ</span></div>
     <div class="kut-yazi"><h3>${l.length > 1 ? esc(l.length) + ' bina teslim edildi' : esc(projectName(p))}</h3>
-      <div class="kut-say">${sat.length ? `<div><span>Kârın</span><b class="${kar < 0 ? 'red' : 'green'}" id="kutK"></b></div>` : ''}${kira.length ? `<div><span>Günlük kira</span><b class="green" id="kutR"></b></div>` : ''}<div><span>Kasan</span><b>${esc(money(G.profile.cash))}</b></div></div>
-      <div class="kut-tus"><button type="button" class="btn alt" data-kg="tm">Harika</button>${sir ? `<button type="button" class="btn primary" data-kg="sir">${esc(sir.act === 'tier' ? 'Seviye atla' : 'Sıradaki binayı başlat')}</button>` : ''}</div></div>`, 'k-tes', kare ? 15300 : 12000);
+      <div class="kut-say">${sat.length ? `<div><span>Kârın</span><b class="${kar < 0 ? 'red' : 'green'}" id="kutK"></b></div>` : ''}${kira.length ? `<div><span>Günlük kira</span><b class="green" id="kutR"></b></div>` : ''}<div><span>Kasan</span><b>${esc(money(G.profile.cash))}</b></div></div>${yeni ? '<p class="kut-yon">Kasandaki para yeni binaya dönüşünce büyür. Sıradaki binayı şimdi başlat, sen başka işe bakarken yapılsın.</p>' : ''}
+      <div class="kut-tus"><button type="button" class="btn alt" data-kg="tm">${yeni ? 'Sonra' : 'Harika'}</button>${sir ? `<button type="button" class="btn primary" data-kg="sir">${esc(sir.act === 'tier' ? 'Seviye atla' : 'Sıradaki binayı başlat')}</button>` : ''}</div></div>`, 'k-tes' + (yeni ? ' k-kal' : ''), yeni ? 0 : kare ? 15300 : 12000);
   const son = () => { kutSayac(o, '#kutK', kar, (v) => (kar < 0 ? '−' : '+') + money(Math.abs(v))); kutSayac(o, '#kutR', kg, (v) => '+' + money(v)); kutSes('teslim'); };
   if (kare) s8Yuksel(o, p, kare, son); else son();
 }
@@ -5395,7 +5402,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button><button type="button" data-pv="cik">Fikir 1: Çıkmadan önce</button><button type="button" data-pv="sira">Fikir 2: Sıradaki bina</button><button type="button" data-pv="alb">Fikir 3: Türkiye albümü</button><button type="button" data-pv="albo">Fikir 4: Bölge ödülü</button><button type="button" data-pv="cok">Fikir 5: Kasanı çalıştır</button><button type="button" data-pv="gaz">Fikir 6: Holding Gazetesi</button><button type="button" data-pv="hay">Fikir 7: Hayalindeki bina</button><button type="button" data-pv="pos">Fikir 8: Mahalle postası</button><button type="button" data-pv="tur">Fikir 9: Şantiyeyi gez</button><button type="button" data-pv="yaris">Fikir 10: Yarıştığın holding</button><button type="button" data-pv="karne">Fikir 11: Bina karnesi</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button><button type="button" data-pv="cik">Fikir 1: Çıkmadan önce</button><button type="button" data-pv="sira">Fikir 2: Sıradaki bina</button><button type="button" data-pv="alb">Fikir 3: Türkiye albümü</button><button type="button" data-pv="albo">Fikir 4: Bölge ödülü</button><button type="button" data-pv="cok">Fikir 5: Kasanı çalıştır</button><button type="button" data-pv="gaz">Fikir 6: Holding Gazetesi</button><button type="button" data-pv="hay">Fikir 7: Hayalindeki bina</button><button type="button" data-pv="pos">Fikir 8: Mahalle postası</button><button type="button" data-pv="tur">Fikir 9: Şantiyeyi gez</button><button type="button" data-pv="yaris">Fikir 10: Yarıştığın holding</button><button type="button" data-pv="karne">Fikir 11: Bina karnesi</button><button type="button" data-pv="ilks">İlk satış penceresi</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5493,6 +5500,7 @@ function pvRun(k) {
   if (k === 'gaz') return hgOrnek();
   if (k === 'hay') return hbOrnek();
   if (k === 'pos') return mpOrnek();
+  if (k === 'ilks') { const p = G.projects.find((x) => x.status === 'teslim'); if (p) kutTeslim({ l: [p], ornek: true }); return; }
   if (k === 'tur') return sgOrnek();
   if (k === 'yaris') return yrOrnek();
   if (k === 'karne') return bkOrnek();
@@ -7253,13 +7261,13 @@ function staffSheet(c, s) {
   const train = Math.round(Number(s.salary_monthly) * 0.5);
   sheet({
     title: s.full_name,
-    body: `<div class="kv"><span>Rol</span><span>${esc((ROLES[s.role] || {}).name || s.role)}</span><span>Yetenek</span><span>${esc(s.skill)} / 100</span>
+    body: `<div class="cb pr2"><div class="kv" style="margin:0"><span>Rol</span><span>${esc((ROLES[s.role] || {}).name || s.role)}</span><span>Yetenek</span><span>${esc(s.skill)} / 100</span>
       <span>Sadakat</span><span class="${loyaltyCls(s.loyalty)}">${esc(s.loyalty)} / 100</span><span>Günlük maaş</span><span>${esc(full(Math.round(staffGun(s))))}</span>
       <span>Etkisi</span><span>${esc(ROLES[s.role] ? ROLES[s.role].eff(s.skill) : '')}</span><span>İşe giriş</span><span>${esc(dt(s.hired_at))}</span></div>
-      <h3 style="margin:4px 0 0">Zam yap</h3><div class="quick">${[5, 10, 20].map((p) => `<button type="button" class="btn sm" data-raise="${p}">%${p}</button>`).join('')}</div>
+      <div class="pr2-s"><h3 style="margin:0">Zam yap</h3><div class="quick">${[5, 10, 20].map((p) => `<button type="button" class="btn sm" data-raise="${p}">%${p}</button>`).join('')}</div>
       <p class="dim small" style="margin:0">Zam oranı kadar sadakat artar.</p>
-      <button type="button" class="btn block" id="trainBtn" ${s.skill >= 100 ? 'disabled' : ''}>🎓 Eğitime gönder: ${esc(full(train))} (+5 yetenek, +3 sadakat)</button>
-      <button type="button" class="btn block danger" id="fireBtn">İşten çıkar (tazminat ${esc(full(s.salary_monthly))})</button>`,
+      <button type="button" class="btn block" id="trainBtn" ${s.skill >= 100 ? 'disabled' : ''}>${s.skill >= 100 ? 'Eğitim tamam: yetenek 100' : `Eğitime gönder: ${esc(full(train))} (+5 yetenek, +3 sadakat)`}</button>
+      <button type="button" class="btn block danger" id="fireBtn">İşten çıkar (tazminat ${esc(full(s.salary_monthly))})</button></div></div>`,
     onOpen: (form, close) => {
       let mesgul = false; /* çift dokunuş zammı ya da eğitimi iki kez göndermesin */
       const act = async (fn, params, msg) => {
