@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1296,6 +1296,17 @@ html.force-land .topbar{padding-top:6px!important}
 .tabbar .in::-webkit-scrollbar{display:none}
 .tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
 .gm-mode.off{opacity:.45}
+.gkap{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;background:#04101699;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l))}
+.gk{width:min(640px,100%);max-height:100%;display:grid;grid-template-columns:minmax(130px,31%) minmax(0,1fr);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1f363f,#13232a);border:1.5px solid #c49a3c;box-shadow:0 24px 70px #000c;color:var(--text)}
+.gk-sol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 10px;background:radial-gradient(90% 70% at 50% 40%,#6b521f,#2a2311 75%)}.gk-sol svg{width:min(118px,78%);border-radius:50%;border:4px solid #ffc247;box-shadow:0 8px 20px #0007}
+.gk-v{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.gk-v s{opacity:.6}.gk-v i{font-style:normal;color:#ffc247}.gk-v b{background:#ffc247;color:#2b1c00;border-radius:99px;padding:2px 10px}
+.gk-sag{display:flex;flex-direction:column;min-width:0;min-height:0;padding:15px 18px 14px;gap:7px}.gk-ey{color:#f0c46c;font-weight:700;font-size:12.5px}.gk h2{margin:0;font-size:22px;line-height:1.15}
+.gk ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0}.gk li{position:relative;padding-left:17px;font-size:13.5px;line-height:1.35}.gk li::before{content:"";position:absolute;left:2px;top:.48em;width:7px;height:7px;border-radius:50%;background:#4fd1a1}
+.gk p{margin:0;font-size:13.5px;line-height:1.4}.gk .gk-gv{color:var(--muted);font-size:12.5px}.gk-d{display:flex;gap:9px;margin-top:3px}.gk-d .btn{min-height:48px;justify-content:center}.gk-d .primary{flex:1 1 60%;font-size:16px}.gk-d .btn:not(.primary){flex:0 1 auto;white-space:nowrap;font-size:13.5px}
+.gk-h{color:#ffb4a4;font-size:12.5px;font-weight:600}.gk-h:empty{display:none}.gkap.yuk .gk-d .primary{opacity:1;background-size:200% 100%;background-image:linear-gradient(90deg,#e2a53f,#ffe3a0,#e2a53f);animation:gkyuk 1.1s linear infinite}.gkap.yuk .gk-d .btn:not(.primary){visibility:hidden}@keyframes gkyuk{to{background-position:-200% 0}}
+@media (max-height:340px){.gk-sag{padding:10px 14px;gap:5px}.gk h2{font-size:19px}.gk li,.gk p{font-size:12.5px}}
+@media (orientation:portrait) and (max-width:620px){.gk{grid-template-columns:1fr}.gk-sol{padding:12px}.gk-sol svg{width:84px}.gk-d{flex-wrap:wrap}.gk-d .btn:not(.primary){flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.gkap.yuk .gk-d .primary{animation:none}}
 .pu-block{position:fixed;inset:0;z-index:960;background:#02060df2;display:flex;align-items:center;justify-content:center;padding:16px}
 .pu-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .pu-box b{font-size:19px}.pu-box p{margin:0;color:var(--muted);line-height:1.45}
@@ -3512,7 +3523,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.5'
+  version: '4.4.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5244,7 +5255,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5335,6 +5346,7 @@ async function starterClaim(n, btn) {
   } catch (err) { STARTER.busy = false; STARTER.at = 0; toast(errText(err), 'err'); if (btn) btn.disabled = false; starterRefresh(); }
 }
 function pvRun(k) {
+  if (k === 'gunc' || k === 'gunc2') { updKart(k === 'gunc', true); return; }
   if (k === 'chain') {
     STARTER.pv = STARTER.pv % 5 + 1;
     if (STARTER.pv === 5) { STARTER.pv = 0; STARTER.st = STARTER.real; STARTER.at = 0; }
@@ -9989,6 +10001,7 @@ async function startGame(isNew) {
   if (/type=recovery/.test(location.hash)) { G.recovering = true; }
   const { data } = await sessionSafe();
   if (G.recovering) { showAuth('reset', 'Yeni şifreni belirle.', 'ok'); return; }
+  await updKapi();
   if (!data.session) { showAuth('login'); return; }
   startGame();
 })();
@@ -12354,6 +12367,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.6', d: '29 Aralık 2026', items: ['Güncelle ve gir: yeni sürüm çıkınca oyun açılırken tek tuşla güncellenir, herkes en güncel sürümle oynar', 'Oyun içindeyken yeni sürüm çıkarsa uygun anda haber verilir; istersen bir kez 10 dakika ertelersin'] },
   { v: '4.4.5', d: '29 Aralık 2026', items: ['Küçük telefonlarda “+ Yeni proje” ve ihale düğmeleri artık hep görünür', 'Rakipler, Liderler ve İhale Sonuçları ekranları sadeleşti; listeler daha yukarıda başlar', 'Amblem seçmemiş oyuncular kürsüde ve sıralamada adlarına göre çizilen bir amblemle görünür', 'Başlangıç ili ekranında harita alanı büyüdü', 'Kredi çekerken tutar ve hesap yan yana, kaydırmadan görünür', 'Süresi dolan açık artırmada “Sonuçlanıyor” yazar', '3D binalarda dükkân vitrinleri, ağaçlar ve çitler daha gerçekçi','Banka müdürü Elif Hanım’ın resmi yenilendi'] },
   { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür', 'Küçük telefonlarda üst çubukta tarihin başlığa binmesi düzeltildi'] },
   { v: '4.4.3', d: '29 Aralık 2026', items: ['Şantiye kararları resimli yeni kartla gelir; Hüsnü Usta durumu anlatır, şansa bağlı seçenekte olasılık çubukla görünür', 'Şansa bağlı seçimin sonucu aynı kartta gösterilir'] },
@@ -12563,7 +12577,7 @@ async function checkUpdate() {
   try {
     /* 2.73.0: sayfanın tamamı yerine küçük sürüm dosyası okunur */
     let v = '';
-    try { const f = await fetch((/test\.html$/.test(location.pathname) ? 'surum-test.json' : 'surum.json') + '?_v=' + Date.now(), { cache: 'no-store' }); if (f.ok) v = String((await f.json()).v || ''); } catch (_) { v = ''; }
+    try { const f = await fetch((/test\.html$/.test(location.pathname) ? 'surum-test.json' : 'surum.json') + '?_v=' + Date.now(), { cache: 'no-store' }); if (f.ok) { const j = await f.json(); v = String(j.v || ''); UPD.not = j.n && typeof j.n === 'object' ? j.n : null; } } catch (_) { v = ''; }
     if (!/^\d+\.\d+\.\d+$/.test(v)) { const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' }); v = ((await r.text()).match(/version: '([\d.]+)'/) || [])[1] || CONFIG.version; }
     UPD.latest = sonuc = v;
   } catch (_) { UPD.latest = UPD.latest || null; }
@@ -12576,7 +12590,7 @@ async function doUpdate() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (_) { /* yok */ }
   { const n = Number(history.state && history.state.hs) || 0; GERI.on = false; GERI.cik = Date.now(); /* geçmişte eski sürüm kalmasın */
     if (n) await new Promise((ok) => { window.addEventListener('popstate', ok, { once: true }); setTimeout(ok, 800); GERI.atla = true; history.go(-n); }); }
-  location.replace(location.pathname + '?v=' + encodeURIComponent(UPD.latest || Date.now()) + location.hash);
+  location.replace(location.pathname + '?v=' + encodeURIComponent(UPD.latest || Date.now()) + '&t=' + Date.now() + location.hash);
 }
 function renderUpdBox() {
   $$('.upd-box').forEach(renderUpdInto);
@@ -12589,20 +12603,50 @@ function renderUpdInto(box) {
     <details class="upd-notes" ${has ? 'open' : ''}><summary>Yenilikler</summary>${CHANGELOG.map((c) => `<div class="upd-v"><b>${esc(c.v)}</b> <span>${esc(c.d)}</span><ul>${c.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</details>`;
   $('#updBtn', box).addEventListener('click', () => (has ? doUpdate() : checkUpdate()));
 }
+/* 4.4.6 Güncelle ve gir: eski sürümle oyuna girilmez; oyundayken bir kez ertelenebilir.
+   Az önce güncellendiği hâlde dosya hâlâ eskiyse (dağıtım gecikmesi) oyuncu kapıda kalmasın diye 10 dakika boyunca yeniden sorulmaz */
+const updDenendi = (v) => { try { const q = new URLSearchParams(location.search), t = Number(q.get('t')); return q.get('v') === v && t > 0 && Date.now() - t < 10 * 60e3; } catch (_) { return false; } };
+const updVar = () => !!UPD.latest && newer(UPD.latest, CONFIG.version) && !updDenendi(UPD.latest);
+function updKart(giris, ornek) {
+  return new Promise((ok) => {
+    const old = $('#gkap'); if (old) old.remove();
+    const v = ornek ? '9.9.9' : UPD.latest, l = window.LANG || 'tr', no = ornek ? CHANGELOG[0].items : (UPD.not && Array.isArray(UPD.not[l]) ? UPD.not[l] : []), ert = !giris && !UPD.ertelendi;
+    const el = document.createElement('div'); el.id = 'gkap'; el.className = 'gkap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Yeni sürüm hazır');
+    el.innerHTML = `<div class="gk"><div class="gk-sol"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#npc-muteahhit"/></svg><div class="gk-v"><s>${esc(CONFIG.version)}</s><i>›</i><b>${esc(v)}</b></div></div>
+      <div class="gk-sag"><small class="gk-ey">Yeni sürüm hazır</small><h2>${giris ? 'Güncelle ve gir' : 'Oyunun yeni hâli hazır'}</h2>
+        ${no.length ? `<ul data-noi18n>${no.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>En güncel sürümle oynamak için güncelle.</p>'}
+        <p class="gk-gv">Birkaç saniye sürer. İlerlemen hesabında kayıtlı, kaybolmaz.</p>
+        <div class="gk-d"><button type="button" class="btn primary" data-gk="go">${giris ? 'Güncelle ve gir' : 'Güncelle ve devam et'}</button>${ert || ornek ? `<button type="button" class="btn" data-gk="x">${ornek ? 'Kapat' : '10 dakika sonra'}</button>` : ''}</div>
+        <div class="gk-h" role="status"></div></div></div>`;
+    document.body.appendChild(el);
+    const b = $('[data-gk=go]', el), hb = $('.gk-h', el), kapa = () => { el.remove(); ok(false); };
+    { const x = $('[data-gk=x]', el); if (x) x.addEventListener('click', () => { if (!ornek) { UPD.ertelendi = true; UPD.ert = Date.now() + 10 * 60e3; clearTimeout(UPD.wait); UPD.wait = setTimeout(updBar, 10 * 60e3 + 500); } kapa(); }); }
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = T('Güncelleniyor…'); hb.textContent = ''; el.classList.add('yuk');
+      if (ornek) { await new Promise((r) => setTimeout(r, 1500)); return kapa(); }
+      try { /* bağlantı yokken sayfa yenilenirse boş hata ekranı çıkar: önce sunucuya ulaşıldığı görülür */
+        const c = new AbortController(), k = setTimeout(() => c.abort(), 8000), f = await fetch('surum.json?n=' + Date.now(), { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(k)); if (!f.ok) throw new Error('yok');
+        await doUpdate();
+      } catch (_) { el.classList.remove('yuk'); b.disabled = false; b.textContent = T('Yeniden dene'); hb.textContent = T('Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.'); }
+    });
+  });
+}
+/* açılış kapısı: denetim en çok 2,5 sn beklenir; ulaşılamazsa oyun her zamanki gibi açılır */
+async function updKapi() {
+  await null;
+  try { await Promise.race([UPD.ilk, new Promise((r) => setTimeout(r, 2500))]); if (updVar()) await updKart(true); } catch (_) { /* oyun yine açılır */ }
+}
 function updBar() {
-  const has = UPD.latest && newer(UPD.latest, CONFIG.version);
-  let bar = $('#updBar');
-  if (!has || !G.profile || (PF && PF.s && PF.s.step !== 'site')) { if (bar) bar.remove(); if (has && G.profile) { clearTimeout(UPD.wait); UPD.wait = setTimeout(updBar, 15000); } return; }
-  if (bar) return;
-  bar = document.createElement('div');
-  bar.id = 'updBar'; bar.className = 'upd-bar';
-  bar.innerHTML = `<span>🔄 Yeni sürüm hazır: <b>${esc(UPD.latest)}</b></span><button type="button" class="btn sm primary">Güncelleştir</button><button type="button" class="ibx" aria-label="Kapat">✕</button>`;
-  document.body.appendChild(bar);
-  $('.btn', bar).addEventListener('click', doUpdate);
-  $('.ibx', bar).addEventListener('click', () => bar.remove());
+  clearTimeout(UPD.wait);
+  if (!updVar() || !G.profile || $('#gkap')) return;
+  const a = document.activeElement, kalan = (UPD.ert || 0) - Date.now();
+  if (kalan > 0) { UPD.wait = setTimeout(updBar, kalan + 500); return; }
+  /* tasarım, açık pencere (mağaza dahil), yazı yazma ve bağlantı kopması sırasında araya girilmez */
+  if (!freeUi() || document.hidden || NET.down || NET.ops.length || (PF && PF.s && PF.s.step !== 'site') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { UPD.wait = setTimeout(updBar, 15000); return; }
+  updKart(false);
 }
 renderUpdBox();
-checkUpdate();
+UPD.ilk = checkUpdate();
 setInterval(() => { if (!document.hidden) checkUpdate(); }, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - UPD.at > 2 * 60e3) checkUpdate(); });
 document.addEventListener('click', async (e) => {
@@ -13081,7 +13125,7 @@ $$('#langSw [data-lang]').forEach((b) => {
 const GROW = { started: false, guide: null, guideAt: 0, tester: null };
 const lsGet = (k, d = '') => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) { /* yok */ } };
-const freeUi = () => !$('.kut') && !$('.sheet-back') && !$('.askback') && !$('.startpick') && !$('#playUpd.pu-block') && !$('#app').classList.contains('hidden');
+const freeUi = () => !$('.kut') && !$('#gkap') && !$('.sheet-back') && !$('.askback') && !$('.startpick') && !$('#playUpd.pu-block') && !$('#app').classList.contains('hidden');
 
 /* ---------- Geri bildirim ---------- */
 function feedbackSheet(kind) {
