@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1296,6 +1296,12 @@ html.force-land .topbar{padding-top:6px!important}
 .tabbar .in::-webkit-scrollbar{display:none}
 .tabbar .in button{flex:1 0 58px;scroll-snap-align:start;white-space:nowrap}
 .gm-mode.off{opacity:.45}
+.al{display:grid;gap:9px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.al-h{display:flex;flex-direction:column;gap:7px;margin:0!important;padding:11px 13px!important}.al-ust{display:flex;align-items:center;gap:12px}.al-ust b{font-size:19px;white-space:nowrap;color:#ffd27a}.al .lockbar{flex:1;display:block;height:8px;border-radius:9px;background:#0006;overflow:hidden}.al .lockbar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c98f2e,#ffd27a)}
+.al-map{border-radius:12px;background:radial-gradient(90% 90% at 50% 40%,#17323c,#0d1b22);padding:6px}.al-map .trmap{width:100%;height:auto;max-height:calc(var(--appH,100vh) - 215px);min-height:130px}.al-map .il{fill:#2a4651;stroke:#0d1b22;stroke-width:.9;cursor:pointer}.al-map .il.var{stroke:#5b3d0a}.al-map .il.sel{stroke:#fff;stroke-width:2.6}
+.al-sec{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--muted);font-size:var(--y12)}.al-sec b{color:var(--text);font-size:15px}.al-sec .btn{margin-left:auto}
+.al-yan{min-width:0}.al-b{margin:0!important;height:100%;box-sizing:border-box;padding:11px 13px!important;display:flex;flex-direction:column;gap:3px}.al-sat{display:grid;grid-template-columns:minmax(0,1fr) 58px 40px;align-items:center;gap:8px;min-height:27px;font-size:var(--y12)}.al-sat>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al-sat b{text-align:right;font-variant-numeric:tabular-nums}.al-sat.tam>span,.al-sat.tam b{color:#7ee2a8}.al-b small{margin-top:auto;padding-top:5px;line-height:1.35}
+.al-rkl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.al-rk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#22393f,#182a31);border:1px solid var(--line);min-width:0}.al-rk .gsi{width:24px;height:24px;flex:none}.al-rk>div{min-width:0}.al-rk small,.al-rk em{display:block;font-style:normal;font-size:var(--y11);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al-rk b{display:block;font-size:16px}
+@media (orientation:portrait) and (max-width:700px){.al{grid-template-columns:1fr}}
 .gkap{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;background:#04101699;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l))}
 .gk{width:min(640px,100%);max-height:100%;display:grid;grid-template-columns:minmax(130px,31%) minmax(0,1fr);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#1f363f,#13232a);border:1.5px solid #c49a3c;box-shadow:0 24px 70px #000c;color:var(--text)}
 .gk-sol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 10px;background:radial-gradient(90% 70% at 50% 40%,#6b521f,#2a2311 75%)}.gk-sol svg{width:min(118px,78%);border-radius:50%;border:4px solid #ffc247;box-shadow:0 8px 20px #0007}
@@ -3523,7 +3529,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.6'
+  version: '4.4.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4574,6 +4580,7 @@ const COMP = {
 const compNeed = (k) => Number(cfg('compete.' + ({ tresults: 'tenders' }[k] || k) + '_tier', 0)) || COMP[k].need;
 const MORE_ITEMS = [
   ...Object.keys(COMP).map((k) => ({ tab: k, name: COMP[k].name, emo: COMP[k].emo, comp: true })),
+  { tab: 'album', name: 'Türkiye albümü', emo: '🗺️' },
   { tab: 'profile', name: 'Profil ve ayarlar', emo: '👤' },
   { act: 'options', name: 'Seçenekler', emo: '⚙️' },
   { act: 'store', name: 'Mağaza', emo: '🛍️' },
@@ -4581,7 +4588,7 @@ const MORE_ITEMS = [
   { act: 'updates', name: 'Güncellemeler', emo: '🆕' },
   { act: 'feedback', name: 'Geri bildirim', emo: '💬' }
 ];
-const MORE_TABS = new Set(['profile', ...Object.keys(COMP)]);
+const MORE_TABS = new Set(['album', 'profile', ...Object.keys(COMP)]);
 function navLocked(t) {
   if (!G.profile) return 0;
   if (COMP[t]) { const n = compNeed(t); return myTier() >= n ? 0 : n; }
@@ -4624,7 +4631,7 @@ function moreSheet() {
   const yakinda = gizli.length ? `<div class="more-sec">YAKINDA AÇILACAK</div><p class="muted small" style="margin:0 2px 8px">Seviyen yetince bu bölümler soldaki menüye eklenir.</p><div class="more-grid">${gizli.map((g) => `<button type="button" class="more-tile lock" data-gz="${esc(g.tab)}"><span class="lk">${gi('kilit')}</span><span class="mi">${g.ic}</span><span>${esc(g.ad)}${g.sv ? `<small>Holding Sv.${g.sv}</small>` : ''}</span></button>`).join('')}</div>` : '';
   sheet({
     title: '··· Daha fazla',
-    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? '' : tile(it, i))).join('')}</div>${yakinda}`,
+    body: `${topHidden()}<div class="more-sec">${gi('duello')} <span>REKABET</span></div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp ? tile(it, i) : '')).join('')}</div><div class="more-sec">DİĞER</div><div class="more-grid">${MORE_ITEMS.map((it, i) => (it.comp || (it.tab === 'album' && !fikirOn('album')) ? '' : tile(it, i))).join('')}</div>${yakinda}`,
     onOpen: (form, close) => {
       form.classList.add('more-sheet');
       $$('[data-gz]', form).forEach((el) => el.addEventListener('click', () => { close(null); setTimeout(() => setTab(el.dataset.gz), 120); }));
@@ -4838,9 +4845,27 @@ window.paraUcur = (d) => {
    Sıra: açık pencere, tasarımda bir adım geri, il haritasından Türkiye, bölümden ana ekran. Ana ekranda iki kez basınca çıkar. */
 const GERI = { on: false, cik: 0, n: 0, atla: false };
 /* Chrome, dokunuş olmadan eklenen geçmiş kaydını geri tuşunda atlar; bu yüzden dokunuş varken 8 kayıtlık stok tutulur */
+/* 4.4.7 (onay bekliyor: canlıda fikir.cikis açılınca). Sv.1-2 oyuncuların 20'sinden 19'u süren inşaatı olmadan çıkıyordu; geri gelmek için sebebi kalmıyor.
+   Ana ekranda geri tuşuna basınca, süren inşaat yoksa ve kasa yetiyorsa günde bir kez teklif edilir */
+const fikirOn = (k) => FEAT_TEST || cfg('fikir.' + k, false) === true;
+const binaBasla = () => (p1Acik() ? p1Basla() : !G.companies.length ? createCompanySheet() : sonrakiAcik() ? sonrakiBina() : freePlots().length ? projectWizard() : landGo());
+const cikisUygun = () => !!G.profile && fikirOn('cikis') && !siteActive() && !siteFull() && !G.projects.some(isDue) && Number(G.profile.cash) >= 3e6 && lsGet('hs_cikis_' + G.uid) !== new Date().toDateString();
+function cikisKart(ornek) {
+  if ($('#gkap')) return; if (!ornek) lsSet('hs_cikis_' + G.uid, new Date().toDateString());
+  const el = document.createElement('div'); el.id = 'gkap'; el.className = 'gkap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Çıkmadan önce bir bina başlat');
+  const uz = cfg('build.long_on', false) === true ? Number(cfg('build.long_hours', 8)) || 8 : 0;
+  el.innerHTML = `<div class="gk"><div class="gk-sol"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#npc-usta"/></svg><div class="gk-v"><b>0 şantiye</b></div></div>
+    <div class="gk-sag"><small class="gk-ey">Usta başı</small><h2>Çıkmadan önce bir bina başlat</h2><p>Şu an süren inşaatın yok. Başlatırsan sen yokken yapılır, döndüğünde teslim edip paranı alırsın.</p>
+      <ul>${G.profile ? `<li><span>Kasandaki para</span> <b>${esc(money(G.profile.cash))}</b></li>` : ''}${uz ? `<li>Uzun inşaat ${esc(uz)} saat sürer ve daha çok kazandırır</li>` : ''}</ul>
+      <div class="gk-d"><button type="button" class="btn primary" data-ck="go">Bina başlat</button><button type="button" class="btn" data-ck="x">Şimdi çıkacağım</button></div></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-ck]'); if (!b) return; el.remove(); if (ornek) return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok'); if (b.dataset.ck === 'go') return binaBasla(); geriCik(); });
+}
+function geriCik() { const n = GERI.n; GERI.on = false; GERI.cik = Date.now(); toast('Çıkmak için geri tuşuna bir daha bas', ''); if (n) { GERI.atla = true; history.go(-n); } setTimeout(geriKur, 2700); }
 function geriKur() { try { let n = Number(history.state && history.state.hs) || 0; while (n < 8) history.pushState({ hs: ++n }, ''); GERI.n = n; GERI.on = true; } catch (_) { /* yok */ } }
 function geriYap() { /* true: oyun içinde bir şey yapıldı */
   if (KUT.el) { kutKapat(); return true; }
+  { const c = $('#gkap [data-ck=x]'); if (c) { $('#gkap').remove(); return false; } if ($('#gkap')) return true; }
   const tik = (el) => { if (!el) return false; el.click(); return true; };
   const ask = $$('.askback').pop(); if (ask) { if (!tik($('[data-a="0"],[data-declater],[data-evlater],[data-close]', ask))) ask.remove(); return true; }
   const sb = $$('.sheet-back:not([data-closing])').pop(); if (sb) { if (!tik($('[data-close]', sb))) sb.remove(); return true; }
@@ -4854,6 +4879,7 @@ function geriYap() { /* true: oyun içinde bir şey yapıldı */
   }
   if (G.tab === 'projects' && G.projOpen) { setTab('projects'); return true; }
   if (G.tab !== 'home') { setTab('home'); return true; }
+  if (cikisUygun()) { cikisKart(); return true; }
   return false;
 }
 window.addEventListener('popstate', (e) => {
@@ -4961,7 +4987,7 @@ function render(arg) {
   const v = $('#view');
   if (G.tab === 'materials') G.tab = 'home';
   const fn = { home: (vv, a) => { viewHome(vv, a); homeExtras(vv); }, projects: viewProjects, team: viewCompanies, companies: viewCompanies, company: viewCompany, tenders: viewTenders, tpub: viewTenders, legacy: viewLegacy, land: viewLand,
-    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders }[G.tab];
+    bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders, album: viewAlbum }[G.tab];
   const is = Promise.resolve(fn(v, arg)), tab = G.tab;
   is.then(() => { if (G.tab === tab) introMount(v); }).catch((err) => { if (G.tab !== tab) return; /* sarmal kutu: yatay ekranda doğrudan .view altındaki şeritler gizlenir */ v.innerHTML = `<div class="stack"><div class="banner red">${esc(errText(err))}<div class="muted small" style="margin-top:4px">${esc(T('Paran ve inşaatların yerinde.'))}</div><button type="button" class="btn sm" id="vRetry" style="margin-top:8px">${esc(T('Yeniden dene'))}</button></div></div>`; const rb = $('#vRetry', v); if (rb) rb.addEventListener('click', () => render(arg)); });
   FX.enter = false;
@@ -5009,10 +5035,10 @@ async function p1Basla() {
 }
 /* ---------- 4.3.6: ilk üç binada tek dokunuşla teklif (sunucu: next_build_go; önce fiyatı gösterir, onaysız para harcamaz) ---------- */
 const sonrakiAcik = () => !!(STARTER.st && STARTER.st.next_open === true) && G.companies.length > 0 && G.projects.length > 0 && G.projects.length < Number(cfg('next_build.max_projects', 0)) && !siteFull() && !(Number(G.profile.prestige) > 0);
-async function sonrakiBina() {
+async function sonrakiBina(ornek) {
   if (P1.busy) return;
   P1.busy = true; let o;
-  try { o = await call('next_build_go', { p_dry: true }); }
+  try { o = ornek || await call('next_build_go', { p_dry: true }); }
   catch (err) { P1.busy = false; if (STARTER.st) STARTER.st.next_open = false; toast(errText(err), 'err'); if (freePlots().length) projectWizard(); else landGo(); return; }
   P1.busy = false;
   if ($('.sheet-back')) return;
@@ -5022,9 +5048,9 @@ async function sonrakiBina() {
     body: `<p style="margin:0"><b>${esc(o.district)}, ${esc(o.city)}</b><br><span>${esc(nf0.format(o.area))} m²</span> · <span>Apartman</span> · <span>${esc(o.floors)} kat</span></p>
       <div class="kv"><span>Arsa</span><span>${o.mine ? 'Senin' : esc(full(o.land))}</span><span>İnşaat bedeli</span><span>${esc(full(o.cost))}</span><span>Satınca kasana girer</span><span class="green">${esc(full(o.revenue))}</span><span>Kârın</span><span class="green">${esc(full(o.profit))}</span><span>Süre</span><span>${esc(dk)} dakika</span></div>
       <p class="muted small" style="margin:8px 0 0">Kendin seçmek istersen Arsalar ekranı her zaman açık.</p>`,
-    onSubmit: async () => { const r = await call('next_build_go', { p_dry: false, p_plot: o.plot, p_max: o.total }); STARTER.at = 0; await tazele(loadAll()); return r; }
+    onSubmit: async () => { if (ornek) return null; const r = await call('next_build_go', { p_dry: false, p_plot: o.plot, p_max: o.total }); STARTER.at = 0; await tazele(loadAll()); return r; }
   }).then((r) => {
-    if (!r) return;
+    if (ornek || !r) return;
     setTab('projects'); renderHud(); starterLoad(true);
     toast('İnşaat başladı! ' + dk + ' dakika sonra binanı teslim edebilirsin.', 'ok');
     setTimeout(() => pushAsk(r.project), 1500);
@@ -5095,12 +5121,13 @@ document.addEventListener('click', async (e) => {
   catch (err) { toast(errText(err), 'err'); ONER.at = 0; b.disabled = false; }
 });
 function arsaHatirla(n) {
-  if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || !freePlots().length) return;
+  if (!G.profile || hesapDk() < 720 || myTier() > 2 || G.projects.length >= 10 || !G.companies.length || siteActive() > 0 || (!freePlots().length && !(fikirOn('cikis') && Number(G.profile.cash) >= 3e6))) return;
   const key = 'hs_arsa_' + G.uid + '_' + new Date().toDateString(); if (lsGet(key)) return;
   if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => arsaHatirla((n || 0) + 1), 5000); return; }
   lsSet(key, '1');
-  askBox('Arsan hazır, binanı başlat', 'Boş arsan inşaat bekliyor. Bina dikince para kazandırır.', { ok: 'Binamı başlat', no: 'Sonra' })
-    .then((ok) => { if (ok) (p1Acik() ? p1Basla() : sonrakiAcik() ? sonrakiBina() : projectWizard()); });
+  const ars = freePlots().length > 0;
+  askBox(ars ? 'Arsan hazır, binanı başlat' : 'Kasandaki parayı çalıştır', ars ? 'Boş arsan inşaat bekliyor. Bina dikince para kazandırır.' : 'Süren inşaatın yok. Yeni bir arsa seçip bina dik, paran büyüsün.', { ok: ars ? 'Binamı başlat' : 'Yeni bina başlat', no: 'Sonra' })
+    .then((ok) => { if (ok) binaBasla(); });
 }
 function p1Kendi() {
   if (!G.companies.length) { P1.kendi = true; return createCompanySheet(); }
@@ -5255,7 +5282,7 @@ function starterHtml(kucuk) {
 const pvOn = () => FEAT_TEST && !!STARTER.st && (!!STARTER.st.finished || !!STARTER.st.pv);
 function starterSlotHtml() {
   let h = '';
-  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
+  try { h = (pvOn() ? '<div class="pvbar" id="pvBar"><span>🧪 Yeni başlayan önizlemesi · yalnız test sayfasında</span><button type="button" data-pv="chain">Görev zinciri</button><button type="button" data-pv="up">Seviye uyarısı</button><button type="button" data-pv="push">Bildirim sorusu</button><button type="button" data-pv="recap">Sezon özeti</button><button type="button" data-pv="wait">İnşaat sürerken</button><button type="button" data-pv="oner">Öneri kartları</button><button type="button" data-pv="ilkb">İlk bina çağrısı</button><button type="button" data-pv="olay">Olay kartı</button><button type="button" data-pv="sant">Şantiye kararı</button><button type="button" data-pv="gunc">Güncelle ve gir</button><button type="button" data-pv="gunc2">Oyun içi güncelleme</button><button type="button" data-pv="cik">Fikir 1: Çıkmadan önce</button><button type="button" data-pv="sira">Fikir 2: Sıradaki bina</button><button type="button" data-pv="alb">Fikir 3: Türkiye albümü</button><button type="button" data-pv="albo">Fikir 4: Bölge ödülü</button></div>' : '') + (starterOn() ? starterHtml() : ''); } catch (_) { h = ''; }
   if (!starterOn() || !h) return h + goalHtml();
   /* ödül bekliyorsa oyuncunun asıl işi de görünsün */
   return (starterReady() || []).length && G.projects.length ? goalHtml() : h;
@@ -5346,6 +5373,10 @@ async function starterClaim(n, btn) {
   } catch (err) { STARTER.busy = false; STARTER.at = 0; toast(errText(err), 'err'); if (btn) btn.disabled = false; starterRefresh(); }
 }
 function pvRun(k) {
+  if (k === 'cik') return cikisKart(true);
+  if (k === 'sira') return sonrakiBina({ district: 'Merkez', city: 'Bolu', area: 320, floors: 4, mine: false, land: 1450000, cost: 5200000, total: 6650000, revenue: 7900000, profit: 1250000, minutes: 8 });
+  if (k === 'alb') return setTab('album');
+  if (k === 'albo') return askBox('Ege bölgesi tamamlandı', 'Ege’deki 8 ilin hepsinde bina bitirdin. Bölge ödülün hazır: 15 elmas.', { ok: 'Ödülü al', no: 'Sonra' }).then((ok) => { if (ok) toast('Önizleme: gerçek oyuncuda ödül hesaba geçer.', 'ok'); });
   if (k === 'gunc' || k === 'gunc2') { updKart(k === 'gunc', true); return; }
   if (k === 'chain') {
     STARTER.pv = STARTER.pv % 5 + 1;
@@ -6580,7 +6611,7 @@ function projectSheetOld(p) {
 
 
 /* ---------- Projeler ekranı ---------- */
-const TITLES = { tpub: 'İhaleler', legacy: 'Miras Eserleri', invest: 'Yatırımlar', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
+const TITLES = { album: 'Türkiye albümü', tpub: 'İhaleler', legacy: 'Miras Eserleri', invest: 'Yatırımlar', tresults: 'İhale Sonuçları', rivals: 'Rakipler', leaders: 'Liderler', managers: 'Müdürler', home: 'Ana ekran', land: 'Arsalar', projects: 'Projeler', materials: 'Malzeme pazarı', tenders: 'İhaleler', team: 'Ekip', companies: 'Ekip',
   company: 'Şirket', bank: 'Borsa ve banka', finance: 'Borsa ve banka', rank: 'Sıralama', profile: 'Profil ve ayarlar', guild: 'Ortaklık', holding: 'Holding' };
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function seeded(str) {
@@ -7806,7 +7837,7 @@ const CARD_ICONS = [['Holding bonusların', 'kalite', '#4fd1a1'], ['Şirket değ
   ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
   ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c'],
   ['Son kapanan ihaleler', 'ihale', '#7cb6ff'], ['Bu haftanın ihale kralları', 'siralama', '#f0c46c'], ['Arkadaşını davet et', 'ortaklik', '#4fd1a1'],
-  ['En yüksek kira', 'bakiye', '#4fd1a1'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
+  ['En yüksek kira', 'bakiye', '#4fd1a1'], ['Bölgeler', 'harita', '#7cb6ff'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
 let CARD_ICON_MAP = null;
 function cardIconOf(title) {
   if (!CARD_ICON_MAP) { CARD_ICON_MAP = new Map(); for (const [k, i, c] of CARD_ICONS) { CARD_ICON_MAP.set(k, [i, c]); CARD_ICON_MAP.set(T(k), [i, c]); } }
@@ -11198,6 +11229,38 @@ document.addEventListener('visibilitychange', () => { wakeSync(); });
 ['pointerdown', 'fullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { if (!WAKE.lock) wakeSync(); }, { passive: true }));
 /* ---------- 2.46 Rekabet: İhale Sonuçları, Rakipler, Liderler ---------- */
 const CP = { city: null };
+/* ---------- 4.4.7: Türkiye albümü (onay bekliyor: canlıda fikir.album). Bina yaptığın iller haritada dolar; bölgeler tamamlanır; rekorların durur. Yalnız okur ---------- */
+const ALB = { uid: null, at: 0, d: null, pv: 0, sel: null };
+async function albVeri() {
+  if (ALB.d && ALB.uid === G.uid && Date.now() - ALB.at < 3e5) return ALB.d;
+  const uid = G.uid, K = 'id,plot_id,type,floors,status,total_cost,expected_revenue,mode,custom_name';
+  let ars = []; for (let i = 0; i < 6; i++) { const r = await q(sb.from('projects').select(K).eq('archived', true).order('id').range(i * 1000, i * 1000 + 999)); ars = ars.concat(r); if (r.length < 1000) break; }
+  const l = G.projects.concat(ars).filter((p) => p.plot_id && p.status !== 'insaat' && p.status !== 'iptal'), yer = Object.assign({}, G.places || {});
+  for (const x of G.plots) yer[x.id] = x.district_id;
+  const eks = [...new Set(l.map((p) => p.plot_id).filter((x) => !yer[x]))];
+  for (let i = 0; i < eks.length && i < 3000; i += 150) (await q(sb.from('plots').select('id,district_id').in('id', eks.slice(i, i + 150)))).forEach((x) => { yer[x.id] = x.district_id; });
+  const say = {}; let kat = 0, kar = null, yuk = null;
+  l.forEach((p) => { const c = districtOf(yer[p.plot_id]).city_id; if (c) say[c] = (say[c] || 0) + 1; kat += Number(p.floors) || 0; const k = p.mode === 'satis' ? Number(p.expected_revenue) - Number(p.total_cost) : 0; if (k > 0 && (!kar || k > kar.k)) kar = { k, p }; if (!yuk || Number(p.floors) > Number(yuk.floors)) yuk = p; });
+  if (uid !== G.uid) return null;
+  ALB.uid = uid; ALB.at = Date.now(); return (ALB.d = { say, kat, kar, yuk, n: l.length });
+}
+async function viewAlbum(v) {
+  v.innerHTML = `<div class="stack">${mtIsk('satir', 4)}</div>`;
+  const oda = cfg('album.reward_on', false) === true, [d, m, od] = await Promise.all([albVeri(), loadMap(), oda ? call('album_status', {}).catch(() => []) : []]); if (G.tab !== 'album' || !d) return;
+  const bol = {}; G.cities.forEach((c) => { const b = bol[c.region] = bol[c.region] || { n: 0, v: 0 }; b.n++; if (d.say[c.id]) b.v++; });
+  const tam = Object.values(bol).filter((b) => b.v === b.n).length, il = Object.keys(d.say).length, enc = Math.max(1, ...Object.values(d.say)), pl = {}; G.cities.forEach((c) => { pl[String(c.plate)] = c; });
+  const renk = (n) => (n ? `hsl(43 ${Math.round(58 + 22 * Math.min(1, n / enc * 3))}% ${Math.round(44 + 18 * Math.min(1, Math.log(1 + n) / Math.log(1 + enc)))}%)` : '');
+  const rk = (ik, t, b, s) => `<div class="al-rk">${gi(ik)}<div><small>${t}</small><b>${b}</b>${s ? `<em>${s}</em>` : ''}</div></div>`;
+  v.innerHTML = `<div class="al"><div class="card al-h"><div class="al-ust"><b><span>${esc(il)} / ${esc(G.cities.length)} il</span></b><i class="lockbar"><u style="width:${(il / Math.max(1, G.cities.length) * 100).toFixed(1)}%"></u></i></div>
+      <div class="al-map"><svg viewBox="${m.viewBox}" class="trmap" role="img" aria-label="Türkiye haritası">${Object.entries(m.paths).map(([p, y]) => { const c = pl[p], n = c ? d.say[c.id] || 0 : 0; return `<path d="${y}" class="il${n ? ' var' : ''}" data-al="${c ? esc(c.id) : ''}"${n ? ` style="fill:${renk(n)}"` : ''}></path>`; }).join('')}</svg></div>
+      <div class="al-sec" id="alSec"><span>Bir ile dokun: kaç binan olduğunu gör.</span></div></div>
+    <div class="al-yan"><div class="card al-b"><h3 style="margin:0 0 6px">Bölgeler</h3>${Object.entries(bol).sort((a, b) => b[1].v / b[1].n - a[1].v / a[1].n || a[1].n - b[1].n).map(([k, b]) => `<div class="al-sat${b.v === b.n ? ' tam' : ''}"><span>${esc(k)}</span><i class="lockbar"><u style="width:${(b.v / b.n * 100).toFixed(0)}%"></u></i><b>${(od || []).some((x) => x.region === k && x.ready) ? `<button type="button" class="btn sm primary" data-alo="${esc(k)}">Al</button>` : b.v === b.n ? gi('onay') : `${esc(b.v)}/${esc(b.n)}`}</b></div>`).join('')}<small class="muted">${tam ? `<span>${esc(tam)} bölge tamam.</span> ` : ''}<span>Bölgedeki her ilde bir bina bitirince bölge tamamlanır.</span></small></div></div>
+    <div class="al-rkl">${rk('holding', 'Bitirdiğin bina', esc(nf0.format(d.n)))}${rk('seviye', 'Toplam kat', esc(nf0.format(d.kat)))}${d.yuk ? rk('kupa', 'En yüksek binan', `<span>${esc(d.yuk.floors)} kat</span>`, esc(projectName(d.yuk))) : ''}${d.kar ? rk('kar', 'En kârlı satışın', '+' + esc(money(d.kar.k)), esc(projectName(d.kar.p))) : ''}</div></div>`;
+  $('.al-map svg', v).addEventListener('click', (e) => { const p = e.target.closest('[data-al]'); if (!p || !p.dataset.al) return; $$('.il.sel', v).forEach((x) => x.classList.remove('sel')); p.classList.add('sel'); p.parentNode.appendChild(p);
+    const c = cityOf(Number(p.dataset.al)), n = d.say[c.id] || 0; $('#alSec', v).innerHTML = `<b>${esc(c.name)}</b><span>${n ? esc(n) + ' bina' : 'Henüz binan yok'}</span><button type="button" class="btn sm${n ? '' : ' primary'}" data-alg="${esc(c.plate)}">Arsalarına bak</button>`; });
+  $$('[data-alo]', v).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('album_claim', { p_region: b.dataset.alo }); sfx('odul'); toast(`Bölge ödülü: +${nf0.format(r.diamonds)} elmas`, 'ok'); await refresh(); if (G.tab === 'album') viewAlbum(v); } catch (err) { toast(errText(err), 'err'); b.disabled = false; } }));
+  v.onclick = (e) => { const b = e.target.closest('[data-alg]'); if (!b || G.tab !== 'album') return; G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: b.dataset.alg }); setTab('land'); };
+}
 const cpRank = (i) => `<span class="cp-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>`;
 function cpHead(k, sub) {
   return `<p class="cp-acik">${esc(sub || COMP[k].info)}</p>`;
@@ -12367,6 +12430,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.7', d: '30 Aralık 2026', items: ['Oyun içi iyileştirmeler ve hata düzeltmeleri'] },
   { v: '4.4.6', d: '29 Aralık 2026', items: ['Güncelle ve gir: yeni sürüm çıkınca oyun açılırken tek tuşla güncellenir, herkes en güncel sürümle oynar', 'Oyun içindeyken yeni sürüm çıkarsa uygun anda haber verilir; istersen bir kez 10 dakika ertelersin'] },
   { v: '4.4.5', d: '29 Aralık 2026', items: ['Küçük telefonlarda “+ Yeni proje” ve ihale düğmeleri artık hep görünür', 'Rakipler, Liderler ve İhale Sonuçları ekranları sadeleşti; listeler daha yukarıda başlar', 'Amblem seçmemiş oyuncular kürsüde ve sıralamada adlarına göre çizilen bir amblemle görünür', 'Başlangıç ili ekranında harita alanı büyüdü', 'Kredi çekerken tutar ve hesap yan yana, kaydırmadan görünür', 'Süresi dolan açık artırmada “Sonuçlanıyor” yazar', '3D binalarda dükkân vitrinleri, ağaçlar ve çitler daha gerçekçi','Banka müdürü Elif Hanım’ın resmi yenilendi'] },
   { v: '4.4.4', d: '29 Aralık 2026', items: ['Müdürler ekranı yenilendi: solda bütün müdürlerin ve ne yaptıkları, sağda seçtiğin müdürün bonusları, talimatları ve son işleri', 'Yeni müdür atamak için listenin üstündeki “+ Ata” tuşu kullanılır', 'Ek mesai tuşu listenin altında her zaman görünür', 'Küçük telefonlarda üst çubukta tarihin başlığa binmesi düzeltildi'] },
