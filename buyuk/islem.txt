@@ -1,0 +1,34 @@
+KURULU iOS [(26, 2), (26, 4), (26, 5)]
+SECILEN iPhone 17 Pro iOS 26.5
+com.umitgonca.telefondeneme: 20360
+ 157.9 sn  {"adim": "ana-ekran", "resim": "ana-ekran", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, Seviye atla · 20 Mn ", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "acilisMs": 87025, "ekran": "874x402", "dpr": 3, "pay": [0, 62, 20, 62], "ajan": " like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"}
+ 158.1 sn  {"adim": "zoom ölçüsü", "zoom": "0.86", "kutu100": 86, "dizi100": 86, "uiScale": 0.86}
+ 188.3 sn  {"adim": "ana ekran akıcılık", "fps": 0, "enUzunMs": 3014, "yavas": 1}
+ 191.5 sn  {"adim": "kaydırırken akıcılık", "fps": 5, "enUzunMs": 286, "yavas": 14}
+ 194.8 sn  {"adim": "rehber-1", "resim": "rehber-1", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "hedef": [131, 44, 507, 307], "isik": [126, 40, 512, 311], "kutucuk": [522, 103, 806, 248]}
+ 252.9 sn  {"adim": "rehber-2", "resim": "rehber-2", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "hedef": [283, 4, 424, 31], "isik": [279, -1, 428, 35], "kutucuk": [211, 46, 495, 191]}
+RESIM ALINAMADI rehber-2 Command '['xcrun', 'simctl', 'io', 'E5F0ACB9-394A-42F7-97FF-D9A109235F1A', 'scre
+ 316.0 sn  {"adim": "rehber-3", "resim": "rehber-3", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "hedef": [54, 73, 118, 108], "isik": [50, 68, 122, 112], "kutucuk": [132, 18, 416, 163]}
+RESIM ALINAMADI rehber-3 Command '['xcrun', 'simctl', 'io', 'E5F0ACB9-394A-42F7-97FF-D9A109235F1A', 'scre
+ 378.7 sn  {"adim": "rehber-4", "resim": "rehber-4", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "hedef": [54, 2, 118, 37], "isik": [50, -3, 122, 41], "kutucuk": [132, 10, 416, 153]}
+RESIM ALINAMADI rehber-4 Command '['xcrun', 'simctl', 'io', 'E5F0ACB9-394A-42F7-97FF-D9A109235F1A', 'scre
+ 442.6 sn  {"adim": "land", "resim": "land", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, ☰ Liste, −", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 30}
+ 478.0 sn  {"adim": "projects", "resim": "projects", "ortasindaBaskaVar": "7: Sıralama, Daha fazla 1, Hasarlı · 1, Bitti · 0", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 12831}
+ 502.9 sn  {"adim": "tpub", "resim": "tpub", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Tekliflerim 0, 🏥 Kadıköy devlet ha", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 38}
+ 522.6 sn  {"adim": "holding", "resim": "holding", "ortasindaBaskaVar": "6: Sıralama, Daha fazla 1, Kurul hedefleri 1 / , Holding binası Sv.1 ", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "kesik": ["Yan şirketler"], "tepkiMs": 841}
+ 536.1 sn  {"adim": "managers", "resim": "managers", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, İşten çıkar", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 43}
+ 540.1 sn  {"adim": "team", "resim": "team", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 52}
+ 544.7 sn  {"adim": "bank", "resim": "bank", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 25}
+ 549.9 sn  {"adim": "guild", "resim": "guild", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Üye alımını kapat, Açıklama", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 16}
+ 554.1 sn  {"adim": "rank", "resim": "rank", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 23}
+ 558.5 sn  {"adim": "daha-fazla", "resim": "daha-fazla", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 6}
+ 563.7 sn  {"adim": "arsa-kartlari", "resim": "arsa-kartlari", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"]}
+ 568.0 sn  {"adim": "proje-tasarla", "resim": "proje-tasarla", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, Rezidans 🔒 Yalnızca, Donatı ekle isteğe b", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "toplam": "Toplam maliyet 2.580.000 ₺", "toplamKutu": [365, 349, 479, 384], "hesapKutu": [131, 341, 491, 392], "hesapTasma": [0, -1]}
+ 570.7 sn  {"adim": "proje-toplam", "resim": "proje-toplam", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, Rezidans 🔒 Yalnızca, Donatı ekle isteğe b", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "toplamKutu": [365, 344, 479, 379], "hesapKutu": [131, 336, 491, 387]}
+ 577.2 sn  {"adim": "magaza", "resim": "magaza", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "pencere": [62, 5, 812, 397], "guvenli": [0, 62, 20, 62]}
+ 598.5 sn  {"adim": "ihale-liste", "resim": "ihale-liste", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Tekliflerim 0, 🏥 Kadıköy devlet ha", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "yazi": "rgb(238, 244, 245)", "zemin": "rgb(12, 21, 39)", "sema": "normal", "secenekYazi": "rgb(238, 244, 245)", "secenekZemin": "rgba(0, 0, 0, 0)", "gorunum": "auto"}
+ 604.2 sn  {"adim": "profil", "resim": "profil", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, Henüz hazır değil", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"]}
+ 608.4 sn  {"adim": "son", "bellekMb": null, "eleman": 3377, "hata": []}
+ 608.9 sn  {"bitti": 1}
+deneme/ios.sh: line 27: 19183 Terminated: 15          python3 "$K/sunucu.py" ios "$ID" "$D"
+TUR BITTI buyuk

@@ -1,0 +1,24 @@
+ 132.0 sn  {"adim": "zoom ölçüsü", "zoom": "0.86", "kutu100": 86, "dizi100": 86, "uiScale": 0.86}
+ 132.1 sn  {"adim": "ana-ekran", "resim": "ana-ekran", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, Seviye atla · 20 Mn ", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "acilisMs": 9681, "ekran": "844x390", "dpr": 3, "pay": [0, 47, 20, 47], "ajan": " like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"}
+ 213.2 sn  {"adim": "ana ekran akıcılık", "fps": 47, "enUzunMs": 113, "yavas": 15}
+ 216.3 sn  {"adim": "kaydırırken akıcılık", "fps": 5, "enUzunMs": 351, "yavas": 15}
+ 218.8 sn  {"adim": "rehber-1", "resim": "rehber-1", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "hedef": [118, 44, 492, 305], "isik": [114, 40, 496, 309], "kutucuk": [507, 102, 791, 247]}
+ 259.2 sn  {"adim": "rehber", "hata": "TypeError: null is not an object (evaluating '__t.GD.el.querySelector')"}
+ 261.3 sn  {"adim": "land", "resim": "land", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, ☰ Liste, −", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 369}
+ 300.7 sn  {"adim": "projects", "resim": "projects", "ortasindaBaskaVar": "8: Sıralama, Daha fazla 1, Hasarlı · 1, Bitti · 0", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 15785}
+ 315.8 sn  {"adim": "tpub", "resim": "tpub", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Tekliflerim 0, 🏥 Kadıköy devlet ha", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 73}
+ 336.0 sn  {"adim": "holding", "resim": "holding", "ortasindaBaskaVar": "7: Sıralama, Daha fazla 1, Yöneticiler ›, Kurul hedefleri 1 / ", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "kesik": ["Yan şirketler"], "tepkiMs": 2288}
+ 356.9 sn  {"adim": "managers", "resim": "managers", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, İşten çıkar", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 40}
+ 373.6 sn  {"adim": "team", "resim": "team", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 1616}
+ 391.2 sn  {"adim": "bank", "resim": "bank", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 36}
+ 414.9 sn  {"adim": "guild", "resim": "guild", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Üye alımını kapat, Açıklama", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 10}
+ 440.0 sn  {"adim": "rank", "resim": "rank", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 6789}
+ 449.7 sn  {"adim": "daha-fazla", "resim": "daha-fazla", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "tepkiMs": 10}
+ 462.6 sn  {"adim": "arsa-kartlari", "resim": "arsa-kartlari", "ortasindaBaskaVar": "2: Sıralama, Daha fazla 1", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"]}
+ 492.5 sn  {"adim": "proje-tasarla", "resim": "proje-tasarla", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, Rezidans 🔒 Yalnızca, Donatı ekle isteğe b", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "toplam": "Toplam maliyet 2.580.000 ₺", "toplamKutu": [350, 337, 464, 372], "hesapKutu": [118, 329, 475, 380], "hesapTasma": [-1, -1]}
+ 506.1 sn  {"adim": "proje-toplam", "resim": "proje-toplam", "ortasindaBaskaVar": "5: Sıralama, Daha fazla 1, Rezidans 🔒 Yalnızca, Donatı ekle isteğe b", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "toplamKutu": [350, 332, 464, 367], "hesapKutu": [118, 324, 475, 375]}
+ 515.2 sn  {"adim": "magaza", "resim": "magaza", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "pencere": [47, 5, 797, 385], "guvenli": [0, 47, 20, 47]}
+ 533.5 sn  {"adim": "ihale-liste", "resim": "ihale-liste", "ortasindaBaskaVar": "4: Sıralama, Daha fazla 1, Tekliflerim 0, 🏫 Çankaya 24 dersli", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "yazi": "rgb(238, 244, 245)", "zemin": "rgb(12, 21, 39)", "sema": "normal", "secenekYazi": "rgb(238, 244, 245)", "secenekZemin": "rgba(0, 0, 0, 0)", "gorunum": "auto"}
+ 539.0 sn  {"adim": "profil", "resim": "profil", "ortasindaBaskaVar": "3: Sıralama, Daha fazla 1, Henüz hazır değil", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"]}
+ 542.1 sn  {"adim": "son", "bellekMb": null, "eleman": 3382, "hata": []}
+ 542.6 sn  {"bitti": 1}
