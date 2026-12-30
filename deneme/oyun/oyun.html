@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.6.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.6.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3295,6 +3295,14 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 .sheet-back.sheet-back.sheet-back:not(.npcs){padding-left:calc(var(--safe-l) / var(--z,1))!important;padding-right:calc(var(--safe-r) / var(--z,1))!important}
 .sheet-back.sheet-back.sheet-back.sheet-back:has(.amed,.stw){padding-left:max(6px,calc(var(--safe-l) / var(--z,1)))!important;padding-right:max(6px,calc(var(--safe-r) / var(--z,1)))!important}
 .sheet-back>.sheet{min-width:0}
+/* 4.6.1: tam ekran çubuğu yatayda sağ altta durur, sol menü açık kalır */
+@media (orientation:landscape) and (min-width:560px){.iosbar{left:auto;width:min(400px,calc(100% - 120px - var(--safe-l) - var(--safe-r)))}}
+/* 4.6.2 */
+.iosbar.hidden,body:has(.tipcard) .iosbar{display:none!important}
+input,select,textarea{-webkit-text-size-adjust:100%} /* alan yazısı 16 px kalır: iPhone dokununca ekranı büyütmez */
+html body .gm .gm-side .gm-yer .btn{flex:1 1 auto}
+#view .list:has(>.k1-soz)>:only-child{grid-column:1/-1}
+.sheet .sheet-body label.cm-basla,.sheet label.cm-basla.cm-basla{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px;padding:10px 12px;border:1.5px solid #3d616e;border-radius:14px;cursor:pointer;margin:0}.cm-basla input{width:26px!important;height:26px!important;flex:none;margin:1px 0 0;accent-color:var(--acc)}.cm-basla span{flex:1;min-width:0}.cm-basla b{display:block;color:#fff}.cm-basla small{display:block;font-weight:500;color:var(--muted);line-height:1.35;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3636,7 +3644,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.6.1'
+  version: '4.6.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5025,13 +5033,19 @@ const NET = { down: false, t: 0, ops: [], n: 0, mesgul: false };
 window.netBekle = () => NET.ops.some((x) => x.uid === G.uid);
 window.netDown = (fn, t0) => { /* para harcayan işlem cevapsız kaldıysa sonucu bağlantı gelince sunucudan öğrenilir; işlem yeniden gönderilmez */
   if (fn) NET.ops.push({ fn, t0, t1: Date.now(), uid: G.uid });
+  if (fn) netYaz(); /* yarım kalan işlem varsa uyarı beklemeden çıkar */
   if (NET.down) return; NET.down = true;
-  let b = $('#netBar'); if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
-  b.innerHTML = '<i></i><span>Bağlantı yok</span><small>yeniden deneniyor, ilerlemen güvende</small>'; netPing();
+  if (!fn) { clearTimeout(NET.g); NET.g = setTimeout(netYaz, 4000); } /* 4.6.1: birkaç saniyelik kesinti (ör. Wi-Fi'den mobile geçiş) sessizce atlatılır */
+  netPing();
 };
+function netYaz() {
+  clearTimeout(NET.g); if (!NET.down && !NET.ops.length) return;
+  let b = $('#netBar'); if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = '<i></i><span>Bağlantı yok</span><small>yeniden deneniyor, ilerlemen güvende</small>';
+}
 async function netPing() {
   clearTimeout(NET.t); if (!NET.down || NET.mesgul) return; NET.mesgul = true;
-  const tekrar = () => { NET.mesgul = false; NET.n++; NET.t = setTimeout(netPing, Math.min(30000, 4000 * NET.n)); };
+  const tekrar = () => { NET.mesgul = false; NET.n++; NET.t = setTimeout(netPing, NET.n === 1 ? 1500 : Math.min(30000, 4000 * (NET.n - 1))); };
   try {
     const c = new AbortController(), k = setTimeout(() => c.abort(), 6000), f = await fetch('surum.json?n=' + Date.now(), { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(k)); if (!f.ok) return tekrar();
     const ops = NET.ops.filter((x) => x.uid === G.uid);
@@ -5044,10 +5058,10 @@ async function netPing() {
     }
     if (NET.ops.some((x) => x.uid === G.uid && !ops.includes(x))) { NET.mesgul = false; return netPing(); } /* denetim sürerken yeni bir işlem cevapsız kaldı: birlikte yeniden denetlenir */
     window.__netOk = Date.now(); NET.ops = NET.ops.filter((x) => x.uid === G.uid && !ops.includes(x)); NET.down = false; NET.n = 0; NET.mesgul = false;
-    const b = $('#netBar'); if (b) b.remove();
+    clearTimeout(NET.g); const b = $('#netBar'), gor = !!b; if (b) b.remove();
     try { if (G.profile) { await loadAll(); softRender(); } } catch (_) { /* sonraki yenilemede */ }
     if (NET.down) return;
-    if (!ops.length) return toast('Bağlantı geldi', 'ok');
+    if (!ops.length) return gor ? toast('Bağlantı geldi', 'ok') : undefined;
     const cs = (son || []).filter((x) => x.currency === 'cash').reduce((a, x) => a + Number(x.amount), 0), d = (son || []).filter((x) => x.currency !== 'cash').reduce((a, x) => a + Number(x.amount), 0);
     if (!cs && !d) return toast('Bağlantı geldi. Son işlemin için kasanda hareket görünmüyor. Yeniden denemeden önce ekranı kontrol et.', '');
     toast('Bağlantı geldi. Son hesap hareketin: ' + [cs ? (cs < 0 ? 'kasandan ' + money(-cs) + ' çıktı' : 'kasana ' + money(cs) + ' girdi') : '', d ? (d < 0 ? nf0.format(-d) + ' elmas harcandı' : nf0.format(d) + ' elmas eklendi') : ''].filter(Boolean).join(', ') + '. Aynı işlemi yeniden yapma.', 'ok');
@@ -6120,18 +6134,20 @@ document.addEventListener('click', (e) => { if (e.target.closest && e.target.clo
 /* 3.1.0: yanıt vermeyen tuş teşhisi: aynı tuşa ara vermeden 5 kez basılır ve ekranda hiçbir şey değişmezse kaydedilir (oturumda en fazla 2) */
 /* ---------- 3.2.0: üst çubuk ve düğme satırları her ekrana sığar ---------- */
 /* Üst çubuk: yer yetmezse sırayla tarih, kupa, "Mağaza" yazısı, "?" ve profil gizlenir; kasa her zaman tam görünür */
+/* 4.6.1: ana ekrana eklenen oyun dik tutulunca döndürülüp yatay çizilir; o kipte üst çubuk yine sığdırılır */
+function dikCizim() { return window.innerWidth <= window.innerHeight && !document.documentElement.classList.contains('force-land'); }
 function fitTop() {
   const tb = $('.topbar'), R = tb && $('.tb-right', tb), ti = $('#tbTitle'); if (!tb || !tb.offsetParent && !tb.offsetWidth) return;
   const L = $('.tb-left', tb), hp = $('#tbHelp'), need = () => ti.scrollWidth + (hp && hp.offsetWidth ? hp.offsetWidth + 12 : 0) + 4;
   const ok = () => need() <= L.clientWidth && R.scrollWidth <= R.clientWidth + 1 && tb.scrollWidth <= tb.clientWidth + 1 && ti.scrollWidth <= ti.clientWidth + 1;
   tb.classList.remove('d1', 'd2', 'd3', 'd4', 'd5');
-  if (window.innerWidth <= window.innerHeight) return;
+  if (dikCizim()) return;
   for (let i = 1; i <= 5 && !ok(); i++) tb.classList.add('d' + i);
   try { updateClock(); } catch (_) { /* tarih kutusu yeni genişliğine göre hemen yazılır */ }
 }
 /* 4.4.4: saat her yazıldığında son denetim. Başlık sıkışmışsa (tarih ya da hava yazısı sonradan uzadıysa) sıradaki öğe hemen gizlenir; hiçbir şeyi geri açmaz, onu fitTop yapar */
 function fitKoru() {
-  const tb = $('.topbar'); if (!tb || window.innerWidth <= window.innerHeight) return;
+  const tb = $('.topbar'); if (!tb || dikCizim()) return;
   const L = $('.tb-left', tb), ti = $('#tbTitle'); if (!L || !ti || !ti.offsetWidth) return;
   const dar = () => L.clientWidth > 0 && ti.scrollWidth + 4 > L.clientWidth; /* yalnız başlık sıkışınca; sağ taraftaki taşmaya fitTop bakar */
   for (let i = 1; i <= 5 && dar(); i++) tb.classList.add('d' + i);
@@ -10291,9 +10307,25 @@ function uiScale() {
   s = Math.round(s * 100) / 100;
   Object.assign(UIF, { w, h, s, k }); return s;
 }
+/* 4.6.2: bazı iOS sürümlerinde html{zoom} kutuları küçültür ama yazıyı küçültmez (WebKit 293617). Deneme yazısı ölçülür; yalnız hatalı sürümde yazı da aynı oranda küçültülür. */
+const YAZI = { s: 0 };
+function iosYazi(s) {
+  if (!IS_IOS || !document.body || YAZI.s === s) return; YAZI.s = s;
+  const r = document.documentElement, ayar = (v) => { r.style.webkitTextSizeAdjust = v; };
+  const oran = () => { /* 1 = yazı hiç küçülmemiş, s = doğru küçülmüş */
+    const d = document.createElement('div'), y = 'MMMMMMMMMM'; d.textContent = y; d.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font:400 40px Arial,sans-serif;letter-spacing:0;text-transform:none';
+    document.body.appendChild(d); const b = d.getBoundingClientRect(); d.remove();
+    const c = document.createElement('canvas').getContext('2d'); c.font = '400 40px Arial,sans-serif'; const w = c.measureText(y).width;
+    return w ? Math.max(b.width, b.height) / w : 0;
+  };
+  ayar(''); if (s === 1) return;
+  const once = oran(); if (Math.abs(once - 1) > 0.04 || Math.abs(1 - s) < 0.05) return;
+  ayar(Math.round(s * 100) + '%'); if (Math.abs(oran() - s) > 0.04) ayar(''); /* işe yaramadıysa eski haline döner */
+}
 function applyUiScale() {
   const s = uiScale(), r = document.documentElement;
   r.style.zoom = s === 1 ? '' : String(s);
+  try { iosYazi(s); } catch (_) { /* yazı boyu olduğu gibi kalır */ }
   r.classList.toggle('uiz', s !== 1);
   r.style.setProperty('--fmin', (IS_PHONE ? 9 / s : 0).toFixed(2) + 'px'); /* yazı ekranda 9 pikselin altına inmez */
   r.style.setProperty('--z', String(s)); r.classList.toggle('kisa', IS_PHONE && window.innerWidth > window.innerHeight && window.innerHeight < 345);
@@ -10435,6 +10467,9 @@ function iosFullscreenBar() {
   el.innerHTML = `<img src="apple-touch-icon.png" alt=""><div class="grow"><b>Tam ekran oyna</b><span>Paylaş → “Ana Ekrana Ekle”, sonra simgeden aç</span></div>
     <button type="button" class="btn sm primary" data-ib="go">Nasıl?</button><button type="button" class="ibx" data-ib="x" aria-label="Kapat">✕</button>`;
   document.body.appendChild(el);
+  /* 4.6.2: yalnız ana ekranda görünür; tasarım ve öteki ekranlarda düğmelerin üstünü kapatmaz */
+  const yer = () => { if (!el.isConnected) return clearInterval(z); el.classList.toggle('hidden', G.tab !== 'home' || !!(PF && PF.s)); }, z = setInterval(yer, 400); yer();
+  document.addEventListener('click', () => setTimeout(yer, 0));
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ib]');
     if (!b) return;
@@ -12209,9 +12244,14 @@ function viewManagers(v) {
     sheet({ title: '👔 ' + r.name + ' il müdürü', submit: 'İşe al',
       body: `<p style="margin:0">${esc(r.name)} iline bir müdür atanacak. Yeteneği işe alınca belli olur (35–85).</p>
         <div class="kv"><span>İldeki bonus</span><span>+%4,8 ile +%7,3 arası</span><span>Günlük maaş</span><span>${esc(money(mudurGunHesap(35, 1)))} – ${esc(money(mudurGunHesap(85, 1)))}</span><span>Şimdi ödenecek</span><span>3 günlük maaş</span></div>
+        <label class="cm-basla"><input type="checkbox" id="cmBasla" checked><span><b>Hemen çalışsın mı?</b><small>İşaretliyse boş arsalarında inşaat başlatır, onarım ve kararları sen yokken yürütür. Arsa satın almaz. Kasanda en az 2 milyon ₺ bırakır. Bunları sonra değiştirebilirsin.</small></span></label>
         <p class="muted small" style="margin:0">Maaş kasandan kendiliğinden ödenir. Kasan yetmezse borç yazılmaz; müdür ara verir, para gelince döner. Müdür seviye atladıkça maaşı da artar.</p>`,
-      onSubmit: async () => { const x = await call('hire_city_manager', { p_city: r.city_id }); await tazele(loadAll()); return x; } })
-      .then((x) => { if (x) { const y = (G.cityMgrs || []).find((m) => Number(m.city_id) === Number(r.city_id)); MD.sel = y ? y.id : null; toast(x.name + ' işe başladı · yetenek ' + x.skill, 'ok'); render(); } });
+      onSubmit: async () => {
+        const basla = !!($('#cmBasla') || {}).checked, x = await call('hire_city_manager', { p_city: r.city_id });
+        if (x && x.id && basla) { try { await call('set_city_manager', { p_id: x.id, p_auto: true, p_buy_land: null }); x.basladi = true; } catch (_) { x.basladi = false; } } else if (x) x.basladi = null;
+        await tazele(loadAll()); return x;
+      } })
+      .then((x) => { if (x) { const y = (G.cityMgrs || []).find((m) => Number(m.city_id) === Number(r.city_id)); MD.sel = y ? y.id : null; toast(x.name + ' işe başladı · yetenek ' + x.skill + (x.basladi ? ' · ili yönetiyor' : ''), 'ok'); if (!x.basladi) toast(x.basladi === false ? 'Müdür işe alındı ama ili yönetme ayarı kaydedilemedi. “Görev talimatları”ndan aç.' : 'Müdür şimdilik yalnız bonus veriyor. “Görev talimatları”ndan “Bu ili kendi yönetsin”i açabilirsin.', 'info'); render(); } });
   }));
   $$('[data-cmauto]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmauto, p_auto: c.checked, p_buy_land: null }, c.checked ? 'Müdür ili yönetecek' : 'Müdür yalnızca bonus verecek')));
   $$('[data-cmland]', v).forEach((c) => c.addEventListener('change', () => hAct('set_city_manager', { p_id: c.dataset.cmland, p_auto: null, p_buy_land: c.checked }, 'Ayar kaydedildi')));
@@ -13088,7 +13128,8 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez'] },
+  { v: '4.6.2', d: '30 Aralık 2026', items: ['İl müdürünü işe alırken “Hemen çalışsın mı?” diye sorulur; işaretliyse ili hemen yönetmeye başlar', 'iPhone’da yazılar kutulara sığacak boyda', '“Tam ekran oyna” çubuğu yalnız ana ekranda çıkar', 'Tek kredin varken kredi kartı tam genişlikte'] },
+  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez', 'Birkaç saniyelik kesintide “Bağlantı yok” yazısı çıkmaz, oyun sessizce yeniden bağlanır'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
   { v: '4.5.0', d: '30 Aralık 2026', items: ['Bugünkü işin: günlük ödülünü alınca sıradaki işin tek düğmeyle önüne gelir', 'Akşam başlat, sabah al: 8 saatlik inşaatın kaçta biteceği proje ekranında yazar', 'Proje tasarımı son seçimini hatırlar: bina türü, malzeme ve satılık ya da kiralık', 'Seviye çubuğu, süren inşaatların bitince nereye geleceğini de gösterir', '“Arsalarım” ve “İlanlar” Arsalar haritasında sağdaki panelin üstünde', 'Prestij penceresindeki “Ne kazanırsın” bölümü ve en üst seviyede boş kalan “Şimdi yap” kartı düzeltildi'] },
   { v: '4.4.9', d: '30 Aralık 2026', items: ['Bir ildeki tek binanı kaldırırken oyun, o ilin Türkiye albümünde söneceğini önceden söyler'] },
@@ -14422,7 +14463,7 @@ function dailyModalMaybe() {
   $('.dmgo', el).addEventListener('click', async (e) => { e.currentTarget.disabled = true; await claimDaily(); close(); });
 }
 
-window.__t={storeSheet,gdPreview,gdEnd,GD,uiScale,G,render,setTab,B3,projectWizard,landMarket,navLocked,plotPortfolio,INV,fieldSheet,ECON,econSheet,econDraw,PF,pflowStart,pflowDraw,pflowOpenSite,moreSheet,splash,hideSplash,showAuth,authSkyStart,startGame};
+window.__t={G,render,setTab,B3,projectWizard,landMarket,navLocked,plotPortfolio,INV,fieldSheet,ECON,econSheet,econDraw,PF,pflowStart,pflowDraw,pflowOpenSite,moreSheet,splash,hideSplash,showAuth,authSkyStart,startGame};
 }
 </script>
 </body>
