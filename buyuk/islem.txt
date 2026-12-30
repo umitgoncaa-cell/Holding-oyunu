@@ -1,0 +1,3 @@
+KURULU iOS [(26, 2), (26, 4), (26, 5)]
+SECILEN iPhone 17 Pro iOS 26.2
+com.umitgonca.telefondeneme: 48053

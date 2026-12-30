@@ -1,0 +1,5 @@
+KURULU iOS [(26, 2), (26, 4), (26, 5)]
+SECILEN iPhone SE (3rd generation) iOS 26.2
+com.umitgonca.telefondeneme: 4624
+deneme/ios.sh: line 27:  4521 Terminated: 15          python3 "$K/sunucu.py" ios "$ID" "$D"
+TUR YARIM kucuk
