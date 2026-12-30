@@ -21,7 +21,8 @@ for r in d['runtimes']:
     for t in r.get('supportedDeviceTypes') or d['devicetypes']:
         n = re.fullmatch(r'iPhone (?:(\d+)(e| Pro Max| Pro)?|SE \(3rd generation\))', t['name'])
         if n: l.append((v, int(n[1] or 14), n[2] or ('' if n[1] else 'se'), t['name'], t['identifier'], r['identifier']))
-v = max(x[0] for x in l); l = [x for x in l if x[0] == v]; b = sys.argv[1]
+on = lambda v: (2, v) if v[0] == 18 else (1, v) if v <= (26, 3) else (0, tuple(-i for i in v))  # önce iOS 18.x, sonra 26.3 ve altı
+v = max({x[0] for x in l}, key=on); l = [x for x in l if x[0] == v]; b = sys.argv[1]
 s = sorted(l, key=lambda x: (x[2] != 'se', x[2] != 'e', -x[1]))[0] if b == 'kucuk' else max([x for x in l if x[2] == (' Pro Max' if b == 'max' else ' Pro')] or l)
 print('SECILEN', s[3], 'iOS', '.'.join(map(str, v)), file=sys.stderr)
 print(subprocess.check_output(['xcrun', 'simctl', 'create', 'davranis-' + b, s[4], s[5]], text=True).strip())

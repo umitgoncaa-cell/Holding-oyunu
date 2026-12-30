@@ -7,12 +7,15 @@ permissions:
 concurrency: { group: telefon-deneme-2, cancel-in-progress: true }
 jobs:
   iphone:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v5
       - run: bash deneme/davranis/calistir.sh "$RUNNER_TEMP/s" kucuk pro max
         timeout-minutes: 95
       - if: always()
-        run: bash deneme/yolla.sh telefon-sonuc-iphone-2
+        run: bash deneme/davranis/yolla.sh ${{ matrix.os }}
         env: { T: '${{ github.token }}' }
