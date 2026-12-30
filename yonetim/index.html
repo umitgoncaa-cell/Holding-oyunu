@@ -359,7 +359,8 @@ const ACTIONS = {
   'v2.community.cancel_listing': 'İlan kaldırma', 'v2.community.new_consortium_tender': 'Konsorsiyum ihalesi', 'v2.vip.revert': 'VIP geri alma', 'v2.player.reset': 'Hesap sıfırlama', 'v2.land.set_price_mult': 'Arsa fiyat çarpanı', 'v2.land.set_per_district': 'İlçe başına arsa',
   'v2.land.set_district_m2': 'İlçe m² fiyatı', 'v2.land.scale_city_m2': 'İl m² ölçekleme', 'v2.land.set_city_unlock': 'İl açma bedeli', 'v2.land.refill': 'Arsa arzı doldurma', 'v2.land.reprice': 'İlan yeniden fiyatlama', 'v2.land.regen_district': 'İlçe ilanlarını yenileme', 'product.grant': 'Ürün verme',
   'auction.cancel': 'Açık artırma iptali', 'loan.close': 'Kredi silme', 'feedback.update': 'Geri bildirim yanıtı', 'v2.player.delete': 'Hesap silme', 'v2.world.set_weather': 'Hava sabitleme', 'v2.world.clear_weather': 'Hava sabitlemesini kaldırma',
-  'v2.world.set_region_unlock': 'Bölge kilidi ayarı', 'v2.world.grant_region': 'Bölge açma (ücretsiz)', 'v2.world.revoke_region': 'Bölgeyi geri alma'
+  'v2.world.set_region_unlock': 'Bölge kilidi ayarı', 'v2.world.grant_region': 'Bölge açma (ücretsiz)', 'v2.world.revoke_region': 'Bölgeyi geri alma',
+  'v2.update.add': 'Güncelleme kaydı ekleme', 'v2.update.del': 'Güncelleme kaydı silme', 'v2.bot_report.review': 'Bot raporu incelendi'
 };
 
 function fmtVal(v) {
@@ -482,7 +483,7 @@ const V2_FNS = new Set(['admin_newcomers', 'admin_first3_stats', 'admin_survey_r
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy', 'admin_updates_list', 'admin_update_add', 'admin_update_del']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy', 'admin_updates_list', 'admin_update_add', 'admin_update_del', 'admin_player_tester']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -1648,8 +1649,9 @@ async function renderBots(c) {
         { label: 'Tur', get: (b) => num(b.runs), cls: 'num' }, { label: 'Açık hata', get: (b) => num(b.errors), cls: 'num' }, { label: 'Son tur', get: (b) => ago(b.last_run_at) }], bots)}
     </section>
     <section class="card"><h3>Bot raporları ve hatalar</h3>
-      ${tbl([{ label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'error' ? 'danger' : r.kind === 'friction' ? 'warn' : ''}">${esc({ error: 'Hata', friction: 'Takılma', idea: 'Fikir', info: 'Bilgi', stat: 'Özet' }[r.kind] || r.kind)}</span>` }, { label: 'İşlem', key: 'action' }, { label: 'Mesaj', key: 'message' },
-        { label: 'Tekrar', get: (r) => num(r.hits), cls: 'num' }, { label: 'Son', get: (r) => dt(r.last_at) }, { label: '', html: (r) => r.reviewed ? '<span class="muted small">incelendi</span>' : `<button class="btn sm" data-rev="${esc(r.id)}">İncelendi</button>` }], rep, { empty: 'Rapor yok' })}
+      ${((cols) => { const ozet = rep.filter((r) => r.kind === 'stat'), diger = rep.filter((r) => r.kind !== 'stat');
+        return tbl(cols, diger, { empty: 'Rapor yok' }) + (ozet.length ? `<details style="margin-top:10px"><summary class="muted small">Özet kayıtları (${esc(num(ozet.length))})</summary>${tbl(cols, ozet)}</details>` : ''); })([{ label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'error' ? 'danger' : r.kind === 'friction' ? 'warn' : ''}">${esc({ error: 'Hata', friction: 'Takılma', idea: 'Fikir', info: 'Bilgi', stat: 'Özet' }[r.kind] || r.kind)}</span>` }, { label: 'İşlem', key: 'action' }, { label: 'Mesaj', key: 'message' },
+        { label: 'Tekrar', get: (r) => num(r.hits), cls: 'num' }, { label: 'Son', get: (r) => dt(r.last_at) }, { label: '', html: (r) => r.reviewed ? '<span class="muted small">incelendi</span>' : `<button class="btn sm" data-rev="${esc(r.id)}">İncelendi</button>` }])}
     </section>
     <section class="card"><h3>Yeni özelliklerin kullanımı</h3>
       <div class="kpis">
@@ -2349,7 +2351,7 @@ async function renderPlayers(c) {
 async function renderBadgeCard(box, id, name) {
   let badge = null, tester = null;
   try { const b = await selectAll(v2().from('player_badges').select('badge').eq('player_id', id)); badge = b[0] ? b[0].badge : null; } catch (_) { /* yok */ }
-  try { const t = await selectAll(v2().from('play_testers').select('player_id').eq('player_id', id)); tester = t.length > 0; } catch (_) { tester = null; }
+  try { const t = await rpc('admin_player_tester', { p_player: id }); const on = (t.data || t).tester; tester = typeof on === 'boolean' ? on : null; } catch (_) { tester = null; }
   const own = S.role === 'owner';
   const rows = [
     { k: 'tester', label: '🧪 Test kullanıcısı', desc: 'Sıralamada TEST KULLANICISI etiketi', on: tester, can: true },
