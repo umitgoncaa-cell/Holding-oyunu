@@ -6,60 +6,40 @@ on:
 permissions:
   contents: write # yalnız sonuç resimlerini telefon-sonuc-* dallarına koymak için
 concurrency: { group: iphone-deneme, cancel-in-progress: true }
-# macOS makinesi 15 dakikada verilmezse iş iptal olur; sonraki deneme kendiliğinden sıraya girer (aynı anda en çok 2 iş)
+# Hangi sürüm denensin: deneme/iphone-tekrar.txt içine eski (26.4 öncesi) ya da yeni (en yeni iOS) yazılır.
+# macOS makinesi 15 dakikada verilmezse iş iptal olur; sonraki deneme kendiliğinden sıraya girer (aynı anda tek iş). 30 Aralık 2026'da yalnız macos-26-intel verildi.
 jobs:
   deneme1:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { makine: macos-15-intel, surum: eski }
-          - { makine: macos-26, surum: yeni }
-    name: iphone-${{ matrix.surum }}-1
-    runs-on: ${{ matrix.makine }}
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" ${{ matrix.surum }} 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
+      - run: S=$(tr -d ' \n' < deneme/iphone-tekrar.txt); xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" "$S" 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
         timeout-minutes: 50
       - if: always()
-        run: bash deneme/yolla.sh telefon-sonuc-iphone-${{ matrix.surum }}
+        run: bash deneme/yolla.sh "telefon-sonuc-iphone-$(tr -d ' \n' < deneme/iphone-tekrar.txt)"
         env: { T: '${{ github.token }}' }
   deneme2:
     needs: [deneme1]
     if: always() && needs.deneme1.result != 'success'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { makine: macos-15, surum: eski }
-          - { makine: macos-26-intel, surum: yeni }
-    name: iphone-${{ matrix.surum }}-2
-    runs-on: ${{ matrix.makine }}
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" ${{ matrix.surum }} 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
+      - run: S=$(tr -d ' \n' < deneme/iphone-tekrar.txt); xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" "$S" 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
         timeout-minutes: 50
       - if: always()
-        run: bash deneme/yolla.sh telefon-sonuc-iphone-${{ matrix.surum }}
+        run: bash deneme/yolla.sh "telefon-sonuc-iphone-$(tr -d ' \n' < deneme/iphone-tekrar.txt)"
         env: { T: '${{ github.token }}' }
   deneme3:
     needs: [deneme1, deneme2]
     if: always() && needs.deneme1.result != 'success' && needs.deneme2.result != 'success'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { makine: macos-14, surum: eski }
-          - { makine: macos-26, surum: yeni }
-    name: iphone-${{ matrix.surum }}-3
-    runs-on: ${{ matrix.makine }}
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" ${{ matrix.surum }} 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
+      - run: S=$(tr -d ' \n' < deneme/iphone-tekrar.txt); xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" "$S" 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
         timeout-minutes: 50
       - if: always()
-        run: bash deneme/yolla.sh telefon-sonuc-iphone-${{ matrix.surum }}
+        run: bash deneme/yolla.sh "telefon-sonuc-iphone-$(tr -d ' \n' < deneme/iphone-tekrar.txt)"
         env: { T: '${{ github.token }}' }

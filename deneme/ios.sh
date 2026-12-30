@@ -23,5 +23,5 @@ P
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null; xcrun simctl install "$ID" $A
 python3 "$K/sunucu.py" ios "$ID" "$D" & S=$!; sleep 2
 xcrun simctl launch "$ID" com.umitgonca.telefondeneme
-for i in $(seq 1 180); do [ -f "$D/bitti" ] && break; sleep 4; done
+for i in $(seq 1 260); do [ -f "$D/bitti" ] && break; sleep 4; done
 kill $S; xcrun simctl shutdown "$ID" || true; [ -f "$D/bitti" ] && echo "TUR BITTI $BOY" || echo "TUR YARIM $BOY"
