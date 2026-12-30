@@ -1,0 +1,3 @@
+  37.9 sn  {"adim": "ilk-dokunus", "resim": "ilk-dokunus", "ortasindaBaskaVar": "20: Ana ekran 2, Arsalar, Projeler, İhaleler", "centikte": ["Ana ekran 2", "Arsalar", "Projeler", "İhaleler", "Holding"], "ekran": "915x412", "tamEkran": true}
+  42.1 sn  {"adim": "TUR DURDU", "hata": "TypeError: __t.uiScale is not a function\n    at tur (http://localhost:8791/tur.js:27:338)"}
+  42.6 sn  {"bitti": 1}
