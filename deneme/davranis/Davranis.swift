@@ -176,7 +176,7 @@ final class Davranis: XCTestCase {
             js("return __d.izle()")
             if let r = yer(sec) { nokta(min(max(r.midX, 5), b.width - 5), min(max(r.midY, 5), b.height - 5)).doubleTap() }
             uyu(1.2)
-            kayit("çift dokunma " + ad + " " + ek, js("const o=__d.izBitir();return {olcekEnCok:o.olcek,olcekSon:visualViewport.scale,sekme:__t.G.tab}"))
+            kayitV("çift dokunma " + ad + " " + ek, js("const o=__d.izBitir();return {olcekEnCok:o.olcek,olcekSon:visualViewport.scale,sekme:__t.G.tab}"))
             js("__d.temiz();if(__t.G.tab!=='home')__t.setTab('home');await __d.bekle(500);return 1")
         }
         js("return __d.izle()"); app.pinch(withScale: 2.2, velocity: 2); uyu(1.5)
