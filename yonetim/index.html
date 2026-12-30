@@ -159,7 +159,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
   .kpi{padding:12px}
   .kpi-value{font-size:16px}
 }
-.fbrow{border:1px solid var(--line,#2a3a44);border-radius:12px;padding:12px 14px;margin-top:10px}.fbreply{margin-top:8px;padding:8px 10px;border-radius:10px;background:#12302a;color:#bff3d9}
+.fbrow{overflow-wrap:anywhere;border:1px solid var(--line,#2a3a44);border-radius:12px;padding:12px 14px;margin-top:10px}.fbreply{margin-top:8px;padding:8px 10px;border-radius:10px;background:#12302a;color:#bff3d9}
 .badge-rows{display:flex;flex-direction:column;gap:8px}
 .badge-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line,#2a3a48);border-radius:12px;cursor:pointer}
 .badge-row>span:first-child{display:flex;flex-direction:column;gap:2px}.badge-row.dis{opacity:.55;cursor:default}
@@ -236,7 +236,7 @@ body.nav-open::before{content:"";position:fixed;inset:0;background:#02050a99;z-i
   table.yig>tbody>tr>td:first-child,table.yig>tbody>tr>td[data-l=""],table.yig>tbody>tr>td.tam{grid-column:1/-1}
   table.yig>tbody>tr>td:empty,table.yig>tbody>tr>td.hide-sm{display:none}
   table.yig .cell-input:not([type=checkbox]){min-width:0;width:100%}
-  table:not(.yig) td,table:not(.yig) th{white-space:normal;padding:9px 8px;overflow-wrap:anywhere}
+  table:not(.yig) td,table:not(.yig) th{white-space:normal;padding:9px 8px;overflow-wrap:anywhere}table:not(.yig) th{overflow-wrap:normal}table:not(.yig) td .badge{white-space:nowrap}table:not(.yig) td{min-width:56px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -312,7 +312,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
-const tl = (v) => (v == null || v === '' ? '—' : nf.format(Number(v)) + ' TL');
+const tl = (v) => (v == null || v === '' ? '—' : (Math.abs(Number(v)) >= 1e9 ? nf.format(Number(v)).replace(/\./g, '.\u200b') : nf.format(Number(v))) + ' TL');
 const num = (v) => (v == null || v === '' ? '—' : nf.format(Number(v)));
 const dt = (v) => (v ? new Date(v).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }) : '—');
 const short = (id) => String(id || '').slice(0, 8);
@@ -325,7 +325,13 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
   maas: 'Maaş ve personel', kredi: 'Kredi', taksit: 'Kredi taksiti', gorev: 'Görev ödülü', gunluk: 'Günlük ödül', trade: 'Borsa', makine: 'İş makinesi', reklam: 'Günlük bonus',
   siparis: 'Müşteri siparişi', hizlandirma: 'Hızlandırma', acik_artirma: 'Açık artırma', magaza: 'Mağaza', vip: 'VIP', ihale: 'Kamu ihalesi', hakedis: 'Hakediş', malzeme: 'Malzeme', egitim: 'Eğitim',
   basarim: 'Başarım', olay: 'Olay kartı', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
+  dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', yol: 'Holding yolu ödülü', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi', sezon: 'Sezon ödülü', destek: 'Büyüme desteği',
+  bildirim: 'Bildirim hediyesi', davet: 'Arkadaş daveti', amblem: 'Holding amblemi', gorunum: 'Bina görünümü', sezonkarti: 'Sezon kartı', sehir: 'Şehir yarışı', holding: 'Holding yatırımı', miras: 'Miras Eserleri', donus: 'Dönüş hediyesi',
+  hisse: 'Hisse', iade: 'İade', kalite: 'Bina kalitesi', anket: 'Anket ödülü', santiye: 'Ek şantiye', ilk3gun: 'İlk 3 Gün ödülü', mudur_mesai: 'Müdür mesaisi', mega: 'Mega proje',
+  loan: 'Kredi (eski kayıt)', income: 'Gelir (eski kayıt)', salary: 'Maaş (eski kayıt)', reward: 'Ödül (eski kayıt)', expense: 'Gider (eski kayıt)', purchase: 'Alım (eski kayıt)',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
+const DURUM = { aktif: 'Yayında', iptal: 'İptal', satildi: 'Satıldı', sure_doldu: 'Süresi doldu', degerlendirme: 'Değerlendiriliyor', acik: 'Açık', sonuclandi: 'Sonuçlandı', active: 'Sürüyor', cancelled: 'İptal', sold: 'Satıldı', unsold: 'Satılmadı' };
+const durumAd = (r) => DURUM[r.status] || r.status || '—';
 const CURRENCY = { cash: 'TL', diamond: 'elmas', reputation: 'itibar' };
 const amt = (r) => (r.currency && r.currency !== 'cash' ? num(r.amount) + ' ' + CURRENCY[r.currency] : tl(r.amount));
 const PROJ = { insaat: 'İnşaatta', kirada: 'Kirada', teslim: 'Teslim edildi', hasarli: 'Hasarlı (onarım bekliyor)', iptal: 'İptal' };
@@ -381,6 +387,14 @@ function toast(msg, type = 'info') {
   $('#toasts').appendChild(el);
   setTimeout(() => el.remove(), 5500);
 }
+/* Yakalanmamış sunucu hatası sessiz kalmasın (Yenile, süzgeç, il seçimi) */
+let sonHata = ['', 0];
+window.addEventListener('unhandledrejection', (e) => {
+  if (!S.role || !e.reason || e.reason instanceof TypeError) return;
+  const m = hataMetni(e.reason); e.preventDefault();
+  if (sonHata[0] === m && Date.now() - sonHata[1] < 3000) return;
+  sonHata = [m, Date.now()]; toast(m, 'error');
+});
 function tbl(cols, rows, opts = {}) {
   if (!rows || !rows.length) return `<div class="empty">${esc(opts.empty || 'Kayıt yok')}</div>`;
   const head = cols.map((c) => `<th class="${c.cls || ''}">${esc(c.label)}</th>`).join('');
@@ -1428,7 +1442,7 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
 const HPKG = 'com.umitgonca.holdingsimulasyonu', HMAIN = location.hostname === 'umitgoncaa-cell.github.io';
 const HC = { html: null };
 const HLBL = { ok: ['✓', 'Sorun yok'], warn: ['!', 'Uyarı'], bad: ['✕', 'Sorun'], info: ['i', 'Bilgi'] };
-const HJOB = { 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanışı', 'v2-hava': 'Hava durumu', 'v2-derin-test': 'Derin test', 'v2-oyun-raporu': 'Saatlik oyun raporu', 'gunluk-oyun-yedegi': 'Günlük yedek',
+const HJOB = { 'v2-gunun-firsati': 'Günün fırsatı', 'v2-sezon-karti': 'Sezon kartı ödülleri', 'v2-cron-watch': 'Zamanlanmış iş gözcüsü', 'v2-sehir-yarisi': 'Haftalık şehir yarışı', 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanışı', 'v2-hava': 'Hava durumu', 'v2-derin-test': 'Derin test', 'v2-oyun-raporu': 'Saatlik oyun raporu', 'gunluk-oyun-yedegi': 'Günlük yedek',
   'v2-gecildin': 'Geçildin bildirimi', 'v2-play-teslim': 'Play satın alma teslimi', 'v2-play-iade': 'Play iade kontrolü', 'push-send': 'Telefon bildirimi gönderimi', 'v2-test-botlari': 'Test botları', 'v2-telefon-bot': 'Telefon botu',
   'v2-otomatik-gelir': 'Otomatik gelir', 'v2-oto-teslim': 'Otomatik teslim', 'v2-canli-ihale': 'Canlı ihale', 'ihale-kapanis': 'İhale kapanışı', 'v2-kamu-ihaleleri': 'Kamu ihaleleri', 'devlet-ihaleleri': 'Devlet ihaleleri',
   'v2-rakip-holdingler': 'Rakip holdingler', 'v2-il-mudurleri': 'İl müdürleri', 'v2-santiye-kararlari': 'Şantiye kararları', 'v2-sureli-etkinlik': 'Süreli etkinlik', 'v2-hesap-silme': 'Hesap silme istekleri',
@@ -1441,6 +1455,7 @@ const hSched = (c) => { let m; c = String(c || '');
   if (c === '* * * * *') return 'Her dakika';
   if ((m = c.match(/^(?:\*|\d+-\d+)\/(\d+) \* \* \* \*$/))) return m[1] + ' dakikada bir';
   if (/^\d+ \* \* \* \*$/.test(c)) return 'Saatte bir';
+  if ((m = c.match(/^(\d+(?:,\d+)+) \* \* \* \*$/))) return 'Saatte ' + m[1].split(',').length + ' kez';
   if ((m = c.match(/^\d+ \*\/(\d+) \* \* \*$/))) return m[1] + ' saatte bir';
   if (/^\d+ \d+ \* \* \*$/.test(c)) return 'Günde bir';
   if (/^\d+ \d+ \* \* \d$/.test(c)) return 'Haftada bir';
@@ -1604,7 +1619,7 @@ async function renderBots(c) {
   const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)}: <b>${esc(num(v))}</b>`).join(' · ') || '—';
   c.innerHTML = `
     <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><span class="muted small">canlı · son yenileme ${esc(new Date().toLocaleTimeString('tr-TR'))}</span><button class="btn" id="bRefresh">Yenile</button></div>
-    <p class="info">Telefon botu 2 dakikada bir, diğer botlar 10 dakikada bir gerçek oyuncu gibi oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
+    <p class="info">Telefon botu 6 dakikada bir, diğer botlar 20 dakikada bir gerçek oyuncu gibi oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
     <section class="card"><h3>${esc(sel.name || 'Bot')} ${sel.phone ? '<span class="badge ok">📱 Telefon botu</span>' : ''}</h3>
       <div class="kpis">
         <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">${esc(tierN(sel.tier))}</div></div>
@@ -1754,14 +1769,16 @@ async function renderUpdates(c) {
     catch (err) { toast(err.message, 'error'); sbtn.disabled = false; sbtn.textContent = ot; }
   });
   $$('[data-usil]', c).forEach((b) => b.addEventListener('click', async () => {
-    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sil'; } }, 3000); return; }
+    if (b.dataset.ok === '1' && Date.now() - Number(b.dataset.okT) < 600) return;
+    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.dataset.okT = Date.now(); b.textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Sil'; } }, 3000); return; }
     b.disabled = true;
     try { await rpc('admin_update_del', { p_id: Number(b.dataset.usil) }); navigate('updates'); }
     catch (err) { toast(err.message, 'error'); b.disabled = false; b.dataset.ok = ''; b.textContent = 'Sil'; }
   }));
   $$('[data-ugonder]', c).forEach((b) => b.addEventListener('click', async () => {
     const u = liste.find((x) => String(x.id) === b.dataset.ugonder); if (!u) return;
-    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Oyunculara gitsin mi?'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Gönder'; } }, 3500); return; }
+    if (b.dataset.ok === '1' && Date.now() - Number(b.dataset.okT) < 600) return;
+    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.dataset.okT = Date.now(); b.textContent = 'Oyunculara gitsin mi?'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Gönder'; } }, 3500); return; }
     b.disabled = true; b.textContent = 'Gönderiliyor…';
     try {
       /* sunucu değişmeyen değeri "Değişiklik yok" diye geri çevirir: yalnız değişeni yaz */
@@ -1801,8 +1818,8 @@ async function renderVersions(c) {
       .map((x) => ({ v: x[1], d: x[2], items: [...x[3].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((y) => y[1].replace(/\\'/g, "'")) }));
     if (live) S.oyunSurum = { live, liveItems };
   } catch (_) { /* yok */ }
-  let announced = null;
-  try { const a = await selectAll(v2().from('game_config').select('value').eq('key', 'app.announced_version')); announced = a[0] ? a[0].value : null; } catch (_) { /* yok */ }
+  let announced = null, otoDuyuru = false;
+  try { const a = Object.fromEntries((await selectAll(v2().from('game_config').select('key,value').in('key', ['app.announced_version', 'app.auto_announce']))).map((x) => [x.key, x.value])); announced = a['app.announced_version'] || null; otoDuyuru = Number(a['app.auto_announce']) >= 1; } catch (_) { /* yok */ }
   const rows = ((await rpc('admin_client_versions', {})).rows || []).filter((r) => r.platform !== 'bot');
   if (S.page !== 'versions') return;
   const latest = live || rows.map((r) => r.version).filter(Boolean).sort(vcmp).pop() || '—';
@@ -1829,7 +1846,7 @@ async function renderVersions(c) {
       <div class="kpi"><div class="kpi-label">Son 7 günde aktif</div><div class="kpi-value">${esc(num(seen7.length))}</div></div>
     </div>
     <section class="card"><h3>Sürüm duyurusu</h3>
-      <p class="muted small" style="margin-top:0">Yeni bir sürüm yayınlandığında, sen ya da başka bir yönetici oyunu o sürümle ilk açtığında oyunculara kendiliğinden bildirim gider ve ana ekrandaki duyuru yenilenir. Beklemeden göndermek için aşağıdaki düğmeyi kullan.</p>
+      <p class="muted small" style="margin-top:0">${otoDuyuru ? 'Yeni bir sürüm yayınlandığında, sen ya da başka bir yönetici oyunu o sürümle ilk açtığında oyunculara kendiliğinden bildirim gider ve ana ekrandaki duyuru yenilenir. Beklemeden göndermek için aşağıdaki düğmeyi kullan.' : 'Kendiliğinden duyuru kapalı. Yeni sürüm bildirimi yalnız aşağıdaki düğmeye basınca oyunculara gider.'}</p>
       <div class="kpis small"><div class="kpi"><div class="kpi-label">Son duyurulan sürüm</div><div class="kpi-value">${esc(announced || '—')}</div></div>
         <div class="kpi"><div class="kpi-label">Yayındaki sürüm</div><div class="kpi-value">${esc(live || '—')}</div></div></div>
       ${liveItems.length ? `<ul class="small" style="margin:8px 0">${liveItems.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
@@ -1950,8 +1967,8 @@ async function renderLand(c) {
         <div class="form-actions" style="flex-wrap:wrap;gap:8px"><button class="btn" id="lUnlock">Açma bedeli ve itibarı</button><button class="btn" id="lScale">İl m² fiyatlarını ölçekle</button><button class="btn" id="lRepCity">Bu ilin ilanlarını yeniden fiyatla</button></div></div>
     </div>
     <div class="card"><h3>${esc(city.name || '')} ilçeleri</h3>${tbl([
-      { label: 'İlçe', key: 'name' }, { label: 'm² fiyatı', get: (r) => tl(r.m2), cls: 'num' }, { label: 'Gelişme', get: (r) => '×' + r.dev, cls: 'num' },
-      { label: 'Talep', get: (r) => '×' + r.demand, cls: 'num' }, { label: 'Satılık', key: 'listings', cls: 'num' },
+      { label: 'İlçe', key: 'name' }, { label: 'm² fiyatı', get: (r) => tl(r.m2), cls: 'num' }, { label: 'Gelişme', get: (r) => '×' + num(r.dev), cls: 'num' },
+      { label: 'Talep', get: (r) => '×' + num(r.demand), cls: 'num' }, { label: 'Satılık', key: 'listings', cls: 'num' },
       { label: '', html: (r) => `<button class="btn sm" data-m2="${esc(r.id)}" data-n="${esc(r.name)}" data-v="${esc(r.m2)}">m² değiştir</button> <button class="btn sm" data-regen="${esc(r.id)}" data-n="${esc(r.name)}">İlanları yenile</button>` }], cd, { empty: 'İlçe yok' })}</div>
     <details class="card" id="ilTablo"><summary style="cursor:pointer;font-weight:650">Bütün iller tablosu</summary><div style="height:10px"></div>${tbl([
       { label: 'Plaka', key: 'plate', cls: 'num' }, { label: 'İl', key: 'name' }, { label: 'İlçe', key: 'districts', cls: 'num' }, { label: 'Ort. m²', get: (r) => tl(r.avg_m2), cls: 'num' },
@@ -2092,12 +2109,12 @@ async function renderWorld(c) {
         ${tbl([{ label: 'Tarih', get: (r) => dt(r.created_at) }, { label: 'Satıcı', html: (r) => `<a href="#" data-player="${esc(r.seller_id)}">${esc(r.seller)}</a>` },
           { label: 'Tür', get: (r) => (r.kind === 'plot' ? 'Arsa' : (r.material_id + ' · ' + num(r.qty))) }, { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' },
           { label: 'Oran', html: (r) => `<span class="${r.price_ratio > 2 || r.price_ratio < 0.6 ? 'neg' : ''}">×${esc(r.price_ratio ?? '—')}</span>` },
-          { label: 'Durum', key: 'status' }, { label: '', html: (r) => (r.status === 'aktif' ? `<button class="btn sm danger" data-lcan="${esc(r.id)}">Kaldır</button>` : '') }], com.listings, { empty: 'İlan yok' })}</section>
+          { label: 'Durum', get: durumAd }, { label: '', html: (r) => (r.status === 'aktif' ? `<button class="btn sm danger" data-lcan="${esc(r.id)}">Kaldır</button>` : '') }], com.listings, { empty: 'İlan yok' })}</section>
       <div>${cards.pmarket.html}</div>
     </div>
     <div class="grid2">
       <section class="card"><h3>🏛️ Konsorsiyum ihaleleri</h3>${tbl([{ label: 'İhale', key: 'title' }, { label: 'Keşif', get: (r) => tl(r.estimated_cost), cls: 'num' },
-          { label: 'Kapanış', get: (r) => dt(r.closes_at) }, { label: 'Durum', key: 'status' }, { label: 'Teklif', key: 'bids', cls: 'num' }], com.consortium_tenders, { empty: 'Konsorsiyum ihalesi yok' })}
+          { label: 'Kapanış', get: (r) => dt(r.closes_at) }, { label: 'Durum', get: durumAd }, { label: 'Teklif', key: 'bids', cls: 'num' }], com.consortium_tenders, { empty: 'Konsorsiyum ihalesi yok' })}
         <div class="form-actions" style="margin-top:10px"><button class="btn primary" id="cNew">Yeni konsorsiyum ihalesi aç</button></div>
         <p class="info">Teklifsiz açık konsorsiyum ihalesi varsa iptal edilip yerine yenisi açılır.</p></section>
       ${cards.cons.html}
@@ -2233,7 +2250,7 @@ async function renderDashboard(c) {
 
 const ELMAS_TUR = {
   sezon: 'Sezon ödülü', hizlandirma: 'Hızlandırma', ortaklik: 'Ortaklık ödülü', vip: 'VIP üyelik',
-  yol: 'Yol açma', amblem: 'Amblem', rehber: 'Rehber görevi', santiye: 'Şantiye kararı', anket: 'Anket',
+  yol: 'Holding yolu ödülü', kurul: 'Yönetim kurulu ödülü', mudur_mesai: 'Müdür mesaisi', davet: 'Arkadaş daveti', sehir: 'Şehir yarışı', basarim: 'Başarım ödülü', amblem: 'Amblem', rehber: 'Rehber görevi', santiye: 'Ek şantiye', anket: 'Anket',
   gorev: 'Görev ödülü', gorunum: 'Görünüm / tema', sezonkarti: 'Sezon kartı', donus: 'Dönüş hediyesi',
   ilk3gun: 'İlk 3 gün', siparis: 'Sipariş', magaza: 'Mağaza (satın alma)', tester: 'Test ekibi',
   reklam: 'Ödüllü reklam', hisse: 'Hisse', ihale: 'Canlı ihale', acik_artirma: 'Açık artırma',
@@ -2421,7 +2438,7 @@ async function renderPlayer(c, id) {
     () => (x23 ? `<p class="info">Kentsel dönüşüm arsası: ${esc(num(x23.renewal_plots))} · konsorsiyum projesi: ${esc(num(x23.consortium))}${x23.badges.length ? ' · sezon rozetleri: ' + x23.badges.map((b) => esc(b.season) + ' (' + esc(b.rank) + '.)').join(', ') : ''}</p>
       <h4>Pazar ilanları (son 20)</h4>${tbl([{ label: 'Tarih', get: (r) => dt(r.created_at) }, { label: 'Tür', get: (r) => (r.kind === 'plot' ? 'Arsa' : 'Malzeme') },
         { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' }, { label: 'Değere oran', html: (r) => (r.ratio ? `<span class="${r.ratio > 2 || r.ratio < 0.6 ? 'neg' : ''}">×${esc(r.ratio)}</span>` : '—') },
-        { label: 'Durum', key: 'status' }], x23.listings, { empty: 'İlanı yok' })}
+        { label: 'Durum', get: durumAd }], x23.listings, { empty: 'İlanı yok' })}
       <h4>Açtığı bölgeler</h4>${tbl([{ label: 'İl', key: 'city' }, { label: 'Nasıl', get: (r) => ({ oyuncu: 'Kendisi açtı', gecis: 'Arsası vardı', yonetici: 'Yönetici açtı' })[r.source] || r.source },
         { label: 'Ödenen', get: (r) => tl(r.cost), cls: 'num' }, { label: 'Arsa', key: 'plots', cls: 'num' }, { label: 'Tarih', get: (r) => dt(r.at) },
         { label: '', html: (r) => (Number(r.plots) > 0 ? '' : `<button class="btn sm" data-rvk="${esc(r.city_id)}" data-rvkname="${esc(r.city)}">Geri al</button>`) }], x23.regions || [], { empty: 'Yalnızca ücretsiz illerde oynuyor' })}
@@ -2461,7 +2478,7 @@ async function renderPlayer(c, id) {
   });
   show(S.oyTab && S.oyTab.id === id ? S.oyTab.i : 0);
   $('#back').addEventListener('click', () => navigate('players'));
-  $$('[data-act]', c).forEach((b) => b.addEventListener('click', () => playerAction(b.dataset.act, d).catch((err) => toast(err.message, 'error'))));
+  $$('[data-act]', c).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; playerAction(b.dataset.act, d).catch((err) => toast(err.message, 'error')).finally(() => { b.disabled = false; }); }));
   if ($('#badgeCard', c)) renderBadgeCard($('#badgeCard', c), id, p.username).catch((err) => { $('#badgeCard', c).innerHTML = '<div class="error-box">' + esc(err.message) + '</div>'; });
 }
 
@@ -2554,6 +2571,7 @@ async function playerAction(act, d) {
     });
   } else if (act === 'grant') {
     const prods = await selectAll(v2().from('store_products').select('*').order('sort'));
+    if (S.page !== 'player' || S.arg !== id) return;
     done = await openModal({
       title: 'Ürün ver: ' + name, submitText: 'Ver',
       body: `<label>Ürün<select name="product">${prods.map((x) => `<option value="${esc(x.id)}">${esc(x.title_tr)}</option>`).join('')}</select></label>${reasonField}`,
@@ -2572,6 +2590,7 @@ async function playerAction(act, d) {
     try { const b = await selectAll(v2().from('player_badges').select('badge').eq('player_id', id)); curBadge = b[0] ? b[0].badge : null; } catch (_) { /* yok */ }
     try { plots = ((await rpc('admin_list_records', { p_table: 'plots' })).data || []).slice(0, 120); } catch (_) { /* arsa listesi isteğe bağlı */ }
     const [dists, cities] = await Promise.all([selectAll(v2().from('districts').select('id,name,city_id').range(0, 2999)), selectAll(v2().from('cities').select('id,name'))]);
+    if (S.page !== 'player' || S.arg !== id) return;
     const place = (pl) => { const d = dists.find((x) => x.id === pl.district_id) || {}; return ((cities.find((c) => c.id === d.city_id) || {}).name || '') + ' / ' + (d.name || ''); };
     done = await openModal({
       title: 'Oyun durumu: ' + name, submitText: 'Uygula',
@@ -2589,7 +2608,7 @@ async function playerAction(act, d) {
       ozet: (v) => { const p = plots.find((x) => String(x.id) === v.plot);
         if (v.action === 'grant_plot' && !p) throw new Error('Verilecek arsa seçilmedi');
         const ek = v.action === 'set_tier' ? `: Sv.${d.profile.tier || 1} → Sv.${v.tier}` : v.action === 'grant_plot' ? ': ' + place(p) + ', ' + tl(p.base_price) : v.action === 'set_prestige' ? `: ${d.profile.prestige || 0} → ${v.prestige}` : v.action === 'give_insurance' ? `: ${v.days} gün` : '';
-        return `<p>${esc(name)}</p><p><strong>${esc((ACTS.find((x) => x[0] === v.action) || [])[1] + ek)}</strong></p>`; },
+        return `<p>${esc(name)}</p><p><strong>${esc((ACTS.find((x) => x[0] === v.action) || [])[1] + ek)}</strong></p>${['finish_projects', 'grant_plot', 'reset_daily', 'refresh_candidates', 'close_loans', 'repair_all', 'remove_from_guild'].includes(v.action) ? '<p class="neg">Bu işlem panelden geri alınamaz.</p>' : ''}`; },
       onOpen: (form) => {
         const sync = () => {
           const a = form.elements.action.value;
@@ -2656,7 +2675,7 @@ async function loadExtra(id) {
     <h3>Olay kartları</h3>${tbl([{ label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Olay', key: 'title_tr' },
       { label: 'Sonuç', get: (r) => (r.resolved_at ? (r.auto ? 'Otomatik: ' : '') + (r.result || '') : 'Bekliyor') }], d.events, { empty: 'Olay yok' })}
     <h3>Açık artırmalar</h3>${tbl([{ label: 'Arsa', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'Rol', key: 'role' },
-      { label: 'Durum', key: 'status' }, { label: 'Teklif', get: (r) => tl(r.current_bid), cls: 'num' }], d.auctions, { empty: 'İhalesi yok' })}`;
+      { label: 'Durum', get: durumAd }, { label: 'Teklif', get: (r) => tl(r.current_bid), cls: 'num' }], d.auctions, { empty: 'İhalesi yok' })}`;
 }
 
 /* ---------------- Finans ve ihaleler ---------------- */
@@ -3302,7 +3321,7 @@ async function renderGame(c) {
   }
   if (S.role === 'owner') {
     parts.push(`<section class="card"><h3>Tüm oyunculara ödül</h3>
-      <p class="info">Etkinlik ve telafi ödülleri için. Yönetici hesapları ve silinme bekleyen hesaplar ödül almaz. Tek seferde en fazla 1 Mr TL, 10.000 elmas ya da 1.000 itibar.</p>
+      <p class="info">Etkinlik ve telafi ödülleri için. Yönetici hesapları, test botları ve silinme bekleyen hesaplar ödül almaz. Tek seferde en fazla 1 Mr TL, 10.000 elmas ya da 1.000 itibar.</p>
       <form id="gaForm" class="form-grid" method="post">
         <label>Birim<select name="currency"><option value="cash">Nakit (TL)</option><option value="diamond">Elmas</option><option value="reputation">İtibar</option></select></label>
         <label>Kişi başı miktar<input name="amount" type="number" min="1" step="1" required></label>
@@ -3366,7 +3385,7 @@ async function renderGame(c) {
     const label = cur === 'cash' ? tl(amt) : num(amt) + (cur === 'diamond' ? ' elmas' : ' itibar');
     const ok = await openModal({
       title: 'Toplu ödülü onayla', submitText: 'Gönder', danger: true,
-      body: `<p style="margin:0">Her oyuncuya <strong>${esc(label)}</strong>${cur === 'cash' && amt >= 1e6 ? ' (' + esc(a3Para(amt)) + ')' : ''} verilecek. Miktar kişi başınadır; test botları da alır.</p>${reasonField}`,
+      body: `<p style="margin:0">Her oyuncuya <strong>${esc(label)}</strong>${cur === 'cash' && amt >= 1e6 ? ' (' + esc(a3Para(amt)) + ')' : ''} verilecek. Miktar kişi başınadır; test botları ve yönetici hesapları almaz.</p>${reasonField}`,
       ozet: () => `<p>Bütün oyunculara kişi başı <strong>${esc(label)}</strong>. Geri alınamaz.</p>`,
       note: 'Kritik işlem ve geri alınamaz. Tüm oyunculara bildirim gider.',
       onSubmit: async (v) => { const r = await rpc('admin_grant_all', { p_currency: cur, p_amount: amt, p_title: f.elements.title.value, p_reason: v.reason }); return r.players; }
@@ -3685,7 +3704,7 @@ async function renderBackups(c) {
         { label: 'Zaman', get: (r) => dt(r.created_at) },
         { label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'auto' ? 'muted' : 'blue'}">${r.kind === 'auto' ? 'Otomatik' : 'Elle'}</span>` },
         { label: 'Not', get: (r) => r.note || '—' },
-        { label: 'İçerik', get: (r) => (r.row_counts ? `${num(r.row_counts.profiles)} oyuncu · ${num(r.row_counts.companies)} şirket · ${num(r.row_counts.projects)} proje` : '—') },
+        { label: 'İçerik', get: (r) => (r.row_counts ? `${num(r.row_counts.accounts ?? r.row_counts.profiles)} hesap · ${r.row_counts.v2 == null ? 'eski sürüm yedeği' : num(r.row_counts.v2) + ' oyun kaydı'}` : '—') },
         { label: 'Boyut', get: (r) => num(Math.round(r.bytes / 1024)) + ' KB', cls: 'num' },
         { label: 'Alan', get: (r) => r.created_by || 'sistem' },
         { label: '', html: (r) => `<button class="btn sm" data-dl="${esc(r.id)}">İndir (JSON)</button>` }

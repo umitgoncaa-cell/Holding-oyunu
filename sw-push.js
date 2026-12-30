@@ -6,7 +6,7 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
   const base = self.registration.scope;
   e.waitUntil(self.registration.showNotification(d.title || 'Holding Arenası', {
-    body: d.body || '', icon: base + 'app-icon.png', badge: base + 'favicon.png',
+    body: d.body || '', icon: base + 'app-icon.png', badge: base + 'bildirim-simge.png',
     tag: d.tag || 'hs', renotify: true, data: { url: d.url || base }
   }));
 });
