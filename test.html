@@ -10325,7 +10325,7 @@ function iosYazi(s) {
 function applyUiScale() {
   const s = uiScale(), r = document.documentElement;
   r.style.zoom = s === 1 ? '' : String(s);
-  try { iosYazi(s); } catch (_) { /* yazı boyu olduğu gibi kalır */ }
+  if (FEAT_TEST) try { iosYazi(s); } catch (_) { /* yazı boyu olduğu gibi kalır */ }
   r.classList.toggle('uiz', s !== 1);
   r.style.setProperty('--fmin', (IS_PHONE ? 9 / s : 0).toFixed(2) + 'px'); /* yazı ekranda 9 pikselin altına inmez */
   r.style.setProperty('--z', String(s)); r.classList.toggle('kisa', IS_PHONE && window.innerWidth > window.innerHeight && window.innerHeight < 345);
@@ -13128,7 +13128,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.6.2', d: '30 Aralık 2026', items: ['İl müdürünü işe alırken “Hemen çalışsın mı?” diye sorulur; işaretliyse ili hemen yönetmeye başlar', 'iPhone’da yazılar kutulara sığacak boyda', '“Tam ekran oyna” çubuğu yalnız ana ekranda çıkar', 'Tek kredin varken kredi kartı tam genişlikte'] },
+  { v: '4.6.2', d: '30 Aralık 2026', items: ['İl müdürünü işe alırken “Hemen çalışsın mı?” diye sorulur; işaretliyse ili hemen yönetmeye başlar', '“Tam ekran oyna” çubuğu yalnız ana ekranda çıkar', 'Tek kredin varken kredi kartı tam genişlikte'] },
   { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez', 'Birkaç saniyelik kesintide “Bağlantı yok” yazısı çıkmaz, oyun sessizce yeniden bağlanır'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
   { v: '4.5.0', d: '30 Aralık 2026', items: ['Bugünkü işin: günlük ödülünü alınca sıradaki işin tek düğmeyle önüne gelir', 'Akşam başlat, sabah al: 8 saatlik inşaatın kaçta biteceği proje ekranında yazar', 'Proje tasarımı son seçimini hatırlar: bina türü, malzeme ve satılık ya da kiralık', 'Seviye çubuğu, süren inşaatların bitince nereye geleceğini de gösterir', '“Arsalarım” ve “İlanlar” Arsalar haritasında sağdaki panelin üstünde', 'Prestij penceresindeki “Ne kazanırsın” bölümü ve en üst seviyede boş kalan “Şimdi yap” kartı düzeltildi'] },
