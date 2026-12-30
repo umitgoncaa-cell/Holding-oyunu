@@ -5027,13 +5027,19 @@ const NET = { down: false, t: 0, ops: [], n: 0, mesgul: false };
 window.netBekle = () => NET.ops.some((x) => x.uid === G.uid);
 window.netDown = (fn, t0) => { /* para harcayan işlem cevapsız kaldıysa sonucu bağlantı gelince sunucudan öğrenilir; işlem yeniden gönderilmez */
   if (fn) NET.ops.push({ fn, t0, t1: Date.now(), uid: G.uid });
+  if (fn) netYaz(); /* yarım kalan işlem varsa uyarı beklemeden çıkar */
   if (NET.down) return; NET.down = true;
-  let b = $('#netBar'); if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
-  b.innerHTML = '<i></i><span>Bağlantı yok</span><small>yeniden deneniyor, ilerlemen güvende</small>'; netPing();
+  if (!fn) { clearTimeout(NET.g); NET.g = setTimeout(netYaz, 4000); } /* 4.6.1: birkaç saniyelik kesinti (ör. Wi-Fi'den mobile geçiş) sessizce atlatılır */
+  netPing();
 };
+function netYaz() {
+  clearTimeout(NET.g); if (!NET.down && !NET.ops.length) return;
+  let b = $('#netBar'); if (!b) { b = document.createElement('div'); b.id = 'netBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = '<i></i><span>Bağlantı yok</span><small>yeniden deneniyor, ilerlemen güvende</small>';
+}
 async function netPing() {
   clearTimeout(NET.t); if (!NET.down || NET.mesgul) return; NET.mesgul = true;
-  const tekrar = () => { NET.mesgul = false; NET.n++; NET.t = setTimeout(netPing, Math.min(30000, 4000 * NET.n)); };
+  const tekrar = () => { NET.mesgul = false; NET.n++; NET.t = setTimeout(netPing, NET.n === 1 ? 1500 : Math.min(30000, 4000 * (NET.n - 1))); };
   try {
     const c = new AbortController(), k = setTimeout(() => c.abort(), 6000), f = await fetch('surum.json?n=' + Date.now(), { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(k)); if (!f.ok) return tekrar();
     const ops = NET.ops.filter((x) => x.uid === G.uid);
@@ -5046,10 +5052,10 @@ async function netPing() {
     }
     if (NET.ops.some((x) => x.uid === G.uid && !ops.includes(x))) { NET.mesgul = false; return netPing(); } /* denetim sürerken yeni bir işlem cevapsız kaldı: birlikte yeniden denetlenir */
     window.__netOk = Date.now(); NET.ops = NET.ops.filter((x) => x.uid === G.uid && !ops.includes(x)); NET.down = false; NET.n = 0; NET.mesgul = false;
-    const b = $('#netBar'); if (b) b.remove();
+    clearTimeout(NET.g); const b = $('#netBar'), gor = !!b; if (b) b.remove();
     try { if (G.profile) { await loadAll(); softRender(); } } catch (_) { /* sonraki yenilemede */ }
     if (NET.down) return;
-    if (!ops.length) return toast('Bağlantı geldi', 'ok');
+    if (!ops.length) return gor ? toast('Bağlantı geldi', 'ok') : undefined;
     const cs = (son || []).filter((x) => x.currency === 'cash').reduce((a, x) => a + Number(x.amount), 0), d = (son || []).filter((x) => x.currency !== 'cash').reduce((a, x) => a + Number(x.amount), 0);
     if (!cs && !d) return toast('Bağlantı geldi. Son işlemin için kasanda hareket görünmüyor. Yeniden denemeden önce ekranı kontrol et.', '');
     toast('Bağlantı geldi. Son hesap hareketin: ' + [cs ? (cs < 0 ? 'kasandan ' + money(-cs) + ' çıktı' : 'kasana ' + money(cs) + ' girdi') : '', d ? (d < 0 ? nf0.format(-d) + ' elmas harcandı' : nf0.format(d) + ' elmas eklendi') : ''].filter(Boolean).join(', ') + '. Aynı işlemi yeniden yapma.', 'ok');
@@ -13092,7 +13098,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez'] },
+  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez', 'Birkaç saniyelik kesintide “Bağlantı yok” yazısı çıkmaz, oyun sessizce yeniden bağlanır'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
   { v: '4.5.0', d: '30 Aralık 2026', items: ['Bugünkü işin: günlük ödülünü alınca sıradaki işin tek düğmeyle önüne gelir', 'Akşam başlat, sabah al: 8 saatlik inşaatın kaçta biteceği proje ekranında yazar', 'Proje tasarımı son seçimini hatırlar: bina türü, malzeme ve satılık ya da kiralık', 'Seviye çubuğu, süren inşaatların bitince nereye geleceğini de gösterir', '“Arsalarım” ve “İlanlar” Arsalar haritasında sağdaki panelin üstünde', 'Prestij penceresindeki “Ne kazanırsın” bölümü ve en üst seviyede boş kalan “Şimdi yap” kartı düzeltildi'] },
   { v: '4.4.9', d: '30 Aralık 2026', items: ['Bir ildeki tek binanı kaldırırken oyun, o ilin Türkiye albümünde söneceğini önceden söyler'] },
