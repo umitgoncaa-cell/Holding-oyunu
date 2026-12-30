@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3651,7 +3651,7 @@ html body .gm .gm-side .gm-yer .btn{flex:1 1 auto}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.7.1'
+  version: '4.7.2'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5263,7 +5263,7 @@ function onerHtml() {
   if (k === 'sv') {
     const t = ONER.pv && myTier() > 7 ? 2 : myTier() + 1, nx = hlvOf(t), on = hlvOf(t - 1), u = goalUnlocks(t);
     return kart('sv', gi('seviye'), 'SEVİYE ATLAYABİLİRSİN', `Sv.${esc(t)} <span>${esc(nx.name)}</span>`,
-      `<span class="oner-c"><i>Arsa sınırı ${esc(nf0.format(on.max_plot))} → ${Number(nx.max_plot) >= 1e6 ? esc(T('sınırsız')) : esc(nf0.format(nx.max_plot)) + ' m²'}</i>${t > Math.max(2, Number(cfg('lock.managers_tier', 2)) || 2) ? `<i>İl müdürü ${esc(t - 1)} → ${esc(t)}</i>` : ''}${u.slice(0, 3).map((x) => `<i>${esc(T(x))} ${esc(T('açılır'))}</i>`).join('')}</span>`, 'Seviye atla · ' + esc(money(nx.cost)));
+      `<span class="oner-c"><i>Arsa sınırı ${esc(nf0.format(on.max_plot))} → ${Number(nx.max_plot) >= 1e6 ? esc(T('sınırsız')) : esc(nf0.format(nx.max_plot)) + ' m²'}</i>${t > Math.max(2, Number(cfg('lock.managers_tier', 2)) || 2) ? `<i>İl müdürü ${esc(mudurYer(t - 1))} → ${esc(mudurYer(t))}</i>` : ''}${u.slice(0, 3).map((x) => `<i>${esc(T(x))} ${esc(T('açılır'))}</i>`).join('')}</span>`, 'Seviye atla · ' + esc(money(nx.cost)));
   }
   if (k === 'push') { const w = Number(cfg('push.reward', 0)), hed = w > 0 && lsGet('hs_push_rew_' + G.uid) !== '1';
     return kart('bld', gi('zil'), 'TELEFON BİLDİRİMİ', 'Binan bitince haber verelim', hed ? `İlk açışına ${esc(money(w))} hediye. Gece bildirim gelmez.` : 'Gece bildirim gelmez.', 'Haber ver', true); }
@@ -6481,6 +6481,10 @@ function viewHome(v) {
 }
 /* ---------- Holding seviyesi (parayla yükselir) ---------- */
 const HLV = () => cfg('holding.levels', [{ tier: 1, name: 'Şahıs firması', cost: 0, max_plot: 1000 }]);
+/* 4.7.2: il müdürü yeri (sunucu: city_mgr_slots; holding binası seviyeyle büyür: 3. ve 5. seviyede birer ek yer) */
+const mudurYer = (t) => Math.max(1, t) + (t >= 3 ? 1 : 0) + (t >= 5 ? 1 : 0);
+/* 4.7.2: açık artırmadan alınan arsa hemen satılırsa ödenen tutar üzerinden hesaplanır (sunucu: sell_plot, plots.sell_cap) */
+const arsaSatis = (pl) => Math.min(plotValue(pl), pl.sell_cap == null ? Infinity : Number(pl.sell_cap)) * cfg('economy.land_sell_ratio', 0.9);
 const hlvOf = (t) => HLV().find((x) => Number(x.tier) === Number(t)) || HLV()[0];
 const myTier = () => Number((G.profile && G.profile.tier) || 1);
 const maxPlot = () => Number(hlvOf(myTier()).max_plot || 1000);
@@ -8751,7 +8755,7 @@ function landMine() {
   if (!G.plots.length) { body.innerHTML = `<div class="card">${mtBos('arsa', 'Henüz arsan yok; haritadan kasana uyan bir arsa seç.', 'Arsa pazarına git', 'pazar', 1)}</div>`; return; }
   body.innerHTML = `<div class="list k2-arsam">${G.plots.map((pl) => {
     const pr = G.projects.find((p) => p.plot_id === pl.id);
-    const sell = plotValue(pl) * cfg('economy.land_sell_ratio', 0.9);
+    const sell = arsaSatis(pl);
     const auc = inAuction(pl.id), pg = pledged(pl.id);
     const lst = (G.myListings || []).find((l) => l.plot_id === pl.id);
     const dolu = plotHidden(pl), busy = pr || auc || lst || dolu;
@@ -8773,10 +8777,10 @@ function landMine() {
   }));
   $$('[data-sell]', body).forEach((b) => b.addEventListener('click', () => {
     const pl = G.plots.find((x) => x.id === b.dataset.sell);
-    const sell = plotValue(pl) * cfg('economy.land_sell_ratio', 0.9);
+    const sell = arsaSatis(pl);
     sheet({
       title: 'Arsayı sat', submit: 'Sat', danger: true,
-      body: `<p style="margin:0">${esc(plotPlace(pl))} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>`,
+      body: `<p style="margin:0">${esc(plotPlace(pl))} arsasını <b>${esc(full(sell))}</b> karşılığında satmak istiyor musun?</p>${pl.sell_cap != null && Number(pl.sell_cap) < plotValue(pl) ? '<p class="muted small" style="margin:0">Bu arsayı açık artırmadan aldın: hemen satışta ödediğin tutar esas alınır. Bina yaparsan ya da ilana koyarsan arsanın tam değerinden yararlanırsın.</p>' : ''}`,
       onSubmit: async () => { await call('sell_plot', { p_plot: pl.id }); await tazele(p3Hafif({ plots: [pl.id] })); return true; }
     }).then((ok) => { if (ok) { sfx('para'); toast('Arsa satıldı', 'ok'); render(); } });
   }));
@@ -8792,7 +8796,7 @@ async function landAuctions() {
   if (!document.body.contains(body)) return;
   const bitti = (a) => new Date(a.ends_at) <= Date.now(), act = (r.active || []).slice().sort((a, b) => bitti(a) - bitti(b)), /* süresi dolanlar sona */
     kl = (a) => (a.is_mine || a.i_lead || bitti(a) ? null : aucKilit(a));
-  body.innerHTML = `<details class="k2-nasil"><summary>Açık artırma nasıl işler?</summary><p class="muted small">Devlet düzenli olarak değerli arsaları açık artırmaya çıkarır. Sen de boş arsanı açık artırmaya koyabilirsin. Teklifin geçilirse paran hemen iade edilir; son 2 dakikada gelen teklif süreyi uzatır. Satıcıdan %${esc(nf1.format(Number(r.fee) * 100))} kesinti alınır.</p></details>
+  body.innerHTML = `<details class="k2-nasil"><summary>Açık artırma nasıl işler?</summary><p class="muted small">Devlet düzenli olarak değerli arsaları açık artırmaya çıkarır. Sen de boş arsanı açık artırmaya koyabilirsin. Teklifin geçilirse paran hemen iade edilir; son 2 dakikada gelen teklif süreyi uzatır. Satıcıdan %${esc(nf1.format(Number(r.fee) * 100))} kesinti alınır. Kazandığın arsayı boşken hemen satarsan ödediğin tutarın %${esc(Math.round(cfg('economy.land_sell_ratio', 0.9) * 100))}’ını alırsın.</p></details>
     ${act.length ? `<div class="list k2-artir">${act.map((a) => `<div class="item tap k2-lot${a.i_lead ? ' lider' : ''}${bitti(a) ? ' bitti' : ''}" data-auc="${esc(a.id)}"><div class="pa">${plotArt({ id: a.id, zoning: a.zoning, area_m2: a.area_m2 }, plotFacts({ id: a.id, area_m2: a.area_m2 }), '')}<span class="k2-sat">${gi(a.is_state ? 'holding' : 'tokmak')} <span>${a.is_state ? 'Devlet' : esc(a.seller || 'Oyuncu')}</span></span></div><div class="k2-li">
       <div class="t">${esc(a.city)} / ${esc(a.district || '')}</div>
       <div class="s"><span class="k2-tur ${esc(a.zoning)}">${esc(ZONING[a.zoning] || a.zoning)}</span> <span>${esc(nf0.format(a.area_m2))} m²</span><span>değer ${esc(money(a.value))}</span></div>
@@ -12277,7 +12281,7 @@ function viewManagers(v) {
       </div></div>
       <footer><div class="k3-log"><div class="eyebrow">SON İŞLERİ</div>${rep.length ? rep.map((x) => `<div class="gm-rl"><span>${esc(agoTxt(x.at))}</span>${esc(x.text)}</div>`).join('') : '<div class="muted small">Henüz bir iş yapmadı. 15 dakikada bir çalışır.</div>'}</div><button type="button" class="btn sm danger-ghost" data-cmfire="${esc(m.id)}">İşten çıkar</button></footer></div>`;
   };
-  const yeni = () => `<div class="md-d yeni" data-mdid="yeni"><header><div class="grow"><h3>Müdür ata</h3><small class="md-yt">${full_ ? `<span>Holding Sv.${esc(tier + 1)} ile +1 yer</span>` : `<span>${esc(slots - list.length)} boş yer</span>`}</small></div></header>
+  const yeni = () => `<div class="md-d yeni" data-mdid="yeni"><header><div class="grow"><h3>Müdür ata</h3><small class="md-yt">${full_ ? `<span>Holding Sv.${esc(tier + 1)} ile +${esc(mudurYer(tier + 1) - mudurYer(tier))} yer</span>` : `<span>${esc(slots - list.length)} boş yer</span>`}</small></div></header>
       <p class="muted small">Müdür, ilini sen yokken de yönetir; kira gelirini artırır, inşaatı hızlandırır. Günlük maaş alır.</p>
       <div class="k3-iller">${free.map(freeRow).join('') || '<div class="muted small">Müdürsüz açık ilin kalmadı. Yeni bir il açınca buradan müdür atayabilirsin.</div>'}</div></div>`;
   const secili = MD.sel === 'yeni' ? null : list.find((m) => String(m.id) === String(MD.sel));
@@ -13186,6 +13190,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.7.2', d: '30 Aralık 2026', items: ['İl müdürün durduysa o ildeki şantiye kararı artık seni bekler, sen yokken ceza işlemez', 'Seviye penceresinde il müdürü sayıları doğru yazar', 'Açık artırmadan aldığın arsayı boşken hemen satarsan ödediğin tutar esas alınır; bina yaparsan tam değerinden yararlanırsın', 'Geri bildirim mesajlarını geliştirici okur'] },
   { v: '4.7.1', d: '30 Aralık 2026', items: ['iPhone dik tutulunca harita parmağını izler, ekranlar taşmaz', 'Açık artırmada teklif veremediğin arsada nedeni ve “Önce ili aç” düğmesi görünür', 'Kredi teminatındaki arsada “Satılık” kapalıdır, nedeni yazar', '“İhaleler nasıl işler?” açıklaması Sonuçlar penceresinde de var', 'Toplu yıkımda onay kutusu kaydırmadan görünür', 'Sezon kartında altın yolu açınca hemen alacağın ödüller yazar'] },
   { v: '4.7.0', d: '30 Aralık 2026', items: ['Yavaş internette ekran takılmaz: arsalar kendiliğinden yeniden yüklenir, açık artırmada yanlış ekran çıkmaz', 'Bütçe yetmediğinde arsa kartındaki fiyat ve “Proje başlat” düğmesi görünür', '“Yarın” satırı günlük ödülünün gerçek tutarını yazar', '8 saatlik inşaatta süre ve kâr her yerde doğru yazar', 'Ortaklıkta üye çıkarmadan ve liderliği devretmeden önce onay sorulur', 'Borsada alış ve satış penceresi tek ekrana sığar', 'Koyu temalı Android telefonlarda düğme yazıları okunur', 'Tamamladığın albüm bölgesinin ödülü “Ödüllerin” penceresinde görünür'] },
   { v: '4.6.2', d: '30 Aralık 2026', items: ['İl müdürünü işe alırken “Hemen çalışsın mı?” diye sorulur; işaretliyse ili hemen yönetmeye başlar', '“Tam ekran oyna” çubuğu yalnız ana ekranda çıkar', 'Tek kredin varken kredi kartı tam genişlikte'] },
@@ -13962,7 +13967,7 @@ function feedbackSheet(kind) {
   let k = kind || 'hata';
   sheet({
     title: 'Geri bildirim gönder', submit: 'Gönder', cancel: 'Vazgeç',
-    body: `<p class="muted small" style="margin:0 0 10px">Gördüğün hatayı ya da önerini yaz. Ekibimiz okur; yanıt verirsek bildirimlerinde görürsün.</p>
+    body: `<p class="muted small" style="margin:0 0 10px">Gördüğün hatayı ya da önerini yaz. Geliştirici okur; yanıt verirse bildirimlerinde görürsün.</p>
       <div class="opt-seg fb-seg">${[['hata', '🐞 Hata'], ['oneri', '💡 Öneri'], ['diger', '💬 Diğer']].map(([x, t]) => `<button type="button" data-fbk="${x}" class="${x === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <textarea name="msg" class="fb-text" maxlength="1500" rows="5" placeholder="Örn: Arsalar sekmesinde haritaya dokununca ilçe açılmıyor…"></textarea>
       <div class="muted small" style="margin-top:6px">Sürüm ${esc(CONFIG.version)} ve cihaz bilgisi otomatik eklenir.</div>
