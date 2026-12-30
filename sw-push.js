@@ -12,10 +12,12 @@ self.addEventListener('push', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  /* yalnız #hedef kullanılır: adres hep oyunun kendisidir */
+  const m = /#([a-z]{2,12})$/.exec(String((e.notification.data && e.notification.data.url) || '')), h = '#' + (m ? m[1] : 'home');
+  const url = self.registration.scope + h;
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of list) { if (c.url.startsWith(self.registration.scope) && !/^(yonetim|olcum)/.test(c.url.slice(self.registration.scope.length)) && 'focus' in c) { c.focus(); return; } }
+    for (const c of list) { if (c.url.startsWith(self.registration.scope) && !/^(yonetim|olcum)/.test(c.url.slice(self.registration.scope.length)) && 'focus' in c) { try { await c.focus(); } catch (_) { /* odak verilemese de hedef iletilir */ } c.postMessage({ hs: 'git', h }); return; } }
     if (self.clients.openWindow) await self.clients.openWindow(url);
   })());
 });
