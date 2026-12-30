@@ -1,0 +1,30 @@
+name: Telefon denemesi (sahte veri)
+on:
+  push:
+    branches: [telefon-deneme]
+permissions:
+  contents: write # yalnız sonuç resimlerini telefon-sonuc-* dallarına koymak için
+concurrency: { group: telefon-deneme, cancel-in-progress: true }
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: xcodebuild -version; bash deneme/ios.sh kucuk "$RUNNER_TEMP/s/iphone-kucuk" || true
+      - run: bash deneme/ios.sh buyuk "$RUNNER_TEMP/s/iphone-buyuk" || true
+      - if: always()
+        run: bash deneme/yolla.sh telefon-sonuc-iphone
+        env: { T: '${{ github.token }}' }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - run: bash deneme/android.sh pixel_7 "$RUNNER_TEMP/s/android" 2>&1 | tee /tmp/android.log || true
+      - if: always()
+        run: mkdir -p "$RUNNER_TEMP/s/android"; tail -60 /tmp/android.log > "$RUNNER_TEMP/s/android/islem.txt" || true; bash deneme/yolla.sh telefon-sonuc-android
+        env: { T: '${{ github.token }}' }

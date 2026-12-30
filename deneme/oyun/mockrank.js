@@ -1,0 +1,2 @@
+(function(){const M=window.__mock;const names=['Anka Holding','Ümit','Ege İnşaat','Aras Holdingss','Boğaziçi Yapı','Toros Grup','Marmara Yatırım','Kartal Holding','Fırat Yapı','Kuzey Grup','Delta İnşaat','Atlas Holding'];
+M.RPC.get_leaderboard=(p)=>({period:p.p_period,top:names.map((n,i)=>({rank:i+1,company_name:n,company_value:Math.round(9.4e11/Math.pow(1.6,i)),net_worth:1e9,is_me:i===1,founder:i===1,tester:i>2,badge:i===3?'admin':null,tier:Math.max(1,8-i),title:'Sanayi devi'})),me:{rank:2,company_value:5.87e11,founder:true,tier:8}});})();

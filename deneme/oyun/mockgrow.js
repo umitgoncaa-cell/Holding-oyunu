@@ -1,0 +1,10 @@
+(function(){ const M = window.__mock, R = M.RPC, d = M.data;
+  d.feedback = [{id:3,kind:'hata',message:'Harita bazen geç açılıyor',status:'cozuldu',reply:'Teşekkürler, 2.37.0 ile düzelttik!',created_at:new Date(Date.now()-864e5).toISOString()}];
+  d.game_config = (d.game_config||[]).concat([{key:'push.vapid_public',value:'BFFucVEVu-aYFw3JDWVQJLrsbnWE4Cb7EkANqR6PhXrpVIvqBHmnuIkE8sL1EmEAsfvtZzbPHRMyn07l9W_DC5c'},{key:'tester.daily_cash',value:250000},{key:'tester.final_diamonds',value:50}]);
+  window.__guide = window.__guide || {plot:true,project:true,staff:false,tender:false,daily:true,deliver:false,claimed:false,reward_cash:1000000,reward_diamonds:10};
+  R.guide_status = ()=>window.__guide;
+  R.guide_claim = ()=>({cash:1000000,diamonds:10});
+  R.tester_checkin = ()=>({active:true,new:true,days:4,final_days:14,cash:250000,diamonds:0});
+  R.send_feedback = (p)=>({id:9});
+  R.push_subscribe = ()=>({ok:true}); R.push_unsubscribe = ()=>({ok:true});
+})();
