@@ -4973,7 +4973,7 @@ function kutTick() {
 }
 setInterval(kutTick, 700);
 /* Ödül alınca paralar dokunulan yerden kasaya, elmaslar elmas sayacına uçar */
-const ODUL_FN = /^(starter_claim|first3_claim|pass_claim|claim_daily_bonus|claim_quest|board_claim|claim_quest_chest|road_claim|ad_claim|guide_claim|world_claim|comeback_claim)$/;
+const ODUL_FN = /^(starter_claim|first3_claim|pass_claim|claim_daily_bonus|claim_quest|board_claim|claim_quest_chest|road_claim|ad_claim|guide_claim|world_claim|comeback_claim|album_claim)$/;
 window.paraUcur = (d) => {
   if (fxReduce() || document.hidden || !G.profile) return;
   const z = uiScale(), f = FL.isOn(), P = f ? { x: KUT.y / z, y: (window.innerWidth - KUT.x) / z } : { x: KUT.x / z, y: KUT.y / z }, js = JSON.stringify(d || {}), dia = /"(diamonds|dia)":\s*"?[1-9]/.test(js), para = /"(cash|amount)":\s*"?[1-9]/.test(js);
@@ -5488,6 +5488,7 @@ function odulList() {
   (qs.quests || []).filter((x) => !x.claimed && Number(x.progress) >= Number(x.target)).forEach((x) => ek('q' + x.id, gi('hedef'), x.title_tr, 'Görev · +' + money(x.reward_cash), 'claim_quest', { p_quest: x.id }, x.reward_cash));
   (qs.chests || []).filter((c) => !c.opened && c.done >= c.total).forEach((c) => ek('s' + c.period, gi('hediye'), c.period === 'daily' ? 'Günlük sandık' : 'Haftalık sandık', '+' + c.diamonds + ' elmas', 'claim_quest_chest', { p_period: c.period }, 0, c.diamonds));
   if (GFT.ok && GFT.uid === G.uid) ek('gor', gi('hediye'), 'Binana yeni görünüm', 'İlk görünümün hediye · 1 görünüm', 'skin_gift', { p_dry: false });
+  if (ALO.uid === G.uid) ALO.l.forEach((b) => ek('alb' + b, gi('hediye'), 'Türkiye albümü: ' + b, 'Bölgenin bütün illerinde binan var · +' + Number(cfg('album.region_diamonds', 15)) + ' elmas', 'album_claim', { p_region: b }, 0, Number(cfg('album.region_diamonds', 15))));
   { const y = p1Hazir(); if (y) ek('yol', gi('elmas'), 'Holding yolu', 'Şirket değeri durağı · +' + y + ' elmas', 'road_claim', {}, 0, y); }
   const n = passReady(PASS.uid === G.uid ? PASS.st : null); if (n) ek('kart', gi('bilet'), 'Sezon kartı', n + ' basamak ödülü', 'pass_claim', {});
   const gd = GROW.guide; if (gd && !gd.claimed && !starterOn() && GUIDE_STEPS.every((s) => gd[s[0]])) ek('reh', gi('itibar'), 'Başlangıç rehberi', '+' + shortMoney(gd.reward_cash) + ' ₺ ve ' + gd.reward_diamonds + ' elmas', 'guide_claim', {}, gd.reward_cash, gd.reward_diamonds);
@@ -5498,7 +5499,7 @@ function odulYaz(t, r) { r = r || {}; const o = r.got || r; t.c += Number(o.cash
 async function odulAl(list, btn) {
   if (ODL.busy || !list.length) return; ODL.busy = true; if (btn) btn.disabled = true;
   const t = { c: 0, d: 0, s: 0, g: 0, n: 0 }; let hata = '';
-  for (const x of list) { try { const r = await call(x.fn, x.p); odulYaz(t, r); t.n++; if (x.fn === 'starter_claim') { if (r && r.status) { STARTER.st = r.status; STARTER.at = Date.now(); } else STARTER.at = 0; } if (x.fn === 'first3_claim') { F3.st = (r && r.status) || null; F3.uid = G.uid; F3.at = Date.now(); } if (x.k === 'reh' && GROW.guide) GROW.guide.claimed = true; if (x.k === 'gor') { GFT.ok = false; setTimeout(gftAc, 900); } } catch (e) { hata = errText(e); if (/bağlantı|denetleniyor/i.test(hata)) break; } }
+  for (const x of list) { try { const r = await call(x.fn, x.p); odulYaz(t, r); t.n++; if (x.fn === 'starter_claim') { if (r && r.status) { STARTER.st = r.status; STARTER.at = Date.now(); } else STARTER.at = 0; } if (x.fn === 'first3_claim') { F3.st = (r && r.status) || null; F3.uid = G.uid; F3.at = Date.now(); } if (x.k === 'reh' && GROW.guide) GROW.guide.claimed = true; if (x.fn === 'album_claim') ALO.l = ALO.l.filter((b) => b !== x.p.p_region); if (x.k === 'gor') { GFT.ok = false; setTimeout(gftAc, 900); } } catch (e) { hata = errText(e); if (/bağlantı|denetleniyor/i.test(hata)) break; } }
   try { await loadAll(); } catch (_) { /* sonraki yenilemede */ }
   ODL.busy = false; renderHud(); softRender();
   if (t.n) { sfx('odul'); toast('🎁 ' + (t.n > 1 ? t.n + ' ödül alındı: ' : 'Ödül alındı: ') + [t.c && '+' + money(t.c), t.d && '+' + nf0.format(t.d) + ' elmas', t.s && spdTxt(t.s) + ' hızlandırma', t.g && 'bina görünümü hakkı', t.f && 'sıralama çerçevesi'].filter(Boolean).join(', '), 'ok'); }
@@ -5649,7 +5650,7 @@ function starterPaint() {
 }
 async function starterRefresh() {
   const before = JSON.stringify(STARTER.st);
-  await starterLoad(); gftYukle();
+  await starterLoad(); gftYukle(); aloYukle();
   if (JSON.stringify(STARTER.st) !== before) starterPaint();
 }
 /* ---------- 2.98: İlk 3 Gün yolu (kurallar ve ödüller sunucuda: first3_status / first3_claim / first3_speedup) ---------- */
@@ -6034,6 +6035,13 @@ const skinList = () => { const l = cfg('skin.list', []); return Array.isArray(l)
 const skinOf = (id) => skinList().find((x) => x.id === id) || null;
 /* 4.6.0: ilk bina görünümü hediye (canlıda skin.gift_on; sunucu: skin_gift). Kiradaki ilk binadan sonra bir kez */
 const GFT = { uid: null, ok: false, at: 0 };
+/* 4.7.0: tamamlanan albüm bölgesinin ödülü “Ödüllerin” penceresinde de görünür (sunucu: album_status / album_claim) */
+const ALO = { uid: null, at: 0, l: [], el: 0 };
+async function aloYukle() {
+  if (!fikirOn('album') || cfg('album.reward_on', false) !== true || !G.projects.length || (ALO.uid === G.uid && Date.now() - ALO.at < 6e5)) return;
+  const uid = G.uid; if (ALO.uid !== uid) ALO.l = []; ALO.uid = uid; ALO.at = Date.now();
+  try { const r = await sb.rpc('album_status', {}); if (uid !== G.uid || r.error) return; ALO.l = (r.data || []).filter((x) => x.ready).map((x) => x.region); if (ALO.l.length && G.tab === 'home') softRender(); } catch (_) { /* albüm ekranından da alınır */ }
+}
 const gftBina = () => G.projects.filter((p) => p.status === 'kirada' && p.plot_id).sort((a, b) => (Number(b.floors) || 0) - (Number(a.floors) || 0))[0] || null;
 async function gftYukle() {
   if (!skinOn() || cfg('skin.gift_on', false) !== true || !gftBina() || (GFT.uid === G.uid && Date.now() - GFT.at < 36e5)) return;
@@ -11556,7 +11564,7 @@ async function viewAlbum(v) {
   const ilAc = (p) => { if (!p || !p.dataset.al) return; ALB.sel = p.dataset.al; $$('.il.sel', v).forEach((x) => x.classList.remove('sel')); p.classList.add('sel'); p.parentNode.appendChild(p);
     const c = cityOf(Number(p.dataset.al)), n = d.say[c.id] || 0; $('#alSec', v).innerHTML = `<b>${esc(c.name)}</b><span>${n ? esc(n) + ' bina' : 'Henüz binan yok'}</span><button type="button" class="btn sm${n ? '' : ' primary'}" data-alg="${esc(c.plate)}">Arsalarına bak</button>`; };
   $('.al-map svg', v).addEventListener('click', (e) => ilAc(e.target.closest('[data-al]'))); if (ALB.sel) ilAc($(`.al-map [data-al="${ALB.sel}"]`, v));
-  $$('[data-alo]', v).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('album_claim', { p_region: b.dataset.alo }); sfx('odul'); toast(`Bölge ödülü: +${nf0.format(r.diamonds)} elmas`, 'ok'); await refresh(); if (G.tab === 'album') viewAlbum(v); } catch (err) { toast(errText(err), 'err'); b.disabled = false; } }));
+  $$('[data-alo]', v).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('album_claim', { p_region: b.dataset.alo }); ALO.l = ALO.l.filter((x) => x !== b.dataset.alo); sfx('odul'); toast(`Bölge ödülü: +${nf0.format(r.diamonds)} elmas`, 'ok'); await refresh(); if (G.tab === 'album') viewAlbum(v); } catch (err) { toast(errText(err), 'err'); b.disabled = false; } }));
   v.onclick = (e) => { const b = e.target.closest('[data-alg]'); if (!b || G.tab !== 'album') return; G.landTab = 'market'; G.landFilter = Object.assign(G.landFilter || {}, { view: 'map', showTR: false, portfolio: null, plate: b.dataset.alg }); setTab('land'); };
 }
 /* ---------- Holding Gazetesi (onay bekliyor: canlıda fikir.gazete). Önek: hg ----------
@@ -13154,7 +13162,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.7.0', d: '30 Aralık 2026', items: ['Yavaş internette ekran takılmaz: arsalar kendiliğinden yeniden yüklenir, açık artırmada yanlış ekran çıkmaz', 'Bütçe yetmediğinde arsa kartındaki fiyat ve “Proje başlat” düğmesi görünür', '“Yarın” satırı günlük ödülünün gerçek tutarını yazar', '8 saatlik inşaatta süre ve kâr her yerde doğru yazar', 'Ortaklıkta üye çıkarmadan ve liderliği devretmeden önce onay sorulur', 'Borsada alış ve satış penceresi tek ekrana sığar', 'Koyu temalı Android telefonlarda düğme yazıları okunur'] },
+  { v: '4.7.0', d: '30 Aralık 2026', items: ['Yavaş internette ekran takılmaz: arsalar kendiliğinden yeniden yüklenir, açık artırmada yanlış ekran çıkmaz', 'Bütçe yetmediğinde arsa kartındaki fiyat ve “Proje başlat” düğmesi görünür', '“Yarın” satırı günlük ödülünün gerçek tutarını yazar', '8 saatlik inşaatta süre ve kâr her yerde doğru yazar', 'Ortaklıkta üye çıkarmadan ve liderliği devretmeden önce onay sorulur', 'Borsada alış ve satış penceresi tek ekrana sığar', 'Koyu temalı Android telefonlarda düğme yazıları okunur', 'Tamamladığın albüm bölgesinin ödülü “Ödüllerin” penceresinde görünür'] },
   { v: '4.6.2', d: '30 Aralık 2026', items: ['İl müdürünü işe alırken “Hemen çalışsın mı?” diye sorulur; işaretliyse ili hemen yönetmeye başlar', '“Tam ekran oyna” çubuğu yalnız ana ekranda çıkar', 'Tek kredin varken kredi kartı tam genişlikte'] },
   { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez', 'Birkaç saniyelik kesintide “Bağlantı yok” yazısı çıkmaz, oyun sessizce yeniden bağlanır'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
