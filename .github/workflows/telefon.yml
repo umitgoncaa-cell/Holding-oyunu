@@ -8,12 +8,19 @@ permissions:
 concurrency: { group: iphone-deneme, cancel-in-progress: true }
 jobs:
   iphone:
-    runs-on: macos-15
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { makine: macos-15-intel, surum: eski }
+          - { makine: macos-26, surum: yeni }
+    name: iphone-${{ matrix.surum }}
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: xcodebuild -version; bash deneme/ios.sh kucuk "$RUNNER_TEMP/s/iphone-kucuk" || true
-      - run: bash deneme/ios.sh buyuk "$RUNNER_TEMP/s/iphone-buyuk" || true
+      - run: xcodebuild -version; for b in kucuk buyuk; do mkdir -p "$RUNNER_TEMP/s/$b"; bash deneme/ios.sh $b "$RUNNER_TEMP/s/$b" ${{ matrix.surum }} 2>&1 | tee "$RUNNER_TEMP/s/$b/islem.txt" || true; done
+        timeout-minutes: 50
       - if: always()
-        run: bash deneme/yolla.sh telefon-sonuc-iphone
+        run: bash deneme/yolla.sh telefon-sonuc-iphone-${{ matrix.surum }}
         env: { T: '${{ github.token }}' }

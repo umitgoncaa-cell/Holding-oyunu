@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.6.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.6.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3291,6 +3291,10 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 .a1-bsl{font-size:var(--y16);font-weight:800;margin:0 0 6px}.a1-hm{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #ffffff12}.a1-hm>i{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#0f2027;box-shadow:inset 0 0 0 1.5px var(--r)}.a1-hm .gsi{width:16px;height:16px}.a1-hm .grow{min-width:0}.a1-hm b{display:block;font-size:var(--y12);line-height:1.25}.a1-hm .grow>span{display:block;font-size:var(--y12);line-height:1.3;color:#b9cbd1}.a1-hm>small{flex:none;font-size:var(--y12);color:var(--muted)}
 .a1-not{margin:10px 2px 0}.a1-bil p{margin:0 0 9px;line-height:1.45}
 .k2-dos .k2-bas .a1-uy{color:#8b2f22}.k2-dos .k2-bas .a1-uy svg{color:#8b2f22}
+/* 4.6.1: pencereler çentik/ada altında kalmaz (npcs penceresinin kendi boşluğu vardır) */
+.sheet-back.sheet-back.sheet-back:not(.npcs){padding-left:calc(var(--safe-l) / var(--z,1))!important;padding-right:calc(var(--safe-r) / var(--z,1))!important}
+.sheet-back.sheet-back.sheet-back.sheet-back:has(.amed,.stw){padding-left:max(6px,calc(var(--safe-l) / var(--z,1)))!important;padding-right:max(6px,calc(var(--safe-r) / var(--z,1)))!important}
+.sheet-back>.sheet{min-width:0}
 </style>
 </head>
 <body>
@@ -3632,7 +3636,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.6.0'
+  version: '4.6.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4098,6 +4102,21 @@ sb.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') { stopTicker(); showAuth('login'); }
 });
 
+/* 4.6.1: iOS 26.3 ve öncesi (ve eski WebView) html{zoom} varken kutu ölçüsünü ölçeksiz verir; oyun ölçekli bekler. Yalnız o tarayıcılarda düzeltir. */
+(() => {
+  const P = Element.prototype, o = P.getBoundingClientRect; let eski = null;
+  P.getBoundingClientRect = function () {
+    const r = o.call(this), z = parseFloat(document.documentElement.style.zoom) || 1;
+    if (z === 1 || eski === false) return r;
+    if (eski === null) {
+      if (!document.body) return r;
+      const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:100px;height:100px';
+      document.body.appendChild(d); const b = o.call(d); eski = Math.abs(Math.max(b.width, b.height) - 100) < 1; d.remove();
+      if (!eski) return r;
+    }
+    return new DOMRect(r.x * z, r.y * z, r.width * z, r.height * z);
+  };
+})();
 /* ---------------- Sabitler ---------------- */
 /* Hazırlık aşamasındaki özellikler: sunucudaki anahtar açılana kadar yalnızca test sayfasında görünür */
 const FEAT_TEST = /\/test\.html$/.test(location.pathname);
@@ -13069,6 +13088,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
   { v: '4.5.0', d: '30 Aralık 2026', items: ['Bugünkü işin: günlük ödülünü alınca sıradaki işin tek düğmeyle önüne gelir', 'Akşam başlat, sabah al: 8 saatlik inşaatın kaçta biteceği proje ekranında yazar', 'Proje tasarımı son seçimini hatırlar: bina türü, malzeme ve satılık ya da kiralık', 'Seviye çubuğu, süren inşaatların bitince nereye geleceğini de gösterir', '“Arsalarım” ve “İlanlar” Arsalar haritasında sağdaki panelin üstünde', 'Prestij penceresindeki “Ne kazanırsın” bölümü ve en üst seviyede boş kalan “Şimdi yap” kartı düzeltildi'] },
   { v: '4.4.9', d: '30 Aralık 2026', items: ['Bir ildeki tek binanı kaldırırken oyun, o ilin Türkiye albümünde söneceğini önceden söyler'] },
@@ -14402,7 +14422,7 @@ function dailyModalMaybe() {
   $('.dmgo', el).addEventListener('click', async (e) => { e.currentTarget.disabled = true; await claimDaily(); close(); });
 }
 
-window.__t={G,render,setTab,B3,projectWizard,landMarket,navLocked,plotPortfolio,INV,fieldSheet,ECON,econSheet,econDraw,PF,pflowStart,pflowDraw,pflowOpenSite,moreSheet,splash,hideSplash,showAuth,authSkyStart,startGame};
+window.__t={storeSheet,gdPreview,gdEnd,GD,uiScale,G,render,setTab,B3,projectWizard,landMarket,navLocked,plotPortfolio,INV,fieldSheet,ECON,econSheet,econDraw,PF,pflowStart,pflowDraw,pflowOpenSite,moreSheet,splash,hideSplash,showAuth,authSkyStart,startGame};
 }
 </script>
 </body>
