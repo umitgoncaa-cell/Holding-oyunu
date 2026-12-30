@@ -3295,6 +3295,8 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 .sheet-back.sheet-back.sheet-back:not(.npcs){padding-left:calc(var(--safe-l) / var(--z,1))!important;padding-right:calc(var(--safe-r) / var(--z,1))!important}
 .sheet-back.sheet-back.sheet-back.sheet-back:has(.amed,.stw){padding-left:max(6px,calc(var(--safe-l) / var(--z,1)))!important;padding-right:max(6px,calc(var(--safe-r) / var(--z,1)))!important}
 .sheet-back>.sheet{min-width:0}
+/* 4.6.1: tam ekran çubuğu yatayda sağ altta durur, sol menü açık kalır */
+@media (orientation:landscape) and (min-width:560px){.iosbar{left:auto;width:min(400px,calc(100% - 120px - var(--safe-l) - var(--safe-r)))}}
 </style>
 </head>
 <body>
@@ -6120,18 +6122,20 @@ document.addEventListener('click', (e) => { if (e.target.closest && e.target.clo
 /* 3.1.0: yanıt vermeyen tuş teşhisi: aynı tuşa ara vermeden 5 kez basılır ve ekranda hiçbir şey değişmezse kaydedilir (oturumda en fazla 2) */
 /* ---------- 3.2.0: üst çubuk ve düğme satırları her ekrana sığar ---------- */
 /* Üst çubuk: yer yetmezse sırayla tarih, kupa, "Mağaza" yazısı, "?" ve profil gizlenir; kasa her zaman tam görünür */
+/* 4.6.1: ana ekrana eklenen oyun dik tutulunca döndürülüp yatay çizilir; o kipte üst çubuk yine sığdırılır */
+function dikCizim() { return window.innerWidth <= window.innerHeight && !document.documentElement.classList.contains('force-land'); }
 function fitTop() {
   const tb = $('.topbar'), R = tb && $('.tb-right', tb), ti = $('#tbTitle'); if (!tb || !tb.offsetParent && !tb.offsetWidth) return;
   const L = $('.tb-left', tb), hp = $('#tbHelp'), need = () => ti.scrollWidth + (hp && hp.offsetWidth ? hp.offsetWidth + 12 : 0) + 4;
   const ok = () => need() <= L.clientWidth && R.scrollWidth <= R.clientWidth + 1 && tb.scrollWidth <= tb.clientWidth + 1 && ti.scrollWidth <= ti.clientWidth + 1;
   tb.classList.remove('d1', 'd2', 'd3', 'd4', 'd5');
-  if (window.innerWidth <= window.innerHeight) return;
+  if (dikCizim()) return;
   for (let i = 1; i <= 5 && !ok(); i++) tb.classList.add('d' + i);
   try { updateClock(); } catch (_) { /* tarih kutusu yeni genişliğine göre hemen yazılır */ }
 }
 /* 4.4.4: saat her yazıldığında son denetim. Başlık sıkışmışsa (tarih ya da hava yazısı sonradan uzadıysa) sıradaki öğe hemen gizlenir; hiçbir şeyi geri açmaz, onu fitTop yapar */
 function fitKoru() {
-  const tb = $('.topbar'); if (!tb || window.innerWidth <= window.innerHeight) return;
+  const tb = $('.topbar'); if (!tb || dikCizim()) return;
   const L = $('.tb-left', tb), ti = $('#tbTitle'); if (!L || !ti || !ti.offsetWidth) return;
   const dar = () => L.clientWidth > 0 && ti.scrollWidth + 4 > L.clientWidth; /* yalnız başlık sıkışınca; sağ taraftaki taşmaya fitTop bakar */
   for (let i = 1; i <= 5 && dar(); i++) tb.classList.add('d' + i);
@@ -13088,7 +13092,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez'] },
+  { v: '4.6.1', d: '30 Aralık 2026', items: ['iPhone’da proje tasarlarken toplam maliyet artık kesilmez', 'iPhone’da Mağaza ve öteki geniş pencereler çentiğin altına girmez', '“Tam ekran oyna” çubuğu artık soldaki menüyü örtmez', 'Telefon dik tutulunca kasa kutusu sayfa başlığının üstüne binmez'] },
   { v: '4.6.0', d: '30 Aralık 2026', items: ['Arsa kartında tahmini kâr ve süre yazar, ilçedeki en kârlı arsa işaretlenir', 'Kiradaki ilk binana bir görünüm hediye: “Ödüllerin” penceresinden al', 'Şantiye kararı, sen oyunda yokken seni bekler; yokken ceza işlemez', 'Sv.4 ve Sv.5’te sıradaki durağın elmas ödülü ana hedefte yazar'] },
   { v: '4.5.0', d: '30 Aralık 2026', items: ['Bugünkü işin: günlük ödülünü alınca sıradaki işin tek düğmeyle önüne gelir', 'Akşam başlat, sabah al: 8 saatlik inşaatın kaçta biteceği proje ekranında yazar', 'Proje tasarımı son seçimini hatırlar: bina türü, malzeme ve satılık ya da kiralık', 'Seviye çubuğu, süren inşaatların bitince nereye geleceğini de gösterir', '“Arsalarım” ve “İlanlar” Arsalar haritasında sağdaki panelin üstünde', 'Prestij penceresindeki “Ne kazanırsın” bölümü ve en üst seviyede boş kalan “Şimdi yap” kartı düzeltildi'] },
   { v: '4.4.9', d: '30 Aralık 2026', items: ['Bir ildeki tek binanı kaldırırken oyun, o ilin Türkiye albümünde söneceğini önceden söyler'] },
