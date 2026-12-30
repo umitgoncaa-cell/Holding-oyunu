@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Holding Arenası: İnşaat Oyunu</title>
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.8"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.4.9"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1298,6 +1298,7 @@ html.force-land .topbar{padding-top:6px!important}
 .gm-mode.off{opacity:.45}
 .al{display:grid;gap:9px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.al-h{display:flex;flex-direction:column;gap:7px;margin:0!important;padding:11px 13px!important}.al-ust{display:flex;align-items:center;gap:12px}.al-ust b{font-size:19px;white-space:nowrap;color:#ffd27a}.al .lockbar{flex:1;display:block;height:8px;border-radius:9px;background:#0006;overflow:hidden}.al .lockbar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c98f2e,#ffd27a)}
 @media(max-width:640px){.al .al-sat{grid-template-columns:minmax(0,1fr) 30px 32px;gap:6px}html:not([lang=tr]) .k1-sev>span{font-size:12px}html:not([lang=tr]) .k1-tabela{min-width:46%}html:not([lang=tr]) .k1-sev{max-width:52%;white-space:normal}html:not([lang=tr]) .k1-sev span{white-space:normal}}
+.dm-alb{margin:10px 0 0;padding:9px 12px;border-radius:11px;border:1px solid #c98f2e;background:#c98f2e22;font-size:13.5px;line-height:1.4}.dm-alb[hidden]{display:none}
 .al-map{border-radius:12px;background:radial-gradient(90% 90% at 50% 40%,#17323c,#0d1b22);padding:6px}.al-map .trmap{width:100%;height:auto;max-height:calc(var(--appH,100vh) - 215px);min-height:130px}.al-map .il{fill:#2a4651;stroke:#0d1b22;stroke-width:.9;cursor:pointer}.al-map .il.var{stroke:#5b3d0a}.al-map .il.sel{stroke:#fff;stroke-width:2.6}
 .al-sec{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--muted);font-size:var(--y12)}.al-sec b{color:var(--text);font-size:15px}.al-sec .btn{margin-left:auto}
 .al-yan{min-width:0}.al-b{margin:0!important;height:100%;box-sizing:border-box;padding:11px 13px!important;display:flex;flex-direction:column;gap:3px}.al-sat{display:grid;grid-template-columns:minmax(0,1fr) 58px 40px;align-items:center;gap:8px;min-height:27px;font-size:var(--y12)}.al-sat>span{line-height:1.15;overflow-wrap:break-word}.al-sat b{text-align:right;font-variant-numeric:tabular-nums}.al-sat.tam>span,.al-sat.tam b{color:#7ee2a8}.al-b small{margin-top:auto;padding-top:5px;line-height:1.35}
@@ -3629,7 +3630,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.4.8'
+  version: '4.4.9'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -11082,6 +11083,15 @@ async function sellBuildingSheet(p) {
     onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await tazele(p3Hafif({ projects: [p.id], plots: [p.plot_id] })); return r; }
   }).then((r) => { if (r) { sfx('para'); toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
 }
+/* 4.4.9: ildeki tek bina kalkarsa Türkiye albümünde o il söner; oyuncu bilerek onaylasın. Yalnız okur, okuyamazsa sessiz kalır */
+async function dmAlbum(p) {
+  if (!fikirOn('album')) return;
+  try {
+    const d = await albVeri(), c = d && districtOf(d.yer[p.plot_id]).city_id, e = $('#dmAlb');
+    if (!c || !e || d.say[c] !== 1) return;
+    e.innerHTML = `<b>${esc(cityOf(c).name)}</b> · <span>Bu ildeki tek binan bu. Kaldırırsan il Türkiye albümünde söner.</span>`; e.hidden = false;
+  } catch (_) { /* uyarı gösterilemezse kaldırma işlemi etkilenmez */ }
+}
 function demolishSheet(p) {
   const pl = plotOf(p.plot_id), owned = pl && pl.id && G.plots.some((x) => x.id === pl.id);
   const ref = owned && ['insaat', 'kirada', 'hasarli'].includes(p.status) ? demoRefund(p) : 0;
@@ -11089,14 +11099,15 @@ function demolishSheet(p) {
   const build = p.status === 'insaat';
   sheet({
     title: owned ? (build ? '🧨 İnşaatı yık' : '🧨 Binayı yık') : 'Projeyi listeden kaldır', submit: owned ? 'Evet, yık' : 'Kaldır', danger: true, cancel: 'Vazgeç',
-    body: owned ? `<p style="margin:0"><b>${esc(projectName(p))}</b> ${build ? 'inşaatı durdurulup yıkılacak' : 'yıkılacak'}. ${p.status === 'kirada' ? 'Kira geliri durur. ' : ''}Arsa <b>senin kalır</b> ve boşalır; üzerine yeni proje başlatabilirsin.</p>
+    body: (owned ? `<p style="margin:0"><b>${esc(projectName(p))}</b> ${build ? 'inşaatı durdurulup yıkılacak' : 'yıkılacak'}. ${p.status === 'kirada' ? 'Kira geliri durur. ' : ''}Arsa <b>senin kalır</b> ve boşalır; üzerine yeni proje başlatabilirsin.</p>
       <div class="kv"><span>Arsa</span><span>${esc(plotPlace(pl))} · ${esc(nf0.format(pl.area_m2))} m²</span>
         <span>Yatırdığın para</span><span>${esc(full(paid))}</span>
         <span>Geri alacağın (%${esc(Math.round(demoPct() * 100))})</span><span class="green"><b>+${esc(full(ref))}</b></span>
         <span>Kaybın</span><span class="red">−${esc(full(paid - ref))}</span></div>
       <p class="muted small" style="margin:0">Yatırımın sadece yarısı geri ödenir. Bu işlem geri alınamaz.</p>`
-      : `<p style="margin:0"><b>${esc(projectName(p))}</b> teslim edilmiş bir iş. Listenden kaldırılır; paranı ya da itibarını etkilemez.</p>`,
-    onSubmit: async () => { const r = await call('demolish_project', { p_project: p.id }); G.projOpen = null; await tazele(loadAll()); return r; }
+      : `<p style="margin:0"><b>${esc(projectName(p))}</b> teslim edilmiş bir iş. Listenden kaldırılır; paranı ya da itibarını etkilemez.</p>`) + '<p class="dm-alb" id="dmAlb" hidden></p>',
+    onSubmit: async () => { const r = await call('demolish_project', { p_project: p.id }); ALB.at = 0; G.projOpen = null; await tazele(loadAll()); return r; },
+    onOpen: () => { if (!build) dmAlbum(p); }
   }).then((r) => { if (r) { toast(r.plot_kept ? 'Yıkıldı. ' + (Number(r.refund) ? '+' + money(r.refund) + ' iade edildi. ' : '') + 'Arsa boş ve senin.' : 'Proje listeden kaldırıldı.', 'ok'); render(); } });
 }
 function demolishAllSheet() {
@@ -11380,7 +11391,7 @@ async function albVeri() {
   const say = {}; let kat = 0, kar = null, yuk = null;
   l.forEach((p) => { const c = districtOf(yer[p.plot_id]).city_id; if (c) say[c] = (say[c] || 0) + 1; kat += Number(p.floors) || 0; const k = p.mode === 'satis' ? Number(p.expected_revenue) - Number(p.total_cost) : 0; if (k > 0 && (!kar || k > kar.k)) kar = { k, p }; if (!yuk || Number(p.floors) > Number(yuk.floors)) yuk = p; });
   if (uid !== G.uid) return null;
-  ALB.uid = uid; ALB.at = Date.now(); return (ALB.d = { say, kat, kar, yuk, n: l.length });
+  ALB.uid = uid; ALB.at = Date.now(); return (ALB.d = { yer, say, kat, kar, yuk, n: l.length });
 }
 async function viewAlbum(v) {
   if (!(ALB.d && ALB.uid === G.uid && window.TR_MAP)) v.innerHTML = `<div class="stack">${mtIsk('satir', 4)}</div>`;
@@ -12983,6 +12994,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.4.9', d: '30 Aralık 2026', items: ['Bir ildeki tek binanı kaldırırken oyun, o ilin Türkiye albümünde söneceğini önceden söyler'] },
   { v: '4.4.8', d: '30 Aralık 2026', items: ['Şantiyeyi gez: inşaat sürerken Projeler’den binanı aç, şantiyede saklı üç eşyayı bul', 'Yarıştığın holding: Sıralama’da Tüm sezon listesinden bir rakip seç, aranızdaki farkı izle', 'Bina karnesi: kiradaki binanın sayfasında ne kadar kazandırdığını gör, plaket topla', 'İlk arsanı alınca oyun sana ilk binanı tek dokunuşla başlatmayı önerir', 'Küçük telefonlarda kesilen yazılar ve sıkışan düğmeler düzeltildi'] },
   { v: '4.4.7', d: '30 Aralık 2026', items: ['Holding Gazetesi, Hayalindeki bina ve Mahalle postası ana ekranda: her gün yeni bir şey seni bekler', 'Türkiye albümü: bina yaptığın iller haritada dolar, tamamladığın her bölge 15 elmas kazandırır', 'Çıkmadan önce bir bina başlat; boştaki paranla birden çok binayı aynı anda kur', 'Otomatik müdür kasada para azken binayı kiraya bağlamaz, satar', 'Türkiye albümünü “Daha fazla” menüsünde bulursun'] },
   { v: '4.4.6', d: '29 Aralık 2026', items: ['Güncelle ve gir: yeni sürüm çıkınca oyun açılırken tek tuşla güncellenir, herkes en güncel sürümle oynar', 'Oyun içindeyken yeni sürüm çıkarsa uygun anda haber verilir; istersen bir kez 10 dakika ertelersin'] },
