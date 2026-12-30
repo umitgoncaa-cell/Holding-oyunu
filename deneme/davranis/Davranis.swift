@@ -256,5 +256,7 @@ final class Davranis: XCTestCase {
         ayarla("ana yeniden dik")
         js("__d.temiz();__t.moreSheet();await __d.bekle(600);document.querySelector('[data-mi=\"9\"]').click();await __d.bekle(900);return 1")
         klavye("ana-dik", "__d.gor('textarea[name=msg]')[0]")
+        // Uygulama yatayda açılıp ilk kez dike dönünce
+        if ac("ana", .landscapeLeft) { js("__d.temiz();return 1"); durum("ana-yatay-acilis"); cevir(.portrait); js("__d.temiz();return 1"); durum("ana-ilk-dik"); kayitV("ana ilk dik gövde", js("const b=document.body.getBoundingClientRect();return [b.left,b.top,b.width,b.height]")) }
     }
 }
