@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3663,7 +3663,7 @@ html[lang=de] .k2-veri.kk{column-gap:8px;letter-spacing:-.03em}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.7.3'
+  version: '4.7.4'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -10103,7 +10103,9 @@ async function playVerify(productId, purchaseToken) {
   if (error) {
     let msg = error.message;
     try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (_) { /* yok */ }
-    throw new Error(msg || 'Satın alma doğrulanamadı');
+    const st = Number(error.context && error.context.status) || 0, e = new Error(msg || 'Satın alma doğrulanamadı');
+    e.belirsiz = !(st === 400 || st === 409 || (st === 402 && /iptal/i.test(e.message)));
+    throw e;
   }
   return data;
 }
@@ -10114,19 +10116,34 @@ async function playBuy(productId) {
   const token = res.details && res.details.purchaseToken;
   if (!token) { await res.complete('fail'); throw new Error('Satın alma tamamlanmadı'); }
   try { const r = await playVerify(productId, token); await res.complete('success'); return r; }
-  catch (err) { await res.complete('fail'); throw err; }
+  catch (err) {
+    if (err.belirsiz) playTekrar();
+    await res.complete('fail');
+    if (!err.belirsiz) throw err;
+    const e = new Error('Ödemen alındıysa kaybolmaz, birazdan hesabına işlenir.'); e.neden = err.message; throw e;
+  }
+}
+/* Ödeme alındı ama kayıt cevabı gelmediyse 15 sn, olmazsa 1 ve 3 dk sonra yeniden denenir; sonrası uygulamanın bir sonraki açılışında */
+function playTekrar(n = 0) {
+  const uid = G.uid; clearTimeout(PLAY.tt);
+  PLAY.tt = setTimeout(async () => {
+    if (!G.profile || G.uid !== uid) return;
+    if (await playRestore(true) === false && n < 2 && G.uid === uid) playTekrar(n + 1);
+  }, [15000, 60000, 180000][n]);
 }
 /* Yarım kalan (ödendi ama oyuna işlenmedi) satın almaları açılışta tamamla */
-async function playRestore() {
+async function playRestore(tekrar) {
   const svc = await playInit();
-  if (!svc) return;
+  if (!svc) return false;
   try {
-    let n = 0;
+    let n = 0, kalan = false;
     for (const p of await within(svc.listPurchases(), 8000, 'kayıt')) {
-      try { const r = await playVerify(p.itemId, p.purchaseToken); if (r && r.status === 'fulfilled') n++; } catch (_) { /* sonra yeniden denenir */ }
+      try { const r = await playVerify(p.itemId, p.purchaseToken); if (r && r.status === 'fulfilled') n++; } catch (e) { if (e.belirsiz) kalan = true; /* sonra yeniden denenir */ }
     }
-    if (n) { toast(n + ' satın alma hesabına işlendi', 'ok'); await loadAll(); render(); }
-  } catch (_) { /* yok */ }
+    if (n) toast(n + ' satın alma hesabına işlendi', 'ok');
+    if (n || (tekrar && !kalan)) { await loadAll(); if (!tekrar || freeUi()) render(); else renderHud(); }
+    return !kalan;
+  } catch (_) { return false; }
 }
 
 $('#diaBtn').addEventListener('click', () => storeSheet());
@@ -10177,7 +10194,7 @@ async function storeOpen() {
     title: 'Mağaza',
     cancel: 'Kapat',
     body: `<div class="stx"><div class="stcol"><div class="k0-uye"><h4>${gi('tac')} <span>VIP</span>${st.is_vip ? ` <small>aktif, bitiş ${esc(dt(st.vip_until))}</small>` : ''}<em>VIP süresince geçerli:</em></h4>
-        <div class="stvip"><span>${gi('elmas')} <i>${esc(b.daily_diamonds)} / gün</i></span><span>${gi('ev')} <i>Kira ${esc(pct(Number(b.income_bonus || 0), 0))}</i></span><span>${gi('takvim')} <i>Günlük ödül ×${esc(b.daily_mult)}</i></span><span>${gi('insaat')} <i>+${esc(cfg('build.site_vip_bonus', 2))} şantiye</i></span></div>
+        <div class="stvip"><span>${gi('elmas')} <i>${esc(b.daily_diamonds)} / gün</i></span><span>${gi('ev')} <i>Kira ${esc(pct(Number(b.income_bonus || 0), 0))}</i></span><span>${gi('takvim')} <i>Günlük ödül ×${esc(b.daily_mult)}</i></span><span>${gi('insaat')} <i>+${esc(cfg('build.site_vip_bonus', 2))} şantiye</i></span>${Number(cfg('manager.offline_hours_vip', 0)) > Number(cfg('manager.offline_hours', 0)) ? `<span style="grid-column:1/-1">${gi('mudur')} <i>Müdürler ${esc(cfg('manager.offline_hours_vip', 0))} saat</i></span>` : ''}</div>
         <div class="stgrid iki">${prods.filter((x) => x.kind === 'vip').map(row).join('')}</div>
         </div>${note}
         <div class="k0-ney"><b>Elmas ne işe yarar?</b><span>${gi('hiz')} <i>Hızlandırma</i></span><span>${gi('gorunum')} <i>Bina görünümü</i></span><span>${gi('bilet')} <i>Sezon kartının altın yolu</i></span><span>${gi('insaat')} <i>Ek şantiye</i></span><small>Oyun parası satılmaz; elmas gerçek paraya çevrilemez.</small></div></div>
@@ -10196,7 +10213,7 @@ async function storeOpen() {
         } catch (err) {
           if (!(err && (err.name === 'AbortError'))) {
             toast(/^(NotSupportedError|OperationError|InvalidStateError|SecurityError|NotAllowedError|UnknownError|TypeError)$/.test((err && err.name) || '') ? 'Google Play ödeme penceresi açılamadı. Google Play Store ve Chrome’u güncelleyip yeniden dene.' : errText(err), 'err');
-            sb.rpc('client_error', { p_msg: 'Play satın alma: ' + String((err && ((err.name || 'Error') + ': ' + err.message)) || err).slice(0, 160), p_detail: { v: CONFIG.version, app: playAppVersion(), sku: btn.dataset.buy, ua: navigator.userAgent.slice(0, 200) } }).then(() => {}, () => {});
+            sb.rpc('client_error', { p_msg: 'Play satın alma: ' + String((err && ((err.name || 'Error') + ': ' + err.message)) || err).slice(0, 160), p_detail: { v: CONFIG.version, app: playAppVersion(), sku: btn.dataset.buy, neden: String((err && err.neden) || '').slice(0, 160), ua: navigator.userAgent.slice(0, 200) } }).then(() => {}, () => {});
           }
         } finally { btn.disabled = false; setTimeout(fsArm, 900); }
       }));
@@ -13214,6 +13231,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.7.4', d: '31 Aralık 2026', items: ['Satın alma sırasında bağlantı koparsa ödemenin kaybolmadığı yazılır, kayıt kendiliğinden yeniden denenir', 'Mağazadaki VIP kartında müdürlerin çalışma süresi yazar'] },
   { v: '4.7.3', d: '31 Aralık 2026', items: ['Daire ve ofis sayıları ile emsal gerçek hesaba göre yazılır; eski binalarında sayı değişebilir', 'İhalede seçtiğin teklif, arkada bir bina teslim edilince değişmez', 'Arsalarda kaydırdığın yer korunur, “Param yeter” güncel kasana göre süzer', 'İlk binanın kutlaması kaybolmaz, bildirim sorusu ilk teslimden sonra gelir', 'Bağlantı kopunca hangi işlemin sonucu beklendiği doğru yazar', 'Küçük telefonlarda kesilen yazılar düzeltildi', 'İngilizce ve Almancada ilçe adları ile yarım kalan çeviriler düzeltildi'] },
   { v: '4.7.2', d: '30 Aralık 2026', items: ['İl müdürün durduysa o ildeki şantiye kararı artık seni bekler, sen yokken ceza işlemez', 'Seviye penceresinde il müdürü sayıları doğru yazar', 'Açık artırmadan aldığın arsayı boşken hemen satarsan ödediğin tutar esas alınır; bina yaparsan tam değerinden yararlanırsın', 'Geri bildirim mesajlarını geliştirici okur'] },
   { v: '4.7.1', d: '30 Aralık 2026', items: ['iPhone dik tutulunca harita parmağını izler, ekranlar taşmaz', 'Açık artırmada teklif veremediğin arsada nedeni ve “Önce ili aç” düğmesi görünür', 'Kredi teminatındaki arsada “Satılık” kapalıdır, nedeni yazar', '“İhaleler nasıl işler?” açıklaması Sonuçlar penceresinde de var', 'Toplu yıkımda onay kutusu kaydırmadan görünür', 'Sezon kartında altın yolu açınca hemen alacağın ödüller yazar'] },
