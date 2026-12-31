@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lhgaypqptzrqppyfnweu.supabase.co wss://lhgaypqptzrqppyfnweu.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Yönetici girişi · Holding Arenası</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <style>
@@ -228,6 +228,7 @@ body.nav-open::before{content:"";position:fixed;inset:0;background:#02050a99;z-i
   .toolbar input{min-width:0;flex:1 1 100%}.toolbar label.check input{flex:none}.toolbar .btn.sm{padding:8px 12px}
   .player-head .actions{margin-left:0}
 }
+@media (max-width:389px){.brand span{font-size:13px;letter-spacing:.4px}.topbar{gap:6px}.top-right{gap:6px}#logoutBtn{padding:0 9px}}
 @media (max-width:700px){
   table.yig,table.yig>tbody{display:block}table.yig>thead{display:none}
   table.yig>tbody>tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:12px;border-bottom:1px solid var(--line)}table.yig>tbody>tr:last-child{border-bottom:0}
@@ -238,6 +239,7 @@ body.nav-open::before{content:"";position:fixed;inset:0;background:#02050a99;z-i
   table.yig .cell-input:not([type=checkbox]){min-width:0;width:100%}
   table:not(.yig) td,table:not(.yig) th{white-space:normal;padding:9px 8px;overflow-wrap:anywhere}table:not(.yig) th{overflow-wrap:normal}table:not(.yig) td .badge{white-space:nowrap}table:not(.yig) td{min-width:56px}
 }
+@media (pointer:coarse){.btn,.btn.sm,.tab,.icon-btn{min-height:42px}td a[data-player],td a[data-bot],.fbrow a[data-player]{display:inline-block;padding:10px 0;min-width:44px}.content summary{min-height:42px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.content .ay-kart>summary{flex-wrap:nowrap}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -332,6 +334,9 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const DURUM = { aktif: 'Yayında', iptal: 'İptal', satildi: 'Satıldı', sure_doldu: 'Süresi doldu', degerlendirme: 'Değerlendiriliyor', acik: 'Açık', sonuclandi: 'Sonuçlandı', active: 'Sürüyor', cancelled: 'İptal', sold: 'Satıldı', unsold: 'Satılmadı' };
 const durumAd = (r) => DURUM[r.status] || r.status || '—';
+const KOD = { projects: 'Proje', loans: 'Kredi', world_projects: 'Dünya projesi', konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm', finans: 'Finans uzmanı', mimar: 'Mimar', muhendis: 'Mühendis', santiye_sefi: 'Şantiye şefi', satis: 'Satış uzmanı', usta_ekibi: 'Usta ekibi',
+  crane: 'Kule vinç', excavator: 'Ekskavatör', truck: 'Kamyon', google_play: 'Google Play', admin: 'Panelden verildi' };
+const kodAd = (v) => KOD[v] || v || '—';
 const CURRENCY = { cash: 'TL', diamond: 'elmas', reputation: 'itibar' };
 const amt = (r) => (r.currency && r.currency !== 'cash' ? num(r.amount) + ' ' + CURRENCY[r.currency] : tl(r.amount));
 const PROJ = { insaat: 'İnşaatta', kirada: 'Kirada', teslim: 'Teslim edildi', hasarli: 'Hasarlı (onarım bekliyor)', iptal: 'İptal' };
@@ -404,6 +409,7 @@ function tbl(cols, rows, opts = {}) {
   return `<div class="table-wrap"><table${cols.length > 3 ? ' class="yig"' : ''}><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function bindPlayerLinks(root) {
+  $$('[data-player]', root).forEach((a) => { if (!a.dataset.player || a.dataset.player === 'null') a.replaceWith(a.textContent); }); // silinmiş hesap: bağlantı değil düz yazı
   $$('[data-player]', root).forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation(); navigate('player', a.dataset.player);
   }));
@@ -483,7 +489,7 @@ const V2_FNS = new Set(['admin_newcomers', 'admin_first3_stats', 'admin_survey_r
   'admin_adjust_balance', 'admin_set_premium', 'admin_list_premium', 'admin_grant_product', 'admin_economy_overview', 'admin_cancel_auction', 'admin_close_loan',
   'admin_create_quest', 'admin_list_purchases', 'admin_player_action', 'admin_grant_all', 'admin_refund_purchase', 'admin_flag_purchase', 'admin_revert', 'admin_start_event', 'admin_end_event',
   'admin_trigger_quake', 'admin_community', 'admin_community_action', 'admin_world', 'admin_world_action', 'admin_player_v23', 'admin_inspections',
-  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy', 'admin_updates_list', 'admin_update_add', 'admin_update_del', 'admin_player_tester']);
+  'admin_land_overview', 'admin_land_action', 'admin_reset_player', 'admin_bots_overview', 'admin_bot_report_review', 'admin_player_journey', 'admin_feedback', 'admin_feedback_action', 'admin_push_stats', 'admin_delete_account', 'admin_diamond_economy', 'admin_updates_list', 'admin_update_add', 'admin_update_del', 'admin_player_tester', 'admin_daily_errors']);
 const v2 = () => sb.schema('v2');
 /* Tüm yönetici çağrıları buradan geçer. Asıl yetki kontrolü veritabanındadır. "ad@public" eski bölümü zorlar. */
 async function rpc(fn, params = {}, retried = false) {
@@ -1026,11 +1032,11 @@ const NAV_GRUP = [['Her gün', ['dashboard', 'players', 'feedback', 'reports', '
 const AYAR_GRUP = {
   game: [['Bakım ve duyuru', ['Bakım, sürüm ve duyuru', 'Toplu bildirim', 'Etkinlikler', 'Oyun içi anket']],
     ['Ödül ve görev', ['Tüm oyunculara ödül', 'Görevler ve ödüller', 'Haftalık sandık', 'Günün fırsatı', 'Arkadaş daveti']],
-    ['Sezon ve yarış', ['Sezon, lig ve düello', 'Sezon kartı', 'Haftalık şehir yarışı', 'İl liderliği', 'Sıralama işaretleri']],
+    ['Sezon ve yarış', ['Sezon, lig ve düello', 'Sezon kartı', 'Haftalık şehir yarışı', 'İl liderliği', 'Sıralama işaretleri', 'Yaşayan rakipler']],
     ['Yeni oyuncu', ['Başlangıç kasası', 'Yeni oyuncu rehberi', 'İlk bina: tek tuş', 'Tek dokunuşla ilk bina', 'İnşaat sürerken kartı', 'İlk 3 Gün yolu']],
     ['İnşaat ve şantiye', ['Şantiye sınırı', 'Ek şantiye ve VIP şantiyesi', 'Uzun inşaat', 'Şantiye kararları', 'Yapı standardı dengesi']],
-    ['Para dengesi', ['Ekonomi: satış kârı ve süre', 'Ekonomi: kira tavanı', 'Ekonomi: müdür ve ihale', 'İl müdürleri: oyuna girmeyen oyuncu', 'Üst seviye arsaları', 'Üst seviye ihaleleri']],
-    ['Holding ve görünüm', ['Holding yolu durakları', 'Prestij hedefi kartı', 'Holding yükseltme aralığı', 'Holding amblemleri', 'Bina görünümleri']],
+    ['Para dengesi', ['Ekonomi: satış kârı ve süre', 'Ekonomi: kira tavanı', 'Ekonomi: müdür ve ihale', 'İl müdürleri: oyuna girmeyen oyuncu', 'Üst seviye arsaları', 'Üst seviye ihaleleri', 'Müşteri siparişleri', 'İhale adları']],
+    ['Holding ve görünüm', ['Holding yolu durakları', 'Prestij hedefi kartı', 'Holding yükseltme aralığı', 'Holding amblemleri', 'Bina görünümleri', 'Ana ekran kartları ve yardımcılar']],
     ['Oyunun hızı', ['Hızlı yenileme', 'Hızlı açılış']]],
   economy: [['Genel oranlar', ['Piyasa ve oranlar', 'Ekonomi ayarları']], ['Olay ve etkinlik', ['Ekonomik olay', 'Süreli etkinlik', 'Olay kartları']],
     ['Proje, makine ve arsa', ['Proje tipleri', 'İş makineleri', 'Şehirler', 'İlçeler', 'Pazardaki arsalar']], ['Mağaza ve borsa', ['Mağaza ürünleri', 'Borsa araçları']],
@@ -1041,7 +1047,7 @@ const AYAR_GRUP = {
     ['Ortaklık ve oyuncu pazarı', ['🤝 Ortaklıklar', 'Ortaklıklar', '💬 Ortaklık sohbetleri', '🚩 Sohbet şikâyetleri', '🏷️ Oyuncu pazarı ilanları', 'Oyuncu pazarı', '🏛️ Konsorsiyum ihaleleri', 'Konsorsiyum']]]
 };
 /* Arama dizini: [kart başlığı, kartın içindeki alan adları]. Sayfa açılınca o sayfanın gerçek kartlarıyla tazelenir. */
-const AYAR_DIZIN = {"game":[["Bakım, sürüm ve duyuru","Bakım modu açık Duyuru yayında Mağazada satın alma açık Zorunlu en düşük Play sürümü Google Play'deki güncel sürüm Bakım mesajı Sunucu duyurusu"],["Sezon, lig ve düello","Haftalık ligler açık Haftalık düello açık “Geçildin” bildirimi açık Sezon sonu özet kartı açık Sezon süresi (gün) Düello ödülü (elmas) Düello ödülü için en az sezon puanı Düelloda en fazla seviye farkı Lig için son kaç günde oyuna girmiş olmalı “Geçildin” bildirimi: günde en çok “Geçildin” bildirimi: en az ara (dk)"],["Arkadaş daveti","Arkadaş daveti açık Davet ödülü (elmas) Bir oyuncunun ödül alabileceği en çok davet Kayıttan sonra kod girme süresi (gün)"],["İl liderliği","İl liderliği açık Lider olunan her il için ödül (elmas) Lider sayılmak için en az bina Ödülde sayılan en fazla il"],["Şantiye sınırı","Şantiye sınırı açık Sv.1 Sv.2 Sv.3 Sv.4 Sv.5 Sv.6 Sv.7 Sv.8"],["Ek şantiye ve VIP şantiyesi","Elmasla ek şantiye açık Ek şantiye bedeli (elmas) Eklenen şantiye sayısı Ek şantiye süresi (saat) VIP üyelere ek şantiye"],["Sezon kartı","Sezon kartı açık Altın yol fiyatı (elmas) Basamak başına puan (30 basamaklı kart) Basamak başına puan (eski 10 basamaklı kart) Ana ekranda sezon kartı satırı görünür"],["Sıralama işaretleri","Çerçeve ve unvan görünür"],["Günün fırsatı","Günün fırsatı açık Kira ve kâr artışı (%) Oyuncu başına günlük bina Sabah bildirimi gönder"],["Üst seviye arsaları","Büyük arsalar açık"],["Üst seviye ihaleleri","Büyük ihaleler açık"],["Uzun inşaat","Uzun inşaat açık Süre (saat, 4-12) Satış kârına ek (0,25 = %25) Kiraya ek (0,05 = %5)"],["İlk bina: tek tuş","Tek tuş açık"],["Haftalık sandık","Gereken görev (0-5)"],["Holding yolu durakları","Duraklar açık"],["Haftalık şehir yarışı","Şehir yarışı açık Bina başına puan Normal büyüklükte bina ek puanı Büyüklükten en çok ek puan Günde sayılan bina Ödül için en az bina 1. elması 2. elması 3. elması 1. itibarı 2. itibarı 3. itibarı Katılım elması Katılım itibarı"],["Şantiye kararları","Yeni kararlar açık Üst seviye sınırı (Sv.) Üst seviyede çıkma ihtimali (0,1 = %10) Üst seviyede iki karar arası (dk) Üst seviyede etki çarpanı"],["Hızlı yenileme","Hızlı yenileme açık"],["Prestij hedefi kartı","Kart açık"],["Holding yükseltme aralığı","Saniye (0-30)"],["Ekonomi: satış kârı ve süre","Satış bonusu üst sınırı (0,12 = %12) En uzun inşaat (dakika)"],["Ekonomi: kira tavanı","1–100 Mn yatırım 100 Mn – 1 Mr yatırım 1 Mr üstü yatırım"],["Ekonomi: müdür ve ihale","İl müdürü hangi seviyede açılır Sv.3+ ihalede en yüksek teklif (keşfin katı)"],["Holding amblemleri","Amblemler açık Yeni düzenleyici açık"],["Bina görünümleri","Görünüm satışı açık"],["Başlangıç kasası","Başlangıç kasası (TL)"],["Yeni oyuncu rehberi","Rehber açık"],["İnşaat sürerken kartı","Kart açık"],["Hızlı açılış","Toplu açılış isteği açık"],["Tek dokunuşla ilk bina","Hediye arsalı ilk bina açık İlk binanın süresi (dakika)"],["İlk 3 Gün yolu","İlk 3 Gün yolu açık 1. gün ödülü (elmas) 2. gün ödülü (elmas) 3. gün ödülü (elmas) Kayıttan sonra geçerli gün"],["İl müdürleri: oyuna girmeyen oyuncu","Kaç saat girmezse müdürler dursun VIP üyelerde süre (saat)"],["Oyun içi anket",""],["Tüm oyunculara ödül","Birim Kişi başı miktar Bildirim başlığı"],["Toplu bildirim","Başlık Metin"],["Etkinlikler","Etkinlik adı Açıklama"],["Yapı standardı dengesi","Standart Maliyet çarpanı Küçük proje kârı En büyük proje kârı"],["Görevler ve ödüller","Kod Hedef Başlık Dönem Para ödülü (TL) XP ödülü Kod Dönem Başlık Para ödülü (TL) XP ödülü Hedef (JSON)"]],"economy":[["Piyasa ve oranlar","Yıllık enflasyon Yıllık faiz İnşaat maliyet endeksi Arsa endeksi Kriz seviyesi"],["Ekonomi ayarları","Şirket kurma ücreti (TL) Arsa satış oranı Günlük ödül tabanı (TL) Günlük bonus (TL) Borsa işlem ücreti Kredi gecikme cezası Günlük bonus hakkı Bonuslar arası bekleme (sn) Bonus bekleme süresi (sn) Bonusla hızlandırma (dk) Nakitle hızlandırma (TL/dk) Bir elmasın kısalttığı süre (dk) VIP kira bonusu VIP çevrimdışı gelir (saat) VIP günlük elmas Açık artırma satış kesintisi En az teklif artışı Olay kartı aralığı (saat)"],["Ekonomik olay","Olay adı Açıklama (oyunculara görünür) Yıllık enflasyon Yıllık faiz İnşaat maliyet endeksi Arsa endeksi Kriz seviyesi"],["Süreli etkinlik","Etkinlik adı Simge Açıklama (oyunculara görünür) Süre (saat) İnşaat maliyeti indirimi İnşaat hızlanması Satış geliri artışı Kira artışı İhale puanı Malik ikna şansı"],["Holding özellikleri","Kod Ad Seviye başı etki En üst seviye Taban fiyat (TL) Holding Sv. Kod Ad Etki Açıklama Kod Ad Fiyat (TL) İtibar No Ad Güç (0,6-1,3) Net servet (TL)"],["Proje tipleri","Kod Ad Holding seviyesi (1-8) En fazla kat m² maliyeti (TL) Taban süre (dk) Kat başı süre (dk) Satış kârı Günlük kira oranı"],["Seviye ve maaş tabloları (teknik)","Holding seviyeleri Personel taban maaşları (TL/ay) Personel rollerinin açılma eşiği"],["Mağaza ürünleri","Ürün Ad Fiyat (TL) VIP gün Elmas Etiket Satışta"],["İş makineleri","Makine Fiyat (TL) İnşaat kısaltma Açılma eşiği (Holding sv. × 4)"],["Borsa araçları","Araç Oynaklık (saatlik) Eğilim (saatlik) Açılma eşiği (Holding sv. × 4)"],["Olay kartları","Olay Ağırlık Açık Konuşan karakter"],["Başarımlar","Başarım Hedef Para ödülü (TL) Elmas İtibar"],["Şehirler","Şehir İl açma ücreti (TL) Talep çarpanı"],["İlçeler",""],["Pazardaki arsalar",""]],"world":[["Miras eserleri ve dönüş hediyesi: durum",""],["Miras, dönüş hediyesi ve kayıt ayarları","Tüm sezon sıralaması şirket değerine göre Bir olayın kasadan alabileceği en yüksek pay Yeni oyuncunun ilk binası (dakika) Dönüş hediyesi: kaç gün yokluktan sonra Dönüş hediyesi: taban para (₺) Dönüş hediyesi: elmas Dönüş hediyesi: iki hediye arası (gün) Miras Eserleri açılış seviyesi Hesap hareketleri kaç gün ayrıntılı saklansın Müdür kısıtı: oyuncu kaç dakika “oyunda” sayılsın"],["Bina yıkma, satma ve sayfa kilitleri","Yıkımda iade oranı Kiradaki bina satış komisyonu İl Arenası açılış seviyesi İhale Sonuçları açılış seviyesi Rakipler açılış seviyesi Liderler açılış seviyesi Yeni oyuncu sayfa kilitlerini kapat"],["🌋 Deprem tetikle","İl Büyüklük (4,0-8,0)"],["Deprem ve sigorta ayarları","Günlük deprem olasılığı Haftalık sigorta prim oranı Muafiyet payı"],["📈 Bölge değerleri","İl Çarpan (0,5-3)"],["Bölge değeri ayarları","Proje başına ilçe artışı Kamu projesinin ile katkısı En yüksek bölge çarpanı Günlük geri dönüş oranı"],["🏆 Sezonlar","Ad Başlangıç Bitiş Durum Derecelenen"],["✨ Prestij liderleri",""],["🌦️ Hava durumu","İl Hava Süre (saat, 1-72)"],["Hava durumu açık/kapalı","Hava inşaatları etkilesin"],["Havaya göre inşaat hızı","🌧️ Yağmurlu ❄️ Karlı ⛈️ Fırtına"],["Belediye denetimi (iskan)","Açık (1) / kapalı (0) Ceza olasılığı (0-1) Ceza (maliyetin oranı) Mühür olasılığı (0-1) Mühür giderme ücreti (oran) Mühürde erteleme (saat)"],["🏛️ Son denetimler (7 gün)","Tarih Oyuncu Proje Kalite Sonuç Ücret"],["🔒 Bölge kilitleri","İl Açma ücreti (TL, 0 = açık) Gereken itibar İl Ücret İtibar Açan oyuncu Toplanan"],["Kalite riskleri","Risk eşiği (kalite puanı) Günlük risk çarpanı Belediye cezası oranı Ödül eşiği (kalite puanı)"],["Prestij","İlk prestij için net servet (TL) Prestij başına kira bonusu Prestij başına hız bonusu Prestij sonrası kasa (TL)"],["Kentsel dönüşüm","Yıkım bedeli (TL/m²) Kat izni çarpanı"],["🏚️ Dönüşüm arsası ekle","Adet (1-100)"],["🤝 Ortaklıklar","Etiket Ad Lider Üye Bu hafta ⭐ Alım Kuruluş"],["🚩 Sohbet şikâyetleri",""],["💬 Ortaklık sohbetleri","Zaman Ortaklık Yazan Mesaj"],["Ortaklıklar","Ortaklık kurma ücreti (TL) En fazla üye"],["🏷️ Oyuncu pazarı ilanları","Tarih Satıcı Tür Fiyat Oran Durum"],["Oyuncu pazarı","Oyuncu pazarı komisyonu İlan süresi (saat)"],["🏛️ Konsorsiyum ihaleleri",""],["Konsorsiyum","Ortak başına ihale puanı"]]};
+const AYAR_DIZIN = {"game":[["Bakım, sürüm ve duyuru","Bakım modu açık Duyuru yayında Mağazada satın alma açık Zorunlu en düşük Play sürümü Google Play'deki güncel sürüm Bakım mesajı Sunucu duyurusu"],["Sezon, lig ve düello","Haftalık ligler açık Haftalık düello açık “Geçildin” bildirimi açık Sezon sonu özet kartı açık Sezon süresi (gün) Düello ödülü (elmas) Düello ödülü için en az sezon puanı Düelloda en fazla seviye farkı Lig için son kaç günde oyuna girmiş olmalı “Geçildin” bildirimi: günde en çok “Geçildin” bildirimi: en az ara (dk)"],["Arkadaş daveti","Arkadaş daveti açık Davet ödülü (elmas) Bir oyuncunun ödül alabileceği en çok davet Kayıttan sonra kod girme süresi (gün)"],["İl liderliği","İl liderliği açık Lider olunan her il için ödül (elmas) Lider sayılmak için en az bina Ödülde sayılan en fazla il"],["Şantiye sınırı","Şantiye sınırı açık Sv.1 Sv.2 Sv.3 Sv.4 Sv.5 Sv.6 Sv.7 Sv.8"],["Ek şantiye ve VIP şantiyesi","Elmasla ek şantiye açık Ek şantiye bedeli (elmas) Eklenen şantiye sayısı Ek şantiye süresi (saat) VIP üyelere ek şantiye"],["Sezon kartı","Sezon kartı açık Altın yol fiyatı (elmas) Basamak başına puan (30 basamaklı kart) Basamak başına puan (eski 10 basamaklı kart) Ana ekranda sezon kartı satırı görünür"],["Sıralama işaretleri","Çerçeve ve unvan görünür"],["Günün fırsatı","Günün fırsatı açık Kira ve kâr artışı (%) Oyuncu başına günlük bina Sabah bildirimi gönder"],["Üst seviye arsaları","Büyük arsalar açık"],["Üst seviye ihaleleri","Büyük ihaleler açık"],["Uzun inşaat","Uzun inşaat açık Süre (saat, 4-12) Satış kârına ek (0,25 = %25) Kiraya ek (0,05 = %5)"],["İlk bina: tek tuş","Tek tuş açık"],["Haftalık sandık","Gereken görev (0-5)"],["Holding yolu durakları","Duraklar açık"],["Haftalık şehir yarışı","Şehir yarışı açık Bina başına puan Normal büyüklükte bina ek puanı Büyüklükten en çok ek puan Günde sayılan bina Ödül için en az bina 1. elması 2. elması 3. elması 1. itibarı 2. itibarı 3. itibarı Katılım elması Katılım itibarı"],["Şantiye kararları","Yeni kararlar açık Üst seviye sınırı (Sv.) Üst seviyede çıkma ihtimali (0,1 = %10) Üst seviyede iki karar arası (dk) Üst seviyede etki çarpanı"],["Hızlı yenileme","Hızlı yenileme açık"],["Müşteri siparişleri","Müşteri siparişleri açık Günde en çok sipariş Nakit ödül oranı Haftada en çok elmas"],["İhale adları","Çeşitli ihale adları açık"],["Yaşayan rakipler","Rakipler kendi karar verir Zorluk ayarı açık Oyuncunun rakibi geçme hedefi En çok güç değişimi"],["Ana ekran kartları ve yardımcılar","Bugünkü işin Akşam başlat sabah al Arsa kartında kâr ve süre Çıkarken inşaat başlat teklifi Hayalindeki bina Müşteri mektubu Holding Gazetesi Türkiye albümü Şantiye turu Sıralamada yarış satırı Bina karnesi"],["Prestij hedefi kartı","Kart açık"],["Holding yükseltme aralığı","Saniye (0-30)"],["Ekonomi: satış kârı ve süre","Satış bonusu üst sınırı (0,12 = %12) En uzun inşaat (dakika)"],["Ekonomi: kira tavanı","1–100 Mn yatırım 100 Mn – 1 Mr yatırım 1 Mr üstü yatırım"],["Ekonomi: müdür ve ihale","İl müdürü hangi seviyede açılır Sv.3+ ihalede en yüksek teklif (keşfin katı)"],["Holding amblemleri","Amblemler açık Yeni düzenleyici açık"],["Bina görünümleri","Görünüm satışı açık"],["Başlangıç kasası","Başlangıç kasası (TL)"],["Yeni oyuncu rehberi","Rehber açık"],["İnşaat sürerken kartı","Kart açık"],["Hızlı açılış","Toplu açılış isteği açık"],["Tek dokunuşla ilk bina","Hediye arsalı ilk bina açık İlk binanın süresi (dakika)"],["İlk 3 Gün yolu","İlk 3 Gün yolu açık 1. gün ödülü (elmas) 2. gün ödülü (elmas) 3. gün ödülü (elmas) Kayıttan sonra geçerli gün"],["İl müdürleri: oyuna girmeyen oyuncu","Kaç saat girmezse müdürler dursun VIP üyelerde süre (saat)"],["Oyun içi anket",""],["Tüm oyunculara ödül","Birim Kişi başı miktar Bildirim başlığı"],["Toplu bildirim","Başlık Metin"],["Etkinlikler","Etkinlik adı Açıklama"],["Yapı standardı dengesi","Standart Maliyet çarpanı Küçük proje kârı En büyük proje kârı"],["Görevler ve ödüller","Kod Hedef Başlık Dönem Para ödülü (TL) XP ödülü Kod Dönem Başlık Para ödülü (TL) XP ödülü Hedef (JSON)"]],"economy":[["Piyasa ve oranlar","Yıllık enflasyon Yıllık faiz İnşaat maliyet endeksi Arsa endeksi Kriz seviyesi"],["Ekonomi ayarları","Şirket kurma ücreti (TL) Arsa satış oranı Günlük ödül tabanı (TL) Günlük bonus (TL) Borsa işlem ücreti Kredi gecikme cezası Günlük bonus hakkı Bonuslar arası bekleme (sn) Bonus bekleme süresi (sn) Bonusla hızlandırma (dk) Nakitle hızlandırma (TL/dk) Bir elmasın kısalttığı süre (dk) VIP kira bonusu VIP çevrimdışı gelir (saat) VIP günlük elmas Açık artırma satış kesintisi En az teklif artışı Olay kartı aralığı (saat)"],["Ekonomik olay","Olay adı Açıklama (oyunculara görünür) Yıllık enflasyon Yıllık faiz İnşaat maliyet endeksi Arsa endeksi Kriz seviyesi"],["Süreli etkinlik","Etkinlik adı Simge Açıklama (oyunculara görünür) Süre (saat) İnşaat maliyeti indirimi İnşaat hızlanması Satış geliri artışı Kira artışı İhale puanı Malik ikna şansı"],["Holding özellikleri","Kod Ad Seviye başı etki En üst seviye Taban fiyat (TL) Holding Sv. Kod Ad Etki Açıklama Kod Ad Fiyat (TL) İtibar No Ad Güç (0,6-1,3) Net servet (TL)"],["Proje tipleri","Kod Ad Holding seviyesi (1-8) En fazla kat m² maliyeti (TL) Taban süre (dk) Kat başı süre (dk) Satış kârı Günlük kira oranı"],["Seviye ve maaş tabloları (teknik)","Holding seviyeleri Personel taban maaşları (TL/ay) Personel rollerinin açılma eşiği"],["Mağaza ürünleri","Ürün Ad Fiyat (TL) VIP gün Elmas Etiket Satışta"],["İş makineleri","Makine Fiyat (TL) İnşaat kısaltma Açılma eşiği (Holding sv. × 4)"],["Borsa araçları","Araç Oynaklık (saatlik) Eğilim (saatlik) Açılma eşiği (Holding sv. × 4)"],["Olay kartları","Olay Ağırlık Açık Konuşan karakter"],["Başarımlar","Başarım Hedef Para ödülü (TL) Elmas İtibar"],["Şehirler","Şehir İl açma ücreti (TL) Talep çarpanı"],["İlçeler",""],["Pazardaki arsalar",""]],"world":[["Miras eserleri ve dönüş hediyesi: durum",""],["Miras, dönüş hediyesi ve kayıt ayarları","Tüm sezon sıralaması şirket değerine göre Bir olayın kasadan alabileceği en yüksek pay Yeni oyuncunun ilk binası (dakika) Dönüş hediyesi: kaç gün yokluktan sonra Dönüş hediyesi: taban para (₺) Dönüş hediyesi: elmas Dönüş hediyesi: iki hediye arası (gün) Miras Eserleri açılış seviyesi Hesap hareketleri kaç gün ayrıntılı saklansın Müdür kısıtı: oyuncu kaç dakika “oyunda” sayılsın"],["Bina yıkma, satma ve sayfa kilitleri","Yıkımda iade oranı Kiradaki bina satış komisyonu İl Arenası açılış seviyesi İhale Sonuçları açılış seviyesi Rakipler açılış seviyesi Liderler açılış seviyesi Yeni oyuncu sayfa kilitlerini kapat"],["🌋 Deprem tetikle","İl Büyüklük (4,0-8,0)"],["Deprem ve sigorta ayarları","Günlük deprem olasılığı Haftalık sigorta prim oranı Muafiyet payı"],["📈 Bölge değerleri","İl Çarpan (0,5-3)"],["Bölge değeri ayarları","Proje başına ilçe artışı Kamu projesinin ile katkısı En yüksek bölge çarpanı Günlük geri dönüş oranı"],["🏆 Sezonlar","Ad Başlangıç Bitiş Durum Derecelenen"],["✨ Prestij liderleri",""],["🌦️ Hava durumu","İl Hava Süre (saat, 1-72)"],["Hava durumu açık/kapalı","Hava inşaatları etkilesin"],["Havaya göre inşaat hızı","🌧️ Yağmurlu ❄️ Karlı ⛈️ Fırtına"],["Belediye denetimi (iskan)","Açık (1) / kapalı (0) Ceza olasılığı (0-1) Ceza (maliyetin oranı) Mühür olasılığı (0-1) Mühür giderme ücreti (oran) Mühürde erteleme (saat)"],["🏛️ Son denetimler (7 gün)","Tarih Oyuncu Proje Kalite Sonuç Ücret"],["🔒 Bölge kilitleri","İl Açma ücreti (TL, 0 = açık) Gereken itibar İl Ücret İtibar Açan oyuncu Toplanan"],["Kalite riskleri","Risk eşiği (kalite puanı) Günlük risk çarpanı Belediye cezası oranı Ödül eşiği (kalite puanı)"],["Prestij","İlk prestij için net servet (TL) Prestij başına kira bonusu Prestij başına hız bonusu Prestij sonrası kasa (TL)"],["Kentsel dönüşüm","Yıkım bedeli (TL/m²) Kat izni çarpanı"],["🏚️ Dönüşüm arsası ekle","Adet (1-100)"],["🤝 Ortaklıklar","Etiket Ad Lider Üye Bu hafta ⭐ Alım Kuruluş"],["🚩 Sohbet şikâyetleri",""],["💬 Ortaklık sohbetleri","Zaman Ortaklık Yazan Mesaj"],["Ortaklıklar","Ortaklık kurma ücreti (TL) En fazla üye"],["🏷️ Oyuncu pazarı ilanları","Tarih Satıcı Tür Fiyat Oran Durum"],["Oyuncu pazarı","Oyuncu pazarı komisyonu İlan süresi (saat)"],["🏛️ Konsorsiyum ihaleleri",""],["Konsorsiyum","Ortak başına ihale puanı"]]};
 /* Oyun sahibinin yazabileceği başka sözcükler */
 const AYAR_ES = { 'Başlangıç kasası': 'ilk para sermaye', 'Bakım, sürüm ve duyuru': 'oyunu kapat bakıma al güncelleme', 'Toplu bildirim': 'mesaj gönder herkese duyur', 'Tüm oyunculara ödül': 'hediye telafi elmas para dağıt herkese',
   'Ekonomi: müdür ve ihale': 'maaş personel sınırı', 'Ekonomi: satış kârı ve süre': 'kar oranı inşaat süresi', 'Ekonomi: kira tavanı': 'kira geliri', 'Mağaza ürünleri': 'vip elmas paketi fiyat satın alma', 'Şantiye sınırı': 'aynı anda inşaat',
@@ -1265,7 +1271,7 @@ document.addEventListener('keydown', (e) => {
 /* Grafik kitaplığı yalnız gösterge panelinde iner; giriş ekranı onu beklemez */
 function chartYukle(series) {
   S.chartSeri = series; if (S.chartIstek) return; S.chartIstek = true;
-  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js'; s.integrity = 'sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG'; s.crossOrigin = 'anonymous';
   s.onload = () => { if (S.page === 'dashboard') drawCharts(S.chartSeri); };
   s.onerror = () => { S.chartIstek = false; s.remove(); $$('#content .chart-box').forEach((k) => { k.innerHTML = '<div class="empty">Grafik yüklenemedi</div>'; }); };
   document.head.appendChild(s);
@@ -1443,7 +1449,7 @@ async function worldAction(fn, params, title, body, okText, danger = false) {
 const HPKG = 'com.umitgonca.holdingsimulasyonu', HMAIN = location.hostname === 'umitgoncaa-cell.github.io';
 const HC = { html: null };
 const HLBL = { ok: ['✓', 'Sorun yok'], warn: ['!', 'Uyarı'], bad: ['✕', 'Sorun'], info: ['i', 'Bilgi'] };
-const HJOB = { 'v2-gunun-firsati': 'Günün fırsatı', 'v2-sezon-karti': 'Sezon kartı ödülleri', 'v2-cron-watch': 'Zamanlanmış iş gözcüsü', 'v2-sehir-yarisi': 'Haftalık şehir yarışı', 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanışı', 'v2-hava': 'Hava durumu', 'v2-derin-test': 'Derin test', 'v2-oyun-raporu': 'Saatlik oyun raporu', 'gunluk-oyun-yedegi': 'Günlük yedek',
+const HJOB = { 'v2-gunluk-hata': 'Günlük hata özeti', 'v2-gunun-firsati': 'Günün fırsatı', 'v2-sezon-karti': 'Sezon kartı ödülleri', 'v2-cron-watch': 'Zamanlanmış iş gözcüsü', 'v2-sehir-yarisi': 'Haftalık şehir yarışı', 'v2-siralama': 'Sıralama tabloları', 'v2-sezon': 'Sezon kapanışı', 'v2-hava': 'Hava durumu', 'v2-derin-test': 'Derin test', 'v2-oyun-raporu': 'Saatlik oyun raporu', 'gunluk-oyun-yedegi': 'Günlük yedek',
   'v2-gecildin': 'Geçildin bildirimi', 'v2-play-teslim': 'Play satın alma teslimi', 'v2-play-iade': 'Play iade kontrolü', 'push-send': 'Telefon bildirimi gönderimi', 'v2-test-botlari': 'Test botları', 'v2-telefon-bot': 'Telefon botu',
   'v2-otomatik-gelir': 'Otomatik gelir', 'v2-oto-teslim': 'Otomatik teslim', 'v2-canli-ihale': 'Canlı ihale', 'ihale-kapanis': 'İhale kapanışı', 'v2-kamu-ihaleleri': 'Kamu ihaleleri', 'devlet-ihaleleri': 'Devlet ihaleleri',
   'v2-rakip-holdingler': 'Rakip holdingler', 'v2-il-mudurleri': 'İl müdürleri', 'v2-santiye-kararlari': 'Şantiye kararları', 'v2-sureli-etkinlik': 'Süreli etkinlik', 'v2-hesap-silme': 'Hesap silme istekleri',
@@ -1457,7 +1463,7 @@ const hSched = (c) => { let m; c = String(c || '');
   if ((m = c.match(/^(?:\*|\d+-\d+)\/(\d+) \* \* \* \*$/))) return m[1] + ' dakikada bir';
   if (/^\d+ \* \* \* \*$/.test(c)) return 'Saatte bir';
   if ((m = c.match(/^(\d+(?:,\d+)+) \* \* \* \*$/))) return 'Saatte ' + m[1].split(',').length + ' kez';
-  if ((m = c.match(/^\d+ \*\/(\d+) \* \* \*$/))) return m[1] + ' saatte bir';
+  if ((m = c.match(/^\d+ (?:\*|\d+-\d+)\/(\d+) \* \* \*$/))) return m[1] + ' saatte bir';
   if (/^\d+ \d+ \* \* \*$/.test(c)) return 'Günde bir';
   if (/^\d+ \d+ \* \* \d$/.test(c)) return 'Haftada bir';
   return c; };
@@ -1520,13 +1526,17 @@ async function renderHealth(c, force) {
     try { d = (await rpc('admin_health')).data || null; const t0 = performance.now(); await rpc('admin_pulse'); apiMs = Math.round(performance.now() - t0); } catch (e) { srvErr = e.message || String(e); }
   })()]);
   if (S.page !== 'health') return;
+  /* Günde bir kez değişir: 10 dakikada bir sorulur */
+  if (force === true || !S.gunHata || Date.now() - S.gunHata.t > 6e5) S.gunHata = { t: Date.now(), L: await rpc('admin_daily_errors', { p_days: 14 }).then((r) => r.rows || []).catch(() => null) };
+  if (S.page !== 'health') return;
+  const gh = S.gunHata.L;
   const s2 = site ? { link: site.link, web: [...site.web, ...(d ? hPlayers(d, site.live) : [])] } : null;
   const groups = [
     { t: 'Play uygulaması', items: [...(d ? d.play || [] : []), ...(s2 ? [s2.link] : [])] },
     { t: 'Web sitesi', items: s2 ? s2.web : [hIt('Site kontrolleri', 'Yapılamadı', 'warn')] },
     { t: 'Sunucu ve panel', items: [...(srvErr ? [hIt('Sunucu', 'Durum verisi alınamadı', 'bad', srvErr)] : []),
       ...(apiMs != null ? [hIt('Panel ile sunucu arası yanıt süresi', num(apiMs) + ' ms', apiMs > 5000 ? 'bad' : apiMs > 2000 ? 'warn' : 'ok', apiMs > 2000 ? 'Yavaş: internet bağlantın ya da sunucu yoğun olabilir' : '')] : []), ...(d ? d.server || [] : [])] },
-    { t: 'Oyun verileri', items: d ? d.data || [] : [] }
+    { t: 'Oyun verileri', items: d ? (d.data || []).map((it) => (/^Panel güvenlik/.test(it.k) ? { ...it, v: String(it.v).replace(/[a-z_]+(?= \d)/g, (x) => SEC[x] || x) } : it)) : [] }
   ].filter((g) => g.items.length);
   const all = groups.flatMap((g) => g.items.map((it) => ({ ...it, g: g.t })));
   const bad = all.filter((x) => x.s === 'bad'), warn = all.filter((x) => x.s === 'warn');
@@ -1561,7 +1571,12 @@ async function renderHealth(c, force) {
     <section class="card" id="hHatalar" style="scroll-margin-top:74px"><div class="hhead"><h3>Son 24 saatin hataları</h3>${errs.length ? `<span class="badge warn">${errs.length} kayıt</span>` : '<span class="badge ok">Kayıt yok</span>'}</div>
       <p class="muted small" style="margin-top:0">Botların, derin testin, zamanlanmış işlerin ve oyuncu cihazlarının bildirdiği hatalar.</p>
       ${errs.length ? errs.map((e) => row(hIt((e.a === 'istemci' ? 'Oyuncu cihazı' : e.a === 'zamanlanmış iş' ? 'Zamanlanmış iş' : e.a) + (e.k === 'friction' ? ' (bulgu)' : ''), num(e.h) + ' kez', e.k === 'friction' ? 'info' : 'warn', e.m, e.t))).join('')
-    : '<div class="empty">Son 24 saatte hata kaydı yok</div>'}</section>` : ''}`;
+    : '<div class="empty">Son 24 saatte hata kaydı yok</div>'}</section>` : ''}
+    ${gh ? `<section class="card" id="hGunluk"><h3>Günlük hata özeti (son 14 gün)</h3>
+      <p class="muted small" style="margin-top:0">Biten her gün için gece 00:14’te bir satır yazılır. “Yeni çeşit”, o gün ilk kez görülen hatadır.</p>
+      ${tbl([{ label: 'Gün', get: (r) => String(r.day).split('-').reverse().join('.') },
+        { label: 'Zamanlanmış iş hatası', html: (r) => `${Number(r.cron_hata) ? `<b class="neg">${esc(num(r.cron_hata))}</b>` : '0'} <span class="muted small">/ ${esc(num(r.cron_calisma))} çalışma</span>${Object.keys(r.cron_ayrinti || {}).length ? `<div class="muted small">${Object.entries(r.cron_ayrinti).map(([k, v]) => esc(HJOB[k] || k) + ': ' + esc(num(v))).join(', ')}</div>` : ''}` },
+        { label: 'Hata çeşidi', get: (r) => num(r.bot_cesit), cls: 'num' }, { label: 'Yeni çeşit', get: (r) => num(r.bot_yeni), cls: 'num' }, { label: 'Oyuncu cihazından', get: (r) => num(r.istemci_cesit), cls: 'num' }], gh, { empty: 'Henüz kayıt yok' })}</section>` : ''}`;
   $('#hRefresh').addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { await renderHealth(c, true); } catch (err) { toast(err.message, 'error'); } });
   const dl = $('#hCronAll'); if (dl) dl.addEventListener('toggle', () => { S.hCronOpen = dl.open; });
 }
@@ -1672,7 +1687,7 @@ async function renderBots(c) {
       ${tbl([{ label: 'Proje türü', key: 'name' }, { label: 'En az kat', get: (r) => num((r.tr || {}).min), cls: 'num' }, { label: 'Metropol', get: (r) => num(((r.tr || {}).max || [])[0]), cls: 'num' },
         { label: 'Büyükşehir', get: (r) => num(((r.tr || {}).max || [])[1]), cls: 'num' }, { label: 'Diğer iller', get: (r) => ((r.tr || {}).city ? 'yapılamaz' : num(((r.tr || {}).max || [])[2])), cls: 'num' },
         { label: 'Standartlar', get: (r) => ((r.tr || {}).q || []).join(' · ') }], d.tr_rules.types || [])}
-      <p class="muted small">Kat sayısı ayrıca arsanın imarıyla sınırlıdır. 16 kattan yüksek yapılar yalnızca kule imarlı arsalara yapılır. Kurallar canlıya alınana kadar yalnızca 2.63 ve sonrası sürümden gelen isteklerde geçerlidir.</p>
+      <p class="muted small">Kat sayısı ayrıca arsanın imarıyla sınırlıdır. 16 kattan yüksek yapılar yalnızca kule imarlı arsalara yapılır.${d.tr_rules.on ? '' : ' Kurallar canlıya alınana kadar yalnızca test sayfasından gelen isteklerde geçerlidir.'}</p>
     </section>` : ''}
     ${(d.amenities || []).length ? `<section class="card"><h3>🧩 Proje türüne göre donatılar</h3>
       ${tbl([{ label: 'Proje türü', key: 'name' }, { label: 'Adım başlığı', key: 'title' }, { label: 'Donatılar', get: (r) => (r.items || []).map((x) => (x.icon || '') + ' ' + x.name).join(' · ') }, { label: 'Donatılı proje', get: (r) => num(r.used), cls: 'num' }], d.amenities)}
@@ -1980,12 +1995,12 @@ async function renderLand(c) {
   $('#lMult').addEventListener('click', () => act('set_price_mult', (v) => ({ value: Number(v.val) }), 'Arsa fiyat çarpanı', `<label>Yeni çarpan (0,1–5)<input name="val" type="number" step="0.01" min="0.1" max="5" value="${esc(cf['land.price_mult'])}" required></label><p class="muted small">Yeni ilanlar bu çarpanla fiyatlanır. Mevcut ilanlar için ayrıca "yeniden fiyatla" kullan.</p>`));
   $('#lPer').addEventListener('click', () => act('set_per_district', (v) => ({ value: Number(v.val) }), 'İlçe başına satılık arsa', `<label>Hedef (1–40)<input name="val" type="number" step="1" min="1" max="40" value="${esc(cf['land.per_district'])}" required></label><p class="muted small">Artırınca eksikler hemen eklenir; azaltınca fazlalar satıldıkça yerine yenisi gelmez.</p>`));
   $('#lRefill').addEventListener('click', () => act('refill', {}, 'Eksik ilanları doldur'));
-  $('#lReprice').addEventListener('click', () => act('reprice', {}, 'Tüm satılık arsaları yeniden fiyatla', '<p class="muted small">Oyuncuların arsaları etkilenmez.</p>'));
+  $('#lReprice').addEventListener('click', () => act('reprice', {}, 'Tüm satılık arsaları yeniden fiyatla', '<p class="muted small">Pazardaki bütün satılık arsaların fiyatı yeniden hesaplanır ve panelden geri alınamaz. Oyuncuların arsaları etkilenmez.</p>', 'Yeniden fiyatla', true));
   $('#lRepCity').addEventListener('click', () => act('reprice', { city_id: selCity }, city.name + ' ilanlarını yeniden fiyatla'));
   $('#lUnlock').addEventListener('click', () => act('set_city_unlock', (v) => ({ city_id: selCity, cost: Number(v.cost), rep: Number(v.rep) }), city.name + ': açma bedeli',
     `<label>Bedel (TL, 0 = herkese açık)<input name="cost" type="number" min="0" step="1000" value="${esc(city.unlock_cost)}" required></label><label>Gereken itibar<input name="rep" type="number" min="0" step="1" value="${esc(city.unlock_rep)}" required></label>`));
   $('#lScale').addEventListener('click', () => act('scale_city_m2', (v) => ({ city_id: selCity, factor: Number(v.f) }), city.name + ': tüm ilçe m² fiyatlarını ölçekle',
-    '<label>Çarpan (0,2–5)<input name="f" type="number" step="0.05" min="0.2" max="5" value="1" required></label><p class="muted small">Ardından ilanları yeniden fiyatlamayı unutma.</p>'));
+    '<label>Çarpan (0,2–5)<input name="f" type="number" step="0.05" min="0.2" max="5" value="1" required></label><p class="muted small">İldeki bütün ilçelerin m² fiyatı bu sayıyla çarpılır; panelden tek tuşla geri alınamaz. Ardından ilanları yeniden fiyatlamayı unutma.</p>', 'Ölçekle', true));
   $$('[data-m2]', c).forEach((m) => m.addEventListener('click', () => act('set_district_m2', (v) => ({ district_id: Number(m.dataset.m2), m2: Number(v.m2) }), m.dataset.n + ': m² fiyatı', `<label>m² fiyatı (TL)<input name="m2" type="number" min="300" max="500000" step="50" value="${esc(m.dataset.v)}" required></label>`)));
   $$('[data-regen]', c).forEach((r) => r.addEventListener('click', () => act('regen_district', { district_id: Number(r.dataset.regen) }, r.dataset.n + ': satılık arsaları baştan üret', '<p class="muted small">Bu ilçedeki oyuncuya ait olmayan ilanlar silinir ve yeni dağılımla (küçük konuttan büyük AVM ve sanayiye) yeniden üretilir.</p>', 'Yenile', true)));
 }
@@ -2139,7 +2154,7 @@ async function renderWorld(c) {
   $('#rForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
-    if (await worldAction('admin_world_action', { p_action: 'set_region', p_params: { city_id: Number(f.city.value), index: Number(f.idx.value) } }, 'Bölge çarpanı: ' + f.city.selectedOptions[0].textContent + ' → ×' + f.idx.value)) { toast('Uygulandı', 'ok'); again(); }
+    if (await worldAction('admin_world_action', { p_action: 'set_region', p_params: { city_id: Number(f.city.value), index: Number(f.idx.value) } }, 'Bölge çarpanı: ' + f.city.selectedOptions[0].textContent + ' → ×' + f.idx.value, '<p style="margin:0">İldeki bütün ilçelerin çarpanı aynı değere ayarlanır. İlçelerin şimdiki ayrı değerleri panelden geri getirilemez.</p>')) { toast('Uygulandı', 'ok'); again(); }
   });
   $('#ruForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2168,7 +2183,7 @@ async function renderWorld(c) {
       note: 'Kritik ayar: 2FA kodun istenebilir.', onSubmit: async (v) => { await rpc('admin_update_record', { p_table: 'game_config', p_key: 'weather.mult', p_changes: { value: val }, p_reason: v.reason }); return true; } });
     if (ok) { toast('Kaydedildi', 'ok'); again(); }
   });
-  $('#rReset').addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'reset_regions', p_params: {} }, 'Tüm bölge çarpanlarını 1’e sıfırla', '', 'Sıfırla', true)) { toast('Sıfırlandı', 'ok'); again(); } });
+  $('#rReset').addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'reset_regions', p_params: {} }, 'Tüm bölge çarpanlarını 1’e sıfırla', '<p class="neg" style="margin:0">Bütün illerin bölge değeri 1,00 olur; arsa ve satış değerleri değişir. Panelden geri alınamaz.</p>', 'Sıfırla', true)) { toast('Sıfırlandı', 'ok'); again(); } });
   const se = $('#sEnd');
   if (se) se.addEventListener('click', async () => { if (await worldAction('admin_world_action', { p_action: 'end_season', p_params: {} }, 'Sezonu şimdi bitir', '<p>Sonuçlar hesaplanır, rozetler dağıtılır ve yeni sezon açılır.</p>', 'Bitir', true)) { toast('Sezon bitti', 'ok'); again(); } });
   const ss = $('#sStart');
@@ -2369,6 +2384,7 @@ async function renderBadgeCard(box, id, name) {
       body: `<p style="margin:0">${want ? 'Rozet verilecek ve oyuncuya bildirim gidecek.' : 'Rozet kaldırılacak.'}${k !== 'tester' && want && badge && badge !== k ? ' Oyuncunun mevcut rozeti bununla değişir.' : ''}</p>${reasonField}`,
       note: 'Her işlem denetim kaydına yazılır.',
       onSubmit: async (v) => {
+        if (k === 'tester' && ((x) => (x.data || x).tester)(await rpc('admin_player_tester', { p_player: id })) === want) return true; /* zaten istenen durumda */
         if (k === 'tester') await rpc('admin_player_action', { p_player: id, p_action: 'set_tester', p_params: {}, p_reason: v.reason });
         else await rpc('admin_player_action', { p_player: id, p_action: 'set_badge', p_params: { badge: want ? k : 'none' }, p_reason: v.reason });
         return true;
@@ -2426,14 +2442,14 @@ async function renderPlayer(c, id) {
       { label: 'Proje', key: 'projects', cls: 'num' },
       { label: 'Kuruluş', get: (r) => dt(r.created_at) }], d.companies, { empty: 'Şirketi yok' }),
     () => tbl([
-      { label: 'Yatırım', key: 'asset' }, { label: 'Şirket', key: 'company' },
+      { label: 'Yatırım', get: (r) => String(r.asset || '').replace(/ · (ekonomik|standart|luks)$/, (x, k) => ' · ' + { ekonomik: 'Ekonomik', standart: 'Standart', luks: 'Lüks' }[k]) }, { label: 'Şirket', key: 'company' },
       { label: 'Konum', get: (r) => (r.city ? `${r.city} / ${r.district || ''}` : 'Arsasız') },
       { label: 'Durum', get: (r) => PROJ[r.status] || r.status },
       { label: 'Maliyet', get: (r) => tl(r.cost), cls: 'num' },
       { label: 'Gelir', get: (r) => (r.mode === 'kira' ? tl(r.income_daily) + '/gün' : tl(r.revenue) + (r.mode === 'hakedis' ? ' hakediş' : ' satış')), cls: 'num' },
       { label: 'Bitiş', get: (r) => dt(r.finish_at) }], d.projects, { empty: 'Projesi yok' }),
     () => tbl([
-      { label: 'Konum', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'İmar', key: 'zoning' },
+      { label: 'Konum', get: (r) => `${r.city} / ${r.district || ''}` }, { label: 'İmar', get: (r) => kodAd(r.zoning) },
       { label: 'Alan', get: (r) => num(r.area_m2) + ' m²', cls: 'num' }, { label: 'Taban fiyat', get: (r) => tl(r.price), cls: 'num' },
       { label: 'Proje', get: (r) => (r.has_project ? 'Var' : 'Yok') }], d.parcels, { empty: 'Arsası yok' }),
     () => { loadExtra(id); return '<div class="loading">Yükleniyor…</div>'; },
@@ -2441,7 +2457,7 @@ async function renderPlayer(c, id) {
       <h4>Pazar ilanları (son 20)</h4>${tbl([{ label: 'Tarih', get: (r) => dt(r.created_at) }, { label: 'Tür', get: (r) => (r.kind === 'plot' ? 'Arsa' : 'Malzeme') },
         { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' }, { label: 'Değere oran', html: (r) => (r.ratio ? `<span class="${r.ratio > 2 || r.ratio < 0.6 ? 'neg' : ''}">×${esc(r.ratio)}</span>` : '—') },
         { label: 'Durum', get: durumAd }], x23.listings, { empty: 'İlanı yok' })}
-      <h4>Açtığı bölgeler</h4>${tbl([{ label: 'İl', key: 'city' }, { label: 'Nasıl', get: (r) => ({ oyuncu: 'Kendisi açtı', gecis: 'Arsası vardı', yonetici: 'Yönetici açtı' })[r.source] || r.source },
+      <h4>Açtığı bölgeler</h4>${tbl([{ label: 'İl', key: 'city' }, { label: 'Nasıl', get: (r) => ({ oyuncu: 'Kendisi açtı', gecis: 'Arsası vardı', yonetici: 'Yönetici açtı', baslangic: 'Başlangıç ili' })[r.source] || r.source },
         { label: 'Ödenen', get: (r) => tl(r.cost), cls: 'num' }, { label: 'Arsa', key: 'plots', cls: 'num' }, { label: 'Tarih', get: (r) => dt(r.at) },
         { label: '', html: (r) => (Number(r.plots) > 0 ? '' : `<button class="btn sm" data-rvk="${esc(r.city_id)}" data-rvkname="${esc(r.city)}">Geri al</button>`) }], x23.regions || [], { empty: 'Yalnızca ücretsiz illerde oynuyor' })}
       <form id="grForm" class="form-grid" style="margin-top:8px"><label>Bölge aç (ücretsiz)<select name="city">${(cityList || []).map((ci) => `<option value="${esc(ci.id)}">${esc(String(ci.plate).padStart(2, '0'))} ${esc(ci.name)}</option>`).join('')}</select></label>
@@ -2452,7 +2468,7 @@ async function renderPlayer(c, id) {
     () => tbl([
       { label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Tür', get: (r) => LEDGER[r.kind] || r.kind },
       { label: 'Tutar', html: (r) => `<span class="${Number(r.amount) < 0 ? 'neg' : 'pos'}">${esc(amt(r))}</span>`, cls: 'num' },
-      { label: 'Sonraki bakiye', get: (r) => (r.currency && r.currency !== 'cash' ? num(r.balance_after) : tl(r.balance_after)), cls: 'num' }, { label: 'Açıklama', key: 'ref' }], d.ledger, { empty: 'Hesap hareketi yok' }),
+      { label: 'Sonraki bakiye', get: (r) => (r.currency && r.currency !== 'cash' ? num(r.balance_after) : tl(r.balance_after)), cls: 'num' }, { label: 'Açıklama', get: (r) => kodAd(r.ref) }], d.ledger, { empty: 'Hesap hareketi yok' }),
     () => tbl([
       { label: 'Zaman', get: (r) => dt(r.created_at) }, { label: 'Şikâyet eden', key: 'reporter' },
       { label: 'Gerekçe', key: 'reason' }, { label: 'Durum', get: (r) => REPORT[r.status] || r.status }], d.reports_against, { empty: 'Hakkında şikâyet yok' }),
@@ -2669,8 +2685,8 @@ async function loadExtra(id) {
       { label: 'Sonraki taksit', get: (r) => dt(r.next_payment_at) }], d.loans, { empty: 'Kredisi yok' })}
     <h3>Yatırımlar</h3>${tbl([{ label: 'Araç', key: 'symbol' }, { label: 'Miktar', get: (r) => num(r.quantity), cls: 'num' },
       { label: 'Ort. maliyet', get: (r) => tl(r.avg_cost), cls: 'num' }, { label: 'Değer', get: (r) => tl(r.quantity * r.price), cls: 'num' }], d.investments, { empty: 'Yatırımı yok' })}
-    <h3>Personel ve makineler</h3>${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Rol', key: 'role' }, { label: 'Kişi', key: 'n', cls: 'num' }], d.staff, { empty: 'Personeli yok' })}
-    ${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Makine', key: 'type' }, { label: 'Değer', get: (r) => tl(r.value), cls: 'num' }], d.vehicles, { empty: 'Makinesi yok' })}
+    <h3>Personel ve makineler</h3>${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Rol', get: (r) => kodAd(r.role) }, { label: 'Kişi', key: 'n', cls: 'num' }], d.staff, { empty: 'Personeli yok' })}
+    ${tbl([{ label: 'Şirket', key: 'company' }, { label: 'Makine', get: (r) => kodAd(r.type) }, { label: 'Değer', get: (r) => tl(r.value), cls: 'num' }], d.vehicles, { empty: 'Makinesi yok' })}
     <h3>Kamu ihaleleri</h3>${tbl([{ label: 'İhale', key: 'title' }, { label: 'Teklif', get: (r) => tl(r.amount), cls: 'num' },
       { label: 'Puan', get: (r) => (r.score ? num(r.score) : '—'), cls: 'num' }, { label: 'Sonuç', get: (r) => (r.status === 'acik' ? 'Açık' : r.won ? 'Kazandı' : 'Kaybetti') }], d.tenders || [], { empty: 'Teklifi yok' })}
     <h3>Başarımlar</h3><p>${d.badges.length ? d.badges.map((b) => `${esc(b.icon)} ${esc(b.name)}`).join(' · ') : '<span class="muted">Rozeti yok</span>'}</p>
@@ -2682,7 +2698,9 @@ async function loadExtra(id) {
 
 /* ---------------- Finans ve ihaleler ---------------- */
 async function renderFinance(c) {
-  const d = (await rpc('admin_economy_overview')).data;
+  const [r0, evt] = await Promise.all([rpc('admin_economy_overview'), S.olayAd || selectAll(sb.from('event_templates').select('id,title_tr')).catch(() => [])]), d = r0.data;
+  if (evt.length) S.olayAd = evt;
+  const olayAd = Object.fromEntries(evt.map((x) => [x.id, x.title_tr]));
   if (S.page !== 'finance') return;
   const L = d.loans, kpis = [
     ['Aktif kredi', num(L.active)], ['Gecikmiş kredi', num(L.overdue), '', L.overdue ? 'warn' : ''], ['Toplam kredi borcu', tl(L.outstanding)],
@@ -2709,7 +2727,7 @@ async function renderFinance(c) {
     <div class="grid2">
       <section class="card"><h3>Borsa pozisyonları</h3>${tbl([{ label: 'Araç', key: 'name_tr' }, { label: 'Fiyat', get: (r) => tl(r.price), cls: 'num' },
         { label: 'Sahip', key: 'holders', cls: 'num' }, { label: 'Toplam değer', get: (r) => tl(r.qty * r.price), cls: 'num' }], d.market)}</section>
-      <section class="card"><h3>Son 7 günde olay kartları</h3>${tbl([{ label: 'Olay', key: 'template_id' }, { label: 'Adet', key: 'n', cls: 'num' }], d.events.by_template, { empty: 'Olay yok' })}
+      <section class="card"><h3>Son 7 günde olay kartları</h3>${tbl([{ label: 'Olay', get: (r) => olayAd[r.template_id] || r.template_id }, { label: 'Adet', key: 'n', cls: 'num' }], d.events.by_template, { empty: 'Olay yok' })}
         <h3 style="margin-top:16px">VIP üyeler</h3>${tbl([{ label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.id)}">${esc(r.username)}</a>` },
         { label: 'Bitiş', get: (r) => dt(r.premium_until) }], d.vip.list, { empty: 'VIP üye yok' })}</section></div>`;
   $('#finRefresh').addEventListener('click', () => navigate('finance'));
@@ -3178,6 +3196,8 @@ function rangeCard(id, title, desc, prefix, fields, cfg) {
     })
   };
 }
+const FIKIR_CFG_FIELDS = [['gunisi', 'Bugünkü işin'], ['sabah', 'Akşam başlat, sabah al'], ['karkarti', 'Arsa kartında kâr ve süre'], ['cikis', 'Çıkarken “inşaat başlat” teklifi'], ['hayal', 'Hayalindeki bina'], ['posta', 'Müşteri mektubu'],
+  ['gazete', 'Holding Gazetesi'], ['album', 'Türkiye albümü'], ['tur', 'Şantiye turu'], ['yaris', 'Sıralamada yarış satırı'], ['karne', 'Bina karnesi']].map(([name, label]) => ({ name, label: label + ' açık', type: 'bool' }));
 const SITEBOOST_CFG_FIELDS = [
   { name: 'site_boost_on', label: 'Elmasla ek şantiye açık', type: 'bool' },
   { name: 'site_boost_cost', label: 'Ek şantiye bedeli (elmas)', min: 0, max: 10000 },
@@ -3299,7 +3319,8 @@ async function renderGame(c) {
     compCards.push(rangeCard('cf_p1sandik', 'Haftalık sandık', 'Sandık için kaç haftalık görevin ödülü alınmalı. 0 = hepsi. Günlük sandığı etkilemez.', 'quest.', [{ name: 'weekly_need', label: 'Gereken görev (0-5)', min: 0, max: 5 }], cfg));
     compCards.push(rangeCard('cf_p1yol', 'Holding yolu durakları', 'Sv.4 ve Sv.5 oyuncularına şirket değeri duraklarında bir kez küçük elmas. Durak değerleri panelden düzenlenmez.', 'road.', [{ name: 'on', label: 'Duraklar açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_sehir', 'Haftalık şehir yarışı', 'Her pazartesi bir il seçilir; o ilde teslim edilen binalar puan getirir. Botlar ve yönetim hesapları sıralanmaz. Süren yarışta puan ayarını değiştirmek o haftanın puanlarını da değiştirir.', 'city_race.', [{ name: 'on', label: 'Şehir yarışı açık', type: 'bool' }, { name: 'base', label: 'Bina başına puan', min: 0, max: 200 }, { name: 'size', label: 'Normal büyüklükte bina ek puanı', min: 0, max: 200 }, { name: 'size_max', label: 'Büyüklükten en çok ek puan', min: 0, max: 500 }, { name: 'daily_best', label: 'Günde sayılan bina', min: 1, max: 50 }, { name: 'min_buildings', label: 'Ödül için en az bina', min: 1, max: 20 }, { name: 'd1', label: '1. elması', min: 0, max: 500 }, { name: 'd2', label: '2. elması', min: 0, max: 500 }, { name: 'd3', label: '3. elması', min: 0, max: 500 }, { name: 'r1', label: '1. itibarı', min: 0, max: 2000 }, { name: 'r2', label: '2. itibarı', min: 0, max: 2000 }, { name: 'r3', label: '3. itibarı', min: 0, max: 2000 }, { name: 'join_d', label: 'Katılım elması', min: 0, max: 100 }, { name: 'join_r', label: 'Katılım itibarı', min: 0, max: 500 }], cfg));
-    compCards.push(rangeCard('cf_karar', 'Şantiye kararları', 'Kapalıyken eski 6 karar çıkar. Açıkken 14 dengeli karar çıkar; üst seviyede daha seyrek ve daha etkilidir.', 'decisions.', [{ name: 'v2', label: 'Yeni kararlar açık', type: 'bool' }, { name: 'big_from', label: 'Üst seviye sınırı (Sv.)', min: 2, max: 9 }, { name: 'big_chance', label: 'Üst seviyede çıkma ihtimali (0,1 = %10)', min: 0, max: 1, step: 0.01 }, { name: 'big_gap', label: 'Üst seviyede iki karar arası (dk)', min: 40, max: 1440 }, { name: 'big_mult', label: 'Üst seviyede etki çarpanı', min: 1, max: 2, step: 0.05 }], cfg));
+    compCards.push(rangeCard('cf_karar', 'Şantiye kararları', 'Kapalıyken eski 6 karar çıkar. Açıkken 14 dengeli karar çıkar; üst seviyede daha seyrek ve daha etkilidir.', 'decisions.', [{ name: 'v2', label: 'Yeni kararlar açık', type: 'bool' }, { name: 'wait_player', label: 'Oyuncu yokken çıkan karar onu beklesin, ceza işlemesin', type: 'bool' }, { name: 'big_from', label: 'Üst seviye sınırı (Sv.)', min: 2, max: 9 }, { name: 'big_chance', label: 'Üst seviyede çıkma ihtimali (0,1 = %10)', min: 0, max: 1, step: 0.01 }, { name: 'big_gap', label: 'Üst seviyede iki karar arası (dk)', min: 40, max: 1440 }, { name: 'big_mult', label: 'Üst seviyede etki çarpanı', min: 1, max: 2, step: 0.05 }], cfg));
+    compCards.push(rangeCard('cf_fikir', 'Ana ekran kartları ve yardımcılar', 'Oyuncuya görünen küçük kart ve pencereler. Kapatınca yalnız o bölüm gizlenir; oyuncunun parası ve binaları etkilenmez. Değişiklik, oyun yeniden açılınca görünür.', 'fikir.', FIKIR_CFG_FIELDS.filter((f) => ('fikir.' + f.name) in cfg), cfg));
     compCards.push(rangeCard('cf_hafif', 'Hızlı yenileme', 'Arsa alma, inşaat başlatma, satış, kredi, borsa ve personel işlemlerinden sonra yalnız değişen veri iner; birkaç saniye sonra arka planda tek tam yenileme yapılır. Kapatınca her işlemde bütün oyun yeniden iner.', 'app.', [{ name: 'light_refresh', label: 'Hızlı yenileme açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_prestijk', 'Prestij hedefi kartı', 'Holding ekranında Sv.6 ve üstü oyuncuya Prestij hedefini gösterir. Kapatınca prestij yalnız Profil’de kalır.', 'prestige.', [{ name: 'card_on', label: 'Kart açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_yuksara', 'Holding yükseltme aralığı', 'Çift dokunuşta iki seviye birden atlanmasın diye iki yükseltme arasında beklenen süre. 0: denetim yok.', 'holding.', [{ name: 'upgrade_gap_sec', label: 'Saniye (0-30)', min: 0, max: 30 }], cfg));
@@ -3307,7 +3328,7 @@ async function renderGame(c) {
     compCards.push(rangeCard('cf_eko2', 'Ekonomi: kira tavanı', 'Günlük kiranın yatırıma oranı. 0,055 = %5,5. Yalnız yeni kiralık binaları etkiler.', 'rent.', [{ name: 'cap_mid', label: '1–100 Mn yatırım', min: 0.02, max: 0.1, step: 0.005 }, { name: 'cap_big', label: '100 Mn – 1 Mr yatırım', min: 0.02, max: 0.1, step: 0.005 }, { name: 'cap_huge', label: '1 Mr üstü yatırım', min: 0.02, max: 0.1, step: 0.005 }], cfg));
     compCards.push(rangeCard('cf_eko3', 'Ekonomi: müdür ve ihale', 'Müdür maaşı ve personel sınırı oyuncunun seviyesine göre değişir; bu iki tablo panelden düzenlenmez.', '', [{ name: 'lock.managers_tier', label: 'İl müdürü hangi seviyede açılır', min: 1, max: 8 }, { name: 'tender.max_big', label: 'Sv.3+ ihalede en yüksek teklif (keşfin katı)', min: 0.8, max: 1.1, step: 0.01 }], cfg));
     compCards.push(rangeCard('cf_emblem', 'Holding amblemleri', 'Oyuncunun şekil, desen, simge, renk ve harfle kurduğu amblem. Yalnızca görsel; geliri değiştirmez. Çerçeve holding seviyesiyle gelişir. Yeni düzenleyici kapatılırsa eski simge ve renk seçimi açılır, kayıtlı tasarımlar durur.', 'emblem.', [{ name: 'on', label: 'Amblemler açık', type: 'bool' }, { name: 'v2', label: 'Yeni düzenleyici açık', type: 'bool' }], cfg));
-    compCards.push(rangeCard('cf_skin', 'Bina görünümleri', 'Oyuncuların kiradaki binalarına elmasla aldığı süs cepheleri. Yalnızca görsel; geliri değiştirmez. Kapatınca yeni alım durur, alınmış görünümler kalır.', 'skin.', [{ name: 'on', label: 'Görünüm satışı açık', type: 'bool' }], cfg));
+    compCards.push(rangeCard('cf_skin', 'Bina görünümleri', 'Oyuncuların kiradaki binalarına elmasla aldığı süs cepheleri. Yalnızca görsel; geliri değiştirmez. Kapatınca yeni alım durur, alınmış görünümler kalır.', 'skin.', [{ name: 'on', label: 'Görünüm satışı açık', type: 'bool' }, { name: 'gift_on', label: 'İlk kiralık binadan sonra bir görünüm hediye', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_baslangic', 'Başlangıç kasası', 'Yeni kayıt olan oyuncunun ilk kasası. Eski oyuncuların parasını değiştirmez. Sv.2 bedeli Ekonomi sayfasındaki “Seviye ve maaş tabloları” bölümünden ayarlanır.', 'economy.', [{ name: 'start_cash', label: 'Başlangıç kasası (TL)', min: 1000000, max: 1000000000 }], cfg));
     compCards.push(rangeCard('cf_rehber', 'Yeni oyuncu rehberi', 'İlk 7 günündeki Sv.1 oyuncuya 4 kısa adım gösterir: basılacak tuş parlar, istenince geçilir. Sonra her ekranın ilk açılışında tek cümlelik ipucu çıkar. Oyunda Seçenekler > Rehberi baştan göster ile denenir.', 'starter.', [{ name: 'guide_on', label: 'Rehber açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_bekle', 'İnşaat sürerken kartı', 'Sv.1 ve Sv.2 oyuncularına, bina yapılırken ana ekranda o an yapabilecekleri tek bir işi gösterir (personel, yeni inşaat, ihale, günlük ödül, arsa). 10 bina teslim edince kalkar.', 'starter.', [{ name: 'wait_card', label: 'Kart açık', type: 'bool' }], cfg));
@@ -3468,7 +3489,7 @@ async function renderPurchases(c) {
       { label: 'Zaman', get: (r) => dt(r.created_at) },
       { label: 'Oyuncu', html: (r) => `<a href="#" data-player="${esc(r.player_id)}">${esc(r.username)}</a><div class="muted small">${esc(r.email)}</div>` },
       { label: 'Ürün', html: (r) => esc(r.product_id) + (Number(r.bonus_diamonds) > 0 ? ` <span class="badge ok">+${esc(num(r.bonus_diamonds))} 💎 ilk alışveriş</span>` : '') },
-      { label: 'Platform', key: 'platform' },
+      { label: 'Platform', get: (r) => kodAd(r.platform) },
       { label: 'Tutar', html: (r) => (r.amount_try == null ? '—' : `${esc(nf.format(r.amount_try))} ${r.currency && r.currency !== 'TRY' ? esc(r.currency) : '₺'}${r.net_try == null ? '' : `<div class="muted small">sana kalan ${esc(nf.format(r.net_try))}</div>`}`), cls: 'num' },
       { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'verified' ? 'ok' : r.status === 'refunded' ? 'muted' : r.status === 'failed' ? 'danger' : 'warn'}">${esc(PURCHASE[r.status] || r.status)}</span>${r.flagged ? ` <span class="badge danger">Şüpheli</span><div class="muted small">${esc(r.flag_reason)}</div>` : ''}` },
       { label: 'Google teslimi', html: (r) => r.platform !== 'google_play' ? '—' : `<span class="badge ${r.delivery_state === 'tamam' ? 'ok' : r.delivery_state === 'iptal' ? 'danger' : 'warn'}">${r.delivery_state === 'tamam' ? 'Tamam' : r.delivery_state === 'iptal' ? 'Google’da iptal' : 'Bekliyor'}</span>${r.test ? ' <span class="badge muted">Test kartı</span>' : ''}${r.delivery_error ? `<div class="muted small">${esc(r.delivery_tries)}. deneme · ${esc(r.delivery_error)}</div>` : ''}` },
