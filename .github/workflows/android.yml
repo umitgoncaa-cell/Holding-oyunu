@@ -1,12 +1,12 @@
 name: Android paketi (Google Play)
-# Derleme: 23 Aralık 2026 (9)
+# Derleme: 1.1.1 (sürüm kodu 12)
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/twa-manifest.json', '.github/workflows/android.yml']
+    paths: ['android/twa-manifest.json', 'android/duzenle.py', '.github/workflows/android.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency: android-build
 jobs:
   build:
@@ -24,22 +24,25 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-node@v5
         with: { node-version: '20' }
-      - name: Yükleme anahtarı (ilk seferde oluşturulur, şifreli saklanır)
+      - name: Yükleme anahtarı (varsa GitHub gizli değerinden, yoksa depodaki şifreli dosyadan; depoya yazılmaz)
         working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          if [ -f upload.keystore.enc ]; then
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > upload.keystore || { echo "::error::ANDROID_KEYSTORE_B64 eksik ya da bozuk kopyalanmış; anahtarı yeniden kopyala"; exit 1; }
+          else
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in upload.keystore.enc -out upload.keystore -pass env:KEY_PASS \
               || { echo "::error::Anahtar çözülemedi; ANDROID_KEY_PASS ilk kullanılanla aynı olmalı"; exit 1; }
-          else
-            keytool -genkeypair -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=Holding Simulasyonu, O=Umit, C=TR"
-            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in upload.keystore -out upload.keystore.enc -pass env:KEY_PASS
           fi
-          keytool -list -v -keystore upload.keystore -alias upload -storepass "$KEY_PASS" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' > upload-cert-sha256.txt
-          echo "Yükleme anahtarı SHA-256: $(cat upload-cert-sha256.txt)"
+          keytool -list -v -keystore upload.keystore -alias upload -storepass "$KEY_PASS" > ../anahtar.txt 2>&1 \
+            || { echo "::error::Anahtar açılamadı: anahtar ile ANDROID_KEY_PASS aynı takımdan değil"; exit 1; }
+          sha=$(sed -n 's/.*SHA256: *//p' ../anahtar.txt | head -n 1)
+          echo "Yükleme anahtarı SHA-256: $sha"
+          if [ -z "$KEYSTORE_B64" ] && [ "$sha" != "$(cat upload-cert-sha256.txt)" ]; then echo "::error::Yükleme anahtarı kayıtlı parmak iziyle aynı değil"; exit 1; fi
       - name: Bubblewrap kurulumu
         run: |
-          npm install -g @bubblewrap/cli
+          npm install -g @bubblewrap/cli@1.28.1
           mkdir -p ~/.bubblewrap
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -52,19 +55,8 @@ jobs:
           yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json > ../update.log 2>&1; rc=${PIPESTATUS[1]}
           cat ../update.log
           if [ "$rc" != 0 ]; then echo "::error title=bubblewrap update::$(tail -c 3000 ../update.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
-      - name: Açılış ekranı opak olsun (açılırken telefonun ana ekranı arkadan görünmesin)
-        working-directory: android
-        run: |
-          M=app/src/main/AndroidManifest.xml
-          sed -i 's|<activity android:name="LauncherActivity"|<activity android:name="LauncherActivity" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"|' "$M"
-          n=$(grep -c 'android:name="LauncherActivity" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"' "$M" || true)
-          if [ "$n" != 1 ]; then echo "::error::LauncherActivity teması eklenemedi (bulunan: $n)"; exit 1; fi
-          grep -n -A3 'android:name="LauncherActivity"' "$M"
-      - name: Küçültmeyi kapat (Play Faturalandırma sınıfları adla çağrılıyor)
-        working-directory: android
-        run: |
-          sed -i 's/minifyEnabled true/minifyEnabled false/; s/shrinkResources true/shrinkResources false/' app/build.gradle
-          grep -n "minifyEnabled\|shrinkResources" app/build.gradle || true
+      - name: Oyunun ek ayarları (opak açılış, oyun türü, büyük ekran, küçültme kapalı)
+        run: python3 android/duzenle.py android
       - name: Derle ve imzala
         working-directory: android
         env:
@@ -75,11 +67,6 @@ jobs:
           yes | bubblewrap build --skipPwaValidation > ../build.log 2>&1; rc=${PIPESTATUS[1]}
           cat ../build.log
           if [ "$rc" != 0 ]; then echo "::error title=bubblewrap build::$(tail -c 3000 ../build.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; fi
-      - name: Şifreli anahtarı ve parmak izini depoya kaydet
-        run: |
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add android/upload.keystore.enc android/upload-cert-sha256.txt
-          git diff --cached --quiet || { git commit -m "Android yükleme anahtarı (şifreli) ve parmak izi"; git push; }
       - uses: actions/upload-artifact@v4
         with:
           name: holding-simulasyonu-google-play

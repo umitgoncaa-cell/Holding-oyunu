@@ -3,7 +3,7 @@
   "host": "umitgoncaa-cell.github.io",
   "name": "Holding Arenası",
   "launcherName": "Holding Arena",
-  "display": "fullscreen",
+  "display": "fullscreen-sticky",
   "orientation": "landscape",
   "themeColor": "#0F1C22",
   "themeColorDark": "#0F1C22",
@@ -13,7 +13,7 @@
   "navigationDividerColorDark": "#0F1C22",
   "backgroundColor": "#0F1C22",
   "enableNotifications": true,
-  "startUrl": "/Holding-oyunu/?pv=1.1.0",
+  "startUrl": "/Holding-oyunu/?pv=1.1.1",
   "iconUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/app-icon.png",
   "maskableIconUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/app-icon.png",
   "splashScreenFadeOutDuration": 300,
@@ -21,8 +21,8 @@
     "path": "./upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "1.1.0",
-  "appVersionCode": 11,
+  "appVersionName": "1.1.1",
+  "appVersionCode": 12,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://umitgoncaa-cell.github.io/Holding-oyunu/manifest.webmanifest",
@@ -33,7 +33,7 @@
     }
   },
   "alphaDependencies": {
-    "enabled": true
+    "enabled": false
   },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
@@ -43,5 +43,5 @@
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
-  "appVersion": "1.1.0"
+  "appVersion": "1.1.1"
 }
