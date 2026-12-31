@@ -3510,7 +3510,7 @@ async function renderPurchases(c) {
     $$('[data-refund]', c).forEach((b) => b.addEventListener('click', async () => {
       const ok = await openModal({
         title: 'İade olarak işaretle', submitText: 'İşaretle', danger: true, body: reasonField,
-        note: 'Kritik işlem: 2FA kodun istenebilir. Para iadesini mağaza panelinden ayrıca yapmalısın.',
+        note: 'Verilen elmas (hediye dahil) ve VIP günleri oyuncudan geri alınır; harcanmış elmas eksiye düşürülmez. Parayı bu düğme iade etmez, Play Console’dan ayrıca yapmalısın. 2FA kodun istenebilir.',
         onSubmit: async (v) => { await rpc('admin_refund_purchase', { p_id: b.dataset.refund, p_reason: v.reason }); return true; }
       });
       if (ok) { toast('İade olarak işaretlendi', 'ok'); load().catch((err) => toast(err.message, 'error')); }
