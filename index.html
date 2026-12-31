@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -2961,6 +2961,23 @@ html.kisa #view .k2-qs{gap:5px}html.kisa #view .k2-qs button{padding:5px 5px 7px
 #view .k3-kim .btn,#view .k3-il .btn,#view .k3-yld .btn,#view .k3-prs .btn,#view .k3-serit .btn,#view .k3-ort .btn,#view .k3-oh .btn,#view .k3-u .btn,#view .k3-ben .btn,#view .k3-hk .btn{position:relative}
 #view .k3-kim .btn::after,#view .k3-il .btn::after,#view .k3-yld .btn::after,#view .k3-prs .btn::after,#view .k3-serit .btn::after,#view .k3-ort .btn::after,#view .k3-oh .btn::after,#view .k3-u .btn::after,#view .k3-ben .btn::after,#view .k3-hk .btn::after{height:auto;transform:none}
 @media (max-width:760px){.invcode{flex-wrap:wrap}.invcode>.grow{flex:1 0 100%}.invcode>.btn{flex:1}}
+
+/* 4.7.6: ana ekranda bekleyen işler iki sütun; tek kalan kart satırı doldurur */
+.an-is{display:flex;flex-wrap:wrap;gap:8px}.an-is>#passSlot,.an-is>#waitSlot,.an-is>#hxSlot,.an-is>#first3Slot,.an-is>#onerSlot,.an-is .hx-wrap{display:contents}.an-is:not(:has(.goalcard,.banner,.live-card,.dec-bar)){display:none}
+.view .an-is .goalcard,.view .an-is .banner,.view .an-is .live-card,.view .an-is .dec-bar{flex:1 1 calc(50% - 4px);min-width:min(100%,330px);margin:0;border-radius:14px;box-shadow:none;min-height:58px;align-items:center;box-sizing:border-box}
+.view .an-is .banner,.view .an-is .live-card{padding:7px 12px}.view .an-is .banner .bi{width:36px;height:36px}.view .an-is .live-card .grow{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.view .an-is .live-card .eyebrow{flex-basis:100%;font-size:max(11px,var(--fmin,0px))}.view .an-is .live-card .li-t{font-size:16px;margin:0}.view .an-is .live-card .hb-row{margin:0 0 0 auto}.view .an-is .live-card .li-ico{font-size:22px}
+@media (min-height:560px){.view .an-is .goalcard,.view .an-is .banner,.view .an-is .live-card,.view .an-is .dec-bar{min-height:70px}}
+/* 4.7.6: sade sıralama, tek satır üst şerit, boş kutusuz müdür ve lider ekranları */
+.rkcr .rklgb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;margin:0 auto;border:1.5px solid #c49a3c;border-radius:12px;background:#0e1a1f99;color:#f5c667;font:inherit;cursor:pointer;max-width:100%}
+.rkcr .rklgb b{display:inline;font-size:18px;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkcr .rklgb i{font-style:normal;font-size:var(--y12);font-weight:700;color:#cfdde2;white-space:nowrap}.rkcr>span{margin-top:3px;white-space:normal}
+.rkduk{flex:none;display:block;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer;margin:2px 0 6px;padding:7px 12px 9px;border:1px solid #6b4a8a;border-radius:12px;background:#241a33}
+.rkduk>small{display:flex;align-items:center;gap:6px;font-size:var(--y12);font-weight:700;color:#e3d2ff}.rkduk>small em{margin-left:auto;font-style:normal;font-weight:600;color:#cbb6ee}
+.rkduk .dk2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-size:var(--y12);color:#c9bbdf}.rkduk .dk2>span{min-width:0}.rkduk .dk2>span:last-child{text-align:right}.rkduk .dk2>i{font-style:normal}.rkduk .dk2 b{display:block;font-size:17px;line-height:1.2;color:#fff}.rkduk .dk2 b.green{color:var(--green)}.rkduk .dk2 b.red{color:var(--red)}.rkduk .dk2 span span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkduk>u{display:block;height:5px;margin-top:5px;border-radius:9px;background:#4a3a63;overflow:hidden;text-decoration:none}.rkduk>u i{display:block;height:100%;background:var(--green)}.rkduk .dk0{font-size:var(--y14)}
+.rkdis{flex:none;margin:4px 6px 2px;font-size:var(--y12);color:var(--muted)}
+.rklgs{display:grid;gap:8px}.rklgs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;min-height:50px;padding:8px 14px;font:inherit;color:var(--text);background:#142930;border:1.5px solid var(--line2);border-radius:12px;cursor:pointer}.rklgs button.on{border-color:#e2a53f;background:#3a2c10}.rklgs small{grid-column:1/-1;color:var(--muted);font-size:var(--y12)}.rklgs i{font-style:normal;font-weight:700;font-size:var(--y12);color:var(--green)}
+.tb-sub #hudWx,.tb-sub #hudClock,.tb-sub #hudIncome{display:none!important}
+@media (orientation:landscape) and (min-width:620px){.md-d{align-self:start;max-height:100%}.md-d>footer{margin-top:0}.cp-lead{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}.cp-lead>*{grid-column:span 2}.cp-lead>:nth-child(n+4){grid-column:span 3}}
 </style>
 <style id="k3css">
 /* ===== kart yenileme · sosyal (k3) ===== */
@@ -3663,7 +3680,7 @@ html[lang=de] .k2-veri.kk{column-gap:8px;letter-spacing:-.03em}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.7.5'
+  version: '4.7.6'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5246,6 +5263,15 @@ function yeniYerNotu(n) {
   if (!freeUi()) { if ((n || 0) < 8) setTimeout(() => yeniYerNotu((n || 0) + 1), 5000); return; }
   lsSet('hs_yer436', '1'); toast('Kilitli bölümler artık “Daha fazla” içinde. Açılınca menüye geri gelir.', 'info');
 }
+/* 4.7.6: yeri değişen kartlar, güncellemeden önce de oynayan oyuncuya ilgili ekranda bir kez söylenir */
+const YER476 = { home: 'Gazete, hayalindeki bina ve posta artık projelerinin altında.', rank: 'Diğer ligleri artık lig adının yanındaki “Değiştir” ile açarsın.' };
+function yer476(k, n) {
+  const p = G.profile, a = 'hs_yer476_' + k;
+  if (!p || G.tab !== k || lsGet(a) === '1') return;
+  if (!(new Date(p.created_at) < new Date('2027-01-01T00:00:00+03:00')) || !(starterDelivered() > 0)) return;
+  if (!freeUi()) { if ((n || 0) < 6) setTimeout(() => yer476(k, (n || 0) + 1), 4000); return; }
+  lsSet(a, '1'); toast(YER476[k], 'info');
+}
 /* 4.4.2: hiç inşaatı olmayan oyuncu geri dönünce günde bir kez tek tuşla ilk binası önerilir */
 async function ilkBinaHatirla() {
   if (!G.profile || G.projects.length || hesapDk() < 60 || myTier() > 1 || Number(G.profile.prestige) > 0) return;
@@ -6432,24 +6458,22 @@ function viewHome(v) {
         <li class="${delivered ? 'done' : ''}"><b>${delivered ? '✓' : '4'}</b>İnşaat bitince teslim et: sat ya da kiraya ver</li></ol>
       <button class="btn primary block" style="margin-top:12px" id="nextStep">${!hasCompany ? 'Şirket kur' : !hasLand ? 'Arsa pazarına git' : 'Proje başlat'}</button></div>` : '';
   const active = G.projects.filter((p) => p.status === 'insaat');
+  /* 4.7.6: seni bekleyen işler tek ızgarada, duyuru satırı aşağıda */
+  const bnL = banners(), duyR = /<button type="button" class="duyser"[\s\S]*?<\/button>/;
   v.innerHTML = `
     <div class="k1-ust"><div id="starterSlot">${starterSlotHtml()}</div><div class="k1-yan">${kasaCardHtml()}<div id="q1Ana">${q1Satir()}</div>${dnLine()}</div></div>
-    <div id="waitSlot">${waitHtml()}</div>
-    <div id="onerSlot">${onerHtml()}</div>
-    <div id="yfSlot" class="hg-raf">${starterDelivered() ? [hgCip(), hbCip(), mpCip()].join('') : ''}</div>
-    <div class="duo k1-odul"><div id="passSlot">${rewSlotHtml()}</div>${dealHtml()}</div>
-    <div id="first3Slot">${first3Html()}</div>
-    <div id="perfSlot">${perfCardHtml()}</div>
+    <div class="an-is"><div id="passSlot">${rewSlotHtml()}</div>${bnL.replace(duyR, '')}<div id="waitSlot">${waitHtml()}</div><div id="hxSlot"></div><div id="first3Slot">${first3Html()}</div>${dealHtml()}<div id="onerSlot">${onerHtml()}</div></div>
     ${dnTiles()}
-    <div id="hxSlot"></div>
-    ${banners()}
-    <div id="surveySlot">${surveyHtml()}</div>
     <div class="${active.length ? 'dash' : ''}">${active.length ? `<div class="stack" style="gap:14px;min-width:0">
       <div class="striphead"><h2>Devam eden projeler</h2><span class="cnt">· ${esc(active.length)}${siteLimit() != null ? ` · şantiye ${esc(siteActive())}/${esc(siteLimit())}` : ''}</span>${G.projects.length ? '<a id="homeAll">Tümü ›</a>' : ''}</div>
       <div class="pstrip k1-sant">${active.map(stripCard).join('')}${hasCompany ? '<button type="button" class="card scard new" id="homeNew"><span class="plus">+</span><b style="font-size:18px;font-weight:600">Yeni proje</b><span class="muted small">Arsa seç</span></button>' : ''}</div>
     </div>` : ''}<div class="stack${active.length ? '' : ' p2-tek'}" style="gap:14px;min-width:0">
       <button type="button" class="mapcta k1-harita" id="homeMap"><span><small>${homeCity() ? esc(homeCity().name.toLocaleUpperCase('tr')) + ' HARİTASI · ' + esc(openCityCount()) + ' İL AÇIK' : 'TÜRKİYE HARİTASI'}</small><b>Arsaları keşfet →</b></span><span class="go">›</span></button><div class="a2-cift"><div id="p2Ana">${p2Satir()}</div><div id="a2Ana">${a2Satir()}</div></div>
     </div></div>
+    <div id="yfSlot" class="hg-raf">${starterDelivered() ? [hgCip(), hbCip(), mpCip()].join('') : ''}</div>
+    <div id="perfSlot">${perfCardHtml()}</div>
+    ${(duyR.exec(bnL) || [''])[0]}
+    <div id="surveySlot">${surveyHtml()}</div>
     <div class="dmore"><div class="dm-k" id="dmSol">
       <div id="guideSlot"></div><div id="testerSlot">${testerHtml()}</div><div id="newsSlot">${newsHtml()}</div>${dailyHtml()}${firstSteps}
       ${kat('piyasa', 'finans', '#7cb6ff', 'Piyasa', `Maliyet ×${esc(nf2.format(cfg('market.construction_index', 1)))} · arsa ×${esc(nf2.format(landIdx()))} · enflasyon %${esc(nf1.format(cfg('market.inflation', 0) * 100))} · faiz %${esc(nf1.format(cfg('market.interest_rate', 0) * 100))}`, `<div class="grid2">
@@ -6464,6 +6488,7 @@ function viewHome(v) {
   { const kn = $('.knum', v), c = flowState().cash;
     if (kn && FX.kcash !== null && Math.abs(FX.kcash - c) > Math.max(1, c * 0.0005)) countTo(kn, FX.kcash, c, full, 900);
     FX.kcash = c; }
+  setTimeout(() => yer476('home'), 9000);
   goalBind(v); starterBind(v); starterRefresh(); first3Bind(); first3Load().then(first3Paint, () => {});
   loadSpark();
   homeGrowSlots();
@@ -9690,8 +9715,8 @@ function seasonDraw(s) {
   S8.sez = s; const col = (i) => { const x = run[i], md = ['🥇', '🥈', '🥉'][i];
     return `<div class="rkpc p${i + 1}${x && x.me ? ' me' : ''}${x && q2Un(x) ? ' q2-u' : ''}">${x ? `${s8Av(x, i)}<b><span data-noi18n>${esc(x.name)}</span>${x.champion ? ' ' + gi('tac') : ''}${x.me ? ' (sen)' : ''}</b>${q2Un(x) || `<small>${esc(TIER[Number(x.tier) - 1] || '')}</small>`}<span class="rkpt">${pts(x.points)}</span>`
       : `<span class="rkav s8av yok dim">${md}</span><b class="dim">Henüz boş</b><small>İlk puanı alan çıkar</small>`}<div class="rkst"><em>${i + 1}</em>${w[i] ? `<span class="rkpz">${esc(nf0.format(w[i]))} ${gi('elmas')}</span>` : ''}</div></div>`; };
-  let n = 0;
-  const rows = top.map((x) => { const out = !!x.out_of_race, rk = out ? 0 : ++n; if (rk && rk <= 3) return '';
+  let n = 0; const dis = top.filter((x) => x.out_of_race && !x.me);
+  const rows = top.map((x) => { const out = !!x.out_of_race, rk = out ? 0 : ++n; if (out || rk <= 3) return '';
     const q2 = q2On(); return `<div class="rkr${q2 ? ' q2-rk' : ''}${x.me ? ' me' : ''}${out ? ' out' : ''}"><span class="rkn">${out ? '–' : rk}</span>${q2 ? `<span class="q2-am${q2C(x)}"${q2D(x)}>${embSira(x)}</span>` : ''}<span class="rknm"><b>${q2 ? '' : emb(x.name, x.me)}<span data-noi18n>${esc(x.name)}</span>${x.champion ? ' ' + gi('tac') : ''}${x.me ? ' (sen)' : ''}</b>${q2Alt(esc(TIER[Number(x.tier) - 1] || '') + (out ? ' · yarış dışı' : ''), x) || '<small></small>'}</span><b class="rkp">${pts(x.points)}</b></div>`; }).join('');
   let me;
   if (meRow && meRow.out_of_race) me = `<b>Yarış dışısın</b><span class="rkmp">${pts(myP)}</span><small class="grow">Bu hesap haftalık yarışta sıralanmaz.</small>`;
@@ -9701,19 +9726,22 @@ function seasonDraw(s) {
   else if (lg && myLg && lg.id !== myLg.id) me = `<b>Bu lig senin ligin değil</b><span class="rkmp">${pts(myP)}</span><small class="grow">Senin ligin: ${esc(myLg.name)} · Sv.${esc(myLg.min)}–${esc(myLg.max)}</small>`;
   else if (myP > 0) me = `<b>Listede görünmüyorsun</b><span class="rkmp">${pts(myP)}</span><small class="grow">Puanın sayılıyor, ama bu hesap haftalık listede gösterilmiyor.</small>`;
   else me = `<b>Henüz sıralamada değilsin</b><span class="rkmp">${pts(myP)}</span><small class="grow">Proje teslim et ya da ihale kazan; ilk puanınla listeye girersin.</small>`;
-  const du = s.duel, duBtn = du ? `<button type="button" class="rkdu" id="rkDuel">${gi('duello')} ${du.rival ? `<span>${emb(du.rival.name)}${esc(du.rival.name)}</span> <b class="${Number(du.my_points) >= Number(du.rival.points) ? 'green' : 'red'}">${esc(nf0.format(du.my_points || 0))} – ${esc(nf0.format(du.rival.points || 0))}</b>` : 'Rakip bekleniyor'}</button>` : '';
-  const lgBar = lgOn || du ? `<div class="rklg">${!lgOn ? '' : [['all', 'Genel', ''], ...lgs.map((l) => [l.id, l.name, 'Sv.' + l.min + '–' + l.max])].map(([k, t, d]) => `<button type="button" data-lg="${esc(k)}" class="${G.rankLg === k ? 'on' : ''}">${esc(t)}${d ? ` <small>${esc(d)}</small>` : ''}${k === s.my_league ? ' <i>senin ligin</i>' : ''}</button>`).join('')}${duBtn}</div>` : '';
-  const crown = lg ? `<small>Sv.${esc(lg.min)}–${esc(lg.max)} · haftalık lig</small><b>${gi('kupa')} ${esc(lg.name)}</b><span>${myLg && lg.id === myLg.id ? 'Senin ligin · ilk üç elmas kazanır' : 'İlk üç elmas kazanır'}</span>`
-    : `<small>Bu haftanın unvanı</small><b>${gi('tac')} ${esc(title)}</b><span>${s.champion ? 'Şu anki sahibi: ' + esc(s.champion) : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır'}</span>${lgOn ? '<span>Elmas ödülleri lige göre verilir</span>' : ''}`;
-  box.innerHTML = `<div class="rkx k3-kur">${lgBar}<div class="rkmain"><div class="rkpod"><div class="rkcr">${crown}</div>
+  const du = s.duel, lgSv = (l) => `Sv.${esc(l.min)}–${esc(l.max)}`, terfi = !!(lg && myLg && lg.id === myLg.id && myTier() < Number(lg.min));
+  const lgBtn = lgOn ? `<button type="button" class="rklgb" id="rkLg">${gi(lg ? 'kupa' : 'tac')} <b>${esc(lg ? lg.name : 'Genel sıralama')}</b><i>Değiştir ▾</i></button>` : '';
+  const duK = du ? `<button type="button" class="rkduk" id="rkDuel"><small>${gi('duello')} Haftalık düello<em>Ayrıntı ›</em></small>${du.rival ? (() => { const a = Number(du.my_points || 0), b = Number(du.rival.points || 0); return `<span class="dk2"><span><b class="${a >= b ? 'green' : 'red'}">${esc(nf0.format(a))}</b>Sen</span><i>–</i><span><b>${esc(nf0.format(b))}</b><span data-noi18n>${esc(du.rival.name)}</span></span></span><u><i style="width:${(a / Math.max(1, a + b) * 100).toFixed(1)}%"></i></u>`; })() : '<span class="dk0">Rakip bekleniyor</span>'}</button>` : '';
+  const crown = lg ? `${lgBtn}<span>${terfi ? 'Şirket değerin yüksek olduğu için bu ligdesin' : myLg && lg.id === myLg.id ? `Senin ligin · ${lgSv(lg)}` : lgSv(lg)}</span>`
+    : `${lgBtn || `<b>${gi('tac')} ${esc(title)}</b>`}<span>Bu haftanın unvanı: ${esc(title)}</span><span>${s.champion ? 'Şu anki sahibi: ' + esc(s.champion) : 'Birinci, unvanı gelecek haftanın yarışı bitene kadar taşır'}</span>${lgOn ? '<span>Elmas ödülleri lige göre verilir</span>' : ''}`;
+  box.innerHTML = `<div class="rkx k3-kur"><div class="rkmain"><div class="rkpod"><div class="rkcr">${crown}</div>
         <div class="rkcols">${col(1)}${col(0)}${col(2)}</div></div>
-      <div class="rkl"><div class="rkrows">${rows || `<div class="rknasil"><h4>${run.length ? 'Kürsünün ardı boş, yerini al' : 'Bu hafta ilk puanı sen al'}</h4>${[['🏗️', 'Bina teslim et', 'Her teslim puan getirir', 'projects'], ['📋', 'İhale kazan', 'Arsa gerektirmez', 'tenders'], ['💎', 'İlk üçe gir', 'Hafta sonunda elmas ödülü', '']].map(([a, b, c, t]) => `<div><i>${gem(a)}</i><span><b>${b}</b><small>${c}</small></span>${t ? `<button type="button" class="btn sm" data-gotab="${t}">Git ›</button>` : ''}</div>`).join('')}</div>`}</div></div></div>
+      <div class="rkl">${duK}<div class="rkrows">${rows || `<div class="rknasil"><h4>${mi >= 0 && mi < 3 ? 'Yerini korumak için puan topla' : run.length ? 'Kürsünün ardı boş, yerini al' : 'Bu hafta ilk puanı sen al'}</h4>${[['🏗️', 'Bina teslim et', 'Her teslim puan getirir', 'projects'], ['📋', 'İhale kazan', 'Arsa gerektirmez', 'tenders'], ['💎', 'İlk üçe gir', 'Hafta sonunda elmas ödülü', '']].slice(0, mi >= 0 && mi < 3 ? 2 : 3).map(([a, b, c, t]) => `<div><i>${gem(a)}</i><span><b>${b}</b><small>${c}</small></span>${t ? `<button type="button" class="btn sm" data-gotab="${t}">Git ›</button>` : ''}</div>`).join('')}</div>`}</div>${dis.length ? `<p class="rkdis">Yarış dışı: ${dis.map((x) => `<span data-noi18n>${esc(x.name)}</span> ${pts(x.points)}`).join(' · ')}</p>` : ''}</div></div>
     <div class="rkme">${me}</div></div>`;
   $$('.rknasil [data-gotab]', box).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.gotab)));
   const info = $('#rkInfo'); if (info) info.addEventListener('click', () => sheet({ title: 'Haftalık yarış nasıl işler?', submit: null,
     body: `<p style="margin:0">Puanın, bu haftaki yarışta kazandığın itibardır: proje teslimleri, ihaleler, kentsel dönüşüm ve olaylar puan getirir. Yaptığın bütün işler sayılır; küçük holdingler seviye bonusu alır (Sv.1 ×2).</p>
       <p style="margin:0">Yarış 1 hafta sürer; bitince puanlar sıfırlanır ve yenisi hemen başlar. ${w.length && !lgOn ? `Ödüller: ${w.slice(0, 3).map((d, i) => `${i + 1}. sıra ${esc(nf0.format(d))} 💎`).join(' · ')}. ` : ''}Birinci ayrıca 👑 ${esc(title)} unvanını alır; ilk 100 kalıcı rozet kazanır.</p>${lgOn ? `<p style="margin:0"><b>Ligler:</b> <span>her holding kendi seviyesindeki rakiplerle yarışır.</span></p>${lgs.map((l) => `<p style="margin:0"><b>${esc(l.name)}</b> <span>Sv.${esc(l.min)}–${esc(l.max)}</span>: ${(l.rewards || []).map((d) => esc(nf0.format(d))).join(' / ')} 💎</p>`).join('')}<p style="margin:0"><span>Ligin, hafta bittiği andaki seviyene göre belirlenir.</span> ${s.league_value_on && s.league_min_value ? lgs.filter((l) => Number(s.league_min_value[l.id]) > 0).map((l) => `<span>Şirket değeri ${esc(money(Number(s.league_min_value[l.id])))} üstündeyse ligin ${esc(l.name)} olur, seviyen düşük olsa da.</span> `).join('') : ''}<span>Unvan genel birinciye gider.</span></p>` : ''}${q2On() ? `<div class="q2-bil">${q2Yazi()}</div>` : ''}` }));
-  $$('[data-lg]', box).forEach((b) => b.addEventListener('click', () => { G.rankLg = b.dataset.lg; seasonDraw(s); }));
+  if (lgOn && !yer476.r) { yer476.r = true; setTimeout(() => { yer476.r = false; yer476('rank'); }, 2500); }
+  { const lb = $('#rkLg', box); if (lb) lb.addEventListener('click', () => { sheet({ title: 'Hangi ligi görmek istersin?', submit: null, body: `<div class="rklgs">${[['all', 'Genel sıralama', 'Bütün holdingler, elmas ödülü yok'], ...lgs.map((l) => [l.id, l.name, `${lgSv(l)} · ödül ${(l.rewards || []).map((d) => esc(nf0.format(d))).join(' / ')} 💎`])].map(([k, t, d]) => `<button type="button" data-lg="${esc(k)}" class="${G.rankLg === k ? 'on' : ''}"><b>${esc(t)}</b>${k === s.my_league ? '<i>senin ligin</i>' : ''}<small>${d}</small></button>`).join('')}</div>` });
+    $$('.rklgs [data-lg]').forEach((b) => b.addEventListener('click', () => { G.rankLg = b.dataset.lg; const x = b.closest('.sheet-back').querySelector('[data-close]'); if (x) x.click(); seasonDraw(s); })); }); }
   { const db = $('#rkDuel', box); if (db) db.addEventListener('click', () => duelSheet(du)); }
   const bd = $('#rkBadges'); if (bd) bd.addEventListener('click', () => sheet({ title: '🎖️ Sezon rozetlerin', submit: null,
     body: `<div class="badges">${badges.map((b) => `<div class="badge"><span class="bi">${b.rank <= 3 ? ['🥇', '🥈', '🥉'][b.rank - 1] : '🎖️'}</span><b>${esc(b.season)}</b><span class="muted">${esc(b.rank)}. sıra · ⭐ ${esc(nf0.format(b.points))}</span></div>`).join('')}</div>` }));
@@ -11563,7 +11591,7 @@ function s8Harita(svg) {
 }
 /* Kürsü: amblem büyük, sıra küçük madalyada; amblemi olmayanda madalya. İki halin yeri aynı boydadır */
 function s8Av(x, i) {
-  const e = !embOn() ? null : x.me ? embMine() : ((EMB.map && amHas(EMB.map, x.name) ? amParse(EMB.map[x.name]) : null) || embVars(x.name, x.tier));
+  const e = !embOn() ? null : x.me ? (embMine() || embVars(x.name, x.tier)) : ((EMB.map && amHas(EMB.map, x.name) ? amParse(EMB.map[x.name]) : null) || embVars(x.name, x.tier));
   return e ? `<span class="rkav s8av${q2C(x)}"${q2D(x)}>${embBuyuk(e, 96)}<i>${i + 1}</i></span>` : `<span class="rkav s8av yok${q2C(x)}"${q2D(x)}>${['🥇', '🥈', '🥉'][i]}</span>`;
 }
 function s8Kursu() { /* amblemler geç geldi: ekran baştan kurulmaz */
@@ -13231,6 +13259,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.7.6', d: '31 Aralık 2026', items: ['Ana ekranda ödülün, hasarlı binan ve seni bekleyen işler en üstte yan yana; projelerin rakamlardan önce gelir', 'Sıralamada ligler tek düğmede, haftalık düello kendi kartında; neden o ligde olduğun yazar', 'Müdürler ve Liderler ekranlarındaki boşluklar kalktı, uzun şirket adları kesilmez', 'Geniş ekranda gün, saat ve hava iki kez yazmaz'] },
   { v: '4.7.5', d: '31 Aralık 2026', items: ['Google Play değerlendirme penceresi herkese aynı soruyu sorar', 'Gizlilik sayfasına yasal hakların ve verilerin saklandığı yer eklendi'] },
   { v: '4.7.4', d: '31 Aralık 2026', items: ['Satın alma sırasında bağlantı koparsa ödemenin kaybolmadığı yazılır, kayıt kendiliğinden yeniden denenir', 'Mağazadaki VIP kartında müdürlerin çalışma süresi yazar'] },
   { v: '4.7.3', d: '31 Aralık 2026', items: ['Daire ve ofis sayıları ile emsal gerçek hesaba göre yazılır; eski binalarında sayı değişebilir', 'İhalede seçtiğin teklif, arkada bir bina teslim edilince değişmez', 'Arsalarda kaydırdığın yer korunur, “Param yeter” güncel kasana göre süzer', 'İlk binanın kutlaması kaybolmaz, bildirim sorusu ilk teslimden sonra gelir', 'Bağlantı kopunca hangi işlemin sonucu beklendiği doğru yazar', 'Küçük telefonlarda kesilen yazılar düzeltildi', 'İngilizce ve Almancada ilçe adları ile yarım kalan çeviriler düzeltildi'] },
