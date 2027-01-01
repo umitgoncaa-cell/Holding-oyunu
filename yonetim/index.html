@@ -1054,7 +1054,7 @@ const AYAR_ES = { 'Başlangıç kasası': 'ilk para sermaye', 'Bakım, sürüm v
   'Seviye ve maaş tabloları (teknik)': 'holding seviyeleri yükseltme bedeli json', 'Hızlı açılış': 'yavaş açılıyor', 'Hızlı yenileme': 'yavaş kasıyor', '🏆 Sezonlar': 'sezonu bitir başlat', 'Haftalık şehir yarışı': 'yarış ödülü', 'Görevler ve ödüller': 'günlük haftalık görev sandık' };
 const SAYFA_ES = { dashboard: 'bugün özet ana sayfa aktif oyuncu gelir', players: 'bakiye para elmas ver yasak ban vip ürün ver hesap sil sıfırla rozet test kullanıcısı seviye ayarla', feedback: 'öneri hata bildirimi yanıtla', reports: 'şikayet sohbet mesaj sil',
   purchases: 'satış gelir iade premium ödeme', land: 'arsa fiyat çarpanı ilçe başına arsa il açma bedeli m² fiyatı ilan yenile', ikiz: 'dijital ikiz deneme benzetim', health: 'sunucu yavaş hata veritabanı play', journey: 'nerede takılıyor huni geri dönen yeni oyuncu',
-  bots: 'test botu rapor bulgu', versions: 'güncelleme sürüm notları duyur eski sürüm', finance: 'kredi borç ihale açık artırma', audit: 'geri al işlem geçmişi', security: 'giriş denemesi ip', roles: 'moderatör admin yetki ver', backups: 'yedek al indir' };
+  bots: 'oyun raporu bulgu hata yeni özellik donatı kat kuralı bot', versions: 'güncelleme sürüm notları duyur eski sürüm', finance: 'kredi borç ihale açık artırma', audit: 'geri al işlem geçmişi', security: 'giriş denemesi ip', roles: 'moderatör admin yetki ver', backups: 'yedek al indir' };
 
 const depo = { al: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* gizli sekme */ } } };
 const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (h) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[h])).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1189,7 +1189,7 @@ function bugunHtml(d) {
   const V = (BUGUN.surum || {}).d, F = (BUGUN.gb || {}).d, C = (BUGUN.sohbet || {}).d, H = (BUGUN.saglik || {}).d, L = [];
   const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }), y = '—', bek = 'yükleniyor…';
   const o = V && V.rows ? V.rows.filter((r) => r.platform !== 'bot') : null, son = (sn) => o.filter((r) => r.seen_at && Date.now() - new Date(r.seen_at) < sn * 1000).length;
-  L.push(o ? bugunKutu('aktif', 'Aktif oyuncu (24 saat)', num(son(86400)), `şu an ${num(son(150))} çevrimiçi · botlar hariç`, '', 'versions', 'data-vf="today"') : bugunKutu('aktif', 'Aktif oyuncu (24 saat)', y, V && V.hata ? 'alınamadı' : bek, '', 'versions'));
+  L.push(o ? bugunKutu('aktif', 'Aktif oyuncu (24 saat)', num(son(86400)), `şu an ${num(son(150))} çevrimiçi`, '', 'versions', 'data-vf="today"') : bugunKutu('aktif', 'Aktif oyuncu (24 saat)', y, V && V.hata ? 'alınamadı' : bek, '', 'versions'));
   L.push(bugunKutu('yeni', 'Bugün yeni oyuncu', num(o ? o.filter((r) => Date.parse(r.created_at) >= gunBasi()).length : d.new_today), o ? `toplam ${num(o.length)} gerçek oyuncu` : '', '', 'journey'));
   L.push(bugunKutu('gelir', 'Bugünkü gelir', money.format(Number(d.revenue_today || 0)), d.flagged_purchases > 0 ? `${num(d.flagged_purchases)} şüpheli ödeme var` : 'TL satışlar, test ödemesi hariç', d.flagged_purchases > 0 ? 'warn' : '', 'purchases'));
   const so = C && C.reports ? C.reports.filter((r) => r.status === 'acik').length : 0, si = Number(d.open_reports || 0) + so;
@@ -1198,7 +1198,7 @@ function bugunHtml(d) {
   if (can('player.view')) L.push(bugunKutu('gb', 'Yeni geri bildirim', gb == null ? y : num(gb), gb == null ? (F ? 'alınamadı' : bek) : gb ? 'yanıt bekliyor' : 'hepsi okundu', gb ? 'warn' : gb === 0 ? 'ok' : '', 'feedback'));
   if (can('system.config')) {
     const E = H && !H.hata ? H.errors || [] : null, it = E ? [...(H.play || []), ...(H.server || []), ...(H.data || [])] : [], b = it.filter((x) => x.s === 'bad'), w = it.filter((x) => x.s === 'warn'), ilk = b[0] || w[0];
-    L.push(bugunKutu('hata', 'Hata ve bot bulgusu', E ? num(E.length) + (E.length >= 15 ? '+' : '') : y, E ? (E[0] ? `son: ${E[0].a === 'istemci' ? 'oyuncu cihazı' : E[0].a}, ${hAgo(E[0].t)}` : 'son 24 saatte yok') : H ? 'alınamadı' : bek, E ? (E.length ? 'warn' : 'ok') : '', 'health', 'data-kart="hHatalar"'));
+    L.push(bugunKutu('hata', 'Hata bulgusu', E ? num(E.length) + (E.length >= 15 ? '+' : '') : y, E ? (E[0] ? `son: ${E[0].a === 'istemci' ? 'oyuncu cihazı' : E[0].a}, ${hAgo(E[0].t)}` : 'son 24 saatte yok') : H ? 'alınamadı' : bek, E ? (E.length ? 'warn' : 'ok') : '', 'health', 'data-kart="hHatalar"'));
     L.push(bugunKutu('sunucu', 'Sunucu sağlığı', E ? (b.length ? b.length + ' sorun' : w.length ? w.length + ' uyarı' : 'İyi') : y, E ? (ilk ? ilk.k : 'her şey yolunda') : H ? 'alınamadı' : bek, E ? (b.length ? 'bad' : w.length ? 'warn' : 'ok') : '', 'health'));
   }
   if (can('security.view')) L.push(bugunKutu('guvenlik', 'Güvenlik olayı (24 saat)', num(d.security_24h), 'reddedilen erişim, hatalı giriş', d.security_24h > 0 ? 'warn' : 'ok', 'security'));
@@ -1288,7 +1288,7 @@ const PAGES = [
   { id: 'world', label: 'Dünya ve Topluluk', icon: '◍', show: () => can('economy.settings') || can('content.events'), render: duzenli(renderWorld, 'world') },
   { id: 'feedback', label: 'Geri Bildirimler', icon: '✉', show: () => can('player.view'), render: renderFeedback },
   { id: 'journey', label: 'Oyuncu yolculuğu', icon: '🧭', show: () => can('dashboard.view'), render: renderJourney },
-  { id: 'bots', label: 'Botlar ve Yeni Özellikler', icon: '🤖', show: () => can('dashboard.view'), render: renderBots },
+  { id: 'bots', label: 'Oyun Raporu ve Özellikler', icon: '📋', show: () => can('dashboard.view'), render: renderBots },
   { id: 'versions', label: 'Oyun Sürümleri', icon: '⟳', show: () => can('player.view'), render: renderVersions },
   { id: 'updates', label: 'Güncellemeler', icon: '📣', show: () => can('dashboard.view'), render: renderUpdates },
   { id: 'land', label: 'Arsa ve İller', icon: '▤', show: () => can('economy.settings'), render: renderLand },
@@ -1565,11 +1565,11 @@ async function renderHealth(c, force) {
     <div class="grid2">${groups.slice(0, 2).map(card).join('')}</div>
     <div class="grid2">${groups.slice(2, 4).map(card).join('')}</div>
     ${d ? `<section class="card"><div class="hhead"><h3>Zamanlanmış işler</h3>${cProb.length ? `<span class="badge warn">${cProb.length} işe bakılmalı</span>` : '<span class="badge ok">Sorun yok</span>'}</div>
-      <p class="muted small" style="margin-top:0">Sunucuda kendiliğinden çalışan ${esc(cron.length)} iş: sıralama, sezon, yedek, bildirim, botlar. Hata sayısı son 24 saate aittir.</p>
+      <p class="muted small" style="margin-top:0">Sunucuda kendiliğinden çalışan ${esc(cron.length)} iş: sıralama, sezon, yedek, bildirim. Hata sayısı son 24 saate aittir.</p>
       ${cProb.map(row).join('')}
       <details class="hcron" id="hCronAll" ${S.hCronOpen ? 'open' : ''}><summary>Bütün işleri göster (${esc(cron.length)})</summary>${tbl(cCols, cron)}</details></section>
     <section class="card" id="hHatalar" style="scroll-margin-top:74px"><div class="hhead"><h3>Son 24 saatin hataları</h3>${errs.length ? `<span class="badge warn">${errs.length} kayıt</span>` : '<span class="badge ok">Kayıt yok</span>'}</div>
-      <p class="muted small" style="margin-top:0">Botların, derin testin, zamanlanmış işlerin ve oyuncu cihazlarının bildirdiği hatalar.</p>
+      <p class="muted small" style="margin-top:0">Zamanlanmış işlerin ve oyuncu cihazlarının bildirdiği hatalar.</p>
       ${errs.length ? errs.map((e) => row(hIt((e.a === 'istemci' ? 'Oyuncu cihazı' : e.a === 'zamanlanmış iş' ? 'Zamanlanmış iş' : e.a) + (e.k === 'friction' ? ' (bulgu)' : ''), num(e.h) + ' kez', e.k === 'friction' ? 'info' : 'warn', e.m, e.t))).join('')
     : '<div class="empty">Son 24 saatte hata kaydı yok</div>'}</section>` : ''}
     ${gh ? `<section class="card" id="hGunluk"><h3>Günlük hata özeti (son 14 gün)</h3>
@@ -1596,7 +1596,7 @@ async function renderJourney(c) {
   const KN = { satis: 'Proje satışı', kira: 'Kira', hakedis: 'İhale hakedişi', istirak: 'Yan şirketler' }, inc = d.income7 || [], isum = inc.reduce((x, i) => x + Number(i.sum), 0);
   c.innerHTML = `
     <div class="page-head"><h2>Oyuncu yolculuğu</h2><span class="muted small">canlı · ${esc(new Date().toLocaleTimeString('tr-TR'))}</span></div>
-    <p class="info">Botlar sayılmaz. Oyuncu sayısı 100'ü geçene kadar yüzdeler kaba bir fikir verir.</p>
+    <p class="info">Oyuncu sayısı 100'ü geçene kadar yüzdeler kaba bir fikir verir.</p>
     <section class="card"><div class="kpis">
       <div class="kpi"><div class="kpi-label">Oyuncu</div><div class="kpi-value">${esc(num(tot))}</div></div>
       <div class="kpi"><div class="kpi-label">Bugün giren</div><div class="kpi-value">${esc(num(d.active_today))}</div></div>
@@ -1615,55 +1615,27 @@ async function renderJourney(c) {
     <section class="card"><h3>Geri dönenler</h3><div class="table-wrap"><table><thead><tr><th>Kayıttan sonra</th><th>Dönen</th><th>Süresi dolan oyuncu</th><th>Oran</th></tr></thead><tbody>${(d.ret || []).map((x) => `<tr><td>${esc(x.name)}</td><td><b>${esc(num(x.n))}</b></td><td>${esc(num(x.of))}</td><td>${esc(pc(x.n, x.of))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">Yalnızca o gün tamamen geçmiş oyuncular sayılır. 22 Aralık 2026 öncesi günler oyuncuların işlemlerinden çıkarıldı.</p></section>
     <section class="card"><h3>Görev sandıkları (7 gün)</h3><p>Açan oyuncu: <b>${esc(num((d.chests7 || {}).p))}</b> · Günlük sandık: <b>${esc(num((d.chests7 || {}).d))}</b> · Haftalık sandık: <b>${esc(num((d.chests7 || {}).w))}</b> · Dağıtılan elmas: <b>${esc(num((d.chests7 || {}).dia))}</b></p></section>
     <section class="card"><h3>“Siz yokken” tablosu</h3><p>Son 7 günde gören oyuncu: <b>${esc(num((d.away || {}).n))}</b> · Ortanca uzak kalma: <b>${esc(dur((d.away || {}).med))}</b></p><p class="muted small">En az 15 dakika sonra dönen oyuncuya satış ve kira gelirleri bina bina gösterilir (2.68.0 ve sonrası).</p></section>
-    <section class="card"><h3>İnşaat süreleri (24 saat, botlar dahil)</h3><div class="table-wrap"><table><thead><tr><th>Yatırım</th><th>Proje</th><th>Ortalama süre</th></tr></thead><tbody>${(d.pace || []).map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(num(x.n))}</td><td>${esc(dur(x.min))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">${Array.isArray(jc['pace.tier_factor']) ? 'Süre çarpanı: ' + esc(jc['pace.tier_factor'].map((x, i) => 'Sv.' + (i + 1) + (Number(x) > 0 ? ' ×' + num(x) : ' temel süre')).join(', ')) + '.' : ''} Yeni inşaat süreleri: ${d.pace_on ? '<b>açık</b>' : 'yalnızca test sayfasında'} · Son 7 günde ${esc(num((d.speed7 || {}).n))} hızlandırmaya ${esc(num((d.speed7 || {}).dia))} elmas harcandı.</p></section>
+    <section class="card"><h3>İnşaat süreleri (24 saat)</h3><div class="table-wrap"><table><thead><tr><th>Yatırım</th><th>Proje</th><th>Ortalama süre</th></tr></thead><tbody>${(d.pace || []).map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(num(x.n))}</td><td>${esc(dur(x.min))}</td></tr>`).join('')}</tbody></table></div><p class="muted small">${Array.isArray(jc['pace.tier_factor']) ? 'Süre çarpanı: ' + esc(jc['pace.tier_factor'].map((x, i) => 'Sv.' + (i + 1) + (Number(x) > 0 ? ' ×' + num(x) : ' temel süre')).join(', ')) + '.' : ''} Yeni inşaat süreleri: ${d.pace_on ? '<b>açık</b>' : 'yalnızca test sayfasında'} · Son 7 günde ${esc(num((d.speed7 || {}).n))} hızlandırmaya ${esc(num((d.speed7 || {}).dia))} elmas harcandı.</p></section>
     <section class="card"><h3>Kira dengelemesi</h3><p>Dengelenen bina: <b>${esc(num((d.rent || {}).n))}</b> · Tamamlanan adım: <b>${esc(num((d.rent || {}).step))}/4</b> · Toplam günlük kira şu an: <b>${esc(tl((d.rent || {}).now))}</b></p><p class="muted small">${jc['rent.cap_mid'] != null ? `Günlük kira tavanı: 1–100 Mn %${esc(num(jc['rent.cap_mid'] * 100))}, 100 Mn – 1 Mr %${esc(num(jc['rent.cap_big'] * 100))}, 1 Mr üstü %${esc(num(jc['rent.cap_huge'] * 100))}. Oyun Kontrolü sayfasındaki “Ekonomi: kira tavanı” bölümünden değişir.` : ''}</p></section>
     <section class="card"><h3>Gelir kaynakları (7 gün)</h3><div class="table-wrap"><table><thead><tr><th>Kaynak</th><th>Tutar</th><th>Pay</th></tr></thead><tbody>${inc.map((x) => `<tr><td>${esc(KN[x.kind] || x.kind)}</td><td>${esc(tl(x.sum))}</td><td>${esc(pc(Number(x.sum), isum))}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 async function renderBots(c) {
-  const r0 = await rpc('admin_bots_overview', S.botSel ? { p_bot: S.botSel } : {}); const d = r0.data || r0 || {};
+  const r0 = await rpc('admin_bots_overview', {}); const d = r0.data || r0 || {};
   if (S.page !== 'bots') return;
-  const bots = d.bots || [], pr = d.progress || [], rep = d.reports || [], f = d.features || {};
-  const sel = bots.find((b) => b.id === (S.botSel || d.phone)) || bots.find((b) => b.phone) || bots[0] || {};
-  if (sel.id) pr.push({ at: new Date().toISOString(), tier: sel.tier, cash: sel.cash, cv: sel.company_value, projects: (pr[pr.length - 1] || {}).projects, plots: (pr[pr.length - 1] || {}).plots });
-  const first = pr[0] || {}, last = pr[pr.length - 1] || {};
-  const tierN = (t) => (t ? 'Sv.' + t + ' ' + (TIER[t - 1] || '') : '—');
-  const ago = (v) => { if (!v) return '—'; const m = Math.round((Date.now() - new Date(v)) / 60000); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce'; };
-  /* basit çizgi grafik: şirket değeri */
-  const W = 640, H = 120, vals = pr.map((x) => Number(x.cv || 0)), mx = Math.max(1, ...vals), mn = Math.min(...vals, 0);
-  const pts = vals.map((v, i) => `${(i / Math.max(1, vals.length - 1)) * W},${H - ((v - mn) / Math.max(1, mx - mn)) * (H - 10) - 5}`).join(' ');
-  const tierUps = pr.filter((x, i) => i && x.tier > pr[i - 1].tier).map((x) => `${tierN(x.tier)} · ${dt(x.at)}`);
+  const rep = d.reports || [], f = d.features || {};
   const kv = (o) => Object.entries(o || {}).map(([k, v]) => `${esc(k)}: <b>${esc(num(v))}</b>`).join(' · ') || '—';
   c.innerHTML = `
-    <div class="page-head"><h2>Botlar ve Yeni Özellikler</h2><span class="muted small">canlı · son yenileme ${esc(new Date().toLocaleTimeString('tr-TR'))}</span><button class="btn" id="bRefresh">Yenile</button></div>
-    <p class="info">Telefon botu 6 dakikada bir, diğer botlar 20 dakikada bir gerçek oyuncu gibi oynar; gerçek oyuncuların hesaplarına dokunmaz. Telefon botu oyuna telefondan giren yeni bir oyuncu gibi sıfırdan başladı. Gelişimi her turda kaydedilir, karşılaştığı hatalar aşağıda listelenir.</p>
-    <section class="card"><h3>${esc(sel.name || 'Bot')} ${sel.phone ? '<span class="badge ok">📱 Telefon botu</span>' : ''}</h3>
-      <div class="kpis">
-        <div class="kpi"><div class="kpi-label">Holding seviyesi</div><div class="kpi-value">${esc(tierN(sel.tier))}</div></div>
-        <div class="kpi"><div class="kpi-label">Şirket değeri</div><div class="kpi-value">${esc(tl(sel.company_value))}</div><div class="kpi-sub">başlangıç ${esc(tl(first.cv))}</div></div>
-        <div class="kpi"><div class="kpi-label">Kasa</div><div class="kpi-value">${esc(tl(sel.cash))}</div></div>
-        <div class="kpi"><div class="kpi-label">Proje / arsa</div><div class="kpi-value">${esc(num(last.projects))} / ${esc(num(last.plots))}</div><div class="kpi-sub">${esc(num(sel.building))} inşaatta</div></div>
-        <div class="kpi"><div class="kpi-label">Oynadığı tur</div><div class="kpi-value">${esc(num(sel.runs))}</div><div class="kpi-sub">son tur ${esc(ago(sel.last_run_at))}</div></div>
-        <div class="kpi"><div class="kpi-label">Açık hata</div><div class="kpi-value">${esc(num(sel.errors))}</div></div>
-      </div>
-      <h4 style="margin:14px 0 6px">Şirket değeri gelişimi (son 7 gün, ${esc(num(pr.length))} kayıt)</h4>
-      ${vals.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:140px;background:#0f1f25;border-radius:10px"><polyline fill="none" stroke="#e8c46a" stroke-width="2.5" points="${pts}"/></svg>` : '<div class="empty">Henüz yeterli kayıt yok; her 10 dakikada bir eklenir.</div>'}
-      <p class="muted small">Seviye atlamaları: ${tierUps.length ? tierUps.map(esc).join(' · ') : 'henüz yok'}</p>
-    </section>
-    <section class="card"><h3>📋 Oyun raporu <span class="muted small">telefon botu saatte bir bütün oyunu kontrol eder</span></h3>
+    <div class="page-head"><h2>Oyun Raporu ve Özellikler</h2><span class="muted small">canlı · son yenileme ${esc(new Date().toLocaleTimeString('tr-TR'))}</span><button class="btn" id="bRefresh">Yenile</button></div>
+    <p class="info">Test botları 1 Ocak 2027'de kaldırıldı. Saatlik oyun kontrolü ve oyuncu cihazlarından gelen hatalar burada görünmeye devam eder.</p>
+    <section class="card"><h3>📋 Oyun raporu <span class="muted small">sunucu saatte bir bütün oyunu kontrol eder</span></h3>
       ${(() => { const g = (d.game_reports || [])[0]; if (!g) return '<div class="empty">İlk rapor bekleniyor (her saat :55).</div>';
-        const sm = g.summary || {}, ph = sm.phone || {}, LV = { hata: 'danger', uyari: 'warn', bilgi: '' };
-        return `<p class="muted small" style="margin-top:0">Son rapor: ${esc(dt(g.at))} · ${esc(num(sm.players))} oyuncu · son 24 saatte aktif ${esc(num(sm.active_24h))} · açık canlı ihale ${esc(num(sm.live_open))} · takılan proje ${esc(num(sm.stuck_projects))} · son 1 saatte bot hatası ${esc(num(sm.bot_errors_1h))}</p>
-          <p class="muted small">Telefon botu: ${esc(tierN(ph.tier))} · şirket değeri ${esc(tl(ph.company_value))}${ph.cv_1h_ago ? ' (1 saat önce ' + esc(tl(ph.cv_1h_ago)) + ')' : ''} · ${esc(num(ph.projects))} proje · ${esc(num(ph.plots))} arsa · ${esc(num(ph.runs))} tur</p>
+        const sm = g.summary || {}, LV = { hata: 'danger', uyari: 'warn', bilgi: '' };
+        return `<p class="muted small" style="margin-top:0">Son rapor: ${esc(dt(g.at))} · ${esc(num(sm.players))} oyuncu · son 24 saatte aktif ${esc(num(sm.active_24h))} · açık canlı ihale ${esc(num(sm.live_open))} · takılan proje ${esc(num(sm.stuck_projects))} · son 1 saatte hata ${esc(num(sm.bot_errors_1h))}</p>
           ${(g.findings || []).length ? tbl([{ label: 'Düzey', html: (r) => `<span class="badge ${LV[r.lv] || ''}">${esc({ hata: 'Hata', uyari: 'Uyarı', bilgi: 'Bilgi' }[r.lv] || r.lv)}</span>` }, { label: 'Alan', key: 'alan' }, { label: 'Bulgu', key: 'mesaj' }], g.findings) : '<div class="empty">Bu turda bulgu yok ✓</div>'}
           <details style="margin-top:10px"><summary class="muted small">Önceki raporlar (${esc(num((d.game_reports || []).length))})</summary>
           ${tbl([{ label: 'Zaman', get: (r) => dt(r.at) }, { label: 'Bulgu', get: (r) => num((r.findings || []).length) }, { label: 'Hata', get: (r) => num((r.findings || []).filter((x) => x.lv === 'hata').length) }, { label: 'Özet', get: (r) => (r.findings || []).map((x) => x.alan).join(', ') || '—' }], d.game_reports || [])}</details>`; })()}
     </section>
-    <section class="card"><h3>Bütün botlar</h3>
-      ${tbl([{ label: 'Bot', html: (b) => `<a href="#" data-bot="${esc(b.id)}">${esc(b.name)}</a>${b.phone ? ' 📱' : ''}` }, { label: 'Strateji', key: 'strategy' }, { label: 'Seviye', get: (b) => tierN(b.tier) },
-        { label: 'Şirket değeri', get: (b) => tl(b.company_value), cls: 'num' }, { label: 'Kasa', get: (b) => tl(b.cash), cls: 'num' }, { label: 'İnşaatta', get: (b) => num(b.building), cls: 'num' },
-        { label: 'Tur', get: (b) => num(b.runs), cls: 'num' }, { label: 'Açık hata', get: (b) => num(b.errors), cls: 'num' }, { label: 'Son tur', get: (b) => ago(b.last_run_at) }], bots)}
-    </section>
-    <section class="card"><h3>Bot raporları ve hatalar</h3>
+    <section class="card"><h3>Hatalar ve uyarılar</h3>
       ${((cols) => { const ozet = rep.filter((r) => r.kind === 'stat'), diger = rep.filter((r) => r.kind !== 'stat');
         return tbl(cols, diger, { empty: 'Rapor yok' }) + (ozet.length ? `<details style="margin-top:10px"><summary class="muted small">Özet kayıtları (${esc(num(ozet.length))})</summary>${tbl(cols, ozet)}</details>` : ''); })([{ label: 'Tür', html: (r) => `<span class="badge ${r.kind === 'error' ? 'danger' : r.kind === 'friction' ? 'warn' : ''}">${esc({ error: 'Hata', friction: 'Takılma', idea: 'Fikir', info: 'Bilgi', stat: 'Özet' }[r.kind] || r.kind)}</span>` }, { label: 'İşlem', key: 'action' }, { label: 'Mesaj', key: 'message' },
         { label: 'Tekrar', get: (r) => num(r.hits), cls: 'num' }, { label: 'Son', get: (r) => dt(r.last_at) }, { label: '', html: (r) => r.reviewed ? '<span class="muted small">incelendi</span>' : `<button class="btn sm" data-rev="${esc(r.id)}">İncelendi</button>` }])}
@@ -1694,7 +1666,6 @@ async function renderBots(c) {
       <p class="muted small">Her türde 6 donatı var. Hepsi seçilirse inşaat maliyeti %20,5, kira geliri %19,3 artar; satışta donatı da projeyle aynı kâr oranını getirir.</p>
     </section>` : ''}`;
   $('#bRefresh').addEventListener('click', () => renderBots(c));
-  $$('[data-bot]', c).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.botSel = a.dataset.bot; renderBots(c); }));
   $$('[data-rev]', c).forEach((b) => b.addEventListener('click', async () => { try { await rpc('admin_bot_report_review', { p_id: Number(b.dataset.rev) }); renderBots(c); } catch (e) { toast(e.message, 'error'); } }));
 }
 
@@ -2220,7 +2191,7 @@ async function renderDashboard(c) {
   if (S.page !== 'dashboard') return;
   const sys = d.system || {};
   const kpis = [
-    ['Kayıtlı hesap', num(d.total_players), 'test botları dahil'],
+    ['Kayıtlı hesap', num(d.total_players)],
     ['Toplam oyun parası', tl(d.total_money)],
     ['Şirket değeri', tl(d.company_value), `${num(d.company_count)} şirket · proje maliyeti + arsa değeri`],
     ['İşlem hacmi (24 saat)', tl(d.volume_24h), `${num(d.tx_24h)} işlem`],
@@ -2234,7 +2205,6 @@ async function renderDashboard(c) {
     <div class="bg-ust"><h3>Bugün</h3><button class="btn" type="button" id="bgYenile">Yenile</button></div>
     <div class="bugun" id="bugun">${bugunHtml(d)}</div>
     <div class="bg-ust"><h3>Oyunun geneli</h3></div>
-    <p class="muted small" style="margin:-4px 0 10px">Buradaki toplamlara ve grafiklere test botları da girer.</p>
     <div class="kpis">${kpis.map((k) => `<div class="kpi ${k[3] || ''}"><div class="kpi-label">${esc(k[0])}</div>
       <div class="kpi-value">${esc(k[1])}</div>${k[2] ? `<div class="kpi-sub">${esc(k[2])}</div>` : ''}</div>`).join('')}</div>
     <div class="grid2">
@@ -2283,7 +2253,7 @@ async function elmasEkonomiKarti(c) {
   const kutu = document.createElement('div');
   kutu.innerHTML = `
     <div class="bg-ust"><h3>Elmas ekonomisi (son ${esc(r.gun)} gün)</h3></div>
-    <p class="muted small" style="margin:-4px 0 10px">Gerçek oyuncular (test botları ve yöneticiler hariç). Giriş = kazanılan/alınan, çıkış = harcanan elmas.</p>
+    <p class="muted small" style="margin:-4px 0 10px">Oyuncular (yöneticiler hariç). Giriş = kazanılan/alınan, çıkış = harcanan elmas.</p>
     <div class="kpis">
       <div class="kpi"><div class="kpi-label">Giriş</div><div class="kpi-value">${esc(num(t.giris))} 💎</div></div>
       <div class="kpi"><div class="kpi-label">Çıkış</div><div class="kpi-value">${esc(num(t.cikis))} 💎</div></div>
@@ -3318,7 +3288,7 @@ async function renderGame(c) {
     compCards.push(rangeCard('cf_p1ilk', 'İlk bina: tek tuş', 'Hiç bina başlatmamış oyuncuya ana ekranda “İlk binanı başlat” tuşu. Şirketi yoksa kurar, hediye arsada apartmanı başlatır. Kapalıyken eski hızlı başlangıç penceresi çalışır.', 'first_build.', [{ name: 'one_on', label: 'Tek tuş açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_p1sandik', 'Haftalık sandık', 'Sandık için kaç haftalık görevin ödülü alınmalı. 0 = hepsi. Günlük sandığı etkilemez.', 'quest.', [{ name: 'weekly_need', label: 'Gereken görev (0-5)', min: 0, max: 5 }], cfg));
     compCards.push(rangeCard('cf_p1yol', 'Holding yolu durakları', 'Sv.4 ve Sv.5 oyuncularına şirket değeri duraklarında bir kez küçük elmas. Durak değerleri panelden düzenlenmez.', 'road.', [{ name: 'on', label: 'Duraklar açık', type: 'bool' }], cfg));
-    compCards.push(rangeCard('cf_sehir', 'Haftalık şehir yarışı', 'Her pazartesi bir il seçilir; o ilde teslim edilen binalar puan getirir. Botlar ve yönetim hesapları sıralanmaz. Süren yarışta puan ayarını değiştirmek o haftanın puanlarını da değiştirir.', 'city_race.', [{ name: 'on', label: 'Şehir yarışı açık', type: 'bool' }, { name: 'base', label: 'Bina başına puan', min: 0, max: 200 }, { name: 'size', label: 'Normal büyüklükte bina ek puanı', min: 0, max: 200 }, { name: 'size_max', label: 'Büyüklükten en çok ek puan', min: 0, max: 500 }, { name: 'daily_best', label: 'Günde sayılan bina', min: 1, max: 50 }, { name: 'min_buildings', label: 'Ödül için en az bina', min: 1, max: 20 }, { name: 'd1', label: '1. elması', min: 0, max: 500 }, { name: 'd2', label: '2. elması', min: 0, max: 500 }, { name: 'd3', label: '3. elması', min: 0, max: 500 }, { name: 'r1', label: '1. itibarı', min: 0, max: 2000 }, { name: 'r2', label: '2. itibarı', min: 0, max: 2000 }, { name: 'r3', label: '3. itibarı', min: 0, max: 2000 }, { name: 'join_d', label: 'Katılım elması', min: 0, max: 100 }, { name: 'join_r', label: 'Katılım itibarı', min: 0, max: 500 }], cfg));
+    compCards.push(rangeCard('cf_sehir', 'Haftalık şehir yarışı', 'Her pazartesi bir il seçilir; o ilde teslim edilen binalar puan getirir. Yönetim hesapları sıralanmaz. Süren yarışta puan ayarını değiştirmek o haftanın puanlarını da değiştirir.', 'city_race.', [{ name: 'on', label: 'Şehir yarışı açık', type: 'bool' }, { name: 'base', label: 'Bina başına puan', min: 0, max: 200 }, { name: 'size', label: 'Normal büyüklükte bina ek puanı', min: 0, max: 200 }, { name: 'size_max', label: 'Büyüklükten en çok ek puan', min: 0, max: 500 }, { name: 'daily_best', label: 'Günde sayılan bina', min: 1, max: 50 }, { name: 'min_buildings', label: 'Ödül için en az bina', min: 1, max: 20 }, { name: 'd1', label: '1. elması', min: 0, max: 500 }, { name: 'd2', label: '2. elması', min: 0, max: 500 }, { name: 'd3', label: '3. elması', min: 0, max: 500 }, { name: 'r1', label: '1. itibarı', min: 0, max: 2000 }, { name: 'r2', label: '2. itibarı', min: 0, max: 2000 }, { name: 'r3', label: '3. itibarı', min: 0, max: 2000 }, { name: 'join_d', label: 'Katılım elması', min: 0, max: 100 }, { name: 'join_r', label: 'Katılım itibarı', min: 0, max: 500 }], cfg));
     compCards.push(rangeCard('cf_karar', 'Şantiye kararları', 'Kapalıyken eski 6 karar çıkar. Açıkken 14 dengeli karar çıkar; üst seviyede daha seyrek ve daha etkilidir.', 'decisions.', [{ name: 'v2', label: 'Yeni kararlar açık', type: 'bool' }, { name: 'wait_player', label: 'Oyuncu yokken çıkan karar onu beklesin, ceza işlemesin', type: 'bool' }, { name: 'big_from', label: 'Üst seviye sınırı (Sv.)', min: 2, max: 9 }, { name: 'big_chance', label: 'Üst seviyede çıkma ihtimali (0,1 = %10)', min: 0, max: 1, step: 0.01 }, { name: 'big_gap', label: 'Üst seviyede iki karar arası (dk)', min: 40, max: 1440 }, { name: 'big_mult', label: 'Üst seviyede etki çarpanı', min: 1, max: 2, step: 0.05 }], cfg));
     compCards.push(rangeCard('cf_fikir', 'Ana ekran kartları ve yardımcılar', 'Oyuncuya görünen küçük kart ve pencereler. Kapatınca yalnız o bölüm gizlenir; oyuncunun parası ve binaları etkilenmez. Değişiklik, oyun yeniden açılınca görünür.', 'fikir.', FIKIR_CFG_FIELDS.filter((f) => ('fikir.' + f.name) in cfg), cfg));
     compCards.push(rangeCard('cf_hafif', 'Hızlı yenileme', 'Arsa alma, inşaat başlatma, satış, kredi, borsa ve personel işlemlerinden sonra yalnız değişen veri iner; birkaç saniye sonra arka planda tek tam yenileme yapılır. Kapatınca her işlemde bütün oyun yeniden iner.', 'app.', [{ name: 'light_refresh', label: 'Hızlı yenileme açık', type: 'bool' }], cfg));
@@ -3344,7 +3314,7 @@ async function renderGame(c) {
   }
   if (S.role === 'owner') {
     parts.push(`<section class="card"><h3>Tüm oyunculara ödül</h3>
-      <p class="info">Etkinlik ve telafi ödülleri için. Yönetici hesapları, test botları ve silinme bekleyen hesaplar ödül almaz. Tek seferde en fazla 1 Mr TL, 10.000 elmas ya da 1.000 itibar.</p>
+      <p class="info">Etkinlik ve telafi ödülleri için. Yönetici hesapları ve silinme bekleyen hesaplar ödül almaz. Tek seferde en fazla 1 Mr TL, 10.000 elmas ya da 1.000 itibar.</p>
       <form id="gaForm" class="form-grid" method="post">
         <label>Birim<select name="currency"><option value="cash">Nakit (TL)</option><option value="diamond">Elmas</option><option value="reputation">İtibar</option></select></label>
         <label>Kişi başı miktar<input name="amount" type="number" min="1" step="1" required></label>
@@ -3408,7 +3378,7 @@ async function renderGame(c) {
     const label = cur === 'cash' ? tl(amt) : num(amt) + (cur === 'diamond' ? ' elmas' : ' itibar');
     const ok = await openModal({
       title: 'Toplu ödülü onayla', submitText: 'Gönder', danger: true,
-      body: `<p style="margin:0">Her oyuncuya <strong>${esc(label)}</strong>${cur === 'cash' && amt >= 1e6 ? ' (' + esc(a3Para(amt)) + ')' : ''} verilecek. Miktar kişi başınadır; test botları ve yönetici hesapları almaz.</p>${reasonField}`,
+      body: `<p style="margin:0">Her oyuncuya <strong>${esc(label)}</strong>${cur === 'cash' && amt >= 1e6 ? ' (' + esc(a3Para(amt)) + ')' : ''} verilecek. Miktar kişi başınadır; yönetici hesapları almaz.</p>${reasonField}`,
       ozet: () => `<p>Bütün oyunculara kişi başı <strong>${esc(label)}</strong>. Geri alınamaz.</p>`,
       note: 'Kritik işlem ve geri alınamaz. Tüm oyunculara bildirim gider.',
       onSubmit: async (v) => { const r = await rpc('admin_grant_all', { p_currency: cur, p_amount: amt, p_title: f.elements.title.value, p_reason: v.reason }); return r.players; }
