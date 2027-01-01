@@ -35,7 +35,7 @@ h2{font-size:20px}h3{font-size:15px;margin-bottom:12px}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1300}
 .btn.primary:hover{background:var(--gold2)}
-.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
 .btn.danger-outline{border-color:#7a2a2a;color:#ff8a8a;background:transparent}
 .btn.ghost{background:transparent}
 .btn.sm{padding:5px 10px;font-size:12.5px}
@@ -45,11 +45,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f2b70555;border-color
 label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
 label.check{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
 label.check input{width:auto}
-.hint{font-weight:400;font-size:11.5px;color:#6f7d92}
+.hint{font-weight:400;font-size:11.5px;color:var(--muted)}
 .stack{display:flex;flex-direction:column;gap:12px}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-items:end}
 .form-grid .span2{grid-column:span 2}
-.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.form-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.form-actions+.info,form+.table-wrap{margin-top:14px}
 .cell-input{min-width:110px;padding:6px 8px}
 
 /* Rozetler */
@@ -59,7 +59,7 @@ label.check input{width:auto}
 .badge.blue{background:#13284d;color:#8db6ff}.badge.muted{background:#1d2636;color:#8a98ad}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted)}
 .dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.pill{margin-left:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.pill{margin-left:auto;background:#dc2626;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
 
 /* Giriş */
 .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
@@ -111,7 +111,7 @@ label.check input{width:auto}
 .kpi-label{color:var(--muted);font-size:12px;font-weight:600}
 .kpi-value{font-size:21px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
 .kpi-value.small,.kpis.small .kpi-value{font-size:15px}
-.kpi-sub{color:#6f7d92;font-size:11.5px;margin-top:2px}
+.kpi-sub{color:var(--muted);font-size:11.5px;margin-top:2px}.kpi-sub.neg{color:#ff8f8f}
 .chart-box{position:relative;height:230px}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
@@ -175,7 +175,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#141e2e}
 .hhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hhead h3{margin:0}.hhead .badge{margin-left:auto}
 .hrow{display:grid;grid-template-columns:18px minmax(0,1fr) fit-content(58%);column-gap:10px;row-gap:2px;align-items:start;padding:9px 0;border-top:1px solid #1a2638}
 .hdot{display:inline-block;width:18px;height:18px;border-radius:50%;font:700 11px/18px system-ui;text-align:center;margin-top:1px}
-.hd-ok{background:#123b26;color:#6ee7a1}.hd-warn{background:var(--warn);color:#1a1300}.hd-bad{background:var(--danger);color:#fff}.hd-info{background:#1d2636;color:#8a98ad}
+.hd-ok{background:#123b26;color:#6ee7a1}.hd-warn{background:var(--warn);color:#1a1300}.hd-bad{background:#dc2626;color:#fff}.hd-info{background:#1d2636;color:#8a98ad}
 .hk{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .hv{text-align:right;overflow-wrap:anywhere;min-width:0}
 .hdt{grid-column:2 / 4;overflow-wrap:anywhere}
@@ -219,11 +219,11 @@ body.nav-open::before{content:"";position:fixed;inset:0;background:#02050a99;z-i
 @media (max-width:900px){
   .bugun{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .btn,.btn.sm,.tab,.icon-btn,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:42px}
-  .icon-btn{min-width:42px}.sidebar a{min-height:46px}.sidebar{width:min(300px,86vw)}
+  .btn.sm{min-width:42px}.icon-btn{min-width:42px}.sidebar a{min-height:46px}.sidebar{width:min(300px,86vw)}
   .toasts{left:12px;right:12px;top:68px;bottom:auto}.toast{max-width:none}.toasts{pointer-events:none}
   .content summary,.modal summary{min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.content .ay-kart>summary{flex-wrap:nowrap}
   input,select,textarea{font-size:16px}
-  label.check{min-height:42px}label.check input{width:22px;height:22px;flex:none}td input[type=checkbox]{width:24px;height:24px}
+  label.check{min-height:42px}label.check input{width:22px;height:22px;flex:none}td input[type=checkbox]{width:40px;height:40px}
   .modal-back{padding:8px}.modal-foot .btn{flex:1}.brand span{white-space:nowrap}.livedot{padding:4px 7px;margin:0;white-space:nowrap}.top-right{gap:8px}.topbar{padding:0 10px;gap:8px}
   .toolbar input{min-width:0;flex:1 1 100%}.toolbar label.check input{flex:none}.toolbar .btn.sm{padding:8px 12px}
   .player-head .actions{margin-left:0}
@@ -320,7 +320,7 @@ const dt = (v) => (v ? new Date(v).toLocaleString('tr-TR', { timeZone: 'Europe/I
 const short = (id) => String(id || '').slice(0, 8);
 const can = (a) => S.perms.includes('*') || S.perms.includes(a);
 
-const ROLE_NAMES = { owner: 'KURUCU', admin: 'ADMIN', moderator: 'MODERATOR' };
+const ROLE_NAMES = { owner: 'KURUCU', admin: 'ADMİN', moderator: 'MODERATÖR' };
 const roleName = (r) => ROLE_NAMES[r] || r || '';
 const SECTORS = { land: 'Arsa', housing: 'Konut', contracting: 'Müteahhitlik', commercial: 'AVM ve ticari', retail: 'Market', factory: 'Fabrika', fuel: 'Akaryakıt', hotel: 'Otel', trade: 'Dış ticaret', finance: 'Finans', holding: 'Holding', abroad: 'Yurt dışı' };
 const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', satis: 'Satış', sirket: 'Şirket kuruluşu', insaat: 'İnşaat', teslim: 'Proje teslimi', kira: 'Kira',
@@ -329,12 +329,12 @@ const LEDGER = { baslangic: 'Başlangıç sermayesi', arsa: 'Arsa alımı', sati
   basarim: 'Başarım', olay: 'Olay kartı', admin: 'Yönetici düzeltmesi', sigorta: 'Deprem sigortası', onarim: 'Deprem onarımı', ortaklik: 'Ortaklık',
   dunya: 'Dünya projesi', istirak: 'Yan şirket kârı', kurul: 'Yönetim kurulu ödülü', yol: 'Holding yolu ödülü', tester: 'Test ekibi ödülü', rehber: 'Başlangıç rehberi', sezon: 'Sezon ödülü', destek: 'Büyüme desteği',
   bildirim: 'Bildirim hediyesi', davet: 'Arkadaş daveti', amblem: 'Holding amblemi', gorunum: 'Bina görünümü', sezonkarti: 'Sezon kartı', sehir: 'Şehir yarışı', holding: 'Holding yatırımı', miras: 'Miras Eserleri', donus: 'Dönüş hediyesi',
-  hisse: 'Hisse', iade: 'İade', kalite: 'Bina kalitesi', anket: 'Anket ödülü', santiye: 'Ek şantiye', ilk3gun: 'İlk 3 Gün ödülü', mudur_mesai: 'Müdür mesaisi', mega: 'Mega proje',
+  hisse: 'Hisse', iade: 'İade', kalite: 'Bina kalitesi', anket: 'Anket ödülü', santiye: 'Ek şantiye', ilk3gun: 'İlk 3 Gün ödülü', mudur_mesai: 'Müdür mesaisi', mega: 'Ortak proje katkısı',
   loan: 'Kredi (eski kayıt)', income: 'Gelir (eski kayıt)', salary: 'Maaş (eski kayıt)', reward: 'Ödül (eski kayıt)', expense: 'Gider (eski kayıt)', purchase: 'Alım (eski kayıt)',
   pazar: 'Oyuncu pazarı', donusum: 'Kentsel dönüşüm', prestij: 'Prestij', bolge: 'Bölge açma', denetim: 'Belediye denetimi' };
 const DURUM = { aktif: 'Yayında', iptal: 'İptal', satildi: 'Satıldı', sure_doldu: 'Süresi doldu', degerlendirme: 'Değerlendiriliyor', acik: 'Açık', sonuclandi: 'Sonuçlandı', active: 'Sürüyor', cancelled: 'İptal', sold: 'Satıldı', unsold: 'Satılmadı' };
 const durumAd = (r) => DURUM[r.status] || r.status || '—';
-const KOD = { projects: 'Proje', loans: 'Kredi', world_projects: 'Dünya projesi', konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm', finans: 'Finans uzmanı', mimar: 'Mimar', muhendis: 'Mühendis', santiye_sefi: 'Şantiye şefi', satis: 'Satış uzmanı', usta_ekibi: 'Usta ekibi',
+const KOD = { projects: 'Proje', loans: 'Kredi', world_projects: 'Dünya projesi', konut: 'Konut', ticari: 'Ticari', sanayi: 'Sanayi', turizm: 'Turizm', kamu: 'Kamu', finans: 'Finans uzmanı', mimar: 'Mimar', muhendis: 'Mühendis', santiye_sefi: 'Şantiye şefi', satis: 'Satış uzmanı', usta_ekibi: 'Usta ekibi',
   crane: 'Kule vinç', excavator: 'Ekskavatör', truck: 'Kamyon', google_play: 'Google Play', admin: 'Panelden verildi' };
 const kodAd = (v) => KOD[v] || v || '—';
 const CURRENCY = { cash: 'TL', diamond: 'elmas', reputation: 'itibar' };
@@ -348,7 +348,7 @@ const SEC = { denied: 'Reddedilen işlem', panel_denied: 'Yetkisiz panel girişi
 const ACTIONS = {
   'owner.bootstrap': 'Kurucu ilk kurulumu', 'balance.adjust': 'Bakiye düzenleme', 'balance.revert': 'Bakiye geri alma',
   'record.update': 'Ayar/fiyat değişikliği', 'record.revert': 'Ayar geri alma', 'player.status': 'Hesap durumu',
-  'player.status.revert': 'Hesap durumu geri alma', 'premium.set': 'Premium', 'premium.revert': 'Premium geri alma',
+  'player.status.revert': 'Hesap durumu geri alma', 'premium.set': 'VIP', 'premium.revert': 'VIP geri alma',
   'notification.send': 'Bildirim', 'quest.create': 'Görev oluşturma', 'event.start': 'Etkinlik başlatma', 'event.end': 'Etkinlik bitirme',
   'purchase.flag': 'Ödeme işaretleme', 'purchase.refund': 'İade işaretleme', 'report.resolve': 'Şikâyet kapatma',
   'role.set': 'Rol atama', 'role.revoke': 'Rol kaldırma', 'role.revert': 'Rol geri alma',
@@ -380,6 +380,11 @@ function fmtJson(o) {
   const s = Object.entries(o).map(([k, v]) => `${k}: ${fmtVal(v)}`).join(', ');
   return s.length > 140 ? s.slice(0, 137) + '…' : (s || '—');
 }
+/* Olay, etkinlik ve yan şirket etkilerinin oyundaki adı (sunucudaki kısa adlar panelde görünmez) */
+const ETKI_AD = { cost: 'İnşaat maliyeti indirimi', speed: 'İnşaat hızlanması', sale: 'Satış geliri artışı', rent: 'Kira artışı', tender: 'İhale puanı', renewal: 'Malik ikna şansı', daily: 'Günlük gelir (TL)',
+  inflation: 'Yıllık enflasyon', interest_rate: 'Yıllık faiz', construction_index: 'İnşaat maliyet endeksi', land_index: 'Arsa endeksi', crisis_level: 'Kriz seviyesi' };
+const NADIR_AD = { nadir: 'Nadir', epik: 'Epik', efsane: 'Efsane' };
+const fmtEtki = (o) => Object.entries(o || {}).map(([k, v]) => `${ETKI_AD[k] || k}: ${typeof v === 'number' ? v.toLocaleString('tr-TR', { maximumFractionDigits: 4 }) : fmtVal(v)}`).join(', ') || '—';
 function statusBadge(st, until) {
   if (st === 'banned' && until && new Date(until) < new Date()) return '<span class="badge muted">Yasak bitti</span>';
   const map = { active: ['Etkin', 'ok'], suspended: ['Askıda', 'warn'], banned: [until ? 'Geçici yasak' : 'Kalıcı yasak', 'danger'] };
@@ -1412,11 +1417,11 @@ const QUALITY_FIELDS = [
 const NEW247_FIELDS = [
   { name: 'demolish.refund_pct', label: 'Yıkımda iade oranı', step: '0.01', hint: '0,5 = yatırılan paranın %50’si geri ödenir (süren inşaat, kiradaki ve hasarlı bina)' },
   { name: 'building.sell_fee', label: 'Kiradaki bina satış komisyonu', step: '0.01', hint: '0,05 = %5; bina ve arsa piyasa değerinden düşülür' },
-  { name: 'compete.arena_tier', label: 'İl Arenası açılış seviyesi', step: '1', hint: 'Holding seviyesi (1-8)' },
-  { name: 'compete.tenders_tier', label: 'İhale Sonuçları açılış seviyesi', step: '1' },
+  { name: 'compete.arena_tier', label: 'İl Arenası açılış seviyesi (etkisiz)', step: '1', hint: 'İl Arenası oyundan kaldırıldı' },
+  { name: 'compete.tenders_tier', label: 'İhale Sonuçları açılış seviyesi', step: '1', hint: 'Holding seviyesi (1-8)' },
   { name: 'compete.rivals_tier', label: 'Rakipler açılış seviyesi', step: '1' },
   { name: 'compete.leaders_tier', label: 'Liderler açılış seviyesi', step: '1' },
-  { name: 'ui.nav_locks_off', label: 'Yeni oyuncu sayfa kilitlerini kapat', type: 'bool', hint: 'Açıksa 21 Aralık sonrası hesaplarda Müdürler (Sv.2), Borsa (Sv.2), Ortaklık (Sv.3) kilidi kalkar' }];
+  { name: 'ui.nav_locks_off', label: 'Yeni oyuncu sayfa kilitlerini kapat', type: 'bool', hint: 'Açıksa 21 Aralık sonrası hesaplarda Yatırımlar, Müdürler, Borsa ve kredi ile Ortaklık kilidi (hepsi Sv.2) kalkar' }];
 const NEW275_FIELDS = [
   { name: 'leaderboard.by_company_value', label: 'Tüm sezon sıralaması şirket değerine göre', type: 'bool', hint: 'Kapalıysa net servete göre sıralanır. En geç 1–2 dakikada işler' },
   { name: 'event.max_cash_pct', label: 'Bir olayın kasadan alabileceği en yüksek pay', step: '0.01', hint: '0,10 = kasanın %10’u' },
@@ -1645,7 +1650,7 @@ async function renderBots(c) {
         <div class="kpi"><div class="kpi-label">Fabrikalar</div><div class="kpi-value">${esc(num(f.factories))}</div></div>
         <div class="kpi"><div class="kpi-label">Petrol ve maden sahaları</div><div class="kpi-value">${esc(num(f.fields))}</div></div>
         <div class="kpi"><div class="kpi-label">Markalar / şubeler</div><div class="kpi-value">${esc(num(f.brands))} / ${esc(num(f.branches))}</div></div>
-        <div class="kpi"><div class="kpi-label">Canlı ihale (açık)</div><div class="kpi-value">${esc(num(f.live_open))}</div><div class="kpi-sub">${esc(num(f.live_contracts))} sözleşme</div></div>
+        <div class="kpi"><div class="kpi-label">Canlı ihale (özellik kapalı)</div><div class="kpi-value">${esc(num(f.live_open))}</div><div class="kpi-sub">${esc(num(f.live_contracts))} sözleşme</div></div>
         <div class="kpi"><div class="kpi-label">Ekonomi Merkezi</div><div class="kpi-value">${esc(num(f.econ_players))}</div><div class="kpi-sub">${esc(num(f.research))} araştırma</div></div>
         <div class="kpi"><div class="kpi-label">Donatılı projeler</div><div class="kpi-value">${esc(num(f.amenity_projects))}</div></div>
       </div>
@@ -1941,7 +1946,7 @@ async function renderLand(c) {
       <div class="kpi"><div class="kpi-label">Satılık arsa</div><div class="kpi-value">${esc(num(t.listings))}</div></div>
       <div class="kpi"><div class="kpi-label">Oyuncu arsası</div><div class="kpi-value">${esc(num(t.owned))}</div></div>
       <div class="kpi"><div class="kpi-label">İlansız ilçe</div><div class="kpi-value">${esc(num(t.empty_districts))}</div></div>
-      <div class="kpi"><div class="kpi-label">Fiyat çarpanı</div><div class="kpi-value">×${esc(cf['land.price_mult'])}</div></div>
+      <div class="kpi"><div class="kpi-label">Fiyat çarpanı</div><div class="kpi-value">×${esc(num(cf['land.price_mult']))}</div></div>
       <div class="kpi"><div class="kpi-label">İlçe başına arsa</div><div class="kpi-value">${esc(cf['land.per_district'])}</div></div>
     </div>
     <div class="grid2">
@@ -1997,7 +2002,7 @@ async function renderWorld(c) {
       { name: 'enabled', label: 'Açık (1) / kapalı (0)', step: '1' }, { name: 'fine_chance', label: 'Ceza olasılığı (0-1)', step: '0.01' }, { name: 'fine_rate', label: 'Ceza (maliyetin oranı)', step: '0.005' },
       { name: 'seal_chance', label: 'Mühür olasılığı (0-1)', step: '0.01' }, { name: 'seal_fee_rate', label: 'Mühür giderme ücreti (oran)', step: '0.01' }, { name: 'seal_hours', label: 'Mühürde erteleme (saat)', step: '1' }], cfg),
     new275: configCard('Miras, dönüş hediyesi ve kayıt ayarları', 'Miras Eserleri, geri dönüş hediyesi, hızlı ilk bina, sıralama ölçütü ve kayıt özeti.', '', NEW275_FIELDS, cfg),
-    newf: configCard('Bina yıkma, satma ve sayfa kilitleri', 'Proje yıkma iadesi, kiradaki bina satışı, Rekabet bölümü (İl Arenası, İhale Sonuçları, Rakipler, Liderler) ve yeni oyuncu sayfa kilitleri.', '', NEW247_FIELDS, cfg),
+    newf: configCard('Bina yıkma, satma ve sayfa kilitleri', 'Proje yıkma iadesi, kiradaki bina satışı, Rekabet bölümü (İhale Sonuçları, Rakipler, Liderler) ve yeni oyuncu sayfa kilitleri.', '', NEW247_FIELDS, cfg),
     wx: configCard('Hava durumu açık/kapalı', 'Kapalıyken tüm iller güneşli sayılır ve inşaatlar havadan etkilenmez.', 'weather.', [{ name: 'enabled', label: 'Hava inşaatları etkilesin', type: 'bool' }], cfg)
   };
   const WXN = { gunesli: '☀️ Güneşli', yagmurlu: '🌧️ Yağmurlu', karli: '❄️ Karlı', firtina: '⛈️ Fırtına' };
@@ -2040,12 +2045,12 @@ async function renderWorld(c) {
       <section class="card"><h3>🏆 Sezonlar</h3>${tbl([{ label: 'Ad', key: 'name' }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) },
           { label: 'Durum', html: (r) => `<span class="badge ${r.status === 'aktif' ? 'ok' : ''}">${esc(r.status === 'aktif' ? 'Aktif' : 'Bitti')}</span>` }, { label: 'Derecelenen', key: 'players' }], world.seasons)}
         <div class="form-actions" style="margin-top:10px">${active ? '<button class="btn danger" id="sEnd">Sezonu şimdi bitir</button>' : '<button class="btn primary" id="sStart">Yeni sezon başlat</button>'}</div>
-        <p class="info">Sezon puanı oyuncuların sezonda kazandığı itibardır. ${Number(cfg['season.daily_best']) > 500 ? 'Oyuncunun yaptığı bütün işler sayılır' : 'Oyuncunun her gün en iyi ' + esc(num(cfg['season.daily_best'])) + ' işi sayılır'}; seviye çarpanı ${esc((cfg['season.tier_mult'] || []).map((x, i) => 'Sv.' + (i + 1) + ' ×' + num(x)).join(', '))}. Her sezon ${esc(num(cfg['season.days'] || 7))} gün sürer, puanlar sıfırlanıp yenisi kendiliğinden başlar. İlk üç sıranın elması: ${esc(cfg['season.leagues_on'] === true && Array.isArray(cfg['season.leagues']) ? cfg['season.leagues'].map((l) => l.name + ' ' + (l.rewards || []).join(' / ')).join(', ') : (cfg['season.rewards'] || []).join(' / '))}. Birinci “En Büyük Holding” unvanını gelecek sezon bitene kadar taşır. İlk 100 oyuncu kalıcı rozet alır. Botlar ve yöneticiler yarış dışıdır. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
+        <p class="info">Sezon puanı kazanılan itibardan hesaplanır: her itibar kazancı için 10 × √itibar × seviye çarpanı. ${Number(cfg['season.daily_best']) > 500 ? 'Oyuncunun yaptığı bütün işler sayılır' : 'Oyuncunun her gün en iyi ' + esc(num(cfg['season.daily_best'])) + ' işi sayılır'}; seviye çarpanı ${esc((cfg['season.tier_mult'] || []).map((x, i) => 'Sv.' + (i + 1) + ' ×' + num(x)).join(', '))}. Her sezon ${esc(num(cfg['season.days'] || 7))} gün sürer, puanlar sıfırlanıp yenisi kendiliğinden başlar. İlk üç sıranın elması: ${esc(cfg['season.leagues_on'] === true && Array.isArray(cfg['season.leagues']) ? cfg['season.leagues'].map((l) => l.name + ' ' + (l.rewards || []).join(' / ')).join(', ') : (cfg['season.rewards'] || []).join(' / '))}. Birinci “En Büyük Holding” unvanını gelecek sezon bitene kadar taşır. İlk 100 oyuncu kalıcı rozet alır. Yöneticiler yarış dışıdır. Açık sezon yoksa sistem saatlik kontrolde yenisini açar.</p></section>
       <section class="card"><h3>✨ Prestij liderleri</h3>${tbl([{ label: 'Oyuncu', key: 'name' }, { label: 'Prestij', key: 'prestige' }], world.prestige, { empty: 'Henüz prestij yapan yok' })}</section>
     </div>
     <div class="grid2">
       <section class="card"><h3>🌦️ Hava durumu</h3>
-        <p class="info">Her ilin havası her oyun gününde (1 gerçek saat) mevsime ve bölgeye göre değişir. Kötü havadaki illerde süren inşaatların bitişi her saat başı kaybedilen süre kadar uzar.</p>
+        <p class="info">Her ilin havası her gerçek saatte bir mevsime ve bölgeye göre değişir. Kötü havadaki illerde süren inşaatların bitişi her saat başı kaybedilen süre kadar uzar.</p>
         <div class="kpis">${['gunesli', 'yagmurlu', 'karli', 'firtina'].map((k) => `<div class="kpi"><div class="kpi-label">${WXN[k]}</div><div class="kpi-value">${esc(num((wx.counts || {})[k] || 0))} il</div></div>`).join('')}</div>
         <h4>Elle ayarlanan iller</h4>${tbl([{ label: 'İl', key: 'city' }, { label: 'Hava', get: (r) => WXN[r.weather] || r.weather }, { label: 'Bitiş', get: (r) => dt(r.until) },
           { label: '', html: (r) => `<button class="btn sm" data-wxclr="${esc(r.city_id)}">Kaldır</button>` }], wx.overrides, { empty: 'Yok' })}
@@ -2193,7 +2198,7 @@ async function renderDashboard(c) {
   const kpis = [
     ['Kayıtlı hesap', num(d.total_players)],
     ['Toplam oyun parası', tl(d.total_money)],
-    ['Şirket değeri', tl(d.company_value), `${num(d.company_count)} şirket · proje maliyeti + arsa değeri`],
+    ['Yatırım değeri', tl(d.company_value), `${num(d.company_count)} şirket · süren ve kiradaki proje maliyeti + arsa değeri`],
     ['İşlem hacmi (24 saat)', tl(d.volume_24h), `${num(d.tx_24h)} işlem`],
     ['VIP üye', num(d.premium)],
     ['Şüpheli ödeme', num(d.flagged_purchases), '', d.flagged_purchases > 0 ? 'warn' : '']
@@ -2238,9 +2243,9 @@ async function renderDashboard(c) {
 const ELMAS_TUR = {
   sezon: 'Sezon ödülü', hizlandirma: 'Hızlandırma', ortaklik: 'Ortaklık ödülü', vip: 'VIP üyelik',
   yol: 'Holding yolu ödülü', kurul: 'Yönetim kurulu ödülü', mudur_mesai: 'Müdür mesaisi', davet: 'Arkadaş daveti', sehir: 'Şehir yarışı', basarim: 'Başarım ödülü', amblem: 'Amblem', rehber: 'Rehber görevi', santiye: 'Ek şantiye', anket: 'Anket',
-  gorev: 'Görev ödülü', gorunum: 'Görünüm / tema', sezonkarti: 'Sezon kartı', donus: 'Dönüş hediyesi',
-  ilk3gun: 'İlk 3 gün', siparis: 'Sipariş', magaza: 'Mağaza (satın alma)', tester: 'Test ekibi',
-  reklam: 'Ödüllü reklam', hisse: 'Hisse', ihale: 'Canlı ihale', acik_artirma: 'Açık artırma',
+  gorev: 'Görev ödülü', gorunum: 'Bina görünümü', sezonkarti: 'Sezon kartı', donus: 'Dönüş hediyesi',
+  ilk3gun: 'İlk 3 gün', siparis: 'Müşteri siparişi', magaza: 'Mağaza (satın alma)', tester: 'Test ekibi',
+  reklam: 'Günlük bonus', hisse: 'Hisse', ihale: 'Kamu ihalesi', acik_artirma: 'Açık artırma',
   pazar: 'Oyuncu pazarı', kalite: 'Kalite', admin: 'Yönetici düzeltmesi', ortaklik_haftalik: 'Ortaklık (haftalık)'
 };
 
@@ -2563,7 +2568,7 @@ async function playerAction(act, d) {
     done = await openModal({
       title: 'Ürün ver: ' + name, submitText: 'Ver',
       body: `<label>Ürün<select name="product">${prods.map((x) => `<option value="${esc(x.id)}">${esc(x.title_tr)}</option>`).join('')}</select></label>${reasonField}`,
-      note: 'Kritik işlem: 2FA kodun istenebilir. Ücretsiz verilen ürün satın alma listesine "admin" olarak yazılır.',
+      note: 'Kritik işlem: 2FA kodun istenebilir. Ücretsiz verilen ürün satın alma listesine “Panelden verildi” olarak yazılır.',
       ozet: (v) => `<p>${esc(name)} oyuncusuna ücretsiz: <strong>${esc((prods.find((x) => x.id === v.product) || {}).title_tr || v.product)}</strong></p>`,
       onSubmit: async (v) => { await rpc('admin_grant_product', { p_player: id, p_product: v.product, p_reason: v.reason }); return 'Ürün verildi'; }
     });
@@ -2590,7 +2595,7 @@ async function playerAction(act, d) {
         <label id="gPres" class="hidden">Prestij (0-50)<input name="prestige" type="number" min="0" max="50" value="${esc(d.profile.prestige || 0)}"></label>
         <label id="gIns" class="hidden">Sigorta süresi (gün, 1-90)<input name="days" type="number" min="1" max="90" value="7"></label>
         <label id="gBadge" class="hidden">Rozet <span class="muted small">(şu an: ${esc(({ admin: 'Admin', moderator: 'Moderatör' })[curBadge] || 'yok')})</span><select name="badge"><option value="moderator" ${curBadge === 'moderator' ? 'selected' : ''}>🔷 Moderatör · mavi çerçeve</option><option value="admin" ${curBadge === 'admin' ? 'selected' : ''}>🛡️ Admin · yeşil çerçeve</option><option value="none">Rozeti kaldır</option></select><span class="muted small">Sadece görünüm rozetidir; panel yetkisi vermez. Sıralamada oyuncunun adının yanında görünür.</span></label>
-        <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(pl.zoning)} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
+        <label id="gPlot" class="hidden">Arsa<select name="plot">${plots.map((pl) => `<option value="${esc(pl.id)}">${esc(place(pl))} · ${esc(kodAd(pl.zoning))} · ${esc(num(pl.area_m2))} m² · ${esc(tl(pl.base_price))}</option>`).join('')}</select></label>
         ${reasonField}`,
       note: 'Kritik işlem: 2FA kodun istenebilir. Her işlem denetim kaydına yazılır.',
       ozet: (v) => { const p = plots.find((x) => String(x.id) === v.plot);
@@ -2726,7 +2731,7 @@ function fieldInput(f, val, attr) {
 }
 function fieldHtml(f, val) {
   const attr = `name="${f.name}"`;
-  if (f.type === 'bool') return `<label class="check">${fieldInput(f, val, attr)} ${esc(f.label)}</label>`;
+  if (f.type === 'bool') return `<label class="check">${fieldInput(f, val, attr)} <span>${esc(f.label)}${f.hint ? `<br><span class="hint">${esc(f.hint)}</span>` : ''}</span></label>`;
   return `<label class="${f.type === 'textarea' ? 'span2' : ''}">${esc(f.label)}${fieldInput(f, val, attr)}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`;
 }
 function readChanges(getEl, fields, row) {
@@ -2809,7 +2814,7 @@ const MARKET_FIELDS = [
 const ECON_FIELDS = [
   { name: 'company_fee', label: 'Şirket kurma ücreti (TL)', step: '1' },
   { name: 'land_sell_ratio', label: 'Arsa satış oranı', step: '0.001', hint: '0,90 = piyasa değerinin %90’ı' },
-  { name: 'daily_bonus', label: 'Günlük ödül tabanı (TL)', step: '1', hint: 'Seri günüyle çarpılır; VIP iki katı alır' },
+  { name: 'daily_bonus', label: 'Günlük ödül tabanı (TL)', step: '1', hint: 'Seri günü (1-7) ve seviye çarpanıyla çarpılır; VIP iki katı alır' },
   { name: 'ad_reward', label: 'Günlük bonus (TL)', step: '1', hint: 'Holding seviyesi × 4 ile çarpılır' },
   { name: 'trade_fee', label: 'Borsa işlem ücreti', step: '0.0001', hint: '0,0025 = %0,25' },
   { name: 'loan_late_fee', label: 'Kredi gecikme cezası', step: '0.001', hint: 'Kaçan taksitin oranı' },
@@ -2817,7 +2822,7 @@ const ECON_FIELDS = [
   { name: 'ad_cooldown_sec', label: 'Bonuslar arası bekleme (sn)', step: '1' },
   { name: 'ad_watch_sec', label: 'Bonus bekleme süresi (sn)', step: '1', hint: '0 = beklemesiz' },
   { name: 'ad_speedup_min', label: 'Bonusla hızlandırma (dk)', step: '1' },
-  { name: 'speedup_cost_per_min', label: 'Nakitle hızlandırma (TL/dk)', step: '1', hint: 'İnşaat endeksiyle çarpılır' },
+  { name: 'speedup_cost_per_min', label: 'Nakitle hızlandırma (TL/dk, etkisiz)', step: '1', hint: 'Nakitle hızlandırma oyundan kaldırıldı; bu değer kullanılmıyor' },
   { name: 'speedup_min_per_diamond', label: 'Bir elmasın kısalttığı süre (dk)', step: '1' },
   { name: 'vip_income_bonus', label: 'VIP kira bonusu', step: '0.01', hint: '0,10 = %10' },
   { name: 'vip_offline_hours', label: 'VIP çevrimdışı gelir (saat)', step: '1' },
@@ -2943,7 +2948,7 @@ async function renderEconomy(c) {
     <div class="grid2">${mCard.html}${eCard.html}</div>
     <section class="card"><h3>Ekonomik olay</h3>
       ${active ? `<p><span class="badge warn">Aktif</span> <strong>${esc(active.title)}</strong> · ${esc(dt(active.started_at))}'den beri${active.auto ? ' · otomatik' : ''}</p>
-        <p class="muted small">Etki: ${esc(fmtJson(active.effects))} · Önceki değerler: ${esc(fmtJson(active.previous))}</p>
+        <p class="muted small">Etki: ${esc(fmtEtki(active.effects))} · Önceki değerler: ${esc(fmtEtki(active.previous))}</p>
         <button class="btn danger-outline" id="endEcon">Olayı bitir ve değerleri geri yükle</button>`
       : `<p class="muted small" style="margin-top:0">Şu an aktif ekonomik olay yok. Boş bıraktığın alanlar değişmez; olay bitince değerler eski hâline döner.</p>
         <form id="evForm" class="form-grid" method="post">
@@ -2953,34 +2958,34 @@ async function renderEconomy(c) {
           <div class="form-actions"><button class="btn primary" type="submit">Olayı başlat</button></div>
         </form>`}
       ${econEvents.length ? `<h3 style="margin-top:18px">Geçmiş ekonomik olaylar</h3>${tbl([
-        { label: 'Olay', key: 'title' }, { label: 'Etki', get: (r) => fmtJson(r.effects) },
+        { label: 'Olay', key: 'title' }, { label: 'Etki', get: (r) => fmtEtki(r.effects) },
         { label: 'Başlangıç', get: (r) => dt(r.started_at) }, { label: 'Bitiş', get: (r) => (r.ended_at ? dt(r.ended_at) : 'Sürüyor') }], econEvents)}` : ''}
     </section>
     <section class="card"><h3>Süreli etkinlik</h3>
       ${(() => { const a = liveEv.find((x) => new Date(x.ends_at) > new Date()); return a ? `<p><span class="badge warn">Aktif</span> <strong>${esc(a.icon)} ${esc(a.title)}</strong> · bitiş ${esc(dt(a.ends_at))}</p>
-        <p class="muted small">Etki: ${esc(fmtJson(a.effects))}${a.created_by ? '' : ' · otomatik'}</p><button class="btn danger-outline" id="liveStop">Etkinliği bitir</button>`
-        : '<p class="muted small" style="margin-top:0">Aktif etkinlik yok. Yoksa her 30 dakikada bir otomatik olarak 48 saatlik yeni bir etkinlik başlar.</p>'; })()}
+        <p class="muted small">Etki: ${esc(fmtEtki(a.effects))}${a.created_by ? '' : ' · otomatik'}</p><button class="btn danger-outline" id="liveStop">Etkinliği bitir</button>`
+        : '<p class="muted small" style="margin-top:0">Aktif etkinlik yok. Sunucu 30 dakikada bir bakar; etkinlik yoksa 48 saatlik yenisini kendiliğinden başlatır.</p>'; })()}
       <form id="liveForm" class="form-grid" method="post" style="margin-top:10px">
         <label>Etkinlik adı<input name="title" required placeholder="Örn. Bayram Kampanyası"></label><label>Simge<input name="icon" placeholder="🎉"></label>
         <label class="span2">Açıklama (oyunculara görünür)<input name="descr"></label><label>Süre (saat)<input name="hours" type="number" min="1" max="336" value="48"></label>
         ${LIVE_EFF.map(([k, l, h]) => `<label>${esc(l)}<input name="${k}" type="number" step="any" placeholder="${esc(h)}"></label>`).join('')}
         <div class="form-actions"><button class="btn primary" type="submit">Etkinliği başlat</button></div></form>
-      ${liveEv.length ? tbl([{ label: 'Etkinlik', get: (r) => r.icon + ' ' + r.title }, { label: 'Etki', get: (r) => fmtJson(r.effects) }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) }], liveEv) : ''}
+      ${liveEv.length ? tbl([{ label: 'Etkinlik', get: (r) => r.icon + ' ' + r.title }, { label: 'Etki', get: (r) => fmtEtki(r.effects) }, { label: 'Başlangıç', get: (r) => dt(r.starts_at) }, { label: 'Bitiş', get: (r) => dt(r.ends_at) }], liveEv) : ''}
     </section>
     <section class="card"><h3>Holding özellikleri</h3>${hstats ? `<div class="kpis small">
-        <div class="kpi"><div class="kpi-label">Genel müdür</div><div class="kpi-value">${esc(num(hstats.managers))}</div></div><div class="kpi"><div class="kpi-label">Yan şirket</div><div class="kpi-value">${esc(num(hstats.subsidiaries))}</div></div>
+        <div class="kpi"><div class="kpi-label">Genel müdür (oyundan kaldırıldı)</div><div class="kpi-value">${esc(num(hstats.managers))}</div></div><div class="kpi"><div class="kpi-label">Yan şirket</div><div class="kpi-value">${esc(num(hstats.subsidiaries))}</div></div>
         <div class="kpi"><div class="kpi-label">Yıldız yönetici</div><div class="kpi-value">${esc(num(hstats.stars))}</div></div><div class="kpi"><div class="kpi-label">Vitrin eşyası</div><div class="kpi-value">${esc(num(hstats.showcase))}</div></div>
         <div class="kpi"><div class="kpi-label">Bekleyen şantiye kararı</div><div class="kpi-value">${esc(num(hstats.open_decisions))}</div></div><div class="kpi"><div class="kpi-label">Rakiplerin kazandığı ihale</div><div class="kpi-value">${esc(num(hstats.rival_wins))}</div></div></div>` : ''}
       <h3 style="margin-top:14px">Yan şirketler</h3><p class="info">Etki: maliyet/süre/satış/kira için oran (0,03 = %3), ihale için puan, otel için günlük TL. Yükseltme fiyatı = taban × hedef seviye.</p>
-      <div id="subTable">${editableTable(subT, 'id', SUB_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(r.effect_key)}</div>` }])}</div>
-      <h3 style="margin-top:14px">Yıldız yöneticiler</h3><div id="starTable">${editableTable(starT, 'id', STAR_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(r.rarity)} · ${esc(r.effect_key)}</div>` }])}</div>
+      <div id="subTable">${editableTable(subT, 'id', SUB_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(ETKI_AD[r.effect_key] || r.effect_key)}</div>` }])}</div>
+      <h3 style="margin-top:14px">Yıldız yöneticiler</h3><div id="starTable">${editableTable(starT, 'id', STAR_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span><div class="muted small">${esc(NADIR_AD[r.rarity] || r.rarity)} · ${esc(ETKI_AD[r.effect_key] || r.effect_key)}</div>` }])}</div>
       <h3 style="margin-top:14px">Vitrin eşyaları</h3><div id="showTable">${editableTable(showT, 'id', SHOW_FIELDS, [{ label: 'Kod', html: (r) => `${esc(r.icon)} <span class="mono">${esc(r.id)}</span>` }])}</div>
-      <h3 style="margin-top:14px">Rakip holdingler</h3><p class="info">Güç arttıkça rakibin ihale puanı yükselir. Rakipler açık ihalelerin yaklaşık %75'ine teklif verir.</p>
+      <h3 style="margin-top:14px">Rakip holdingler</h3><p class="info">Güç arttıkça rakibin ihale puanı yükselir. “Yaşayan rakipler” açıkken teklifine her rakip kendi karar verir; kapalıyken Sv.1–2 ihalelerinin yaklaşık %45’ine, üst seviyedekilerin %75’ine teklif gelir.</p>
       <div id="rivalTable">${editableTable(rivalT, 'id', RIVAL_FIELDS, [{ label: 'No', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc(num(r.wins))} galibiyet</div>` }])}</div>
     </section>
     <section class="card"><h3>Proje tipleri</h3>
       <p class="info">Maliyet = inşaat alanı × m² maliyeti × kalite × inşaat endeksi × malzeme etkisi. İnşaat alanı arsanın %40'ı × kat sayısıdır. Değişiklikler yeni projelere uygulanır.</p>
-      <div id="ptTable">${editableTable(types, 'id', PT_FIELDS, [{ label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc((r.zonings || []).join(', '))}</div>` }])}</div></section>
+      <div id="ptTable">${editableTable(types, 'id', PT_FIELDS, [{ label: 'Kod', html: (r) => `<span class="mono">${esc(r.id)}</span><div class="muted small">${esc((r.zonings || []).map(kodAd).join(', '))}</div>` }])}</div></section>
     <section class="card"><h3>Seviye ve maaş tabloları (teknik)</h3><p class="info">Buradaki metin özel bir biçimdedir (JSON). Yalnız sayıları değiştir; virgül, tırnak ve parantezlere dokunma. Yanlış biçim kaydedilmez.</p>
       ${JSON_KEYS.map((k) => `<form class="jsonForm" data-key="${esc(k.key)}" method="post" style="margin-bottom:14px"><label class="span2">${esc(k.label)}
         <textarea name="v" rows="4" class="mono">${esc(JSON.stringify(cfg[k.key], null, 1))}</textarea>${k.hint ? `<span class="hint">${esc(k.hint)}</span>` : ''}</label>
@@ -3044,7 +3049,7 @@ async function renderEconomy(c) {
   let arsa = null, ilceler = [], kac = 30;
   const arsaCiz = () => {
     const il = $('#arsaIl').value, dOf = (x) => ilceler.find((y) => y.id === x) || {}, L = arsa.filter((p) => !il || String(dOf(p.district_id).city_id) === il), kutu = $('#lpTable');
-    kutu.innerHTML = L.length ? editableTable(L.slice(0, kac), 'id', PLOT_FIELDS, [{ label: 'Konum', get: (r) => `${cityName(dOf(r.district_id).city_id)} / ${dOf(r.district_id).name || ''}` }, { label: 'İmar', key: 'zoning' }, { label: 'Alan', get: (r) => num(r.area_m2) + ' m²', cls: 'num' }]) : '<div class="empty">Bu ilde en ucuz 300 ilan arasında arsa yok</div>';
+    kutu.innerHTML = L.length ? editableTable(L.slice(0, kac), 'id', PLOT_FIELDS, [{ label: 'Konum', get: (r) => `${cityName(dOf(r.district_id).city_id)} / ${dOf(r.district_id).name || ''}` }, { label: 'İmar', get: (r) => kodAd(r.zoning) }, { label: 'Alan', get: (r) => num(r.area_m2) + ' m²', cls: 'num' }]) : '<div class="empty">Bu ilde en ucuz 300 ilan arasında arsa yok</div>';
     bindRowSaves(kutu, L, 'id', PLOT_FIELDS, 'plots');
     $('#lpAlt').innerHTML = L.length > kac ? `<button class="btn" type="button" id="lpDaha">Daha fazla göster (${esc(num(L.length - kac))} arsa daha)</button>` : '';
     const b = $('#lpDaha'); if (b) b.addEventListener('click', () => { kac += 30; arsaCiz(); });
@@ -3089,7 +3094,7 @@ async function renderEconomy(c) {
       if (title.length < 2) { toast('Olay adını yaz', 'error'); return; }
       const ok = await openModal({
         title: 'Ekonomik olayı başlat', submitText: 'Başlat',
-        body: `<p style="margin:0"><strong>${esc(title)}</strong>: ${esc(fmtJson(effects))}</p>${reasonField}`,
+        body: `<p style="margin:0"><strong>${esc(title)}</strong>: ${esc(fmtEtki(effects))}</p>${reasonField}`,
         note: 'Kritik işlem: 2FA kodun istenebilir. Değerler oyunun tamamında hemen değişir.',
         onSubmit: async (v) => { await rpc('admin_start_event', { p_title: title, p_description: form.elements.description.value, p_effects: effects, p_reason: v.reason }); return true; }
       });
@@ -3112,7 +3117,7 @@ async function endEvent(ev) {
 const CFG_FIELDS = [
   { name: 'maintenance', label: 'Bakım modu açık', type: 'bool' },
   { name: 'announcement_active', label: 'Duyuru yayında', type: 'bool' },
-  { name: 'payments_enabled', label: 'Mağazada satın alma açık', type: 'bool', hint: 'Google Play ödeme doğrulaması kurulmadan açma' },
+  { name: 'payments_enabled', label: 'Mağazada satın alma açık', type: 'bool', hint: 'Kapalıyken oyuncular mağazadan satın alamaz' },
   { name: 'min_app_version', label: 'Zorunlu en düşük Play sürümü', type: 'text', hint: 'Bunun altındaki Google Play uygulamaları güncellemeden oyuna devam edemez (ör. 1.0.0)' },
   { name: 'latest_app_version', label: 'Google Play\'deki güncel sürüm', type: 'text', hint: 'Play\'de yayınlandıktan sonra yaz (ör. 1.0.5). Eski sürümdeki Play oyuncularına bildirim ve “Google Play\'de güncelle” düğmesi gider' },
   { name: 'maintenance_message', label: 'Bakım mesajı', type: 'textarea' },
@@ -3203,7 +3208,7 @@ function surveyCard(cfg, res, err) {
     return `<div class="sv-res"><strong>${esc(q.text)}</strong>${rows.length ? `<ul class="sv-list">${rows.map((a) => `<li><strong>${esc(a.name || '—')}</strong> (Sv.${esc(a.tier ?? '?')}): ${esc(a.answers[q.id])}</li>`).join('')}</ul>` : '<p class="hint">Henüz yazılı yanıt yok.</p>'}</div>`;
   }).join('');
   return {
-    html: `<section class="card" id="surveyCard"><h3>Oyun içi anket</h3><p class="info">${esc(s.title || 'Anket')} · ${s.on ? 'açık' : 'kapalı'} · ödül ${esc(s.reward || 0)} elmas. Ana ekranda kart olarak görünür; her oyuncu bir kez yanıtlar. Test botları ve bir günden yeni hesaplar görmez.</p>
+    html: `<section class="card" id="surveyCard"><h3>Oyun içi anket</h3><p class="info">${esc(s.title || 'Anket')} · ${s.on ? 'açık' : 'kapalı'} · ödül ${esc(s.reward || 0)} elmas. Ana ekranda kart olarak görünür; her oyuncu bir kez yanıtlar. Bir günden yeni hesaplar görmez.</p>
       ${err ? `<p class="hint">Sonuçlar alınamadı: ${esc(err)}</p>` : `<p style="margin:0"><strong>${n}</strong> yanıt / ${pl} oyuncu${pl ? ' (%' + Math.round(n / pl * 100) + ')' : ''}</p>${choice}${free}`}
       ${canSet ? `<div class="form-actions" style="margin-top:14px"><button class="btn" type="button" id="svToggle">${s.on ? 'Anketi kapat' : 'Anketi aç'}</button></div>` : ''}</section>`,
     bind: () => {
@@ -3251,7 +3256,7 @@ const QUEST_FIELDS = [
   { name: 'title_tr', label: 'Başlık', type: 'text' },
   { name: 'period', label: 'Dönem', type: 'select', options: [['daily', 'Günlük'], ['weekly', 'Haftalık'], ['special', 'Özel']] },
   { name: 'reward_cash', label: 'Para ödülü (TL)', step: '1' },
-  { name: 'reward_xp', label: 'XP ödülü', step: '1' }
+  { name: 'reward_xp', label: 'XP ödülü (etkisiz)', step: '1' }
 ];
 
 async function renderGame(c) {
@@ -3282,9 +3287,9 @@ async function renderGame(c) {
     compCards.push(rangeCard('cf_ust1', 'Üst seviye arsaları', 'Büyükşehirlerin en kalabalık 4 ilçesinde birer büyük arsa (15.000–60.000 m²) satılıkta durur. Kapatınca yenisi eklenmez, olanlar kalır.', 'land.', [{ name: 'big_on', label: 'Büyük arsalar açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_ust2', 'Üst seviye ihaleleri', 'Sv.5, 6, 7 ve 8 için her seviyeden bir büyük kamu ihalesi açık tutulur (8 saat).', 'tender.', [{ name: 'big_on', label: 'Büyük ihaleler açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_uzun', 'Uzun inşaat', 'Oyuncunun isteğe bağlı seçtiği, gece biten ve biraz daha kârlı inşaat. Zaten uzun süren işlerde çıkmaz.', 'build.', [{ name: 'long_on', label: 'Uzun inşaat açık', type: 'bool' }, { name: 'long_hours', label: 'Süre (saat, 4-12)', min: 4, max: 12 }, { name: 'long_sale', label: 'Satış kârına ek (0,25 = %25)', min: 0, max: 0.5, step: 0.01 }, { name: 'long_rent', label: 'Kiraya ek (0,05 = %5)', min: 0, max: 0.2, step: 0.01 }], cfg));
-    compCards.push(rangeCard('cf_siparis', 'Müşteri siparişleri', 'Oyuncuya günde 1-2 isteğe bağlı bina siparişi gelir; zorunlu değildir, cezası yoktur. Ödül oranı istenen binanın inşaat maliyetine göredir, müşterinin sadakat yıldızı başına 0,0025 eklenir ve toplam hiçbir zaman %3’ü geçmez. Değişiklik yeni siparişlerde geçerlidir. Test botları sipariş almaz.', 'orders.', [{ name: 'on', label: 'Müşteri siparişleri açık', type: 'bool' }, { name: 'per_day', label: 'Günde en çok sipariş (1-2)', min: 1, max: 2 }, { name: 'reward_pct', label: 'Nakit ödül oranı (0,02 = %2, en çok 0,03)', min: 0.005, max: 0.03, step: 0.0025 }, { name: 'week_diamonds', label: 'Haftada en çok elmas (0-6)', min: 0, max: 6 }], cfg));
+    compCards.push(rangeCard('cf_siparis', 'Müşteri siparişleri', 'Oyuncuya günde 1-2 isteğe bağlı bina siparişi gelir; zorunlu değildir, cezası yoktur. Ödül oranı istenen binanın inşaat maliyetine göredir, müşterinin sadakat yıldızı başına 0,0025 eklenir ve toplam hiçbir zaman %3’ü geçmez. Değişiklik yeni siparişlerde geçerlidir.', 'orders.', [{ name: 'on', label: 'Müşteri siparişleri açık', type: 'bool' }, { name: 'per_day', label: 'Günde en çok sipariş (1-2)', min: 1, max: 2 }, { name: 'reward_pct', label: 'Nakit ödül oranı (0,02 = %2, en çok 0,03)', min: 0.005, max: 0.03, step: 0.0025 }, { name: 'week_diamonds', label: 'Haftada en çok elmas (0-6)', min: 0, max: 6 }], cfg));
     compCards.push(rangeCard('cf_ihalead', 'İhale adları', 'Yeni açılan ihalelerin adında ilçe ya da semt ve iş çeşidi görünür (Kars Kağızman kültür evi). Bedel, teminat, süre ve kazanç değişmez.', 'content.', [{ name: 'names_on', label: 'Çeşitli ihale adları açık', type: 'bool' }], cfg));
-    compCards.push(rangeCard('cf_rakip', 'Yaşayan rakipler', 'Rakip holdingler kendi iline, teklifine ve fiyat savaşına kendi karar verir. Zorluk ayarı rakip gücünü o seviyedeki gerçek oyuncuların son sonuçlarına göre kaydırır; test botları ve yönetim hesapları sayılmaz. Kapatınca eski kurala döner.', 'rival.', [{ name: 'brain_on', label: 'Rakipler kendi karar verir', type: 'bool' }, { name: 'adapt_on', label: 'Zorluk ayarı açık', type: 'bool' }, { name: 'adapt_target', label: 'Oyuncunun rakibi geçme hedefi (0,43 = %43)', min: 0.35, max: 0.5, step: 0.01 }, { name: 'adapt_max', label: 'En çok güç değişimi (0,12 = %12)', min: 0, max: 0.12, step: 0.01 }], cfg));
+    compCards.push(rangeCard('cf_rakip', 'Yaşayan rakipler', 'Rakip holdingler kendi iline, teklifine ve fiyat savaşına kendi karar verir. Zorluk ayarı rakip gücünü o seviyedeki gerçek oyuncuların son sonuçlarına göre kaydırır; yönetim hesapları sayılmaz. Kapatınca eski kurala döner.', 'rival.', [{ name: 'brain_on', label: 'Rakipler kendi karar verir', type: 'bool' }, { name: 'adapt_on', label: 'Zorluk ayarı açık', type: 'bool' }, { name: 'adapt_target', label: 'Oyuncunun rakibi geçme hedefi (0,43 = %43)', min: 0.35, max: 0.5, step: 0.01 }, { name: 'adapt_max', label: 'En çok güç değişimi (0,12 = %12)', min: 0, max: 0.12, step: 0.01 }], cfg));
     compCards.push(rangeCard('cf_p1ilk', 'İlk bina: tek tuş', 'Hiç bina başlatmamış oyuncuya ana ekranda “İlk binanı başlat” tuşu. Şirketi yoksa kurar, hediye arsada apartmanı başlatır. Kapalıyken eski hızlı başlangıç penceresi çalışır.', 'first_build.', [{ name: 'one_on', label: 'Tek tuş açık', type: 'bool' }], cfg));
     compCards.push(rangeCard('cf_p1sandik', 'Haftalık sandık', 'Sandık için kaç haftalık görevin ödülü alınmalı. 0 = hepsi. Günlük sandığı etkilemez.', 'quest.', [{ name: 'weekly_need', label: 'Gereken görev (0-5)', min: 0, max: 5 }], cfg));
     compCards.push(rangeCard('cf_p1yol', 'Holding yolu durakları', 'Sv.4 ve Sv.5 oyuncularına şirket değeri duraklarında bir kez küçük elmas. Durak değerleri panelden düzenlenmez.', 'road.', [{ name: 'on', label: 'Duraklar açık', type: 'bool' }], cfg));
@@ -3360,11 +3365,11 @@ async function renderGame(c) {
         <label>Dönem<select name="period"><option value="daily">Günlük</option><option value="weekly">Haftalık</option><option value="special">Özel</option></select></label>
         <label>Başlık<input name="title" required></label>
         <label>Para ödülü (TL)<input name="cash" type="number" min="0" step="1" value="0"></label>
-        <label>XP ödülü<input name="xp" type="number" min="0" step="1" value="0"></label>
+        <label>XP ödülü (etkisiz: oyunda XP yok)<input name="xp" type="number" min="0" step="1" value="0"></label>
         <label class="span2">Hedef (JSON)<input name="goal" class="mono" value='{"type":"start_project","count":1}'></label>
         <div class="form-actions"><button class="btn primary" type="submit">Görevi oluştur</button></div>
       </form>
-      <p class="muted small">Hedef türleri: create_company, buy_land, start_project, claim_income, earn (amount), trade, take_loan, hire, login. Sayı için "count", tutar için "amount" yaz.</p></section>`);
+      <p class="muted small">Hedef türleri: create_company, create_holding, buy_land, start_project, claim_income, earn (amount), trade, take_loan, hire, login. Sayı için "count", tutar için "amount" yaz.</p></section>`);
   }
   c.innerHTML = parts.join('');
 
@@ -3449,7 +3454,7 @@ async function renderPurchases(c) {
         <label class="check"><input type="checkbox" id="puFlag"> Yalnızca şüpheli işaretliler</label>
       </div>
       <div id="puList"></div>
-      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme kaydı iade edildi olarak işaretler ve varsa ilk alışveriş hediyesi elması geri alır; paketin kendi elmasını geri almaz. İlk elmas alışverişinde hesap başına bir kez 2 kat elmas verilir; panelden elle verilen paketler sayılmaz. “Google teslimi” elmasın verildiğinin Google’a bildirildiğini gösterir; başarısız olursa sunucu 10 dakikada bir yeniden dener, 3 denemede olmazsa hata raporuna düşer. Bildirim 3 gün içinde yapılamazsa Google parayı oyuncuya iade eder.</p>
+      <p class="muted small">Gerçek para iadesi Google Play Console veya App Store Connect üzerinden yapılır. Buradaki düğme kaydı iade edildi olarak işaretler; paketin elmasını, varsa ilk alışveriş hediyesini ve VIP günlerini oyuncudan geri alır. Harcanmış elmas eksiye düşürülmez. İlk elmas alışverişinde hesap başına bir kez 2 kat elmas verilir; panelden elle verilen paketler sayılmaz. “Google teslimi” elmasın verildiğinin Google’a bildirildiğini gösterir; başarısız olursa sunucu 10 dakikada bir yeniden dener, 3 denemede olmazsa hata raporuna düşer. Bildirim 3 gün içinde yapılamazsa Google parayı oyuncuya iade eder.</p>
     </section>
     <section class="card"><h3>VIP üyeler</h3><div id="prList"><div class="loading">Yükleniyor…</div></div></section>`;
   const load = async () => {
@@ -3628,9 +3633,9 @@ const MATRIX = [
   ['Oyuncuya bildirim, şikâyetleri yönetme', '✓', '✓', '✓'],
   ['7 güne kadar geçici yasak', '✓', '✓', '✓'],
   ['Askıya alma, kalıcı yasak, yasak kaldırma', '✓', '✓', '—'],
-  ['Bakiye düzenleme', '✓', 'İşlem başına 10 M TL', '—'],
+  ['Bakiye düzenleme', '✓', 'İşlem başına 10 Mn TL', '—'],
   ['Görevler, etkinlikler, toplu bildirim', '✓', '✓', '—'],
-  ['Satın almaları görme ve işaretleme, premium', '✓', '✓', '—'],
+  ['Satın almaları görme ve işaretleme, VIP verme', '✓', '✓', '—'],
   ['Denetim kaydını görme', '✓', '✓', '—'],
   ['Ekonomi ayarları, fiyatlar, ekonomik olaylar', '✓', '—', '—'],
   ['Bakım modu, sürüm, duyuru', '✓', '—', '—'],
@@ -3655,12 +3660,12 @@ async function renderRoles(c) {
       <p class="info">Kişi önce oyuna veya panele e-postasıyla kayıt olup e-postasını onaylamalı. Kurucu rolü buradan verilemez; yalnızca sunucudan atanır.</p>
       <form id="roleForm" class="form-grid" method="post">
         <label>E-posta<input name="email" type="email" required></label>
-        <label>Rol<select name="role"><option value="moderator">MODERATOR</option><option value="admin">ADMIN</option></select></label>
+        <label>Rol<select name="role"><option value="moderator">MODERATÖR</option><option value="admin">ADMİN</option></select></label>
         <div class="form-actions"><button class="btn primary" type="submit">Rol ver</button></div>
       </form>
     </section>
     <section class="card"><h3>Yetki tablosu</h3>${tbl([
-      { label: 'İşlem', get: (r) => r[0] }, { label: 'KURUCU', get: (r) => r[1] }, { label: 'ADMIN', get: (r) => r[2] }, { label: 'MODERATOR', get: (r) => r[3] }
+      { label: 'İşlem', get: (r) => r[0] }, { label: 'KURUCU', get: (r) => r[1] }, { label: 'ADMİN', get: (r) => r[2] }, { label: 'MODERATÖR', get: (r) => r[3] }
     ], MATRIX)}<p class="muted small">Bu tablo bilgi içindir; asıl kurallar veritabanında uygulanır. Kritik işlemler son 5 dakika içinde 2FA doğrulaması ister.</p></section>`;
   $('#roleForm').addEventListener('submit', async (e) => {
     e.preventDefault();
