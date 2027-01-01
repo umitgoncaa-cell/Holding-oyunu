@@ -4071,6 +4071,7 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
         const vals = {};
         for (const el of form.elements) if (el.name) vals[el.name] = el.type === 'checkbox' ? el.checked : el.value;
         const r = await onSubmit(vals, form);
+        if (r === 'kal') { if (btn) { btn.disabled = false; btn.textContent = btxt; } return; } /* onay penceresinde vazgeçildi: pencere açık kalır */
         close(r === undefined ? true : r);
       } catch (err) {
         const fe = $('.form-err', form); fe.textContent = errText(err);
@@ -5364,7 +5365,9 @@ const P1_KENDI = '<button type="button" class="btn alt p1-kendi" data-p1k>Kendi 
 /* first_open sunucudan gelir: binasını satıp ekranı boşalmış oyuncuda tuş çıkmaz */
 const p1Acik = () => cfg('first_build.one_on', false) === true && !!(STARTER.st && STARTER.st.first_open === true) && !G.projects.length && !(Number(G.profile.prestige) > 0) && FQ.no !== G.uid;
 const p1Metin = () => (G.companies.length ? '' : `Şirketin de kurulur (${money(cfg('economy.company_fee', 250000))}). `) + (G.plots.length ? 'Uygun arsan kullanılır; yoksa arsa hediye. ' : 'Arsa hediye. ') + 'İnşaat bedeli kasandan ödenir.';
-async function p1Basla() {
+async function p1Basla(soruldu) {
+  if (P1.busy || !p1Acik()) return;
+  if (soruldu !== true && !(await askBox('İlk binanı başlat', p1Metin(), { ok: 'Başlat', no: 'Vazgeç', bas: true }))) return;
   if (P1.busy || !p1Acik()) return;
   P1.busy = true; $$('#starterBtn,#goalBtn').forEach((b) => { b.disabled = true; });
   let r;
@@ -5448,7 +5451,7 @@ async function ilkBinaHatirla() {
   lsSet(key, '1');
   const hizli = p1Acik();
   askBox('🏗️ İlk binan seni bekliyor', (hizli ? p1Metin() + ' ' : '') + 'İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' })
-    .then((ok) => { if (!ok) return; if (hizli) return p1Basla(); if (!G.companies.length) return createCompanySheet(); if (firstQuickOn()) return firstQuickSheet(); if (freePlots().length) projectWizard(); else landGo(); });
+    .then((ok) => { if (!ok) return; if (hizli) return p1Basla(true); if (!G.companies.length) return createCompanySheet(); if (firstQuickOn()) return firstQuickSheet(); if (freePlots().length) projectWizard(); else landGo(); });
 }
 /* ---------- 4.4.2: ana ekranda tek öneri kartı. Sıra: seviye atlama > telefon bildirimi > ortaklık; aynı anda yalnız biri görünür ---------- */
 const ONER = { g: null, at: 0, uid: null, pv: 0, busy: false };
@@ -6624,6 +6627,8 @@ function siteFullStop(retry) {
         if (done) return;
         if (Number(G.profile.diamonds || 0) < cost) { done = true; close(null); toast('Elmasın yetmiyor.', 'err'); return storeSheet(); }
         b.disabled = true; $('.form-err', form).textContent = '';
+        if (!(await harcaOnay(left > 0 ? 'Ek şantiye süresini uzat' : 'Ek şantiye aç', cost, { elmas: true }))) { b.disabled = false; return; }
+        if (done) return;
         try {
           const r = await call('buy_site_boost');
           if (r) { GROW.site = r; GROW.siteUid = G.uid; GROW.siteAt = Date.now(); }
@@ -7518,7 +7523,7 @@ function ekKart(s, aday) {
   const cub = (t, d, c) => `<span class="k3-cub"><span>${t}</span><i class="${c}"><u style="width:${Math.max(4, Math.min(100, Number(d)))}%"></u></i><b class="${c}">${esc(d)}</b></span>`, sd = Number(s.loyalty);
   return `<${aday ? 'div' : 'button type="button"'} class="k3-prs${aday ? ' aday' : ''}"${aday ? '' : ` data-eks="${esc(s.id)}"`}><span class="k3-foto">${k3Yuz(s.full_name, s.role)}<i>${ro.icon}</i></span>
     <span class="k3-pb"><b class="k3-ad" data-noi18n>${esc(s.full_name)}</b><small>${esc(ro.name)}</small><strong>${esc(ro.eff(s.skill))}</strong>${aday ? cub('Yetenek', s.skill, '') + cub('Sadakat', s.loyalty, sd < 30 ? 'red' : sd < 60 ? 'ort' : 'green') : `<span class="ek-ks"><span>Yetenek</span> <b>${esc(s.skill)}</b> <span>Sadakat</span> <b class="${sd < 30 ? 'red' : sd < 60 ? 'ort' : 'green'}">${esc(s.loyalty)}</b> <b class="ek-ms">${esc(money(staffGun(s)))}/gün</b></span>`}</span>
-    ${aday ? '' : '<!--'}<span class="k3-pf"><span class="k3-ucret"><span><span>${aday ? 'Günlük maaş · işe alım ' + esc(money(s.salary_monthly)) : 'Günlük maaş'}</span><b>${esc(money(staffGun(s)))}/gün</b></span></span>${aday ? `<button type="button" class="btn sm ${al ? 'primary' : ''}" data-ekal="${esc(s.id)}" ${al ? '' : 'disabled'}>${esc(en || 'İşe al')}</button>` : '<span class="k3-ok">Yönet ›</span>'}</span>${aday ? '' : '--><i class="ek-ok" aria-hidden="true">›</i>'}</${aday ? 'div' : 'button'}>`;
+    ${aday ? '' : '<!--'}<span class="k3-pf"><span class="k3-ucret"><span><span>${aday ? 'Günlük maaş · işe alım ' + esc(money(s.salary_monthly)) : 'Günlük maaş'}</span><b>${esc(money(staffGun(s)))}/gün</b></span></span>${aday ? `<button type="button" class="btn sm ${al ? 'primary' : ''}" data-ekal="${esc(s.id)}" data-uc="${esc(s.salary_monthly)}" data-gun="${esc(staffGun(s))}" data-kim="${esc(s.full_name)}" ${al ? '' : 'disabled'}>${esc(en || 'İşe al')}</button>` : '<span class="k3-ok">Yönet ›</span>'}</span>${aday ? '' : '--><i class="ek-ok" aria-hidden="true">›</i>'}</${aday ? 'div' : 'button'}>`;
 }
 function ekAdaylar() {
   const b = $('#ekAday'); if (!b) return; const l = EK.list;
@@ -7548,6 +7553,7 @@ function viewCompanies(v) {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest && e.target.closest('[data-ekal]'); if (!b || b.disabled) return;
   if (G.companies.length !== 1) return dnPersonel(); /* birden çok şirket: hangisine alınacağı pencerede seçilir */
+  if (!(await harcaOnay(T('{} işe alınsın mı?').replace('{}', b.dataset.kim), b.dataset.uc, { not: T('Maaşı günde {}.').replace('{}', money(b.dataset.gun)), ok: 'İşe al' }))) return;
   $$('[data-ekal]').forEach((x) => { x.disabled = true; });
   try { await call('hire_staff', { p_staff: b.dataset.ekal, p_company: G.companies[0].id }); toast('İşe alındı', 'ok'); EK.at = 0; await tazele(loadAll()); if (G.tab === 'team' || G.tab === 'companies') render(); }
   catch (err) { toast(errText(err), 'err'); ekAdaylar(); }
@@ -7635,7 +7641,8 @@ async function candidatesSheet(c) {
         : '<div class="empty">Bugünkü adayların hepsini işe aldın. Yarın yenileri gelir.</div>'}
       <p class="dim small" style="margin:0">Yeni görevler holding seviyenle açılır: mühendis ve usta Sv.1, mimar ve satış uzmanı Sv.2, şantiye şefi ve finans müdürü Sv.3.</p>`,
     onOpen: (form, close) => $$('[data-hire]', form).forEach((b) => b.addEventListener('click', async () => {
-      b.disabled = true;
+      const s = list.find((x) => String(x.id) === b.dataset.hire); b.disabled = true;
+      if (s && !(await harcaOnay(T('{} işe alınsın mı?').replace('{}', s.full_name), s.salary_monthly, { not: T('Maaşı günde {}.').replace('{}', money(staffGun(s))), ok: 'İşe al' }))) { b.disabled = false; return; }
       try { await call('hire_staff', { p_staff: b.dataset.hire, p_company: c.id }); close(null); toast('İşe alındı', 'ok'); await refresh(c.id); }
       catch (err) { toast(errText(err), 'err'); b.disabled = false; }
     }))
@@ -7670,6 +7677,13 @@ function staffSheet(c, s) {
   });
 }
 // Oyun içi onay penceresi: tarayıcının kendi penceresi tam ekrandan çıkardığı için kullanılmaz.
+/* 4.8.2: para ya da elmas giden her işlem önce oyuncuya sorulur. Yeni bir harcama düğmesi eklenirse bu pencereden geçer */
+function harcaOnay(ad, tutar, o) {
+  o = o || {}; const e = o.elmas, var_ = Number(e ? G.profile.diamonds : G.profile.cash) || 0, t = tutar == null || tutar === '' ? NaN : Number(tutar);
+  if (t <= 0) return Promise.resolve(true);
+  if (!isFinite(t)) return askBox(ad, (e ? 'Bu işlem elmas harcar.' : 'Bu işlem kasandan para harcar.') + (o.not ? ' ' + o.not : ''), { ok: o.ok || 'Onayla', no: 'Vazgeç', bas: true }); /* tutar bilinmiyorsa da sorulur */
+  return askBox(ad, (e ? `${nf0.format(t)} elmas gider, ${nf0.format(Math.max(0, var_ - t))} elmasın kalır.` : `Kasandan ${full(t)} çıkar, ${money(Math.max(0, var_ - t))} kalır.`) + (o.not ? ' ' + o.not : ''), { ok: o.ok || 'Onayla', no: 'Vazgeç', bas: true });
+}
 function askBox(name, text, o) {
   o = o || {};
   return new Promise((res) => {
@@ -9598,6 +9612,7 @@ function insuranceSheet() {
     onOpen: (form, close) => {
       $$('[data-ins]', form).forEach((b) => b.addEventListener('click', async () => {
         b.disabled = true;
+        if (!(await harcaOnay(b.dataset.ins === '30' ? '30 günlük sigorta' : '7 günlük sigorta', b.dataset.ins === '30' ? ins.month : ins.week, { ok: 'Sigortala' }))) { b.disabled = false; return; }
         try {
           const r = await call('buy_insurance', { p_days: Number(b.dataset.ins) });
           await tazele(loadAll());
@@ -9643,6 +9658,7 @@ function renewalSheet(pl) {
       upd();
     },
     onSubmit: async (vals) => {
+      if (!(await harcaOnay('Maliklerle görüş', Number(vals.gift || 0) + demo, { not: 'Yıkım bedeli yalnız bütün malikler ikna olursa ödenir.', ok: 'Görüş' }))) return 'kal';
       const r = await call('negotiate_renewal', { p_plot: pl.id, p_share: Number(vals.share) / 100, p_gift: Number(vals.gift || 0) });
       await tazele(loadAll());
       return r;
@@ -9851,11 +9867,12 @@ function invitesHtml() {
   return `<div class="card evcard"><h3 style="margin:0 0 6px">🤝 Konsorsiyum davetleri</h3>${inv.map((x) => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0;gap:8px"><div class="grow">
       <b>${esc(x.tender)}</b><div class="dim small">${esc(x.lead)} seni %${esc(Math.round(x.share * 100))} ortak olarak davet etti · teklif ${esc(money(x.amount))} · payına düşen teminat ${esc(money(x.deposit * x.share))}</div>
       <div class="dim small">Kazanılırsa payına düşen maliyet: ${esc(money(x.estimated_cost * 0.8 * x.share * cfg('market.construction_index', 1)))} · hakediş payın: ${esc(money(x.amount * x.share))}</div></div>
-      <div class="stack" style="gap:6px"><button class="btn sm primary" data-inv="${esc(x.bid_id)}" data-acc="1">Kabul</button><button class="btn sm" data-inv="${esc(x.bid_id)}" data-acc="0">Reddet</button></div></div>`).join('')}</div>`;
+      <div class="stack" style="gap:6px"><button class="btn sm primary" data-inv="${esc(x.bid_id)}" data-acc="1" data-pay="${esc(Number(x.deposit) * Number(x.share))}">Kabul</button><button class="btn sm" data-inv="${esc(x.bid_id)}" data-acc="0">Reddet</button></div></div>`).join('')}</div>`;
 }
 function bindInvites(root) {
   $$('[data-inv]', root).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
+    { if (b.dataset.acc === '1' && !(await harcaOnay('Konsorsiyuma katıl', b.dataset.pay, { not: 'Bu senin teminat payın. Kazanılırsa maliyet payın da kasandan ödenir.', ok: 'Katıl' }))) { b.disabled = false; return; } }
     try {
       await call('respond_consortium', { p_bid: b.dataset.inv, p_accept: b.dataset.acc === '1' });
       await tazele(loadAll());
@@ -10199,7 +10216,7 @@ document.addEventListener('click', (e) => { if (e.target.closest && e.target.clo
 async function chooseEvent(b) {
   const ev0 = G.event || {}, sec0 = ((ev0.choices || [])[Number(b.dataset.choice)] || {}).label;
   { const c = ((G.event || {}).choices || [])[Number(b.dataset.choice)] || {}, k = evCost(c);
-    if (k >= Number(G.profile.cash) * 0.05 && k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
+    if (k > 0 && !(await askBox('Emin misin?', `“${c.label}” seçeneği kasandan en fazla ${full(k)} alabilir.`, { ok: 'Evet, seç' }))) return; }
   if (G.event && G.event.id === 'pv') { G.event = G.pvEv || null; evClose(); decPaint(); return evSonuc(b.dataset.choice === '0' ? { text: 'Hızlı tepkin takdir topladı.', cash: -90751000, rep: 6 } : { text: 'Tepki büyüdü, bazı kiracılar taşındı.', rep: -25, income_mult: 0.9, hours: 24 }, ev0, sec0); }
   $$('[data-choice]').forEach((x) => { x.disabled = true; });
   try {
@@ -10319,7 +10336,7 @@ function speedSheet(p) {
         try { await call('speedup_project', { p_project: p.id, p_pay: kind }); close(null); await tazele(p3Hafif({ projects: [p.id] })); render(G.openCompany); toast('İnşaat bitti! Ana sayfadan teslim et.', 'ok'); }
         catch (err) { toast(errText(err), 'err'); }
       };
-      $('#spDia', form).addEventListener('click', async (e) => { const b = e.currentTarget; if (b.disabled) return; if (!has) { close(null); return storeSheet(); } if (dia >= 50) { close(null); if (!(await askBox('İnşaatı hızlandır', T('bu inşaatı {} elmasla hemen bitirmek ister misin?').replace('{}', nf0.format(dia)), { ok: T('Elmasla bitir') }))) return; await pay('diamond'); return; } b.disabled = true; await pay('diamond'); b.disabled = false; });
+      $('#spDia', form).addEventListener('click', async (e) => { const b = e.currentTarget; if (b.disabled) return; if (!has) { close(null); return storeSheet(); } b.disabled = true; if (await harcaOnay('İnşaatı hızlandır', dia, { elmas: true, not: 'İnşaat hemen biter.', ok: 'Elmasla bitir' })) await pay('diamond'); b.disabled = false; });
     }
   });
 }
@@ -12968,7 +12985,8 @@ document.addEventListener('click', async (e) => {
     const [id, i] = t.dataset.dec.split(':');
     if (DEC.sending.has(id)) return;
     const d = (G.decisions || []).find((x) => String(x.id) === id), o = d && (d.options || [])[Number(i)], pj = d && G.projects.find((p) => p.id === d.project_id);
-    if (o && o.cost_rate && pj) { const amt = Math.round(Number(pj.total_cost) * Number(o.cost_rate) / 1000) * 1000; if (Number(G.profile.cash) < amt) { toast('Kasada yeterli para yok: ' + full(amt) + ' gerekiyor', 'err'); return; } }
+    if (o && o.cost_rate && pj) { const amt = Math.round(Number(pj.total_cost) * Number(o.cost_rate) / 1000) * 1000; if (Number(G.profile.cash) < amt) { toast('Kasada yeterli para yok: ' + full(amt) + ' gerekiyor', 'err'); return; }
+      if (amt > 0) { DEC.sending.add(id); const ok = await harcaOnay(T(o.label || d.title), amt); DEC.sending.delete(id); if (!ok) return; } }
     /* ekran beklemez: kart ve pencere hemen kalkar, süre uzaması anında görünür */
     const etk = o && o.p != null ? [p2Etki(o.win || {}, pj), p2Etki(o.lose || {}, pj)] : null;
     DEC.sending.add(id); DEC.mine.add(id);
@@ -13264,7 +13282,9 @@ async function econDraw(load) {
   box.innerHTML = `<div class="tabs ec-tabs">${tabs.map(([k, n]) => `<button type="button" data-ect="${k}" class="${ECON.tab === k ? 'on' : ''}">${n}${k === 'rd' && busy ? ' <i class="livedot" style="background:var(--green)"></i>' : ''}</button>`).join('')}</div>${b}`;
   $$('[data-ect]', box).forEach((x) => x.addEventListener('click', () => { ECON.tab = x.dataset.ect; econDraw(false); }));
   $$('[data-ec]', box).forEach((x) => x.addEventListener('click', async () => {
-    const [k, id] = x.dataset.ec.split(':'); x.disabled = true;
+    const [k, id] = x.dataset.ec.split(':'), kal = (l) => (l || []).find((y) => String(y.id) === id) || {}; x.disabled = true;
+    { const a = k === 'hq' ? ['Genel Merkezi yükselt', d.hq.next_cost] : k === 'rd' ? [T('{} araştırması başlasın mı?').replace('{}', T(kal(d.rd).name || '')), kal(d.rd).next_cost] : k === 'rv' ? [T('{} satın alınsın mı?').replace('{}', kal(d.rivals).name || ''), kal(d.rivals).price] : [T('{} kampanyası başlasın mı?').replace('{}', T(kal(d.ads).name || '')), kal(d.ads).cost];
+      if (!(await harcaOnay(a[0], a[1]))) { x.disabled = false; return; } }
     try {
       if (k === 'hq') await call('econ_hq_up', {}); else if (k === 'rd') await call('econ_research', { p_branch: id }); else if (k === 'rv') await call('econ_buy_rival', { p_rival: Number(id) }); else await call('econ_ad', { p_kind: id });
       toast({ hq: 'Genel Merkez seviyesi yükseldi', rd: 'Araştırma başladı', rv: 'Rakip satın alındı', ad: 'Kampanya başladı' }[k], 'ok');
@@ -13559,7 +13579,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.8.2', d: '1 Ocak 2027', items: ['Kiradaki binaları toplu sat: Projeler’de “Kirada” süzgecinden ya da İşlemler’den seç, hepsi kendi değerinden tek seferde satılsın', 'Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
+  { v: '4.8.2', d: '1 Ocak 2027', items: ['Para ya da elmas giden her işlem önce sana sorulur; ne kadar gideceği ve kasanda ne kalacağı yazar', 'Kiradaki binaları toplu sat: Projeler’de “Kirada” süzgecinden ya da İşlemler’den seç, hepsi kendi değerinden tek seferde satılsın', 'Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
   { v: '4.8.1', d: '1 Ocak 2027', items: ['Sezon kartında “Tümünü atla”: altın yol açıksa kalan bütün basamakları elmasla tek seferde açarsın', 'Holding seviyesi ve hava durumu açıklamaları güncel kurallara göre düzeltildi'] },
   { v: '4.8.0', d: '1 Ocak 2027', items: ['Yeni görünüm “Gece Şehri”: arkada 3B şehir, üstünde cam kartlar', 'Bildirimler üst çubukta çıkar, kasayı ve düğmeleri örtmez', 'Görevler ve günlük ödül tek pencerede: ana ekrandaki “Görevler” düğmesi', 'Küçük yazılar büyüdü, üst düğmelere basmak kolaylaştı', 'Çalışan kartları kısaldı; aynı adlı projeler numarayla ayrılır'] },
   { v: '4.7.9', d: '1 Ocak 2027', items: ['Düğmeler ve liste satırları büyüdü, parmakla basmak kolaylaştı', 'Bütün kartlar aynı köşe, gölge ve boşluk ölçüsünde; kapalı düğmeler daha okunaklı', 'Müdürler listesinde seviye, günlük maaş ve kira bonusu aynı hizada', 'Haftalık sıralamada birincinin unvanı öne çıktı'] },
