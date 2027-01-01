@@ -3247,6 +3247,7 @@ html.kisa .k1-hx .hxf{min-height:34px;padding-top:3px;padding-bottom:3px}html.ki
 #view .psr .q1-mini{display:block;width:28px;height:28px;margin:1px auto 3px}.psr .q1-mini>svg{width:100%;height:100%}
 /* 4.7.8: sezon kartı, koleksiyon kartları */
 .s4{display:grid;grid-template-columns:256px minmax(0,1fr);gap:12px 16px}.s4.tek{grid-template-columns:minmax(0,1fr)}.s4>.k3-bug{grid-column:1/-1;border:1px solid var(--k3c);border-radius:14px;background:var(--k3y)}
+.ts-c{margin-bottom:8px;flex-wrap:nowrap!important;gap:5px}.ts-c button{padding-inline:9px;white-space:nowrap}.ts-h{margin-top:8px}.ts-l{display:grid;gap:6px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}.ts-s{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:inherit;text-align:left;font:inherit;content-visibility:auto;contain-intrinsic-size:auto 48px}.ts-s.on{border-color:#ffd978;background:#ffd97821}.ts-s.kapali{opacity:.6}.ts-k{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;border:2px solid #ffffff59;font-style:normal;font-weight:800;color:#1b1405}.ts-s.on .ts-k{background:#ffd978;border-color:#ffd978}.ts-a{flex:1;min-width:0;display:grid}.ts-a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ts-a small{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ts-a small i{font-style:normal;margin-right:6px}.ts-f{flex:none;color:#7ee2a8;white-space:nowrap}.pjrows>.ts-ac{flex:none}@media (min-width:600px) and (orientation:landscape){.pjrows>.ts-ac{width:128px;white-space:normal;line-height:1.25}}
 .s4-bug{display:flex;align-items:center;gap:8px;margin:7px 0 0;min-width:0}.s4-bug>b{flex:none;font-size:12px}.s4-bug>small{flex:none}.s4-bug .pstd{flex:1 1 0;min-width:0;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.s4-bug .pstd::-webkit-scrollbar{display:none}.s4-bug .pstd span{flex:none;white-space:nowrap}
 .s4-cw{position:relative;border-radius:18px;padding:3px;align-self:start;background:conic-gradient(from 40deg at 50% 45%,#ffe9a8,#7fe7e0,#a68cff,#ff9ec7,#ffe08a,#7fe7e0,#ffe9a8);box-shadow:0 10px 18px #0008;min-width:0}.s4-ci{height:100%;box-sizing:border-box;border-radius:15px;padding:11px 11px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:radial-gradient(150px 120px at 50% 34%,#4159c4,#0f1738 90%)}
 .s4-ci>b{font-family:Sora,Inter,sans-serif;font-size:18px;line-height:1.15;color:#ffe3a1}.s4-ci>span{font-size:var(--y12);font-weight:650;color:#eaecf4;line-height:1.25}.s4-ci>small{display:flex;align-items:center;gap:4px;font-size:var(--y12);color:#dcdfea}.s4-ci>small.ok{color:#8fe8b0;font-weight:700}.s4-ci>small .gsi{width:13px;height:13px}
@@ -7330,10 +7331,11 @@ function viewProjects(v) {
   v.innerHTML = `${banners()}<div class="pjbar"><div class="chips">${chip('all', 'Tümü')}${chip('build', 'İnşaatta')}${chip('due', 'Teslime hazır')}${chip('rent', 'Kirada')}${cnt.dmg ? chip('dmg', 'Hasarlı') : ''}${chip('done', 'Bitti')}</div>${all.length ? `${G.ins && Number(G.ins.value) > 0 && !G.ins.active ? '<button type="button" class="btn sm pjwarn" id="pIns">⚠️ Sigortasız</button>' : ''}<button type="button" class="btn sm" id="pOps" aria-label="İşlemler">⋯<span class="genis"> <span>İşlemler</span></span></button><button type="button" class="btn sm primary" id="pNew2">+ Yeni proje</button>` : ''}</div>
     ${!all.length ? `<div class="card">${mtBos('proje', G.companies.length ? 'Henüz projen yok; bir arsa alıp ilk binanı başlat.' : 'Henüz projen yok; önce şirketini kur.', G.companies.length ? '+ Yeni proje' : 'Şirket kur', '', 1, 'pNew')}</div>`
       : `<div class="pjx"><div id="featBox">${feat ? featHtml(feat) : `<div class="card">${mtBos('proje', 'Bu süzgeçte proje yok.', 'Bütün projeleri göster', 'hepsi')}</div>`}</div>
-        <div class="pjl"><div class="pjrows">${list.slice(0, G.projShow || 30).map((p) => { const st = projState(p); return `<button type="button" class="pjr k2-pr ${st} ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><span class="pjt"${b3dAttr(p, 's')}>${siteArt(p, 1)}</span><span class="pjn"><b><span>${esc(projectName(p))}</span>${adNo.get(p.id) ? ` <i class="pjno">${adNo.get(p.id)}</i>` : ''}</b>${st === 'build' ? `<span class="pjb"><i style="width:${projPct(p)}%" data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"></i></span>` : `<small>${[projCity(p) ? `<i>${esc(projCity(p))}</i>` : '', `<i class="k2-uz">${esc(ptV(p).name)}</i>`, p.floors && !parkMi(p) ? `<i>${esc(p.floors)} kat</i>` : ''].filter(Boolean).join(' ')}</small>`}</span>
+        <div class="pjl"><div class="pjrows">${f === 'rent' && cnt.rent > 1 ? `<button type="button" class="btn sm green block ts-ac" id="pTop2">${gi('para')} <span>Kiradakileri toplu sat</span></button>` : ''}${list.slice(0, G.projShow || 30).map((p) => { const st = projState(p); return `<button type="button" class="pjr k2-pr ${st} ${feat && p.id === feat.id ? 'on' : ''}" data-pc="${esc(p.id)}"><span class="pjt"${b3dAttr(p, 's')}>${siteArt(p, 1)}</span><span class="pjn"><b><span>${esc(projectName(p))}</span>${adNo.get(p.id) ? ` <i class="pjno">${adNo.get(p.id)}</i>` : ''}</b>${st === 'build' ? `<span class="pjb"><i style="width:${projPct(p)}%" data-start="${esc(p.started_at)}" data-finish="${esc(p.finish_at)}"></i></span>` : `<small>${[projCity(p) ? `<i>${esc(projCity(p))}</i>` : '', `<i class="k2-uz">${esc(ptV(p).name)}</i>`, p.floors && !parkMi(p) ? `<i>${esc(p.floors)} kat</i>` : ''].filter(Boolean).join(' ')}</small>`}</span>
             <span class="pje">${st === 'build' ? `<b data-pct data-ps="${esc(p.started_at)}" data-pf="${esc(p.finish_at)}">%${Math.floor(projPct(p))}</b><small data-kald="${esc(p.finish_at)}">${esc(dur(new Date(p.finish_at) - Date.now()))} kaldı</small>` : (st === 'done' ? (() => { const k = projStats(p).find((x) => x[0] === 'KÂR') || ['', money(p.total_cost), '']; return `<b class="${k[2] === 'red' ? 'red' : 'pjkar'}">${esc(k[1])}</b><small>${p.mode === 'hakedis' ? 'Tamamlandı' : 'Satıldı'}</small>`; })() : `<b class="${st}">${{ rent: 'Kirada', due: 'Hazır', dmg: 'Hasarlı' }[st]}</b><small>${st === 'rent' ? '+' + esc(money(rentDaily(p))) + '/gün' : esc(money(p.total_cost))}</small>`)}</span></button>`; }).join('')}${list.length > (G.projShow || 30) ? `<button type="button" class="btn sm block" id="pMore">Daha fazla göster · ${esc(list.length - (G.projShow || 30))} proje daha</button>` : ''}${restCount() ? `<div class="pjrest muted small">+ ${esc(nf0.format(restCount()))} eski kiradaki bina özet olarak sayılıyor · +${esc(money(restRent()))}/gün kira</div>` : ''}</div>${speedAllBtn('pjall')}</div></div>`}${worldRunHtml()}`;
   { const rw = $('.pjrows', v); if (rw) { if (G.projTopK === f) { rw.scrollTop = G.projTop || 0; rw.scrollLeft = G.projLeft || 0; } else G.projTop = G.projLeft = 0; G.projTopK = f; rw.addEventListener('scroll', () => { G.projTop = rw.scrollTop; G.projLeft = rw.scrollLeft; }, { passive: true }); } }
-  { const b = $('#pOps', v); if (b) b.addEventListener('click', () => projOpsSheet(cnt.done, all.some(canDemolish))); }
+  { const b = $('#pOps', v); if (b) b.addEventListener('click', () => projOpsSheet(cnt.done, all.some(canDemolish), cnt.rent)); }
+  { const b = $('#pTop2', v); if (b) b.addEventListener('click', () => tekAc('tsat', topluSatSheet)); }
   { const b = $('#pIns', v); if (b) b.addEventListener('click', insuranceSheet); }
   pjFit();
   $$('.pjbar [data-pf]', v).forEach((b) => b.addEventListener('click', () => { G.projFilter = b.dataset.pf; G.projFeat = null; G.projShow = 30; viewProjects(v); }));
@@ -7359,13 +7361,15 @@ function pjFit(again) {
   if (!again) { requestAnimationFrame(() => pjFit(1)); setTimeout(() => pjFit(1), 400); setTimeout(() => pjFit(1), 1200); }
 }
 window.addEventListener('resize', () => { clearTimeout(G.pjT); G.pjT = setTimeout(() => pjFit(1), 150); });
-function projOpsSheet(nDone, canDem) {
+function projOpsSheet(nDone, canDem, nRent) {
   sheet({ title: '⋯ Proje işlemleri', submit: null,
     body: `${insuranceBar()}${isVip() ? `<div class="infobar">👑 VIP bonusun aktif: kira geliri +%${esc(nf0.format(Number(cfg('economy.vip_income_bonus', 0)) * 100))}</div>` : ''}
       ${nDone ? `<button type="button" class="btn block" id="pClrDone">🧹 Bitenleri kaldır · ${esc(nDone)} proje</button><span class="muted small">Satılmış projeler listeden kalkar, paran değişmez.</span>` : ''}
-      ${canDem ? '<button type="button" class="btn danger block" id="pDemAll">🧨 Toplu yık</button><span class="muted small">Önce hangi binaların yıkılacağını seçersin.</span>' : ''}${nDone || canDem ? '' : '<p class="muted small">Şu an kaldırılacak ya da yıkılacak projen yok.</p>'}`,
+      ${nRent ? `<button type="button" class="btn green block" id="pTopSat">${gi('para')} <span>Kiradakileri toplu sat</span></button><span class="muted small">Binaları sen seçersin; her biri kendi değerinden satılır.</span>` : ''}
+      ${canDem ? '<button type="button" class="btn danger block" id="pDemAll">🧨 Toplu yık</button><span class="muted small">Önce hangi binaların yıkılacağını seçersin.</span>' : ''}${nDone || canDem || nRent ? '' : '<p class="muted small">Şu an kaldırılacak ya da yıkılacak projen yok.</p>'}`,
     onOpen: (form, close) => {
       const ins = $('#insBar', form); if (ins) ins.addEventListener('click', () => { close(); setTimeout(insuranceSheet, 60); });
+      const ts = $('#pTopSat', form); if (ts) ts.addEventListener('click', () => { close(); setTimeout(topluSatSheet, 60); });
       const dm = $('#pDemAll', form); if (dm) dm.addEventListener('click', () => { close(); setTimeout(demolishAllSheet, 60); });
       const cl = $('#pClrDone', form); if (cl) cl.addEventListener('click', async () => { cl.disabled = true; try { const r = await call('archive_done'); G.projFeat = null; if (G.projFilter === 'done') G.projFilter = 'all'; close(); await tazele(loadAll()); render(); toast(nf0.format((r && r.n) || 0) + ' biten proje kaldırıldı', 'ok'); } catch (e) { cl.disabled = false; toast(errText(e), 'err'); } });
     } });
@@ -11578,6 +11582,50 @@ async function sellBuildingSheet(p) {
     onSubmit: async () => { const r = await call('sell_building', { p_project: p.id }); G.projOpen = null; await tazele(p3Hafif({ projects: [p.id], plots: [p.plot_id] })); return r; }
   }).then((r) => { if (r) { sfx('para'); toast('Bina satıldı · +' + money(r.price), 'ok'); render(); } });
 }
+/* 4.8.2: kiradaki binaları toplu sat. Fiyat tek satışla aynı hesaptan gelir (sunucu: building_quotes, sell_buildings); satış 100'erlik parçalarla gider */
+async function topluSatSheet() {
+  let d;
+  try { d = await call('building_quotes', {}); } catch (err) { return toast(errText(err), 'err'); }
+  const L = (d.list || []).map((x) => ({ ...x, net: Number(x.d) - Number(x.f), k: Number(x.k), p: G.projects.find((y) => y.id === x.id) })).filter((x) => x.p), ok = L.filter((x) => !x.e);
+  if (!L.length) return toast('Kirada binan yok', 'info');
+  const sec = new Set(), NEDEN = { ortak: 'Ortaklı bina', ilan: 'Arsa pazarda ilanda', kredi: 'Kredi teminatında', arsa: 'Arsa senin değil' };
+  let sira = 'deger', say = 60;
+  const SIRA = { deger: (a, b) => b.net - a.net, ucuz: (a, b) => a.net - b.net, kira: (a, b) => a.k / a.net - b.k / b.net };
+  const secili = () => ok.filter((x) => sec.has(x.id)), top = (l, f) => l.reduce((a, x) => a + Number(x[f]), 0);
+  const oz = (l) => `<div class="kv"><span>Seçilen bina</span><span><b>${esc(nf0.format(l.length))}</b> / ${esc(nf0.format(ok.length))}</span><span>Bina ve arsa değeri</span><span>${esc(full(top(l, 'd')))}</span><span>Emlak komisyonu (%${esc(Math.round(Number(d.fee_rate) * 100))})</span><span class="red">−${esc(full(top(l, 'f')))}</span><span><b>Kasana girecek</b></span><span class="green"><b>+${esc(full(top(l, 'net')))}</b></span><span>Kaybedeceğin kira</span><span>${esc(money(top(l, 'k')))}/gün</span></div>`;
+  const sat = (x) => `<button type="button" class="ts-s${x.e ? ' kapali' : sec.has(x.id) ? ' on' : ''}" ${x.e ? 'disabled' : `data-tsb="${esc(x.id)}" aria-pressed="${sec.has(x.id)}"`}><i class="ts-k">${sec.has(x.id) ? '✓' : ''}</i><span class="ts-a"><b>${esc(projectName(x.p))}</b><small>${x.e ? esc(NEDEN[x.e] || 'Satılamaz') : `<i>${esc(projCity(x.p) || '')}</i> <i>+${esc(money(x.k))}/gün</i>`}</small></span><b class="ts-f">${esc(money(x.net))}</b></button>`;
+  const r = await sheet({
+    title: 'Kiradaki binaları toplu sat', submit: 'Seçilenleri sat', cancel: 'Vazgeç',
+    body: `<div class="ln2 ts2"><div><div class="chips ts-c"><button type="button" data-tss="deger" class="on">En değerli</button><button type="button" data-tss="ucuz">En ucuz</button><button type="button" data-tss="kira">Kirası zayıf</button></div><div class="ts-l"></div></div>
+      <div><div class="ts-o"></div><button type="button" class="btn sm block ts-h" data-tsh></button><p class="muted small" style="margin:8px 0 0">Her bina arsasıyla birlikte kendi güncel değerinden satılır; para hemen kasana girer. Bu işlem geri alınamaz.</p></div></div>`,
+    onOpen: (form) => {
+      const liste = $('.ts-l', form), ozet = $('.ts-o', form), hep = $('[data-tsh]', form), sb = form.querySelector('[type="submit"]');
+      const cizOz = () => { const l = secili(); ozet.innerHTML = oz(l); hep.textContent = ok.length && l.length === ok.length ? 'Seçimi kaldır' : 'Hepsini seç'; if (sb) sb.disabled = !l.length; };
+      const cizL = () => { const l = ok.slice().sort(SIRA[sira]).concat(L.filter((x) => x.e)); liste.innerHTML = l.slice(0, say).map(sat).join('') + (l.length > say ? '<button type="button" class="btn sm block" data-tsm>Daha fazla göster</button>' : ''); };
+      form.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tsb],[data-tss],[data-tsh],[data-tsm]'); if (!b) return;
+        if (b.dataset.tsb) { const i = b.dataset.tsb, v = !sec.has(i); if (v) sec.add(i); else sec.delete(i); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); $('.ts-k', b).textContent = v ? '✓' : ''; return cizOz(); }
+        if (b.dataset.tss) { sira = b.dataset.tss; say = 60; $$('[data-tss]', form).forEach((x) => x.classList.toggle('on', x === b)); cizL(); liste.scrollTop = 0; return; }
+        if (b.hasAttribute('data-tsm')) { say += 120; return cizL(); }
+        if (sec.size === ok.length) sec.clear(); else ok.forEach((x) => sec.add(x.id)); cizL(); cizOz();
+      });
+      cizL(); cizOz();
+    },
+    onSubmit: async () => { const l = secili(); if (!l.length) throw new Error('Önce satılacak binaları seç'); return { l }; }
+  });
+  if (!r || !r.l) return;
+  const l = r.l, tamam = await askBox('Toplu satışı onayla', `${nf0.format(l.length)} bina arsasıyla satılacak. Kasana ${full(top(l, 'net'))} girecek, günlük ${money(top(l, 'k'))} kira gelirin duracak. Bu işlem geri alınamaz.`, { ok: 'Evet, sat', no: 'Vazgeç' });
+  if (!tamam) return;
+  let n = 0, para = 0, atla = 0, hata = '';
+  for (let i = 0; i < l.length; i += 100) {
+    const b = l.slice(i, i + 100);
+    try { const x = await call('sell_buildings', { p_projects: b.map((y) => y.id), p_min: top(b, 'net') }); n += Number(x.count) || 0; para += Number(x.price) || 0; atla += Number(x.skipped) || 0; } catch (e) { hata = errText(e); break; }
+  }
+  G.projOpen = null; G.projFeat = null; ALB.at = 0;
+  await tazele(loadAll()); render();
+  if (n) { sfx('para'); toast(`${nf0.format(n)} bina satıldı · +${money(para)}`, 'ok'); }
+  if (hata) toast(hata, 'err'); else if (atla) toast(`${nf0.format(atla)} bina satılamadı: ilanda, teminatta ya da hasarlı.`, 'info');
+}
 /* 4.4.9: ildeki tek bina kalkarsa Türkiye albümünde o il söner; oyuncu bilerek onaylasın. Yalnız okur, okuyamazsa sessiz kalır */
 async function dmAlbum(p) {
   if (!fikirOn('album')) return;
@@ -13511,7 +13559,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.8.2', d: '1 Ocak 2027', items: ['Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
+  { v: '4.8.2', d: '1 Ocak 2027', items: ['Kiradaki binaları toplu sat: Projeler’de “Kirada” süzgecinden ya da İşlemler’den seç, hepsi kendi değerinden tek seferde satılsın', 'Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
   { v: '4.8.1', d: '1 Ocak 2027', items: ['Sezon kartında “Tümünü atla”: altın yol açıksa kalan bütün basamakları elmasla tek seferde açarsın', 'Holding seviyesi ve hava durumu açıklamaları güncel kurallara göre düzeltildi'] },
   { v: '4.8.0', d: '1 Ocak 2027', items: ['Yeni görünüm “Gece Şehri”: arkada 3B şehir, üstünde cam kartlar', 'Bildirimler üst çubukta çıkar, kasayı ve düğmeleri örtmez', 'Görevler ve günlük ödül tek pencerede: ana ekrandaki “Görevler” düğmesi', 'Küçük yazılar büyüdü, üst düğmelere basmak kolaylaştı', 'Çalışan kartları kısaldı; aynı adlı projeler numarayla ayrılır'] },
   { v: '4.7.9', d: '1 Ocak 2027', items: ['Düğmeler ve liste satırları büyüdü, parmakla basmak kolaylaştı', 'Bütün kartlar aynı köşe, gölge ve boşluk ölçüsünde; kapalı düğmeler daha okunaklı', 'Müdürler listesinde seviye, günlük maaş ve kira bonusu aynı hizada', 'Haftalık sıralamada birincinin unvanı öne çıktı'] },
