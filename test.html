@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -1418,7 +1418,7 @@ body:has(.sheet-back,.gkap,.askback) .notepop{visibility:hidden!important}@media
 .pu-block{position:fixed;inset:0;z-index:960;background:#02060df2;display:flex;align-items:center;justify-content:center;padding:16px}
 .pu-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .pu-box b{font-size:19px}.pu-box p{margin:0;color:var(--muted);line-height:1.45}
-.pu-bar{border-color:#3ddc97}
+.pu-bar{border-color:#3ddc97}.upd-bar.pw-bar{left:calc(12px + var(--safe-l,0px));transform:none;max-width:none;box-sizing:border-box;gap:8px}.pw-bar>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pw-bar .btn{flex:none}
 .fb-seg{margin-bottom:10px}
 .fb-text{width:100%;box-sizing:border-box;background:#0c1a20;border:1px solid var(--line2);border-radius:14px;color:var(--text);font:inherit;font-size:15px;padding:11px 12px;resize:vertical;min-height:110px}
 .fb-h{margin:16px 0 8px;font-size:13px;color:var(--muted);letter-spacing:.04em}
@@ -3680,7 +3680,7 @@ html[lang=de] .k2-veri.kk{column-gap:8px;letter-spacing:-.03em}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.7.6'
+  version: '4.7.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -4680,7 +4680,7 @@ function duyurular() {
   const hid = annHidden(), at = String(cfg('app.announcement', '') || ''), l = [];
   if (cfg('app.announcement_active', false) && at && !hid.includes('ann:' + at.slice(0, 80))) l.push({ emoji: String(cfg('app.announcement_emoji', '📣') || '📣'), title: 'Duyuru', text: at, close: 'ann:' + at.slice(0, 80) });
   for (const ev of homeEvents(hid)) l.push({ emoji: '🎉', title: ev.title, text: ev.description || '', close: 'ev:' + ev.id });
-  if (playInviteOn() && !hid.includes('playtest')) l.push({ emoji: '📲', title: 'Oyun Google Play’de', text: 'Teste katıl, sonra uygulamayı Play Store’dan yükle. Test listesindeki Google hesabını kullan; aynı oyun hesabıyla girersen kaldığın yerden devam edersin.', close: 'playtest', tus: '<button type="button" class="btn sm primary" data-playtest>Google Play testine katıl</button>' });
+  if (playInviteOn() && !hid.includes('playtest')) l.push({ emoji: '📲', title: 'Oyun Google Play’de', text: 'Teste katıl, sonra uygulamayı Play Store’dan yükle. Test listesindeki Google hesabını kullan; aynı oyun hesabıyla girersen kaldığın yerden devam edersin.', close: 'playtest', tus: '<button type="button" class="btn sm primary" data-playtest>Google Play testine katıl</button> <button type="button" class="btn sm" data-playstore>Play Store’da aç</button>' });
   return l;
 }
 function duyuruSheet() {
@@ -10842,8 +10842,25 @@ function playInviteOn() {
   const latest = String(cfg('app.latest_app_version', '') || '');
   return IS_ANDROID && !isPlayApp() && !!latest && !newer('1.1.0', latest);
 }
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-playstore]')) openPlayStore(); });
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-playtest]')) window.open('https://play.google.com/apps/testing/' + PLAY_PKG, '_blank', 'noopener'); });
+/* 4.7.7: siteden Android tarayıcısıyla giren oyuncuya uygulama sayfası önerilir (giriş ekranında; oyunda Duyurular kartı var); kapatınca o oturumda çıkmaz */
+function playWebBar() {
+  let el = $('#playWeb'); const au = $('#auth'), giris = !!au && !au.classList.contains('hidden');
+  let kapali = false; try { kapali = sessionStorage.getItem('hs_pw_skip') === '1'; } catch (_) { /* yok */ }
+  if (!IS_ANDROID || isPlayApp() || kapali || !giris) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'playWeb'; el.className = 'upd-bar pu-bar pw-bar';
+  el.innerHTML = '<span>📲 <b>Uygulamamız Google Play’de</b></span><button type="button" class="btn sm primary" data-pw="go">Play Store’da aç</button><button type="button" class="btn sm" data-playtest>Teste katıl</button><button type="button" class="ibx" data-pw="x" aria-label="Kapat">✕</button>';
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pw]'); if (!b) return;
+    if (b.dataset.pw === 'go') openPlayStore();
+    else { try { sessionStorage.setItem('hs_pw_skip', '1'); } catch (_) { /* yok */ } el.remove(); }
+  });
+}
 function playUpdateCheck() {
+  playWebBar();
   if (!isPlayApp() || !G.config) return;
   const cur = playAppVersion(), latest = String(cfg('app.latest_app_version', '') || ''), min = String(cfg('app.min_app_version', '') || '');
   if (!cur || !latest) return;
@@ -10855,10 +10872,10 @@ function playUpdateCheck() {
   try { if (!must && sessionStorage.getItem('hs_pu_skip') === latest) return; } catch (_) { /* yok */ }
   el = document.createElement('div');
   el.id = 'playUpd'; el.dataset.v = latest + (must ? '!' : '');
-  el.className = must ? 'pu-block' : 'upd-bar pu-bar';
+  el.className = 'pu-block'; /* 4.7.7: isteğe bağlı güncelleme de oyundan önce tam ekran sorulur; “Şimdilik oyna” ile geçilir */
   el.innerHTML = must
     ? `<div class="pu-box"><div style="font-size:40px">📲</div><b>Güncelleme gerekli</b><p>Oyunu oynamaya devam etmek için Google Play'deki yeni sürümü (${esc(latest)}) yükle.</p><button type="button" class="btn primary block" data-pu="go">Google Play'de güncelle</button><div class="muted small">Yüklü sürüm: ${esc(cur)}</div></div>`
-    : `<span>📲 Google Play'de yeni sürüm: <b>${esc(latest)}</b></span><button type="button" class="btn sm primary" data-pu="go">Google Play'de güncelle</button><button type="button" class="ibx" data-pu="x" aria-label="Kapat">✕</button>`;
+    : `<div class="pu-box"><div style="font-size:40px">📲</div><b>Yeni sürüm hazır</b><p>Uygulamanın ${esc(latest)} sürümü Google Play’de. Önce güncelle, sonra kaldığın yerden devam et.</p><button type="button" class="btn primary block" data-pu="go">Google Play'de güncelle</button><button type="button" class="btn block" data-pu="x" style="margin-top:8px">Şimdilik oyna</button><div class="muted small">Yüklü sürüm: ${esc(cur)}</div></div>`;
   document.body.appendChild(el);
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pu]');
@@ -10869,7 +10886,8 @@ function playUpdateCheck() {
 }
 setInterval(() => { if (!document.hidden) playUpdateCheck(); }, 60e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(playUpdateCheck, 1500); });
-setTimeout(playUpdateCheck, 6000);
+/* ayarlar gelir gelmez bakılır, oyuncu oyuna dalmadan görsün */
+{ let n = 0; const iv = setInterval(() => { if (G.config || ++n > 120) clearInterval(iv); playUpdateCheck(); }, 500); }
 /* Sürüm ve cihaz bilgisini sunucuya bildirir (panelde Sürümler sekmesi) */
 function clientPing() {
   const sa = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -13259,6 +13277,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.7.7', d: '1 Ocak 2027', items: ['Android tarayıcısından girenler, giriş ekranındaki “Play Store’da aç” düğmesiyle uygulama sayfasına gider', 'Eski uygulama sürümüyle girenlere oyundan önce güncelleme ekranı gelir'] },
   { v: '4.7.6', d: '31 Aralık 2026', items: ['Ana ekranda ödülün, hasarlı binan ve seni bekleyen işler en üstte yan yana; projelerin rakamlardan önce gelir', 'Sıralamada ligler tek düğmede, haftalık düello kendi kartında; neden o ligde olduğun yazar', 'Müdürler ve Liderler ekranlarındaki boşluklar kalktı, uzun şirket adları kesilmez', 'Geniş ekranda gün, saat ve hava iki kez yazmaz'] },
   { v: '4.7.5', d: '31 Aralık 2026', items: ['Google Play değerlendirme penceresi herkese aynı soruyu sorar', 'Gizlilik sayfasına yasal hakların ve verilerin saklandığı yer eklendi'] },
   { v: '4.7.4', d: '31 Aralık 2026', items: ['Satın alma sırasında bağlantı koparsa ödemenin kaybolmadığı yazılır, kayıt kendiliğinden yeniden denenir', 'Mağazadaki VIP kartında müdürlerin çalışma süresi yazar'] },
