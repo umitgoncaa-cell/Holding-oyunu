@@ -9460,7 +9460,7 @@ async function viewRank(v) {
       ${skinOn() ? `<button type="button" class="btn sm" data-skgal>${gi('holding')} Özel binalar</button>` : ''}<button type="button" class="btn sm" data-rkshare>${gi('paylas')} Sıramı paylaş</button></div>` : ''}
     <div class="k3-lis">${rows.map((x) => `<div class="k3-sr${x.is_me ? ' me' : ''}${x.champion ? ' sam' : ''}">${K3MAD(Number(x.rank))}<span class="k3-am${q2C(x)}"${q2D(x)}>${emb(x.company_name, x.is_me)}</span><div class="grow"><b><span data-noi18n>${esc(x.company_name || 'Oyuncu')}</span>${x.is_me ? ' (sen)' : ''}</b>${q2Alt(esc(TIER[Number(x.tier) - 1] || x.title || ''), x) || '<small></small>'}</div>${x.champion ? champTag() : ''}
       <strong>${esc(money(x.company_value || 0))}</strong></div>`).join('') || '<div class="empty">Henüz oyuncu yok.</div>'}</div>
-    <p class="muted small" style="margin:0">Şirket değeri: binalar, arsalar, kira gelirleri, yan şirketler, holding binası ve itibar. Kasa bakiyesi gösterilmez. Seviyeler sunucudan gelir; sıralama her dakika güncellenir${me && me.taken_at ? ' · son güncelleme ' + esc(new Date(me.taken_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : ''}.</p>`;
+    <p class="muted small" style="margin:0">Şirket değeri: binalar, arsalar, kira gelirleri, yan şirketler, holding binası ve itibar. Kasandaki para gösterilmez. Sıralama birkaç dakikada bir güncellenir${me && me.taken_at ? ' · son güncelleme ' + esc(new Date(me.taken_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })) : ''}.</p>`;
   yrKur(rows, me);
 }
 
