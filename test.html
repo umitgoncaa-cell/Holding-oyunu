@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.8"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.7.9"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3361,6 +3361,47 @@ html[lang=de] .k2-veri.kk{column-gap:8px;letter-spacing:-.03em}
 /* 4.7.0: kâr yazısı düğmenin altında kalmasın; sığmazsa düğmeler alt satıra iner */
 .pjk .pjq{flex-basis:max-content}
 </style>
+<style id="ds">
+/* ===== 4.7.9 ortak tasarım ölçüleri (Klasik renkler) ===== */
+:root{--ds-r:12px;--ds-p:14px;--ds-rim:inset 0 1px 0 #ffffff1f;--ds-g:var(--ds-rim),0 1px 2px #0006,0 6px 14px #00000052;--ds-h:180ms;--ds-e:cubic-bezier(.16,.84,.44,1);--dok:calc(48px/var(--z,1))}
+/* kart: tek köşe, tek gölge, üst kenarda ince ışık */
+html body #view :is(.card,.goalcard,.banner.rich,.live-card,.mapcta,.hg-cip,.hb-cip,.mp-cip,.qtiles,.pjv,.pjl,.tnl,.md-l,.md-d,.invbar,.invcard,.k3-vit,.k3-esr,.k3-tabela,.k3-hk,.rkpod,.rkl,.gm-side,.gm-map){border-radius:var(--ds-r)}
+html body #view :is(.card,.goalcard,.banner.rich,.live-card,.mapcta,.hg-cip,.hb-cip,.mp-cip,.qtiles,.pjv,.pjl,.tnl,.md-l,.md-d,.invbar,.invcard,.k3-vit,.k3-esr,.k3-tabela,.k3-hk,.rkpod,.rkl,.gm-side){box-shadow:var(--ds-g)}
+html body #view :is(.quest,.k3-prs,.invcode,.empty,.msg){border-radius:var(--ds-r)}
+#view :is(.hg-cip,.hb-cip,.mp-cip,.card.hxs,.card.hxb){padding-left:12px;padding-right:12px}
+/* durumlar: basılı, kapalı, bekliyor */
+:is(#app,.sheet,.askbox,#auth) button{transition:transform var(--ds-h) var(--ds-e),filter var(--ds-h) var(--ds-e)}
+:is(#app,.sheet,.askbox) :is(.btn,.hxf,.dnline,.ibx,.qtiles button):active:not(:disabled){transform:scale(.975);filter:brightness(1.1)}
+#view :is(.md-r,.pjr,.tnr,.gm-list button):active{background-color:#f0c46c24}
+html body :is(#app,.sheet,.askbox) .btn:disabled{opacity:1;background:#1f3138;color:#a5b8be;border:1px solid #36505a;box-shadow:none;text-shadow:none;filter:none}
+html body .btn:disabled .gsi{opacity:.6}
+.btn.bekle{color:#0000!important;position:relative}.btn.bekle>*{visibility:hidden}.btn.bekle::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;box-sizing:border-box;border-radius:50%;border:2.5px solid #7f98a3;border-top-color:#fff;animation:dsDon .8s linear infinite;visibility:visible}.btn.primary.bekle::before{border-color:#7a5316;border-top-color:#fff8e0}@keyframes dsDon{to{transform:rotate(360deg)}}
+/* dokunma alanı en az 48 dp: görünüm aynı, basılan alan büyür */
+#view :is(.btn:not(.sm),.hxf,.dnline,.mtlink,.ibx,.rklgb,.p3-serit,.bilgi){position:relative}
+#view :is(.btn:not(.sm):not(.gb),.hxf,.dnline,.mtlink,.ibx,.rklgb,.p3-serit,.bilgi)::after{content:"";position:absolute;inset:auto;left:50%;top:50%;width:max(100%,var(--dok));height:max(100%,var(--dok));transform:translate(-50%,-50%);background:none;border:0;border-radius:0}
+:where(.btn.sm)::after{left:50%;right:auto;width:max(100%,var(--dok));height:max(100%,var(--dok));transform:translate(-50%,-50%)}
+#view :is(.pjrows .pjr,.tnrows .tnr,.md-lb .md-r,.gm-list button){min-height:var(--dok)}
+#view .zoombtns{gap:calc(10px/var(--z,1))}#view .zoombtns button{position:relative;width:calc(38px/var(--z,1));height:calc(38px/var(--z,1))}#view .zoombtns button::after{content:"";position:absolute;inset:calc(-5px/var(--z,1))}
+#view .mtlink::after{top:0!important;height:max(100%,calc(36px/var(--z,1)))!important;transform:translate(-50%,0)!important}
+/* okunurluk */
+#view .kasacard .mtl,#view .kasacard .ktoday{color:#d5e3e7}#view .kasacard b.red{color:#ffaba0}#view .kasacard b.green{color:#7ff0b0}.qbadge{background:#b3261e!important;color:#fff!important}
+#view .rkpod .rkcr>span,#view .rkpc small{color:#d5e0e3}
+#view .tnr b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
+/* ana ekran: altın düğme yalnız "şimdi yap"ta; ötekiler çerçeveli */
+#view .goalcard:not(.gun):not(.k1-vit)>.btn.primary,#view .goalcard.oner .btn.primary{background:#2b2713;color:#ffe3a1;border:1.5px solid #d9a748;box-shadow:var(--ds-rim)}
+/* müdür listesi: sabit sütunlar */
+.md-sut,.md-sutb{display:grid;grid-template-columns:46px minmax(0,1fr) 54px;gap:6px;align-items:baseline}.md-sut i{font-style:normal;font-size:var(--y12);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.md-sut .red{color:#ffaba0}.md-sut .green{color:#7ff0b0;text-align:right}
+.md-sutb{padding:4px 28px 4px 62px;border-bottom:1px solid #ffffff14}.md-sutb i{font-style:normal;font-size:var(--y11);color:#b6c9ce;white-space:nowrap}.md-sutb i:last-child{text-align:right}
+/* kürsü: birincinin unvanı en belirgin */
+#view .rkpc.p1>small,#view .rkpc.p1>.q2-un{font-size:18px;font-weight:850;line-height:1.15;color:#ffe3a1;text-shadow:0 1px 0 #3b2506,0 0 14px #f0c46c66;white-space:nowrap}#view .rkpc.p1>.q2-un i{font-size:16px}
+@media (max-width:700px){#view .rkpc.p1>small,#view .rkpc.p1>.q2-un{font-size:14px;white-space:normal;text-align:center}}@media (orientation:landscape) and (max-width:619px){#view .md-lb{max-height:215px}}
+/* pencereler ve bildirimler: aynı köşe, başlık altında altın çizgi */
+.sheet,.askbox{border-radius:16px}.sheet-head{position:relative}.sheet-head::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#f0c46c,#f0c46c00 62%);pointer-events:none}
+.askbox p b:first-child:not(:empty){display:block;margin-bottom:4px;font-size:17px;color:#ffe3a1}.toast{border-radius:var(--ds-r);box-shadow:var(--ds-g)}
+/* zayıf telefon */
+.zayif{--ds-g:var(--ds-rim),0 2px 4px #0006}.zayif *,.zayif *::before,.zayif *::after{backdrop-filter:none!important;animation-iteration-count:1!important}.zayif .btn.bekle::before{animation-iteration-count:infinite!important}
+@media (prefers-reduced-motion:reduce){:is(#app,.sheet,.askbox) .btn:active{transform:none}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px">Oyun JavaScript gerektirir.</p></noscript>
@@ -3701,7 +3742,7 @@ html[lang=de] .k2-veri.kk{column-gap:8px;letter-spacing:-.03em}
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.7.8'
+  version: '4.7.9'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3890,7 +3931,16 @@ async function openTake(fn, params) {
 }
 /* arka planda kendiliğinden giden sorgular: oyuncunun işlemi sayılmaz */
 const NET_SESSIZ = /^(survey_status|first3_status|site_status|comeback_status|legacy_overview|plot_min_build|push_subscribe|push_unsubscribe|hold_plot|tester_checkin|clear_my_notifications)$/;
+/* 4.7.9: basılan düğmenin başlattığı sunucu isteği 250 ms'yi geçerse düğmede dönen halka görünür (yalnız görünüm) */
+const BEKLE = { b: null, t: 0 };
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button.btn'); BEKLE.b = b; BEKLE.t = performance.now(); }, true);
 async function call(fn, params = {}) {
+  const b = BEKLE.b && performance.now() - BEKLE.t < 60 && BEKLE.b.isConnected ? BEKLE.b : null;
+  if (!b) return callIc(fn, params);
+  BEKLE.b = null; const t = setTimeout(() => b.classList.add('bekle'), 250);
+  try { return await callIc(fn, params); } finally { clearTimeout(t); b.classList.remove('bekle'); }
+}
+async function callIc(fn, params = {}) {
   if (OPEN.p) {
     if (OPEN_FN[fn]) { const o = await openTake(fn, params); if (o !== undefined) return o; }
     else if (!KEEP_READ.test(fn)) OPEN.p = null;
@@ -4238,7 +4288,10 @@ function ptName(type, floors) {
 }
 const ptV = (p) => Object.assign({}, ptOf(p.type), { name: parkMi(p) ? 'Çocuk parkı' : ptName(p.type, p.floors) });
 const FX = { cash: null, dia: null, kcash: null, enter: false };
-const fxReduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+/* 4.7.9: az bellekli ya da az çekirdekli telefonda sürekli dönen süsler, bulanıklık ve sayı sayma kapanır */
+const ZAYIF = (() => { try { return (Number(navigator.deviceMemory) || 8) <= 2 || (Number(navigator.hardwareConcurrency) || 8) <= 4; } catch (_) { return false; } })();
+if (ZAYIF) document.documentElement.classList.add('zayif');
+const fxReduce = () => { try { return ZAYIF || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return ZAYIF; } };
 const cfg = (k, d = 0) => (G.config[k] === undefined || G.config[k] === null ? d : G.config[k]);
 const landIdx = () => Number(cfg('market.land_index', 1));
 const plotValue = (pl) => Number(pl.base_price) * landIdx() * Number(districtOf(pl.district_id).dev_index || 1);
@@ -12402,7 +12455,7 @@ function viewManagers(v) {
   const row = (m) => {
     const nd = cmNeden(m, stOf.get(m.id)), son = (m.report || [])[0];
     const d = m.unpaid ? ['b', 'Maaş bekliyor'] : nd ? ['b', nd.t] : !m.auto ? ['y', 'Yalnızca bonus veriyor'] : ['', son ? son.text : 'Henüz bir iş yapmadı'];
-    return `<button type="button" class="md-r${String(MD.sel) === String(m.id) ? ' on' : ''}" data-mdsel="${esc(m.id)}"><span class="k3-plaka">${plate(bolge(m))}</span><span class="grow"><b data-noi18n>${esc(m.name)}</b><small class="${d[0]}"><span>${esc(d[1])}</span></small></span><i class="md-n ${d[0]}"></i></button>`;
+    return `<button type="button" class="md-r${String(MD.sel) === String(m.id) ? ' on' : ''}" data-mdsel="${esc(m.id)}"><span class="k3-plaka">${plate(bolge(m))}</span><span class="grow"><b data-noi18n>${esc(m.name)}</b><span class="md-sut"><i>Sv.${esc(m.level)}</i><i class="red">${esc(money(m.unpaid ? mudurGunHesap(m.skill, m.level) : mudurGun(m)))}</i><i class="green">+%${esc(nf1.format(cmBonus(m) * 100))}</i></span><small class="${d[0]}"><span>${esc(d[1])}</span></small></span><i class="md-n ${d[0]}"></i></button>`;
   };
   const det = (m) => {
     const r = bolge(m), b = cmBonus(m), need = Number(m.level) * 100, st = stOf.get(m.id), rep = (m.report || []).slice(0, 4), dis = m.auto ? '' : 'disabled';
@@ -12434,7 +12487,7 @@ function viewManagers(v) {
   const eski = $('.md-d', v), sc = eski && eski.dataset.mdid === String(MD.sel) ? eski.scrollTop : 0, lsc = ($('.md-lb', v) || {}).scrollTop || 0;
   v.innerHTML = `${banners()}<div class="md2">
     <div class="md-l"><div class="md-lh"><div class="grow"><b>İl müdürleri</b><small><span>Görevde ${esc(list.length)} / ${esc(slots)}</span></small></div>${bilgiTus('mudur')}<button type="button" class="btn sm ${MD.sel === 'yeni' ? '' : 'primary'}" data-mdsel="yeni">+ Ata</button></div>
-      <div class="md-lb">${sirali.map(row).join('') || '<div class="muted small" style="padding:10px">Henüz il müdürün yok.</div>'}</div>${mshCard()}</div>
+      ${sirali.length ? '<div class="md-sutb" aria-hidden="true"><i>Seviye</i><i>Maaş/gün</i><i>Kira</i></div>' : ''}<div class="md-lb">${sirali.map(row).join('') || '<div class="muted small" style="padding:10px">Henüz il müdürün yok.</div>'}</div>${mshCard()}</div>
     ${secili ? det(secili) : yeni()}</div>`;
   { const d = $('.md-d', v), l = $('.md-lb', v); if (d && sc) d.scrollTop = sc; if (l && lsc) l.scrollTop = lsc; }
   mdFit(); requestAnimationFrame(mdFit); setTimeout(mdFit, 350);
@@ -13337,6 +13390,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.7.9', d: '1 Ocak 2027', items: ['Düğmeler ve liste satırları büyüdü, parmakla basmak kolaylaştı', 'Bütün kartlar aynı köşe, gölge ve boşluk ölçüsünde; kapalı düğmeler daha okunaklı', 'Müdürler listesinde seviye, günlük maaş ve kira bonusu aynı hizada', 'Haftalık sıralamada birincinin unvanı öne çıktı'] },
   { v: '4.7.8', d: '1 Ocak 2027', items: ['Sezon kartı yenilendi: ödüller koleksiyon kartlarında, sıralama çerçevesinin sende nasıl duracağı görünür', 'Altın yol açıksa sıradaki basamağı elmasla atlayabilirsin: 20. basamağa kadar 50, sonrası 75 elmas'] },
   { v: '4.7.7', d: '1 Ocak 2027', items: ['Android tarayıcısından girenler, giriş ekranındaki “Play Store’da aç” düğmesiyle uygulama sayfasına gider', 'Eski uygulama sürümüyle girenlere oyundan önce güncelleme ekranı gelir'] },
   { v: '4.7.6', d: '31 Aralık 2026', items: ['Ana ekranda ödülün, hasarlı binan ve seni bekleyen işler en üstte yan yana; projelerin rakamlardan önce gelir', 'Sıralamada ligler tek düğmede, haftalık düello kendi kartında; neden o ligde olduğun yazar', 'Müdürler ve Liderler ekranlarındaki boşluklar kalktı, uzun şirket adları kesilmez', 'Geniş ekranda gün, saat ve hava iki kez yazmaz'] },
