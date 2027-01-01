@@ -10825,7 +10825,10 @@ setInterval(() => {
 /* Play uygulaması oyunu ?pv=1.0.x ile açar; eski paketler (1.0.4 ve öncesi) bu bilgiyi göndermez */
 (() => { try { const pv = new URLSearchParams(location.search).get('pv'); if (pv && /^[\d.]{1,12}$/.test(pv)) localStorage.setItem('hs_pv', pv); } catch (_) { /* yok */ } })();
 const PLAY_PKG = 'com.umitgonca.holdingsimulasyonu';
-const isPlayApp = () => { try { return inPlayApp() || sessionStorage.getItem('twa') === '1' || document.referrer.startsWith('android-app://') || !!new URLSearchParams(location.search).get('pv'); } catch (_) { return inPlayApp(); } };
+/* 4.7.7: başka uygulamadan (WhatsApp vb.) açılan bağlantı ya da Chrome sekmesi Play uygulaması sayılmaz: yalnız kendi paketimiz, pv bilgisi ya da tam pencere + ödeme servisi */
+const ownAppRef = () => document.referrer.startsWith('android-app://' + PLAY_PKG);
+const isPlayApp = () => { try { return ownAppRef() || sessionStorage.getItem('twa') === '1' || !!new URLSearchParams(location.search).get('pv') || (inPlayApp() && IS_STANDALONE); } catch (_) { return inPlayApp() && IS_STANDALONE; } };
+if (isPlayApp()) { try { sessionStorage.setItem('twa', '1'); } catch (_) { /* yok */ } }
 function playAppVersion() { try { return localStorage.getItem('hs_pv') || (isPlayApp() ? '1.0.4' : ''); } catch (_) { return ''; } }
 /* 2.75.1: uygulamadayken yalnızca Play uygulaması açılır. Web sayfası kapalı testte "bulunamadı" verip oyunun önünde kalıyordu */
 function openPlayStore() {
@@ -10834,8 +10837,9 @@ function openPlayStore() {
   const off = () => { if (document.hidden) left = true; };
   document.addEventListener('visibilitychange', off);
   window.addEventListener('blur', () => { left = true; }, { once: true });
-  location.href = 'intent://details?id=' + PLAY_PKG + '#Intent;scheme=market;package=com.android.vending;end';
-  setTimeout(() => { document.removeEventListener('visibilitychange', off); if (!left && !document.hidden) toast('Google Play açılmadı. Play Store uygulamasını açıp “Holding” oyununu oradan güncelle.', 'err'); }, 3500);
+  const app = isPlayApp(), yedek = 'https://play.google.com/apps/testing/' + PLAY_PKG; /* tarayıcıda mağaza açılmazsa katılım sayfası açılır */
+  location.href = 'intent://details?id=' + PLAY_PKG + '#Intent;scheme=market;package=com.android.vending;' + (app ? '' : 'S.browser_fallback_url=' + encodeURIComponent(yedek) + ';') + 'end';
+  setTimeout(() => { document.removeEventListener('visibilitychange', off); if (left || document.hidden) return; if (!app) { location.href = yedek; return; } toast('Google Play açılmadı. Play Store uygulamasını açıp “Holding” oyununu oradan güncelle.', 'err'); }, 3500);
 }
 /* 2.98.1: Android tarayıcısından oynayanlar Play test uygulamasına yönlendirilir (1.1.0 Play'de yayına girince açılır) */
 function playInviteOn() {
@@ -10893,8 +10897,7 @@ function clientPing() {
   const sa = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const and = /Android/i.test(navigator.userAgent);
-  const play = document.referrer.startsWith('android-app://') || inPlayApp() || sessionStorage.getItem('twa') === '1';
-  if (play) sessionStorage.setItem('twa', '1');
+  const play = isPlayApp();
   const platform = play ? 'android-play' : ios ? (sa ? 'ios-app' : 'ios-safari') : and ? (sa ? 'android-app' : 'android-browser') : 'desktop';
   const top = (typeof CHANGELOG !== 'undefined' && CHANGELOG[0] && CHANGELOG[0].v === CONFIG.version) ? CHANGELOG[0].items : null;
   const info = { version: CONFIG.version, platform, lang: window.LANG || 'tr', standalone: sa, ui: (window.OPTS || {}).ui || '' };
