@@ -3403,7 +3403,7 @@ html body .btn:disabled .gsi{opacity:.6}
 @media (prefers-reduced-motion:reduce){:is(#app,.sheet,.askbox) .btn:active{transform:none}}
 /* ===== 4.8.0 kurucu listesi ===== */
 .sidenav,.tabbar,.topbar{--fmin:calc(9px/var(--z,1));--y11:max(11px,var(--fmin));--y12:max(12px,var(--fmin))}
-.toasts.ust{transform:none;gap:4px}.toasts.ust .toast{padding:4px 10px 4px 5px;gap:8px;font-size:13px;line-height:1.2;min-height:calc(34px/var(--z,1));box-sizing:border-box;border-radius:10px}.toasts.ust .toast .npc{width:30px;height:30px;flex:none}.toasts.ust .toast:not(.err){pointer-events:none}.toasts.ust .toast:nth-last-child(n+2):not(.err){display:none}
+.toasts.ust{transform:none;gap:4px}.toasts.ust{pointer-events:none}.toasts.ust .toast.err{pointer-events:auto}.toasts.ust .toast{padding:4px 10px 4px 5px;gap:8px;font-size:13px;line-height:1.2;min-height:calc(34px/var(--z,1));box-sizing:border-box;border-radius:10px}.toasts.ust .toast .npc{width:30px;height:30px;flex:none}.toasts.ust .toast:not(.err){pointer-events:none}.toasts.ust .toast:nth-last-child(n+2):not(.err){display:none}
 .tb-right .tb-icon,.topbar .tb-help,#profileBtn,#storeBtn{position:relative}:is(.tb-right .tb-icon,#profileBtn)::after,.topbar .tb-help::after{content:"";position:absolute;left:50%;top:50%;width:calc(100% + 7px);height:var(--dok);transform:translate(-50%,-50%);z-index:3}
 #view .chips{padding-top:calc(9px/var(--z,1))!important;padding-bottom:calc(9px/var(--z,1))!important;margin-top:calc(-9px/var(--z,1))!important;margin-bottom:calc(-9px/var(--z,1))!important}
 #view :is(.chips,.tabs,.rkbar)>button{position:relative}#view :is(.chips,.tabs,.rkbar)>button::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--dok);transform:translateY(-50%)}
