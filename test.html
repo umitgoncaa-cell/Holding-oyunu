@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.1"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3439,6 +3439,7 @@ html body #view .qtiles .qtile:first-child{background:linear-gradient(180deg,#ff
 @media (min-width:620px){#view .mx:not(.sik) .mxr{grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;padding:4px 7px}#view .mxr .mxtag{padding:3px 5px;letter-spacing:-.02em}#view .mxr .mxe{text-align:right;white-space:nowrap}}
 html body .btn.pd-go{background:linear-gradient(180deg,#ffdf9a,#e2a53f)!important;border-color:#ffe9b5;color:#2a1700!important;box-shadow:inset 0 1px 0 #fff6,0 3px 0 #a9761f}html body .btn.pd-go :is(.gsi,svg){filter:brightness(.2)}
 @media (max-height:420px) and (orientation:landscape){.pf-grid,.k2-pt{--fmin:calc(9px/var(--z,1));--y11:max(11px,var(--fmin));--y12:max(12px,var(--fmin))}}
+.s4-ack{align-items:center}#view .s4-hep{margin-left:auto;border:1.5px solid #d9a748;background:#2b2713;color:#ffe3a1;white-space:nowrap}.s4-hep .gsi{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -3780,7 +3781,7 @@ html body .btn.pd-go{background:linear-gradient(180deg,#ffdf9a,#e2a53f)!importan
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.8.0'
+  version: '4.8.1'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -3791,7 +3792,7 @@ const TIPS = [
   'Arsanın imarı projeye uygun olmalı: <b>konut, ticari, turizm</b>.',
   'Binayı satınca <b>arsası da birlikte satılır</b>; arsanın güncel değeri kasana eklenir.',
   'Teslim ettiğin her proje <b>itibar</b> kazandırır. Kalitesiz iş itibar kaybettirebilir.',
-  'Kademe atlamak için seviye, servet, itibar ve teslim edilen proje gerekir.',
+  'Holding seviyesi yalnızca <b>kasandaki parayla</b> yükselir; başka şart aranmaz.',
   'Kamu ihalelerinde puanı <b>fiyat, itibar ve kalite</b> belirler.',
   'Aday havuzu her gün yenilenir. <b>Mühendis ve şantiye şefi</b> inşaatı kısaltır.',
   'Sadakati düşen çalışan istifa edebilir. <b>Zam ve eğitim</b> sadakati artırır.',
@@ -5239,7 +5240,7 @@ const INTRO = {
   land: { t: 'Arsalar', s: [['🏷️', 'İmar önemli', 'Arsanın imarı hangi binayı yapabileceğini belirler: konut, ticari, sanayi.'], ['🟢', 'Ucuzdan başla', 'Haritada yeşil iller ucuzdur. “Param yeter” filtresiyle bütçene uyanları gör.'], ['📍', 'Konum değeri', 'Pahalı ilçelerde satış ve kira geliri de yüksek olur.']] },
   projects: { t: 'Projeler', s: [['⏳', 'İnşaat süresi', 'Projeler aşama aşama ilerler; bitince kendiliğinden teslim edilir.'], ['💰', 'Satış mı kira mı?', 'Satış hızlı para, kira düzenli gelir getirir. Kiradaki binayı sonra piyasa fiyatına satabilirsin.'], ['🧹', 'Düzenli tut', '“Bitenleri kaldır” ile satılan projeleri listeden temizle.']] },
   tenders: { t: 'Kamu ihaleleri', s: [['📄', 'Arsa gerekmez', 'Devlet işi verir; kazanınca inşaatı yapıp hakedişini alırsın.'], ['🧒', 'Küçükten başla', 'Çocuk parkı ve muhtarlık binası gibi küçük ihaleler yeni başlayanlar içindir.'], ['🔒', 'Teminat', 'Teklifte küçük bir teminat yatırırsın; ihale bitince geri gelir.']] },
-  holding: { t: 'Holding seviyesi', s: [['⬆️', 'Seviye atla', 'Her seviye daha büyük arsa, daha çok proje ve bonus getirir.']], roadmap: true },
+  holding: { t: 'Holding seviyesi', s: [['⬆️', 'Seviye atla', 'Her seviye daha büyük arsa, daha çok il müdürü ve bonus getirir.']], roadmap: true },
   team: { t: 'Ekip', s: [['👷', 'Çalışan ne yapar?', 'Mühendis, usta ve şef inşaatı hızlandırır; mimar kaliteyi, satış uzmanı satış kârını artırır. Katkısı kendi şirketinin inşaatlarınadır.'], ['📋', 'Bugünün adayları', 'Her gün 3 yeni aday gelir. İşe alım bedeli bir kez, maaş her gün ödenir. Kaç kişi çalıştırabileceğin holding seviyenle artar.'], ['💛', 'Sadakat', '30’un altına inen çalışan istifa edebilir; zam ve eğitim sadakati artırır. Çalışana dokun.'], ['🏭', 'Yan şirketler', 'Malzeme ve hizmeti ucuzlatır, her gün kâr getirir. Holding ekranındadır.']] }
 };
 function unlockRoadmap() {
@@ -6294,6 +6295,20 @@ async function s4Atla() {
   try { const r = await call('pass_skip', { p_level: i, p_price: f }); PASS.st = r.status; PASS.at = Date.now(); await tazele(loadAll()); renderHud(); passDraw(PASS.st); sfx('odul'); toast(`${i}. basamak açıldı: ${passGot(r.got || {})}`, 'ok'); }
   catch (e) { toast(errText(e), 'err'); viewPass(); } finally { PASS.busy = false; }
 }
+/* 4.8.1: kalan bütün basamaklar tek seferde; fiyat sunucuda basamak basamak toplanır */
+async function s4Tum() {
+  const s = PASS.st; if (!s || !(Number(s.skip_all) > 0) || PASS.busy) return;
+  const i = s.n + 1, mx = passMax(s), f = Number(s.skip_all), have = Number(G.profile.diamonds || 0);
+  if (have < f) { toast(`Basamak atlamak için ${f} elmas gerekli; elmasın ${nf0.format(have)}.`, 'err'); return storeSheet(); }
+  const t = { cash: 0, dia: 0, speed: 0, skin: 0, frame: 0 }, al = (x, got) => { if (!x || got) return; if (x.t === 'frame') { t.frame = 1; t.skin += Number(x.skin) || 0; } else if (x.t in t) t[x.t] += Number(x.v) || 0; };
+  for (let k = 1; k <= mx; k++) { al((s.free || [])[k - 1], s.free_n.includes(k)); al((s.golds || [])[k - 1], s.gold_n.includes(k)); }
+  const od = [t.cash && shortMoney(Number(s.unit) * t.cash) + ' ₺', t.dia && t.dia + ' ' + T('elmas'), t.speed && T(spdTxt(t.speed) + ' hızlandırma'), t.skin && t.skin + ' ' + T('bina görünümü'), t.frame && T('sıralama çerçevesi')].filter(Boolean).join(', ');
+  const ok = await askBox('Tümünü atla', `${i}–${mx}. basamakların hepsi ${nf0.format(f)} elmasla hemen açılır. Alacakların: ${od}. Elmasın: ${nf0.format(have)}.`, { ok: `${nf0.format(f)} 💎 ile hepsini atla` });
+  if (!ok || PASS.busy) return; PASS.busy = true;
+  try { const q = await call('pass_skip_all', { p_level: i, p_price: f }); PASS.st = q.status; PASS.at = Date.now(); await tazele(loadAll()); renderHud(); passDraw(PASS.st); sfx('odul'); toast(`Bütün basamaklar açıldı: ${passGot(q.got || {})}`, 'ok'); }
+  catch (e) { toast(errText(e), 'err'); viewPass(); } finally { PASS.busy = false; }
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-pstum]')) s4Tum(); });
 const passGot = (o) => [Number(o.cash) && '+' + money(o.cash), Number(o.diamonds) && '+' + o.diamonds + ' elmas', Number(o.speed) && spdTxt(o.speed) + ' hızlandırma', Number(o.skin) && 'bina görünümü hakkı', Number(o.frame) && 'sıralama çerçevesi'].filter(Boolean).join(', ');
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-psatla]')) s4Atla(); });
 async function passLoad(force) {
@@ -6329,7 +6344,7 @@ function passDraw(s) {
       ${rdy ? `<button type="button" class="btn primary" id="psClaim">${gi('hediye')} ${esc(rdy)} ödülü al</button>` : ''}${s.gold ? `<span class="chip acc">${gi('tac')} Altın yol açık</span>` : bitti ? '' : `<button type="button" class="btn k3-alt" id="psBuy">${gi('tac')} Altın yolu aç · ${esc(s.price)} ${gi('elmas')}</button>`}</div>
       <div class="s4-cub"><i style="width:${Math.min(100, Math.round(s.points / (mx * s.step) * 100))}%"></i></div>
       ${bitti ? `<div class="q1-yeni">${gi('takvim')}<span>Sezon bitti. Yeni sezon birkaç dakika içinde açılır; almadığın ödüller hesabına kendiliğinden eklenir.</span></div>` : ''}${s.soon ? `<div class="q1-yeni">${gi('seviye')}<span>Sonraki sezonda ${esc(s.soon)} basamak var; altın yolda sıralama çerçevesi kazanılır.</span></div>` : ''}${bitti ? '' : passAltin(s)}
-      <div class="s4-ack"><span>${gi(s.gold ? 'tac' : 'kilit')} Üstte altın yol</span><span>${gi('hediye')} Altta herkese açık</span></div>
+      <div class="s4-ack"><span>${gi(s.gold ? 'tac' : 'kilit')} Üstte altın yol</span><span>${gi('hediye')} Altta herkese açık</span>${Number(s.skip_all) > 0 ? `<button type="button" class="btn sm s4-hep" data-pstum>Tümünü atla · ${esc(nf0.format(s.skip_all))} ${gi('elmas')}</button>` : ''}</div>
       <div class="s4-yol" data-n="${esc(s.n)}/${esc(mx)}">${Array.from({ length: mx }, (_, k) => s4Kart(s, k + 1)).join('')}</div></div>
       <div class="k3-bug"><div><b>Bugünkü puanın</b>${t ? '' : ' <span class="muted small">· önce ana ekrandan günlük ödülünü al, puanlar o gün saymaya başlar</span>'}</div>
       <div class="pstd">${td('login', gi('takvim') + ' Günlük ödül', 30)}${td('deliver', gi('anahtar') + ' Bina teslimi', 30)}${td('build', gi('insaat') + ' İnşaat başlatma', 20)}${td('quest', gi('hedef') + ' Görev ödülü', 20)}${td('tender', gi('ihale') + ' İhale teklifi', 10)}
@@ -13453,6 +13468,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.8.1', d: '1 Ocak 2027', items: ['Sezon kartında “Tümünü atla”: altın yol açıksa kalan bütün basamakları elmasla tek seferde açarsın', 'Holding seviyesi ve hava durumu açıklamaları güncel kurallara göre düzeltildi'] },
   { v: '4.8.0', d: '1 Ocak 2027', items: ['Yeni görünüm “Gece Şehri”: arkada 3B şehir, üstünde cam kartlar', 'Bildirimler üst çubukta çıkar, kasayı ve düğmeleri örtmez', 'Görevler ve günlük ödül tek pencerede: ana ekrandaki “Görevler” düğmesi', 'Küçük yazılar büyüdü, üst düğmelere basmak kolaylaştı', 'Çalışan kartları kısaldı; aynı adlı projeler numarayla ayrılır'] },
   { v: '4.7.9', d: '1 Ocak 2027', items: ['Düğmeler ve liste satırları büyüdü, parmakla basmak kolaylaştı', 'Bütün kartlar aynı köşe, gölge ve boşluk ölçüsünde; kapalı düğmeler daha okunaklı', 'Müdürler listesinde seviye, günlük maaş ve kira bonusu aynı hizada', 'Haftalık sıralamada birincinin unvanı öne çıktı'] },
   { v: '4.7.8', d: '1 Ocak 2027', items: ['Sezon kartı yenilendi: ödüller koleksiyon kartlarında, sıralama çerçevesinin sende nasıl duracağı görünür', 'Altın yol açıksa sıradaki basamağı elmasla atlayabilirsin: 20. basamağa kadar 50, sonrası 75 elmas'] },
