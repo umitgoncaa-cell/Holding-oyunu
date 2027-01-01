@@ -3456,6 +3456,19 @@ html body .gm .gm-map .gm-tools :is(.btn.sm,.gb,.citysel){min-height:calc(40px/v
 html:not([lang=tr]) .stw .stgrid:not(.iki) .stt{white-space:normal}.k2-dos>.k2-bas>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k2-dos>.k2-bas>.tnt{flex:none}
 .md-sut,.md-sutb{grid-template-columns:18px minmax(0,1fr) 62px;gap:3px}.kisa .md-sut,.kisa .md-sutb{grid-template-columns:28px minmax(0,1fr) 66px;gap:5px}
 .kisa #view .k2-dos .tntp b{font-size:16px;letter-spacing:-.02em}.kisa #view .k2-dos .tntp{gap:10px}
+/* 4.8.3 düzeltmeler */
+.sheet:focus,.askbox:focus{outline:none}
+@media (orientation:landscape) and (max-height:560px){.sidenav{gap:0!important}
+#view.ev>.qtiles.k1-raf,#view.ev .qtiles.k1-raf{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:6;background-color:#121a40!important}
+#auth.formda .au-rail{display:none}
+.toasts.ust .toast.uzun:not(.err){font-size:11px;line-height:1.12;padding:3px 8px}.toasts.ust .toast.uzun:not(.err) .npc{display:none}
+.gm-map .mapcredit{top:66px!important}}
+@media (orientation:landscape) and (max-height:560px){.sidenav{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:0!important}.sidenav::-webkit-scrollbar{display:none}.sidenav button{flex:1 0 auto!important;min-height:calc(40px/var(--z,1))!important}.sidenav .morebtn{position:sticky;bottom:0;z-index:2;background:#121835!important;box-shadow:0 -10px 10px -4px #0f142b}
+#view.ev>.qtiles.k1-raf,#view.ev .qtiles.k1-raf{bottom:0;box-shadow:0 0 0 6px #0d1230}}
+@media (orientation:landscape) and (max-width:600px){html body #view .tnbar .chips button{padding-left:4px!important;padding-right:4px!important;font-size:11px!important}.tnbar{gap:4px!important}.tnbar .chips{gap:3px!important}.tnbar #tnSort{max-width:74px!important}.tnbar .tnsep{display:none}}
+@media (orientation:landscape) and (max-width:760px){.md-sut,.md-sutb{grid-template-columns:16px minmax(0,1fr) auto!important;gap:3px!important}.md-sut i{text-overflow:clip!important;font-size:11px!important;letter-spacing:-.02em}
+#view .gs-ad{flex-wrap:wrap;row-gap:2px}#view .gs-ad>span:first-child{flex:1 1 100%}
+#view .tnbar .chips button .gsi,#view .tnbar .chips button svg{display:none}html body #view .tnbar .chips button,html body #view .rkbar.p2-sik .chips button{padding-left:6px!important;padding-right:6px!important;font-size:11.5px!important}.tnbar #tnSort{max-width:92px!important}#view .rkbar.p2-sik .chips{gap:4px!important}}
 </style>
 </head>
 <body>
@@ -3786,7 +3799,7 @@ html:not([lang=tr]) .stw .stgrid:not(.iki) .stt{white-space:normal}.k2-dos>.k2-b
 
 
 <div id="sheetRoot"></div>
-<div id="toasts" class="toasts"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
 <script src="supabase-2.121.0.js"></script>
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"><\/script>')</script>
@@ -3940,7 +3953,7 @@ function toast(msg, type = '') {
   for (const t of $$('#toasts .toast')) if (t.dataset.msg === msg) { clearTimeout(t._tm); t._tm = setTimeout(() => t.remove(), type === 'err' ? 9000 : 4200); return; }
   const el = document.createElement('div');
   el.dataset.msg = msg;
-  el.className = 'toast ' + type;
+  el.className = 'toast ' + type + (String(msg).length > 52 ? ' uzun' : '');
   { const id = typeof NPC === 'object' ? (/inşaat|bina|proje|şantiye|makine|depo/i.test(msg) ? 'usta' : /arsa|ilan|satıldı/i.test(msg) ? 'emlak' : /kredi|taksit|faiz|para|bakiye|kasa/i.test(msg) ? 'banka' : /müdür/i.test(msg) ? 'mudur' : 'asistan') : ''; if (id) el.innerHTML = npcPortrait(id); const tx = document.createElement('span'); tx.textContent = msg; el.appendChild(tx); }
   /* hata bildirimi daha uzun durur ve elle kapanır; beklenmeyen hatada tek tuşla bize ulaşılır */
   const bek = /^Bir sorun oldu/.test(msg);
@@ -4050,7 +4063,7 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
     const np = typeof npcFor === 'function' ? npcFor(String(title || '')) : null;
     if (typeof hideTip === 'function') hideTip(); /* ipucu kartı pencerenin üstünde kalmaz */
     back.className = 'sheet-back' + (np ? ' npcs' : '');
-    back.innerHTML = `<form class="sheet${!submit && cancel === 'Kapat' ? ' k0-tek' : ''}" novalidate>${np ? `<div class="sh-npc">${npcPortrait(np[0], true)}</div>` : ''}
+    back.innerHTML = `<form class="sheet${!submit && cancel === 'Kapat' ? ' k0-tek' : ''}" role="dialog" aria-modal="true" novalidate>${np ? `<div class="sh-npc">${npcPortrait(np[0], true)}</div>` : ''}
       <div class="sheet-head"><div class="grow">${np ? `<div class="sh-who">${esc(NPC[np[0]].name)} <i>· ${esc(NPC[np[0]].role)}</i></div>` : ''}<h3>${esc(title)}</h3>${np && np[1] ? `<div class="sh-say">“${esc(np[1])}”</div>` : ''}</div><button type="button" class="x" data-close aria-label="Kapat">✕<span class="k0-kpt">Kapat</span></button></div>
       <div class="sheet-body">${body}<p class="form-err"></p></div>
       <div class="sheet-foot"><button type="button" class="btn ghost" data-close>${esc(cancel)}</button>
@@ -4081,8 +4094,24 @@ function sheet({ title, body, submit = null, danger = false, cancel = 'Kapat', o
       }
     });
     if (onOpen) onOpen(form, close);
+    pencereOdak(form, title);
   });
 }
+/* 4.8.3: ekran okuyucu pencerenin açıldığını söyler; Esc en üstteki pencereyi kapatır, Tab pencerenin içinde döner */
+function pencereOdak(p, ad) {
+  if (!p) return;
+  if (ad) p.setAttribute('aria-label', String(ad));
+  p.tabIndex = -1;
+  if (!p.contains(document.activeElement)) { try { p.focus({ preventScroll: true }); } catch (_) { /* odaklanamazsa pencere yine çalışır */ } }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' && e.key !== 'Tab') return;
+  const l = document.querySelectorAll('.sheet-back:not(.out),.askback:not(.decpop)'), ust = l[l.length - 1]; if (!ust) return;
+  if (e.key === 'Escape') { const k = ust.querySelector('[data-a="0"],[data-close]'); if (k) { e.preventDefault(); k.click(); } return; }
+  const o = [...ust.querySelectorAll('button,a[href],input,select,textarea,summary')].filter((x) => !x.disabled && x.offsetParent); if (!o.length) return;
+  const a = document.activeElement, ic = ust.contains(a);
+  if (e.shiftKey ? !ic || a === o[0] || a.tabIndex < 0 : !ic || a === o[o.length - 1]) { e.preventDefault(); (e.shiftKey ? o[o.length - 1] : o[0]).focus(); }
+});
 
 /* ---------------- Giriş ekranı ---------------- */
 function authMsg(m, t = 'err') { const el = $('#authMsg'); el.textContent = m || ''; el.className = 'auth-msg ' + t; }
@@ -4092,7 +4121,7 @@ function showAuth(mode = 'login', msg = '', t = 'err') {
   $('#authMenu').classList.toggle('hidden', mode !== 'menu');
   $('#authForms').classList.toggle('hidden', mode === 'menu');
   $('#authBack').classList.toggle('hidden', mode === 'reset');
-  $('#auth .auth-card').classList.toggle('forms', mode !== 'menu');
+  $('#auth .auth-card').classList.toggle('forms', mode !== 'menu'); $('#auth').classList.toggle('formda', mode !== 'menu');
   if (typeof authSkyStart === 'function') authSkyStart();
   $('#app').classList.add('hidden');
   $('#tabbar').classList.add('hidden');
@@ -5318,8 +5347,10 @@ function introMount(v) {
 function render(arg) {
   renderHud();
   const navTab = { company: 'team', companies: 'team', finance: 'bank' }[G.tab] || G.tab;
-  $$('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === navTab));
+  $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === navTab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $$('.morebtn').forEach((b) => b.classList.toggle('on', MORE_TABS.has(G.tab)));
+  { const n = $('#sidenav'), b = n && n.querySelector('button.on:not(.morebtn)'); /* kısa ekranda menü kayar: seçili sekme hep görünür */
+    if (b && n.scrollHeight > n.clientHeight + 4) { const m = n.querySelector('.morebtn'), alt = n.clientHeight - (m ? m.offsetHeight : 0), y = b.offsetTop; if (y < n.scrollTop) n.scrollTop = y; else if (y + b.offsetHeight > n.scrollTop + alt) n.scrollTop = y + b.offsetHeight - alt; } }
   $$('#sidenav [data-tab],#tabbar [data-tab]').forEach((b) => { const lk = (NAV_LOCKS[b.dataset.tab] || COMP[b.dataset.tab]) && navLocked(b.dataset.tab); b.classList.toggle('navlock', !!lk); let i = $('.nlk', b); if (lk && !i) b.insertAdjacentHTML('beforeend', NLK); else if (!lk && i) i.remove(); });
   $$('#sidenav [data-tab="legacy"],#tabbar [data-tab="legacy"]').forEach((b) => { const lk = !!G.profile && myTier() < Number(cfg('legacy.min_tier', 7)), i = $('.nlk', b); b.classList.toggle('navsoon', lk); if (lk && !i) b.insertAdjacentHTML('beforeend', NLK); else if (!lk && i) i.remove(); });
   updMoreBadge();
@@ -5335,7 +5366,8 @@ function render(arg) {
     bank: viewFinance, finance: viewFinance, rank: viewRank, profile: viewProfile, guild: viewGuild, holding: viewHolding, invest: viewInvest, managers: viewManagers, tresults: viewTResults, rivals: viewRivals, leaders: viewLeaders, album: viewAlbum }[G.tab];
   v.classList.toggle('ev', G.tab === 'home'); /* 4.8.2: ana ekran yerleşimi yalnız bu kutuda; sayfa gövdesine bağlı kural her geçişte bütün ekranı yeniden hesaplatıyordu */
   const is = Promise.resolve(fn(v, arg)), tab = G.tab;
-  is.then(() => { if (G.tab === tab) introMount(v); }).catch((err) => { if (G.tab !== tab) return; /* sarmal kutu: yatay ekranda doğrudan .view altındaki şeritler gizlenir */ v.innerHTML = `<div class="stack"><div class="banner red">${esc(errText(err))}<div class="muted small" style="margin-top:4px">${esc(T('Paran ve inşaatların yerinde.'))}</div><button type="button" class="btn sm" id="vRetry" style="margin-top:8px">${esc(T('Yeniden dene'))}</button></div></div>`; const rb = $('#vRetry', v); if (rb) rb.addEventListener('click', () => render(arg)); });
+  is.then(() => { if (G.tab === tab) introMount(v); }).catch((err) => { if (G.tab !== tab) return; /* sarmal kutu: yatay ekranda doğrudan .view altındaki şeritler gizlenir */ const sk = [...v.children].find((c) => c.matches('.tabs,.rkbar,.tnbar,.hxtop,.pjbar')), hz = (h) => { if (!sk) { v.innerHTML = h; return; } while (sk.nextSibling) sk.nextSibling.remove(); sk.insertAdjacentHTML('afterend', h); }; /* ekranın sekmeleri kalır: oyuncu öteki sekmeye geçebilir */
+    hz(`<div class="stack"><div class="banner red">${esc(errText(err))}<div class="muted small" style="margin-top:4px">${esc(T('Paran ve inşaatların yerinde.'))}</div><button type="button" class="btn sm" id="vRetry" style="margin-top:8px">${esc(T('Yeniden dene'))}</button></div></div>`); const rb = $('#vRetry', v); if (rb) rb.addEventListener('click', () => render(arg)); });
   FX.enter = false;
   if (FX.enter && !fxReduce()) { FX.enter = false; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); clearTimeout(FX.et); FX.et = setTimeout(() => v.classList.remove('enter'), 900); }
   voiceScan();
@@ -5440,6 +5472,13 @@ function yer476(k, n) {
   if (!(new Date(p.created_at) < new Date('2027-01-01T00:00:00+03:00')) || !(starterDelivered() > 0)) return;
   if (!freeUi()) { if ((n || 0) < 6) setTimeout(() => yer476(k, (n || 0) + 1), 4000); return; }
   lsSet(a, '1'); toast(YER476[k], 'info');
+}
+/* 4.8.3: kısa ekranda menü kayar; aşağıda kalan bölümler eski oyunculara bir kez söylenir */
+function menuIpucu(n) {
+  const p = G.profile, m = $('#sidenav'), a = 'hs_yer483_menu'; if (!p || lsGet(a) === '1' || !m || m.scrollHeight <= m.clientHeight + 4) return;
+  if (!(new Date(p.created_at) < new Date('2027-01-03T00:00:00+03:00')) || !(starterDelivered() > 0)) return;
+  if (!freeUi() || $('#toasts .toast')) { if ((n || 0) < 8) setTimeout(() => menuIpucu((n || 0) + 1), 5000); return; }
+  lsSet(a, '1'); toast('Sol menüyü yukarı kaydır: Borsa, Ortaklık ve Sıralama aşağıda.', 'info');
 }
 /* 4.4.2: hiç inşaatı olmayan oyuncu geri dönünce günde bir kez tek tuşla ilk binası önerilir */
 async function ilkBinaHatirla() {
@@ -6706,7 +6745,7 @@ function viewHome(v) {
   { const kn = $('.knum', v), c = flowState().cash;
     if (kn && FX.kcash !== null && Math.abs(FX.kcash - c) > Math.max(1, c * 0.0005)) countTo(kn, FX.kcash, c, full, 900);
     FX.kcash = c; }
-  setTimeout(() => yer476('home'), 9000);
+  setTimeout(() => yer476('home'), 9000); setTimeout(() => menuIpucu(), 14000);
   goalBind(v); starterBind(v); starterRefresh(); first3Bind(); first3Load().then(first3Paint, () => {});
   loadSpark();
   homeGrowSlots();
@@ -7670,7 +7709,7 @@ function staffSheet(c, s) {
       $$('[data-raise]', form).forEach((b) => b.addEventListener('click', () => act('raise_salary', { p_staff: s.id, p_pct: Number(b.dataset.raise) }, (r) => 'Yeni günlük maaş: ' + full(Math.round(staffGun({ salary_monthly: r }))))));
       $('#trainBtn', form).addEventListener('click', () => act('train_staff', { p_staff: s.id }, (r) => 'Yeni yetenek: ' + r));
       $('#fireBtn', form).addEventListener('click', async () => {
-        if (!(await askBox(s.full_name, 'işten çıkarılsın mı?', { ok: 'İşten çıkar', danger: true }))) return;
+        if (!(await askBox(s.full_name, 'Bu çalışan işten çıkarılsın mı?', { ok: 'İşten çıkar', danger: true }))) return;
         act('fire_staff', { p_staff: s.id }, () => s.full_name + ' işten çıkarıldı');
       });
     }
@@ -7689,9 +7728,9 @@ function askBox(name, text, o) {
   return new Promise((res) => {
     const el = document.createElement('div');
     el.className = 'askback';
-    el.innerHTML = '<div class="askbox npcs" role="dialog" aria-modal="true">' + npcPortrait(/inşaat|bina/i.test((name || '') + (text || '')) ? 'usta' : 'asistan') + '<p><b></b> <span></span></p><div class="askbtns"><button class="btn ghost" data-a="0">İptal</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-a="1"></button></div></div>';
+    el.innerHTML = '<div class="askbox npcs" role="dialog" aria-modal="true">' + npcPortrait(/inşaat|bina/i.test((name || '') + (text || '')) ? 'usta' : 'asistan') + '<p><b></b> <span></span></p><div class="askbtns"><button class="btn ghost" data-a="0">Vazgeç</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-a="1"></button></div></div>';
     el.querySelector('b').textContent = name || '';
-    if (o.bas) el.querySelector('p b').style.cssText = 'display:block;margin-bottom:4px;font-size:1.12em';
+    el.querySelector('p b').style.cssText = 'display:block;margin-bottom:4px;font-size:1.12em';
     el.querySelector('span').textContent = text || '';
     el.querySelector('[data-a="1"]').textContent = o.ok || 'Tamam';
     if (o.no) el.querySelector('[data-a="0"]').textContent = o.no;
@@ -7700,7 +7739,7 @@ function askBox(name, text, o) {
       const b = e.target.closest('[data-a]');
       if (b) end(b.dataset.a === '1'); else if (e.target === el && Date.now() - acildi > 350) end(false);
     });
-    document.body.appendChild(el);
+    document.body.appendChild(el); pencereOdak(el.querySelector('.askbox'), name);
   });
 }
 function machineCard(c) {
@@ -8082,7 +8121,7 @@ function tnBind(v, t) {
     const a = Number(form.amount.value), co = form.co.value;
     if (!co) return toast('Önce şirketini kurmalısın', 'err');
     if (Number(G.profile.cash) < Number(t.deposit)) return toast('Teminat için kasanda yeterli para yok', 'err');
-    if (!(await askBox(t.title, `için ${full(a)} teklif verilsin mi? Kazanırsan ${a - cost < 0 ? 'zararın' : 'kârın'} ${money(Math.abs(a - cost))}. Teminat ${full(t.deposit)} kasandan çıkar; kaybedersen iade edilir.${cost > Number(G.profile.cash) ? ` Dikkat: kazanırsan inşaat ${money(cost)} tutar, kasanda ${money(cost - Number(G.profile.cash))} eksik. Kapanışa kadar tamamlamazsan ihaleyi kaybedersin.` : ''}`, { ok: 'Teklifi gönder' }))) return;
+    if (!(await askBox(t.title, `${full(a)} teklif verilsin mi? Kazanırsan ${a - cost < 0 ? 'zararın' : 'kârın'} ${money(Math.abs(a - cost))}. Teminat ${full(t.deposit)} kasandan çıkar; kaybedersen iade edilir.${cost > Number(G.profile.cash) ? ` Dikkat: kazanırsan inşaat ${money(cost)} tutar, kasanda ${money(cost - Number(G.profile.cash))} eksik. Kapanışa kadar tamamlamazsan ihaleyi kaybedersin.` : ''}`, { ok: 'Teklifi gönder' }))) return;
     send.disabled = true;
     try {
       await call('place_tender_bid', { p_tender: t.id, p_company: co, p_amount: a, p_partners: null });
@@ -9852,7 +9891,7 @@ async function viewGuild(v) {
       onOpen: (form, close) => $$('[data-ga]', form).forEach((x) => x.addEventListener('click', async () => {
         const a = x.dataset.ga, kl = (on) => $$('[data-ga]', form).forEach((y) => { y.disabled = on; });
         if (x.disabled) return; kl(true);
-        const so = a === 'transfer' ? ['ortaklığın yeni lideri olsun mu? Liderliği yalnız yeni lider geri verebilir.', { ok: 'Devret', danger: true }] : a === 'kick' ? ['ortaklıktan çıkarılsın mı?', { ok: 'Çıkar', danger: true }] : null;
+        const so = a === 'transfer' ? ['Ortaklığın yeni lideri bu oyuncu olsun mu? Liderliği yalnız yeni lider geri verebilir.', { ok: 'Devret', danger: true }] : a === 'kick' ? ['Bu oyuncu ortaklıktan çıkarılsın mı?', { ok: 'Çıkar', danger: true }] : null;
         if (so && !(await askBox(m.name, so[0], so[1]))) return kl(false);
         try { await call('guild_manage', { p_action: a, p_player: m.id }); if (close) close(true); viewGuild(v); } catch (err) { kl(false); toast(errText(err), 'err'); }
       }))
@@ -9916,7 +9955,7 @@ function megaDraw(d) {
         <div class="mgrw">${w.slice(0, 3).map((x, i) => `<span>${['🥇', '🥈', '🥉'][i]} ${esc(nf0.format(x))} ${gi('elmas')}</span>`).join('')}<span>Katkı yapan herkese +${esc(nf0.format(d.rep || 0))} ${gi('itibar')}</span></div></div>
       <div class="mgl">${holder}<div class="mgrows">${top.map((x) => { const rk = x.out ? 0 : ++n; return `<div class="rkr${x.me ? ' me' : ''}${x.out ? ' out' : ''}"><span class="rkn">${x.out ? '–' : rk <= 3 ? ['🥇', '🥈', '🥉'][rk - 1] : rk}</span><span class="rknm"><b><span data-noi18n>${esc(x.name)}</span>${x.me ? ' (sen)' : ''}</b><small>${esc(TIER[Number(x.tier) - 1] || '')}${x.out ? ' · sıralama dışı' : ''}</small></span><b class="rkp">${esc(money(x.amount))}</b></div>`; }).join('') || '<div class="empty">Henüz katkı yapan yok. İlk sen ol!</div>'}</div></div></div></div>`;
     $$('[data-mg]', box).forEach((b) => b.addEventListener('click', async () => { const a = Number(b.dataset.mg);
-      if (!(await askBox(p.name, `projesine ${full(a)} katkı yapılsın mı? Bu para geri dönmez; karşılığında katkı sıralamasında yükselirsin.`, { ok: 'Katkı yap' }))) return;
+      if (!(await askBox(p.name, `${full(a)} katkı yapılsın mı? Bu para geri dönmez; karşılığında katkı sıralamasında yükselirsin.`, { ok: 'Katkı yap' }))) return;
       $$('[data-mg]', box).forEach((x) => { x.disabled = true; });
       try { const r = await call('mega_contribute', { p_amount: a }); toast(r && r.done ? 'Proje hedefine ulaştı! Ödüller dağıtıldı.' : 'Katkın eklendi: ' + money((r && r.paid) || a), 'ok'); await tazele(loadAll()); renderHud(); }
       catch (e) { toast(errText(e), 'err'); }
@@ -10973,7 +11012,7 @@ function startCityPicker() {
     async function start() {
       const x = info.find((i) => i.r.city_id === selId);
       if (!x) return;
-      if (!(await askBox(x.r.name, 'ilinde başlamak istiyor musun? Bu seçim sonradan değiştirilemez.', { ok: 'Başla' }))) return;
+      if (!(await askBox(x.r.name, 'Bu ilde başlamak istiyor musun? Bu seçim sonradan değiştirilemez.', { ok: 'Başla' }))) return;
       $$('.spcity,#spGo', el).forEach((y) => { y.disabled = true; });
       try {
         await call('choose_start_city', { p_city: x.r.city_id });
@@ -13120,7 +13159,7 @@ function mxHtml(d) {
 }
 async function mxGo(f) {
   const m = f.mine, b = $('#mxGo');
-  if (!(await askBox(f.name, m ? `için ${full(f.drill_cost)} karşılığında sondaj yapılsın mı? Bulma şansı %${Math.round(mxChance(f) * 100)}; kuyu kuru çıkarsa sondaj parası gider.` : `ruhsatı ${full(f.license_cost)} karşılığında alınsın mı? Ruhsat bir kez ödenir; ardından sondaj yapabilirsin.`, { ok: m ? 'Sondaj yap' : 'Ruhsatı al' }))) return;
+  if (!(await askBox(f.name, m ? `${full(f.drill_cost)} karşılığında sondaj yapılsın mı? Bulma şansı %${Math.round(mxChance(f) * 100)}; kuyu kuru çıkarsa sondaj parası gider.` : `Ruhsat ${full(f.license_cost)} karşılığında alınsın mı? Bir kez ödenir; ardından sondaj yapabilirsin.`, { ok: m ? 'Sondaj yap' : 'Ruhsatı al' }))) return;
   if (b) b.disabled = true;
   let r;
   try { r = m ? await call('drill_field', { p_field: f.id }) : await call('buy_license', { p_field: f.id }); } catch (e) { toast(errText(e), 'err'); if (b) b.disabled = false; return; }
@@ -13586,7 +13625,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
-  { v: '4.8.3', d: '1 Ocak 2027', items: ['Kapanan bir hesapla giren oyuncu artık ne olduğunu anlatan bir mesajla giriş ekranına döner'] },
+  { v: '4.8.3', d: '2 Ocak 2027', items: ['Ana ekrandaki “Yeni proje” düğmesi her telefonda görünür, sol menü düğmeleri büyüdü: kısa ekranda menüyü kaydırabilirsin', 'Küçük telefonda kesilen maaşlar, şirket adı ve sekmeler okunur', 'Bir ekran açılmazsa sekmeleri kaybolmaz, öteki sekmeye geçebilirsin', 'Onay pencerelerindeki cümleler düzeltildi', 'Kapanan bir hesapla giren oyuncu artık ne olduğunu anlatan bir mesajla giriş ekranına döner'] },
   { v: '4.8.2', d: '1 Ocak 2027', items: ['Para ya da elmas giden her işlem önce sana sorulur; ne kadar gideceği ve kasanda ne kalacağı yazar', 'Kiradaki binaları toplu sat: Projeler’de “Kirada” süzgecinden ya da İşlemler’den seç, hepsi kendi değerinden tek seferde satılsın', 'Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
   { v: '4.8.1', d: '1 Ocak 2027', items: ['Sezon kartında “Tümünü atla”: altın yol açıksa kalan bütün basamakları elmasla tek seferde açarsın', 'Holding seviyesi ve hava durumu açıklamaları güncel kurallara göre düzeltildi'] },
   { v: '4.8.0', d: '1 Ocak 2027', items: ['Yeni görünüm “Gece Şehri”: arkada 3B şehir, üstünde cam kartlar', 'Bildirimler üst çubukta çıkar, kasayı ve düğmeleri örtmez', 'Görevler ve günlük ödül tek pencerede: ana ekrandaki “Görevler” düğmesi', 'Küçük yazılar büyüdü, üst düğmelere basmak kolaylaştı', 'Çalışan kartları kısaldı; aynı adlı projeler numarayla ayrılır'] },
