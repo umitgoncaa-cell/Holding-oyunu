@@ -3394,6 +3394,9 @@ html body .btn:disabled .gsi{opacity:.6}
 .md-sutb{padding:4px 27px 4px 62px;border-bottom:1px solid #ffffff14}.md-sutb i{font-style:normal;font-size:var(--y11);color:#c2c5d4;white-space:nowrap}.md-sutb i:last-child{text-align:right}
 /* kürsü: birincinin unvanı en belirgin */
 #view .rkpc.p1>small,#view .rkpc.p1>.q2-un{font-size:18px;font-weight:850;line-height:1.15;color:#ffe3a1;text-shadow:0 1px 0 #3b2506,0 0 14px #f0c46c66;white-space:nowrap}#view .rkpc.p1>.q2-un i{font-size:16px}
+/* Sıralama sekmeleri: "?" tuşu kesilmez, dokunma alanı en az 40 px olur (görünüm aynı kalır), birincinin unvanı sığar */
+#view .rkbar{padding:8px 0;margin-top:-8px;margin-bottom:0}#view .rkbar .chips button,#view .rkbar #rkInfo{position:relative}#view .rkbar .chips button::after{content:"";position:absolute;inset:-9px -2px;width:auto;height:auto;transform:none;background:none}#view .rkbar #rkInfo::after{content:"";position:absolute;inset:auto;right:0;top:50%;width:var(--dok);height:var(--dok);transform:translate(0,-50%);background:none}
+@media (max-width:1000px){#view .rkpc.p1>.q2-un{font-size:16px}#view .rkpc.p1>.q2-un i{font-size:14px}}@media (max-width:900px){#view .rkbar.p2-sik,#view .rkbar.p2-sik .chips,#view .rkbar.p2-sik #rkSide{gap:5px}#view .rkbar.p2-sik .chips button{padding-left:7px;padding-right:7px}#view .rkbar.p2-sik .rkchip{padding-left:9px;padding-right:9px}}
 @media (max-width:700px){#view .rkpc.p1>small,#view .rkpc.p1>.q2-un{font-size:14px;white-space:normal;text-align:center}}@media (orientation:landscape) and (max-width:619px){#view .md-lb{max-height:215px}}
 /* pencereler ve bildirimler: aynı köşe, başlık altında altın çizgi */
 .sheet,.askbox{border-radius:16px}.sheet-head{position:relative}.sheet-head::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#f0c46c,#f0c46c00 62%);pointer-events:none}
@@ -4982,6 +4985,30 @@ const GD_STEPS = [
   () => ({ el: gdVis('#sidenav [data-tab="projects"],#tabbar [data-tab="projects"]'), k: 'proje', t: 'İnşaatını buradan izle', s: 'Kalan süreyi burada görürsün. Biten binanı da burada bulursun.' }),
   () => ({ el: gdVis('#sidenav [data-tab="home"],#tabbar [data-tab="home"]'), k: 'son', t: 'Sıradaki görevin ana ekranda', s: 'Her görevin bir ödülü var. Takıldığın ekranda üstteki ? tuşuna dokun.' })
 ];
+/* ---------- Yarış turu: sıralama, sezon ve sezon kartı 5 kısa adımda ----------
+   İlk rehber bitince ve ilk bina başlayınca bir kez sorulur; Sıralama ekranındaki ? tuşundan yeniden açılır. Sunucuya istek eklemez, para ve puan değiştirmez. */
+const YT = { l: null, ara: 0 };
+const ytKey = () => 'hs_yaristur_' + G.uid;
+const ytAd = (per, t, s) => () => {
+  if (G.tab !== 'rank' || G.rankPeriod !== per) { G.rankPeriod = per; setTab('rank'); }
+  return { el: gdVis('#view [data-rp="' + per + '"]'), k: 'yt' + per, t, s: typeof s === 'function' ? s() : s }; };
+function ytListe() {
+  const l = [
+    () => { if (G.tab !== 'home') setTab('home'); return { el: gdVis('#sidenav [data-tab="rank"],#tabbar [data-tab="rank"]'), k: 'ytmenu', t: 'Yarışlar burada', s: 'Diğer holdinglerle yarışın ve sezon ödüllerin Sıralama’da durur. Şimdi kısaca bakalım.' }; },
+    ytAd('weekly', 'Haftalık yarış', 'Bina teslim et, ihale kazan, puan topla. Yarış 7 gün sürer; ligindeki ilk üç holding elmas kazanır.')];
+  if (p2On()) l.push(ytAd('city', 'Şehir yarışı', 'Her pazartesi bir il seçilir. O hafta o ilde teslim ettiğin binalar puan getirir.'));
+  if (cfg('pass.on', false) === true) l.push(ytAd('pass', 'Sezon kartı', 'Her gün oynadıkça ayrı bir puan birikir ve basamaklar açılır. Alt sıradaki ödüller herkese açıktır; üstteki altın yol elmasla açılır.'));
+  l.push(ytAd('all_time', 'Tüm sezon', () => 'Holdingler şirket değerine göre sıralanır. Bu liste hafta bitince sıfırlanmaz.' + (gdVis('#tbHelp') ? ' Turu sonra yine açmak istersen üstteki ? tuşuna dokun.' : '')));
+  return l;
+}
+function ytBasla() { gdHide(); gdTipHide(); YT.l = ytListe(); YT.ara = 0; GD.pv = true; GD.n = 0; GD.wait = Date.now() + 400; lsSet(ytKey(), '1'); lsSet('hs_ip_rank' + G.uid, '1'); }
+function ytSor() { /* yalnız yeni oyuncuya, ana ekranda, başka pencere yokken ve bir kez */
+  if (YT.l || !gdNew() || tipsOff() || G.tab !== 'home' || !G.projects.length || navLocked('rank') || lsGet(ytKey()) === '1' || $(GD_BUSY + ',.gd,.gd-tip,.tipcard')) return false;
+  lsSet(ytKey(), '1');
+  askBox('Yarışları tanı', 'Haftalık yarış, sezon kartı ve sıralama nasıl işler? Birkaç kısa adımda gösterelim.', { ok: 'Göster', no: 'Şimdi değil', bas: true }).then((ok) => { if (ok) ytBasla(); });
+  return true;
+}
+const gdL = () => YT.l || GD_STEPS;
 const GD_BUSY = '.kut,.sheet-back,.askback,.startpick,.pf-head,.notepop,.pu-block,.projpop';
 function gdRect(el) { /* ekran koordinatını, yakınlaştırma ve döndürülmüş iPhone görünümüne çevirir */
   const b = el.getBoundingClientRect(), z = uiScale(), f = FL.isOn();
@@ -4989,8 +5016,8 @@ function gdRect(el) { /* ekran koordinatını, yakınlaştırma ve döndürülm�
     : { x: b.left / z, y: b.top / z, w: b.width / z, h: b.height / z, W: window.innerWidth / z, H: window.innerHeight / z };
 }
 function gdHide() { if (GD.el) { GD.el.remove(); GD.el = null; } GD.cur = null; }
-function gdEnd() { const pv = GD.pv; gdHide(); GD.pv = false; GD.n = -1; if (!pv) lsSet(gdKey(), 'bitti'); GD.wait = Date.now() + 1500; }
-function gdNext() { gdHide(); if (GD.n >= GD_STEPS.length - 1) return gdEnd(); GD.n++; if (!GD.pv) lsSet(gdKey(), String(GD.n)); gdTick(); }
+function gdEnd() { const pv = GD.pv, yt = !!YT.l; YT.l = null; if (yt) { G.rankPeriod = 'weekly'; setTimeout(() => setTab('home'), 0); } gdHide(); GD.pv = false; GD.n = -1; if (!pv) lsSet(gdKey(), 'bitti'); GD.wait = Date.now() + 1500; }
+function gdNext() { gdHide(); if (GD.n >= gdL().length - 1) return gdEnd(); GD.n++; if (!GD.pv) lsSet(gdKey(), String(GD.n)); gdTick(); }
 function gdPlace() {
   const c = GD.cur; if (!c || !GD.el) return;
   if (!c.el.isConnected) return gdHide();
@@ -5004,9 +5031,9 @@ function gdPlace() {
 }
 function gdShow(c) {
   GD.cur = c; gdTipHide(); hideTip();
-  const o = document.createElement('div'); o.className = 'gd'; const son = GD.n === GD_STEPS.length - 1;
-  o.innerHTML = `<div class="gd-hole"></div><div class="gd-box" role="dialog" aria-label="Rehber"><div class="gd-dots">${GD_STEPS.map((_, i) => `<i class="${i <= GD.n ? 'on' : ''}"></i>`).join('')}</div><b>${esc(c.t)}</b><p>${esc(c.s)}</p>
-    <div class="gd-act"><button type="button" class="gd-skip">${son ? '' : 'Rehberi geç'}</button>${c.act ? '<span class="gd-tap">👆 Parlayan tuşa dokun</span>' : `<button type="button" class="btn primary sm gd-go">${son ? 'Tamam' : 'Devam'}</button>`}</div></div>`;
+  const o = document.createElement('div'); o.className = 'gd'; const son = GD.n === gdL().length - 1;
+  o.innerHTML = `<div class="gd-hole"></div><div class="gd-box" role="dialog" aria-label="Rehber"><div class="gd-dots">${gdL().map((_, i) => `<i class="${i <= GD.n ? 'on' : ''}"></i>`).join('')}</div><b>${esc(c.t)}</b><p>${esc(c.s)}</p>
+    <div class="gd-act"><button type="button" class="gd-skip">${son ? '' : YT.l ? 'Turu geç' : 'Rehberi geç'}</button>${c.act ? '<span class="gd-tap">👆 Parlayan tuşa dokun</span>' : `<button type="button" class="btn primary sm gd-go">${son ? 'Tamam' : 'Devam'}</button>`}</div></div>`;
   if (son) $('.gd-skip', o).remove();
   document.body.appendChild(o); GD.el = o;
   const r0 = c.el.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > window.innerHeight) c.el.scrollIntoView({ block: 'center' });
@@ -5022,16 +5049,17 @@ function gdShow(c) {
 }
 function gdTick() {
   if (document.hidden || !G.profile || $('#app').classList.contains('hidden')) return;
-  if (!GD.pv && !gdOn()) { if (GD.el) gdHide(); return gdTipTick(); }
+  if (!GD.pv && !gdOn()) { if (GD.el) gdHide(); return Date.now() >= GD.wait && ytSor() ? undefined : gdTipTick(); }
   if ($(GD_BUSY)) { if (GD.el) gdHide(); return; }
   if (GD.el) return gdPlace();
   if (Date.now() < GD.wait) return;
   if (!GD.pv) { const s = Number(lsGet(gdKey())) || 0; GD.n = G.projects.length ? Math.max(1, s) : 0; }
-  const c = GD_STEPS[GD.n](); if (!c || !c.el) return;
+  const c = gdL()[GD.n](); if (!c || !c.el) { if (YT.l && ++YT.ara > 12) { YT.ara = 0; gdNext(); } return; } /* ekran gelmezse tur takılmaz, sıradaki adıma geçer */
+  YT.ara = 0;
   if (c.act && (GD.shown[c.k] || 0) >= 2) return; /* aynı adım iki kez gösterilip vazgeçildiyse ısrar etmez */
   gdShow(c);
 }
-function gdPreview() { gdHide(); setTab('home'); GD.pv = true; GD.n = 0; GD.wait = Date.now() + 700; }
+function gdPreview() { YT.l = null; gdHide(); setTab('home'); GD.pv = true; GD.n = 0; GD.wait = Date.now() + 700; }
 /* Her ekranın ilk açılışında tek cümlelik ipucu (ekranı kilitlemez) */
 const GD_TIPS = {
   land: 'Yeşil yerler ucuz, kırmızılar pahalıdır. Birine dokun ve kasana uyan arsayı seç.',
@@ -5241,6 +5269,7 @@ const INTRO = {
   projects: { t: 'Projeler', s: [['⏳', 'İnşaat süresi', 'Projeler aşama aşama ilerler; bitince kendiliğinden teslim edilir.'], ['💰', 'Satış mı kira mı?', 'Satış hızlı para, kira düzenli gelir getirir. Kiradaki binayı sonra piyasa fiyatına satabilirsin.'], ['🧹', 'Düzenli tut', '“Bitenleri kaldır” ile satılan projeleri listeden temizle.']] },
   tenders: { t: 'Kamu ihaleleri', s: [['📄', 'Arsa gerekmez', 'Devlet işi verir; kazanınca inşaatı yapıp hakedişini alırsın.'], ['🧒', 'Küçükten başla', 'Çocuk parkı ve muhtarlık binası gibi küçük ihaleler yeni başlayanlar içindir.'], ['🔒', 'Teminat', 'Teklifte küçük bir teminat yatırırsın; ihale bitince geri gelir.']] },
   holding: { t: 'Holding seviyesi', s: [['⬆️', 'Seviye atla', 'Her seviye daha büyük arsa, daha çok il müdürü ve bonus getirir.']], roadmap: true },
+  rank: { t: 'Sıralama', s: [['🏆', 'Haftalık', 'Bina teslimi ve ihaleyle puan toplarsın. Yarış 7 gün sürer; her ligin ilk üçü elmas kazanır.'], ['🏙️', 'Şehir yarışı', 'Her pazartesi bir il seçilir; o ilde teslim ettiğin binalar sayılır.'], ['🎟️', 'Sezon kartı', 'Günlük işlerden ayrı bir puan birikir. Basamak açıldıkça ödülünü alırsın.'], ['🤝', 'Ortaklık', 'Ortaklıklar, üyelerinin o hafta kazandığı itibarla yarışır.'], ['📈', 'Tüm sezon', 'Şirket değerine göre sıralama; hafta bitince sıfırlanmaz.'], ['🏗️', 'Ortak proje', 'Bütün holdingler aynı projeye katkı yapar; en çok katkı yapanlar ödül alır.']], tur: true },
   team: { t: 'Ekip', s: [['👷', 'Çalışan ne yapar?', 'Mühendis, usta ve şef inşaatı hızlandırır; mimar kaliteyi, satış uzmanı satış kârını artırır. Katkısı kendi şirketinin inşaatlarınadır.'], ['📋', 'Bugünün adayları', 'Her gün 3 yeni aday gelir. İşe alım bedeli bir kez, maaş her gün ödenir. Kaç kişi çalıştırabileceğin holding seviyenle artar.'], ['💛', 'Sadakat', '30’un altına inen çalışan istifa edebilir; zam ve eğitim sadakati artırır. Çalışana dokun.'], ['🏭', 'Yan şirketler', 'Malzeme ve hizmeti ucuzlatır, her gün kâr getirir. Holding ekranındadır.']] }
 };
 function unlockRoadmap() {
@@ -5254,7 +5283,8 @@ function unlockRoadmap() {
 $('#tbHelp').addEventListener('click', (e) => {
   const tab = e.currentTarget.dataset.t, it = INTRO[tab]; if (!it) return;
   lsSet('hs_intro_' + tab, '1'); e.currentTarget.classList.remove('new');
-  sheet({ title: it.t, cancel: 'Anladım', body: `<div class="intro-steps">${it.s.map(([x, a, b]) => `<div><i>${x}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></div>`).join('')}</div>${it.roadmap ? `<div class="intro-sub">Seviyeyle açılan bölümler</div>${unlockRoadmap()}` : ''}` });
+  sheet({ title: it.t, cancel: 'Anladım', body: `${it.tur ? '<button type="button" class="btn primary" id="ytTus" style="width:100%;margin-bottom:10px">Adım adım göster</button>' : ''}<div class="intro-steps">${it.s.map(([x, a, b]) => `<div><i>${x}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></div>`).join('')}</div>${it.roadmap ? `<div class="intro-sub">Seviyeyle açılan bölümler</div>${unlockRoadmap()}` : ''}`,
+    onOpen: (form) => { const b = $('#ytTus', form); if (b) b.addEventListener('click', () => { const x = $('[data-close]', form); if (x) x.click(); setTimeout(ytBasla, 250); }); } });
 });
 function introMount(v) {
   const tab = { companies: 'team', company: 'team', tpub: 'tenders' }[G.tab] || G.tab, it = INTRO[tab];
