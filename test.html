@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.4"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.5"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3409,7 +3409,7 @@ html body .btn:disabled .gsi{opacity:.6}
 /* ===== 4.8.0 kurucu listesi ===== */
 .sidenav,.tabbar,.topbar{--fmin:calc(9px/var(--z,1));--y11:max(11px,var(--fmin));--y12:max(12px,var(--fmin))}
 .toasts.ust{transform:none;gap:4px}.toasts.ust{pointer-events:none}.toasts.ust .toast.err{pointer-events:auto}.toasts.ust .toast{padding:4px 10px 4px 5px;gap:8px;font-size:13px;line-height:1.2;min-height:calc(34px/var(--z,1));box-sizing:border-box;border-radius:10px}.toasts.ust .toast .npc{width:30px;height:30px;flex:none}.toasts.ust .toast:not(.err){pointer-events:none}.toasts.ust .toast:nth-last-child(n+2):not(.err){display:none}
-.tb-right .tb-icon,.topbar .tb-help,#profileBtn,#storeBtn{position:relative}:is(.tb-right .tb-icon,#profileBtn)::after,.topbar .tb-help::after{content:"";position:absolute;left:50%;top:50%;width:calc(100% + 7px);height:var(--dok);transform:translate(-50%,-50%);z-index:3}
+.tb-right .tb-icon,.topbar .tb-help,#profileBtn,#storeBtn{position:relative}:is(.tb-right .tb-icon,#profileBtn)::after{content:"";position:absolute;left:50%;top:50%;width:calc(100% + 7px);height:var(--dok);transform:translate(-50%,-50%);z-index:3}
 #view .chips{padding-top:calc(9px/var(--z,1))!important;padding-bottom:calc(9px/var(--z,1))!important;margin-top:calc(-9px/var(--z,1))!important;margin-bottom:calc(-9px/var(--z,1))!important}
 #view :is(.chips,.tabs,.rkbar)>button{position:relative}#view :is(.chips,.tabs,.rkbar)>button::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--dok);transform:translateY(-50%)}
 .vipb{margin-left:8px;font-size:var(--y12)!important;white-space:nowrap}.stw .prodcard .stt{padding:0 8px}.stw .prodcard.uz .stt{letter-spacing:-.02em}
@@ -3810,7 +3810,7 @@ html:not([lang=tr]) .stw .stgrid:not(.iki) .stt{white-space:normal}.k2-dos>.k2-b
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.8.4'
+  version: '4.8.5'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -13628,6 +13628,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.8.5', d: '2 Ocak 2027', items: ['Üst çubukta yardım düğmesini kapatan kırmızı leke düzeldi'] },
   { v: '4.8.4', d: '2 Ocak 2027', items: ['Yan şirket, fabrika ve şube yükseltirken, çalışanı eğitirken ve zam yaparken önce sana sorulur', 'Davet ödülü için arkadaşının Sv.2 olması ve 3 ayrı gün oynaması gerekir', 'Haftalık ortaklık ödülünü en az 3 gündür üye olanlar alır'] },
   { v: '4.8.3', d: '2 Ocak 2027', items: ['Ana ekrandaki “Yeni proje” düğmesi her telefonda görünür, sol menü düğmeleri büyüdü: kısa ekranda menüyü kaydırabilirsin', 'Küçük telefonda kesilen maaşlar, şirket adı ve sekmeler okunur', 'Bir ekran açılmazsa sekmeleri kaybolmaz, öteki sekmeye geçebilirsin', 'Onay pencerelerindeki cümleler düzeltildi', 'Kapanan bir hesapla giren oyuncu artık ne olduğunu anlatan bir mesajla giriş ekranına döner'] },
   { v: '4.8.2', d: '1 Ocak 2027', items: ['Para ya da elmas giden her işlem önce sana sorulur; ne kadar gideceği ve kasanda ne kalacağı yazar', 'Kiradaki binaları toplu sat: Projeler’de “Kirada” süzgecinden ya da İşlemler’den seç, hepsi kendi değerinden tek seferde satılsın', 'Ekranlar arası geçiş hızlandı, kartlar telefonu daha az yorar', 'Yeni oyunculara kısa yarış turu; Sıralama ekranında “?” açıklaması', 'Sıralama sekmeleri yeni adlarıyla: “Haftalık” artık “Haftalık yarış”, “Tüm sezon” artık “Şirket değeri”', 'Sezon kartında “Bugünkü puanın” satırı ödül kartlarının üstüne taşındı', 'Açıklamalardaki terimler ve kurallar düzeltildi'] },
