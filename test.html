@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.6"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.7"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3469,6 +3469,17 @@ html:not([lang=tr]) .stw .stgrid:not(.iki) .stt{white-space:normal}.k2-dos>.k2-b
 @media (orientation:landscape) and (max-width:760px){.md-sut,.md-sutb{grid-template-columns:16px minmax(0,1fr) auto!important;gap:3px!important}.md-sut i{text-overflow:clip!important;font-size:11px!important;letter-spacing:-.02em}
 #view .gs-ad{flex-wrap:wrap;row-gap:2px}#view .gs-ad>span:first-child{flex:1 1 100%}
 #view .tnbar .chips button .gsi,#view .tnbar .chips button svg{display:none}html body #view .tnbar .chips button,html body #view .rkbar.p2-sik .chips button{padding-left:6px!important;padding-right:6px!important;font-size:11.5px!important}.tnbar #tnSort{max-width:92px!important}#view .rkbar.p2-sik .chips{gap:4px!important}}
+/* 4.8.7: dokunma alanı en az 40 piksel, kesilen adlar iki satıra iner, rakip etiketi daha açık */
+:is(.tb-right .tb-icon,#profileBtn)::after{width:max(calc(100% + 7px),calc(41px/var(--z,1)))!important}.topbar .tb-right #bellBtn::after{transform:translate(calc(-50% - 9px/var(--z,1)),-50%)}.topbar .tb-right #profileBtn::after{transform:translate(calc(-50% - 4px/var(--z,1)),-50%)}
+.topbar .tb-right #tbDay{overflow:visible}#tbDay::after{content:"";position:absolute;inset:-9px -2px}
+#view #tnPuan,#view #delAcc,#view .link,#view .kasacard .knum,#view #flowToday{position:relative}
+#view #tnPuan::after,.chat .msgm::after{content:"";position:absolute;inset:calc(-8px/var(--z,1)) -5px}#view #delAcc::after,#view .link::after{content:"";position:absolute;inset:-9px -6px}
+#view .kasacard .knum::after{content:"";position:absolute;inset:-8px 0 -2px}#view #flowToday::after{content:"";position:absolute;inset:-6px 0 -10px}
+#view .kath,#view .duyser,.sheet .mtbos .btn,.sheet #fireBtn{min-height:calc(41px/var(--z,1))}
+#view .scard .pn{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
+#view .p2-ana .dntx{white-space:normal;line-height:1.15}
+.a1-krt header em{color:#d9dcea;color:color-mix(in srgb,var(--r) 55%,#fff)}
+@media (orientation:landscape) and (max-width:760px){#view .hxt span{white-space:normal;line-height:1.1}#view .tnr .tnn b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}}
 </style>
 </head>
 <body>
@@ -3810,7 +3821,7 @@ html:not([lang=tr]) .stw .stgrid:not(.iki) .stt{white-space:normal}.k2-dos>.k2-b
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.8.6'
+  version: '4.8.7'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -13628,6 +13639,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.8.7', d: '2 Ocak 2027', items: ['Küçük düğmelere basmak kolaylaştı: tarih, bildirim, sohbet ve profil düğmeleri', 'Küçük telefonda ve İngilizce, Almanca ekranlarda kesilen adlar okunur'] },
   { v: '4.8.6', d: '2 Ocak 2027', items: ['Sol menüde “Daha fazla” düğmesinin üstüne binen yazı düzeldi'] },
   { v: '4.8.5', d: '2 Ocak 2027', items: ['Üst çubukta yardım düğmesini kapatan kırmızı leke düzeldi'] },
   { v: '4.8.4', d: '2 Ocak 2027', items: ['Yan şirket, fabrika ve şube yükseltirken, çalışanı eğitirken ve zam yaparken önce sana sorulur', 'Davet ödülü için arkadaşının Sv.2 olması ve 3 ayrı gün oynaması gerekir', 'Haftalık ortaklık ödülünü en az 3 gündür üye olanlar alır'] },
