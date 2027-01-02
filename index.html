@@ -23,7 +23,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.8.9"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.9.0"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3505,6 +3505,13 @@ html:not([lang=tr]) #view .k2-tus{gap:4px}html:not([lang=tr]) #view .k2-tus .btn
 @media (orientation:landscape) and (max-width:900px){.stw .prodcard.stv .sthl{max-width:100%;letter-spacing:-.04em;padding-left:4px;padding-right:4px}.stw .prodcard:not(.stv) .sthl{max-width:calc(100% - 44px);white-space:normal;text-overflow:clip;line-height:1.1}}
 #view .pjx.dolu .pjr .pje{flex-wrap:wrap;gap:0 6px!important}html:not([lang=tr]) #view .pjx.dolu .pjr{flex-basis:190px}html:not([lang=tr]) #view .pjx.dolu .pjall{flex-basis:136px}
 @media (orientation:landscape) and (max-width:760px){html #view .tnbar #tnSort{appearance:none;-webkit-appearance:none;max-width:142px!important;padding:0 19px 0 8px!important;letter-spacing:-.02em;background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(-45deg,#0000 50%,currentColor 50%);background-size:5px 5px;background-position:right 11px center,right 6px center;background-repeat:no-repeat}}
+/* 4.9.0: en küçük telefonda ihale kartı ve listesi. Kâr zaten gönder düğmesinde yazdığı için ayrı kutusu gizlenir */
+html.kisa #view .k2-dos .tnk{grid-template-columns:auto auto minmax(0,1fr)!important}html.kisa #view .k2-dos .tnk>div{padding-left:9px;padding-right:9px}html.kisa #view .k2-dos .tnk>div:first-child{padding-left:0}html.kisa #view .k2-dos .tnk small{white-space:nowrap;letter-spacing:-.03em}html.kisa #view .k2-dos .tnk .k2-uz{display:none}
+html.kisa #view .k2-dos form.tnbid .tnkz{display:none}html.kisa #view .k2-dos form.tnbid .tnrs{grid-template-columns:auto minmax(0,1fr)!important;gap:14px}
+html.kisa #view .k2-dos form.tnbid .tnrs>div:not(.tnkz){display:flex;align-items:baseline;gap:6px;min-width:0}html.kisa #view .k2-dos form.tnbid .tnrs b.tnrv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}html.kisa #view .k2-dos form.tnbid .tnrs small{flex:none}
+html.kisa #view .tnrows .tnr{grid-template-columns:28px minmax(0,1fr);gap:0 8px;padding-top:6px;padding-bottom:6px}html.kisa #view .tnrows .tni{grid-row:1/3}html.kisa #view .tnrows .tnn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}html.kisa #view .tnrows .tne{grid-column:2;display:flex;justify-content:space-between;align-items:baseline;gap:6px;text-align:left}html.kisa #view .tnrows .tne :is(b,small){white-space:nowrap;letter-spacing:-.03em}
+.k2-kis{display:none!important}html.kisa #view .k2-dos form.tnbid .k2-kis{display:block!important}html.kisa #view .k2-dos form.tnbid .k2-uzn{display:none}html.kisa #view .k2-dos form.tnbid .tnrk{letter-spacing:-.03em}
+@media (orientation:landscape) and (max-width:760px){#view .hxfoot .hxf{gap:5px;padding-left:7px;padding-right:7px;letter-spacing:-.035em}#view .hxfoot .hxf .gsi{display:none}}
 </style>
 </head>
 <body>
@@ -3846,7 +3853,7 @@ html:not([lang=tr]) #view .k2-tus{gap:4px}html:not([lang=tr]) #view .k2-tus .btn
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.8.9'
+  version: '4.9.0'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -6510,7 +6517,9 @@ function fitTop() {
   const tb = $('.topbar'), R = tb && $('.tb-right', tb), ti = $('#tbTitle'); if (!tb || !tb.offsetParent && !tb.offsetWidth) return;
   const L = $('.tb-left', tb), hp = $('#tbHelp'), need = () => ti.scrollWidth + (hp && hp.offsetWidth ? hp.offsetWidth + 12 : 0) + 4;
   /* yalnız görünen kutular ölçülür; görünmez dokunma alanları taşma sayılmaz */
-  const sagSigar = () => { const c = [...R.children].filter((e) => e.offsetWidth), g = parseFloat(getComputedStyle(R).columnGap) || 0; return c.reduce((n, e) => n + e.offsetWidth, 0) + g * Math.max(0, c.length - 1) <= R.clientWidth + 1; };
+  /* kesin (yuvarlanmamış) genişlik: Safari'de yuvarlanan kutular toplanınca 1-2 px fazla çıkıp boşuna gizliyordu */
+  const sagSigar = () => { const c = [...R.children].map((e) => e.getBoundingClientRect()).filter((b) => b.width); if (!c.length) return true; const r = R.getBoundingClientRect();
+    return Math.max(...c.map((b) => b.right)) - Math.min(...c.map((b) => b.left)) <= r.width + 2; };
   const ok = () => need() <= L.clientWidth && sagSigar() && ti.scrollWidth <= ti.clientWidth + 1;
   const td = $('#tbDay'), t = (lv) => { if (td) { td.dataset.lv = lv; gunYaz(); } };
   /* aynı başlık ve aynı uzunluktaki değerler için sonuç hatırlanır; her sekme geçişinde baştan ölçülmez */
@@ -8106,7 +8115,7 @@ function tnFeatHtml(t) {
   const p = G.profile, mb = tnMyBid(t), ok = tnOk(t), est = Number(t.estimated_cost), cost = tnCost(t);
   const lo = Math.ceil(est * 0.7 / 1000) * 1000, hi = Math.floor(est * tnTavan(t) / 1000) * 1000, short = cost - Number(p.cash);
   const rv = tnRival(t) ? `<b class="tnrv">● ${esc(rivalName(t.rival_id))}</b>` : '<b>Henüz yok</b>';
-  const res = (amt) => `<div class="tnrs"><div class="tnpu" id="tnPuan" role="button" tabindex="0">${tnPuanHtml(t, amt)}</div><div><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div><small>Rakip teklif</small>${rv}</div></div>`;
+  const res = (amt) => `<div class="tnrs"><div class="tnpu" id="tnPuan" role="button" tabindex="0">${tnPuanHtml(t, amt)}</div><div class="tnkz"><small>Kazanırsan kâr</small><b id="tnProfit" class="${amt && amt - cost < 0 ? 'red' : 'g'}">${amt ? (amt - cost < 0 ? '−' : '+') + esc(money(Math.abs(amt - cost))) : ''}</b></div><div class="tnrk"><small class="k2-uzn">Rakip teklif</small><small class="k2-kis">Rakip</small>${rv}</div></div>`;
   const a1 = a1Not(t); let box, foot = '';
   if (mb) {
     box = `<div class="tnbid done"><div class="tntp"><small>✓ Teklifin verildi · keşfe göre %${esc(nf0.format(Number(mb.amount) / est * 100))}</small><b class="g">${esc(full(mb.amount))}</b></div>${res(Number(mb.amount))}</div>`;
@@ -8127,7 +8136,7 @@ function tnFeatHtml(t) {
   }
   return `<div class="tnv k2-dos"><div class="k2-bas">${a1 ? `<b class="a1-uy" title="${esc(a1[1])}">${gi('duello')} <span>${esc(a1[0])}</span></b>` : `<b>${gi('ihale')} <span>Kamu ihalesi</span></b>`}<span class="tnt"><b data-kald="${esc(t.closes_at)}">${esc(dur(new Date(t.closes_at) - Date.now()))} kaldı</b></span></div><div class="tnh"><span class="tni big">${typeIco(y8Tur(t), '🏛️')}</span><div class="grow"><h2>${esc(t.title)}</h2>
       <p>${esc(cityOf(t.city_id).name || '')} · ${esc(TIER[t.min_tier - 1])} ve en az ${gi('itibar')} ${esc(nf0.format(t.min_reputation))}${ok ? (mb ? '' : '<span class="g k2-uz"> · ✓ Teklif verebilirsin</span>' + (short > 0 ? ` · <span class="tnw">kapanışa kadar ${esc(money(cost))} gerekir</span>` : '')) : ' · <span class="red">' + gi('kilit') + ' kilitli</span>'}${Number(t.min_partners) > 0 ? ' · 🤝 konsorsiyum' : ''}</p></div></div>
-    <div class="tnk"><div><small>Keşif bedeli</small><b>${esc(money(est))}</b></div><div><small>Teminat (iadeli)</small><b>${esc(money(t.deposit))}</b></div><div class="${short > 0 ? 'az' : 'yet'}"><small>İnşaat maliyeti</small><b>${esc(money(cost))}</b><em>${short > 0 ? esc(money(short)) + ' eksik' : '✓ Kasan yetiyor'}</em></div></div>
+    <div class="tnk"><div><small>Keşif bedeli</small><b>${esc(money(est))}</b></div><div><small><span>Teminat</span><span class="k2-uz"> <span>(iadeli)</span></span></small><b>${esc(money(t.deposit))}</b></div><div class="${short > 0 ? 'az' : 'yet'}"><small>İnşaat maliyeti</small><b>${esc(money(cost))}</b><em>${short > 0 ? esc(money(short)) + ' eksik' : '✓ Kasan yetiyor'}</em></div></div>
     ${box}<div class="tngo">${foot}</div></div>`;
 }
 function tnDraw(v) {
@@ -13681,6 +13690,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.9.0', d: '2 Ocak 2027', items: ['Küçük telefonda İhaleler ekranı sadeleşti, bütün bilgiler kaydırmadan görünür', 'iPhone’da üst çubukta itibar, profil ve gün yeniden görünür', 'Almanca proje ayrıntısındaki sıkışık yazılar düzeldi'] },
   { v: '4.8.9', d: '2 Ocak 2027', items: ['Küçük telefonda gün bilgisi üst çubukta kalır', 'Mağaza, bonus tablosu ve görev penceresinde kesilen yazılar düzeldi', 'Almanca ekranlarda taşan düğme ve kartlar düzeldi'] },
   { v: '4.8.8', d: '2 Ocak 2027', items: ['Telefonda menü ve üst çubuk yazıları büyüdü, daha rahat okunur', 'Müdür kartında normal süre ile satın aldığın ek mesai ayrı ayrı yazar'] },
   { v: '4.8.7', d: '2 Ocak 2027', items: ['Küçük düğmelere basmak kolaylaştı: tarih, bildirim, sohbet ve profil düğmeleri', 'Küçük telefonda ve İngilizce, Almanca ekranlarda kesilen adlar okunur'] },
