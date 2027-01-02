@@ -24,7 +24,7 @@
 <meta property="og:title" content="Holding Arenası: İnşaat Oyunu"><meta property="og:description" content="Arsa al, bina yap, holdingini büyüt. 81 ilde geçen ücretsiz inşaat oyunu, tarayıcıda açılır.">
 <meta property="og:image" content="https://umitgoncaa-cell.github.io/tanitim/paylasim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://lhgaypqptzrqppyfnweu.supabase.co" crossorigin>
-<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.9.2"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
+<script>(function(){var O={};try{O=JSON.parse(localStorage.getItem('opts')||'{}')||{}}catch(e){O={}}var L=(O.lang==='en'||O.lang==='de')?O.lang:'tr';window.OPTS=O;window.LANG=L;document.documentElement.lang=L;window.T=function(s){return s};if(L!=='tr')document.write('<script src="i18n.js?v=4.9.3"><\/script>');if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('lite')})()</script>
 <style>
 :root{ /* metin B: yazı ölçüleri 11/12/14/16/20/26/34, köşeler 10/16/22/999; küçük yazı ekranda 9 pikselin altına inmez */
   --y11:max(11px,var(--fmin,0px));--y12:max(12px,var(--fmin,0px));--y14:14px;--y16:16px;--y20:20px;--y26:26px;--y34:34px;--k10:10px;--k16:16px;--k22:22px;--k999:999px;
@@ -3514,6 +3514,13 @@ html.kisa #view .tnrows .tnr{grid-template-columns:28px minmax(0,1fr);gap:0 8px;
 .k2-kis{display:none!important}html.kisa #view .k2-dos form.tnbid .k2-kis{display:block!important}html.kisa #view .k2-dos form.tnbid .k2-uzn{display:none}html.kisa #view .k2-dos form.tnbid .tnrk{letter-spacing:-.03em}
 @media (orientation:landscape) and (max-width:760px){#view .hxfoot .hxf{gap:5px;padding-left:7px;padding-right:7px;letter-spacing:-.035em}#view .hxfoot .hxf .gsi{display:none}}
 
+/* 4.9.3: ilk bina kartı, ortak hedef, hazır mesajlar, teslim ışıkları */
+.ilkk{padding:10px}.ilkk .gk-sol{padding:0;position:relative;overflow:hidden;min-height:120px}.ilkk .gk-sol svg,.ilkk .gk-sol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;box-shadow:none}
+.ilkk ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:7px}.ilkk li{display:flex;align-items:center;gap:8px}.ilkk .gk li::before{content:none!important}.ilkk .gk li .gsi{color:#f6c453}.ilkk-p{margin:0 0 8px!important;font-size:max(12px,var(--fmin,0px));color:var(--muted)}
+.gh .gh-s{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:max(12.5px,var(--fmin,0px))}.gh .gh-s b{font-size:1.15em;white-space:nowrap}.gh.tam{border-color:#3f8f6e}.gh.tam .prog i{background:var(--green)}.gh-a{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:6px}.gh-a small{color:var(--muted);font-size:max(12px,var(--fmin,0px));line-height:1.3}.gh-a .btn{flex:none}
+.ghaz{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0}.ghaz::-webkit-scrollbar{display:none}.ghaz .btn{flex:none;white-space:nowrap}
+.s8perde{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#060b20e0,#0a1130d9);animation:s8perde 1.6s .45s steps(8,end) both}.kut-dam{z-index:3}
+@keyframes s8perde{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
 /* 4.9.2: yükleniyor ve giriş, Gece Şehri görünümü */
 .sub-ico .gsi,.show-ico .gsi{width:1em;height:1em;vertical-align:-.12em}.sub-ico,.show-ico{line-height:1}.show-card .show-ico{font-size:38px;height:44px}
 .invtabs .gsi{width:1.15em;height:1.15em;margin-right:5px}
@@ -3893,7 +3900,7 @@ html.kisa #view .tnrows .tnr{grid-template-columns:28px minmax(0,1fr);gap:0 8px;
 const CONFIG = {
   url: 'https://lhgaypqptzrqppyfnweu.supabase.co',
   key: 'sb_publishable_vXAfeI5sPpYKkE1BL9XFCA_2AypKjD_',
-  version: '4.9.2'
+  version: '4.9.3'
 };
 
 /* ---------------- Yükleme ekranı ---------------- */
@@ -5252,7 +5259,7 @@ function kutTeslim(q) {
     <div class="kut-yazi"><h3>${l.length > 1 ? esc(l.length) + ' bina teslim edildi' : esc(projectName(p))}</h3>
       <div class="kut-say">${sat.length ? `<div><span>Kârın</span><b class="${kar < 0 ? 'red' : 'green'}" id="kutK"></b></div>` : ''}${kira.length ? `<div><span>Günlük kira</span><b class="green" id="kutR"></b></div>` : ''}<div><span>Kasan</span><b>${esc(money(G.profile.cash))}</b></div></div>${yeni ? '<p class="kut-yon">Kasandaki para yeni binaya dönüşünce büyür. ' + (sir.act === 'land' ? 'Yeni bir arsa seç, sıradaki binan yükselsin.' : 'Sıradaki binayı şimdi başlat, sen başka işe bakarken yapılsın.') + '</p>' : ''}
       <div class="kut-tus"><button type="button" class="btn alt" data-kg="tm">${yeni ? 'Sonra' : 'Harika'}</button>${sir ? `<button type="button" class="btn primary" data-kg="sir">${esc(sir.act === 'tier' ? 'Seviye atla' : sir.act === 'land' ? 'Yeni arsa seç' : 'Sıradaki binayı başlat')}</button>` : ''}</div></div>`, 'k-tes' + (yeni ? ' k-kal' : ''), yeni ? 0 : kare ? 15300 : 12000);
-  const son = () => { kutSayac(o, '#kutK', kar, (v) => (kar < 0 ? '−' : '+') + money(Math.abs(v))); kutSayac(o, '#kutR', kg, (v) => '+' + money(v)); kutSes('teslim'); };
+  const son = () => { s8Isik(o); kutSayac(o, '#kutK', kar, (v) => (kar < 0 ? '−' : '+') + money(Math.abs(v))); kutSayac(o, '#kutR', kg, (v) => '+' + money(v)); kutSes('teslim'); };
   if (kare) s8Yuksel(o, p, kare, son); else son();
 }
 function kutIhale(q) {
@@ -5329,6 +5336,8 @@ function geriYap() { /* true: oyun içinde bir şey yapıldı */
   if (G.tab === 'projects' && G.projOpen) { setTab('projects'); return true; }
   if (G.tab !== 'home') { setTab('home'); return true; }
   if (cikisUygun()) { cikisKart(); return true; }
+  /* 4.9.3: süren inşaat varken çıkan oyuncu, günde bir kez yarın onu neyin beklediğini görür */
+  if (fikirOn('yarin') && siteActive() > 0 && lsGet('hs_yarin_' + G.uid) !== dnGun()) { let l = []; try { l = dnListe(); } catch (_) { l = []; } if (l.length) { lsSet('hs_yarin_' + G.uid, dnGun()); dnSheet(); return true; } }
   return false;
 }
 window.addEventListener('popstate', (e) => {
@@ -5480,9 +5489,22 @@ const P1_KENDI = '<button type="button" class="btn alt p1-kendi" data-p1k>Kendi 
 /* first_open sunucudan gelir: binasını satıp ekranı boşalmış oyuncuda tuş çıkmaz */
 const p1Acik = () => cfg('first_build.one_on', false) === true && !!(STARTER.st && STARTER.st.first_open === true) && !G.projects.length && !(Number(G.profile.prestige) > 0) && FQ.no !== G.uid;
 const p1Metin = () => (G.companies.length ? '' : `Şirketin de kurulur (${money(cfg('economy.company_fee', 250000))}). `) + (G.plots.length ? 'Uygun arsan kullanılır; yoksa arsa hediye. ' : 'Arsa hediye. ') + 'İnşaat bedeli kasandan ödenir.';
+/* 4.9.3: yeni oyuncuya düz soru yerine ilk binanın resimli kartı. Para harcanacağı yine önceden yazar, onaysız başlamaz */
+function ilkKart() {
+  return new Promise((res) => {
+    const el = document.createElement('div'); el.className = 'askback ilkk';
+    let art = ''; try { art = siteArt({ id: 'ilk', type: 'apartman', floors: 4, status: 'teslim', quality_tier: 'standart', quality_score: 70, started_at: 0, finish_at: 0 }); } catch (_) { art = ''; }
+    el.innerHTML = `<div class="gk" role="dialog" aria-modal="true" aria-label="İlk binan hazır"><div class="gk-sol ilkk-a">${art}</div><div class="gk-sag"><small class="gk-ey">Usta başı</small><h2>İlk binan hazır, başlatalım mı?</h2>
+      <ul><li>${gi('arsa')} <span>${G.plots.length ? 'Uygun arsan kullanılır; yoksa arsa hediye.' : 'Arsa hediye.'}</span></li><li>${gi('hiz')} <span>Yaklaşık 1 dakikada biter.</span></li><li>${gi('kar')} <span>Satınca kasana para girer.</span></li></ul>
+      <p class="ilkk-p">${G.companies.length ? '' : `<span>${esc(T('Şirketin de kurulur ({}).').replace('{}', money(cfg('economy.company_fee', 250000))))}</span> `}<span>İnşaat bedeli kasandan ödenir.</span></p>
+      <div class="gk-d"><button type="button" class="btn primary" data-a="1">İlk binamı başlat</button><button type="button" class="btn" data-a="0">Sonra</button></div></div></div>`;
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; el.remove(); res(b.dataset.a === '1'); });
+    document.body.appendChild(el);
+  });
+}
 async function p1Basla(soruldu) {
   if (P1.busy || !p1Acik()) return;
-  if (soruldu !== true && !(await askBox('İlk binanı başlat', p1Metin(), { ok: 'Başlat', no: 'Vazgeç', bas: true }))) return;
+  if (soruldu !== true && !(await ilkKart())) return;
   if (P1.busy || !p1Acik()) return;
   P1.busy = true; $$('#starterBtn,#goalBtn').forEach((b) => { b.disabled = true; });
   let r;
@@ -5572,18 +5594,37 @@ async function ilkBinaHatirla() {
   if (!freeUi() || G.projects.length || (PF && PF.s) || lsGet(key)) return;
   lsSet(key, '1');
   const hizli = p1Acik();
-  askBox('🏗️ İlk binan seni bekliyor', (hizli ? p1Metin() + ' ' : '') + 'İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' })
+  (hizli ? ilkKart() : askBox('🏗️ İlk binan seni bekliyor', 'İlk binan yaklaşık 1 dakikada biter, satınca kasana para girer.', { ok: 'İlk binanı başlat', no: 'Sonra' }))
     .then((ok) => { if (!ok) return; if (hizli) return p1Basla(true); if (!G.companies.length) return createCompanySheet(); if (firstQuickOn()) return firstQuickSheet(); if (freePlots().length) projectWizard(); else landGo(); });
 }
 /* ---------- 4.4.2: ana ekranda tek öneri kartı. Sıra: seviye atlama > telefon bildirimi > ortaklık; aynı anda yalnız biri görünür ---------- */
 const ONER = { g: null, at: 0, uid: null, pv: 0, busy: false };
 const onerSustu = (k) => Date.now() < Number(lsGet('hs_oner_' + k + '_' + G.uid, '0'));
+/* 4.9.3: seviyesi gelmiş ama hiç kullanılmamış bölümü tanıtan kart. Sırayla tek tek çıkar; kapatılınca 3 gün, açılınca bir daha hiç görünmez */
+const TAN = [
+  { k: 'mudur', g: 'mudur', b: 'Müdürler', s: () => 'İllerine müdür ata; inşaat, onarım ve kararları senin yerine yürütsünler.', ok: () => !navLocked('managers') && myTier() >= 3 && !(G.cityMgrs || []).length, go: () => setTab('managers') },
+  { k: 'sub', g: 'kamyon', b: 'Yan şirketler', s: () => tanSub(false), ok: () => !!tanSub(false), go: () => { G.holdTab = 'sub'; setTab('holding'); } },
+  { k: 'fab', g: 'fabrika', b: 'Fabrikalar', s: () => tanSub(true), ok: () => !navLocked('invest') && !!tanSub(true), go: () => { INV.tab = 'fab'; setTab('invest'); } },
+  { k: 'marka', g: 'marka', b: 'Markalar', s: () => 'Kendi markanı kur, illerde şube aç; şubeler her gün kazandırır.', ok: () => !navLocked('invest') && myTier() >= 3, go: () => { INV.tab = 'brand'; setTab('invest'); } },
+  { k: 'maden', g: 'petrol', b: 'Petrol ve maden', s: () => 'Saha ruhsatı al, sondaj yap; bulduğun saha her gün gelir getirir.', ok: () => !navLocked('invest') && myTier() >= 4, go: () => { INV.tab = 'res'; setTab('invest'); } },
+  { k: 'arge', g: 'finans', b: 'Ekonomi Merkezi', s: () => 'Genel Merkez büyütme, Ar-Ge, rakip satın alma ve reklam', ok: () => myTier() >= (Number(cfg('econ.min_tier', 8)) || 8), go: () => econSheet() }
+];
+/* o türden hiç şirketi yoksa ve kasası rahat yetiyorsa (bedelin iki katı) en ucuz uygun olanı önerir */
+function tanSub(fab) {
+  const l = (G.subTypes || []).filter((t) => (t.grp === 'fabrika') === fab), var_ = new Set((G.mySubs || []).filter((x) => Number(x.level) > 0).map((x) => x.type_id));
+  if (!l.length || l.some((t) => var_.has(t.id))) return '';
+  const t = l.filter((x) => myTier() >= Number(x.min_tier) && Number(G.profile.cash) >= Number(x.base_price) * 2).sort((a, b) => a.base_price - b.base_price)[0];
+  return t ? `<span>${esc(t.name)}</span>: <span>${esc(t.descr)}</span>` : '';
+}
+const tanGor = (k) => { if (G.uid) lsSet('hs_tan_' + k + '_' + G.uid, '1'); };
+const tanSec = () => (fikirOn('tanit') && G.projects.length ? TAN.find((x) => lsGet('hs_tan_' + x.k + '_' + G.uid) !== '1' && x.ok()) : null) || null;
 const onerSec = () => {
   if (FEAT_TEST && ONER.pv) return ['sv', 'push', 'ort'][ONER.pv - 1];
   const tp = tierProgress(), ilk = goalState();
   if (tp && tp.pct >= 1) return ilk && ilk.k === 'up' ? null : 'sv';
   if (G.projects.length && pushSupported() && Notification.permission !== 'denied' && !pushOn() && !onerSustu('push')) return 'push';
   if (myTier() >= (Number(cfg('lock.guild_tier', 0)) || 2) && !G.guildMember && ONER.uid === G.uid && ONER.g && !onerSustu('ort')) return 'ort';
+  if (!onerSustu('tan') && tanSec()) return 'tan';
   return null;
 };
 function onerHtml() {
@@ -5597,6 +5638,7 @@ function onerHtml() {
   }
   if (k === 'push') { const w = Number(cfg('push.reward', 0)), hed = w > 0 && lsGet('hs_push_rew_' + G.uid) !== '1';
     return kart('bld', gi('zil'), 'TELEFON BİLDİRİMİ', 'Binan bitince haber verelim', hed ? `İlk açışına ${esc(money(w))} hediye. Gece bildirim gelmez.` : 'Gece bildirim gelmez.', 'Haber ver', true); }
+  if (k === 'tan') { const t = tanSec(); return t ? kart('ort tan', gi(t.g), 'YENİ BÖLÜM', `<span>${esc(t.b)}</span>`, t.s(), 'Tanı', true) : ''; }
   const g = ONER.g || { name: 'Örnek Ortaklık', members: 6, week_score: 1200 };
   return kart('ort', gi('ortaklik'), 'ORTAKLIK', `<span data-noi18n>${esc(g.name)}</span>`, `<span>${esc(g.members)} / ${esc(cfg('guild.max_members', 20))} üye</span> · <span>Birlikte ihaleye girin, her hafta elmas kazanın.</span>`, 'Katıl', true);
 }
@@ -5610,10 +5652,11 @@ async function onerLoad() {
 }
 document.addEventListener('click', async (e) => {
   const x = e.target.closest && e.target.closest('[data-onerx]'), b = e.target.closest && e.target.closest('[data-oner]');
-  if (x) { lsSet('hs_oner_' + x.dataset.onerx + '_' + G.uid, Date.now() + 5 * 864e5); if (FEAT_TEST) ONER.pv = 0; return onerPaint(); }
+  if (x) { lsSet('hs_oner_' + x.dataset.onerx + '_' + G.uid, Date.now() + (x.dataset.onerx === 'tan' ? 3 : 5) * 864e5); if (FEAT_TEST) ONER.pv = 0; return onerPaint(); }
   if (!b || b.disabled) return;
   if (FEAT_TEST && ONER.pv) return toast('Önizleme: gerçek oyuncuda bu tuş işini yapar.', 'ok');
   if (b.dataset.oner === 'sv') return tierSheet();
+  if (b.dataset.oner === 'tan') { const t = tanSec(); if (t) { tanGor(t.k); t.go(); onerPaint(); } return; }
   b.disabled = true;
   if (b.dataset.oner === 'push') { const ok = await pushEnable(false); if (!ok) b.disabled = false; return onerPaint(); }
   try { await call('join_guild', { p_guild: ONER.g.id }); ONER.g = null; ONER.at = 0; await tazele(loadAll()); toast('Ortaklığa katıldın', 'ok'); setTab('guild'); }
@@ -8506,7 +8549,7 @@ function enrichBanner(el) {
 const CARD_ICONS = [['Holding bonusların', 'kalite', '#4fd1a1'], ['Şirket değeri', 'finans', '#7cb6ff'], ['Holding binası', 'bina', '#f0c46c'], ['Yönetim kurulu hedefleri', 'takvim', '#f0c46c'],
   ['Dünya projeleri', 'harita', '#7cb6ff'], ['Yan şirketler', 'cimento', '#e39a5a'], ['Yıldız yöneticiler', 'itibar', '#f0c46c'], ['Holding vitrini', 'kalite', '#c9a0ff'], ['Genel müdür', 'profil', '#f0c46c'],
   ['Çalışanların', 'isci', '#f0c46c'], ['Bugünün adayları', 'isci', '#7cb6ff'], ['Miras Eserleri', 'kalite', '#f0c46c'], ['Müdürsüz iller', 'harita', '#7cb6ff'], ['İl müdürleri', 'harita', '#4fd1a1'], ['Rakip holdingler', 'siralama', '#ff8f7a'], ['Banka kredisi', 'kredi', '#7cb6ff'], ['Kredilerim', 'bakiye', '#ff8f7a'], ['Hesap hareketleri', 'bakiye', '#4fd1a1'],
-  ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
+  ['Proje tipleri', 'bina', '#7cb6ff'], ['Projeler', 'vinc', '#f0c46c'], ['Sonuçlananlar', 'ihale', '#9fb2b8'], ['Sohbet', 'ortaklik', '#7cb6ff'], ['Üyeler', 'profil', '#4fd1a1'], ['Bugünkü ortak hedef', 'ihale', '#f0c46c'], ['Sezon rozetlerin', 'siralama', '#f0c46c'],
   ['Konsorsiyum davetleri', 'ortaklik', '#f0c46c'], ['VIP', 'itibar', '#f0c46c'],
   ['Son kapanan ihaleler', 'ihale', '#7cb6ff'], ['Bu haftanın ihale kralları', 'siralama', '#f0c46c'], ['Arkadaşını davet et', 'ortaklik', '#4fd1a1'],
   ['En yüksek kira', 'bakiye', '#4fd1a1'], ['Bölgeler', 'harita', '#7cb6ff'], ['En çok bina', 'bina', '#7cb6ff'], ['En çok ihale', 'ihale', '#f0c46c'], ['Bu hafta en çok teslim', 'vinc', '#e39a5a']];
@@ -9911,10 +9954,19 @@ function mesajSheet(m, yenile) {
       $('#msgEng', form).addEventListener('click', async (e) => { e.target.disabled = true; try { await call('player_block', { p_player: m.pid, p_on: true }); close(null); toast('Oyuncu engellendi', 'ok'); yenile(); } catch (err) { e.target.disabled = false; toast(errText(err), 'err'); } });
     } });
 }
+/* 4.9.3: hazır sohbet mesajları ve günlük ortak hedef (sunucu: guild_daily_status / guild_daily_claim; kimse üç binadan fazla saymaz ki hedef birlikte dolsun) */
+const GHAZ = ['Herkese selam', 'Tebrikler', 'İhaleye birlikte girelim mi?', 'Hedefe az kaldı, hadi'];
+function ghHtml(d) {
+  if (!d) return '';
+  const hed = Number(d.target), var_ = Math.min(hed, Number(d.done)), tam = var_ >= hed && Number(d.helpers) >= 2, al = tam && Number(d.mine) > 0 && d.old && !d.claimed;
+  const s = d.claimed ? 'Bugünkü ödülünü aldın. Yeni hedef gece yarısı başlar.' : !d.old ? 'Ödül, katıldığın günün ertesinde açılır.' : al ? 'Hedef tamam, ödülün hazır.' : tam ? 'Hedef tamam. Ödül için bugün bir bina teslim et.' : 'Her üyenin en çok 3 binası sayılır.';
+  return `<div class="card gh${tam ? ' tam' : ''}"><div class="h-head"><h3>Bugünkü ortak hedef</h3><span class="chip">${gi('elmas')} +${esc(d.reward)}</span></div><div class="gh-s"><b>${esc(var_)} / ${esc(hed)}</b><span>bina teslimi</span><span class="grow"></span><span>Senin katkın</span><b>${esc(d.mine)} / ${esc(d.cap)}</b></div>
+    <div class="prog"><i style="width:${(var_ / Math.max(1, hed) * 100).toFixed(0)}%"></i></div><div class="gh-a"><small>${s}</small>${al ? '<button type="button" class="btn sm primary" id="ghAl">Ödülü al</button>' : ''}</div></div>`;
+}
 async function viewGuild(v) {
   if (G.tab !== 'guild') return;
   v.innerHTML = `${banners()}<div id="guildBody">${mtIsk('satir', 4)}</div>`;
-  const [g, gl] = await Promise.all([call('guild_info', {}), call('list_guilds', {}).catch(() => [])]);
+  const [g, gl, gh] = await Promise.all([call('guild_info', {}), call('list_guilds', {}).catch(() => []), call('guild_daily_status', {}).catch(() => null)]);
   if (G.tab !== 'guild') return;
   G.guild = g;
   const box = $('#guildBody');
@@ -9951,10 +10003,10 @@ async function viewGuild(v) {
           <div class="muted small">${esc(hedef.s)}</div>
           <div class="gsat"><span>${gi('itibar')} <b>${esc(nf0.format(puan))}</b> ortaklık</span><span>${gi('itibar')} <b>${esc(nf0.format(ben ? ben.week_rep : 0))}</b> senin katkın</span><span>${gi('elmas')} <b>${esc(sira >= 0 && sira < 3 ? rw[sira] : rw[2])}</b> ${sira >= 0 && sira < 3 ? 'şu anki ödül' : '3. olunca'}</span>${g.last_rank ? `<span>geçen hafta <b>${esc(g.last_rank)}.</b></span>` : ''}</div>
           <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm primary" data-mtgo="ihale">İhaleye gir</button><button type="button" class="btn sm" data-mtgo="proje">Proje başlat</button><span class="grow"></span><button type="button" class="btn sm" id="gRank">Sıralama ›</button></div></div></div>
-      <div class="card"><div class="h-head"><h3>Üyeler</h3><span class="muted small">bu haftaki katkı</span></div><div class="k3-uye">${uye.map((m, i) => `<div class="k3-u${m.me ? ' me' : ''}">${K3MAD(i + 1)}<div class="grow"><b><span data-noi18n>${esc(m.name)}</span>${m.me ? ' (sen)' : ''}</b><small>${m.role === 'uye' ? '' : esc(ROLE_TR[m.role]) + ' · '}Sv.${esc(m.tier || 1)}</small><span class="k3-cub"><i><u style="width:${Math.max(2, Number(m.week_rep) / enc * 100).toFixed(1)}%"></u></i></span></div><b class="gp">${esc(nf0.format(m.week_rep))}</b>
+      ${ghHtml(gh)}<div class="card"><div class="h-head"><h3>Üyeler</h3><span class="muted small">bu haftaki katkı</span></div><div class="k3-uye">${uye.map((m, i) => `<div class="k3-u${m.me ? ' me' : ''}">${K3MAD(i + 1)}<div class="grow"><b><span data-noi18n>${esc(m.name)}</span>${m.me ? ' (sen)' : ''}</b><small>${m.role === 'uye' ? '' : esc(ROLE_TR[m.role]) + ' · '}Sv.${esc(m.tier || 1)}</small><span class="k3-cub"><i><u style="width:${Math.max(2, Number(m.week_rep) / enc * 100).toFixed(1)}%"></u></i></span></div><b class="gp">${esc(nf0.format(m.week_rep))}</b>
         ${mgr && !m.me && (lead || m.role === 'uye') ? `<button class="btn sm" data-mm="${esc(m.id)}" aria-label="Üye işlemleri">⋯</button>` : ''}</div>`).join('')}</div></div></div>
     <div class="stack" style="gap:10px;min-width:0"><div class="card gsoh"><div class="h-head"><h3>Sohbet</h3><button type="button" class="btn sm" id="gKural">Kurallar</button></div><div class="chat" id="gChat">${g.messages.map((m) => `<div class="msg ${m.me ? 'me' : ''} ${m.who ? '' : 'sys'}">${m.who && !m.me ? `<b>${esc(m.who)}</b><button type="button" class="msgm" data-msgm="${esc(m.id)}" aria-label="Şikâyet et ya da engelle">⋯</button>` : ''}<span>${esc(m.body)}</span><time>${esc(new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }))}</time></div>`).join('') || '<div class="empty">İlk mesajı sen yaz.</div>'}</div>
-        <form class="chatform" id="gForm"><input name="body" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn primary">Gönder</button></form></div>
+        <div class="ghaz" id="gHaz">${GHAZ.map((x) => `<button type="button" class="btn sm" data-ghaz="${esc(x)}">${esc(x)}</button>`).join('')}</div><form class="chatform" id="gForm"><input name="body" maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn primary">Gönder</button></form></div>
       <div class="row" style="gap:8px;flex-wrap:wrap">${mgr ? `<button class="btn sm" id="gOpen">${g.is_open ? 'Üye alımını kapat' : 'Üye alımını aç'}</button><button class="btn sm" id="gDesc">Açıklama</button>` : ''}<span class="grow"></span><button class="btn sm danger" id="gLeave">Ayrıl</button></div></div></div>`;
   $('#gKural', box).addEventListener('click', () => kuralSheet());
   $$('[data-msgm]', box).forEach((x) => x.addEventListener('click', () => { const m = g.messages.find((y) => String(y.id) === x.dataset.msgm); if (m) mesajSheet(m, () => viewGuild(v)); }));
@@ -9969,6 +10021,8 @@ async function viewGuild(v) {
     g.rules = true; inp.disabled = true; if (sbtn) { sbtn.disabled = true; sbtn.textContent = '…'; }
     try { await call('guild_send', { p_body: b }); inp.value = ''; await viewGuild(v); } catch (err) { toast(errText(err), 'err'); inp.disabled = false; if (sbtn) { sbtn.disabled = false; sbtn.textContent = 'Gönder'; } }
   });
+  $$('[data-ghaz]', box).forEach((b) => b.addEventListener('click', () => { const f = $('#gForm', box); if (!f || f.body.disabled) return; f.body.value = T(b.dataset.ghaz); f.requestSubmit ? f.requestSubmit() : f.querySelector('button').click(); }));
+  { const b = $('#ghAl', box); if (b) b.addEventListener('click', async () => { b.disabled = true; try { const r = await call('guild_daily_claim', {}); sfx('odul'); toast(`Ortak hedef ödülü: +${nf0.format(r.diamonds)} elmas`, 'ok'); await tazele(loadAll()); renderHud(); await viewGuild(v); } catch (err) { toast(errText(err), 'err'); b.disabled = false; } }); }
   $('#gLeave', box).addEventListener('click', () => sheet({
     title: 'Ortaklıktan ayrıl', submit: 'Ayrıl', danger: true,
     body: `<p style="margin:0">${esc(g.name)} ortaklığından ayrılmak istiyor musun?${lead ? ' Liderliği en eski yardımcı ya da üye devralır; son üyeysen ortaklık kapanır.' : ''}</p>`,
@@ -12009,6 +12063,11 @@ function s8Kare(p) {
   return [...S8F, 100].map((k) => { d.innerHTML = siteArt(k === 100 ? p : Object.assign({}, p, { status: 'insaat', started_at: n - k * 1e6, finish_at: n + (100 - k) * 1e6 })); return d.firstElementChild; });
 }
 const S8VINC = '<svg class="s8v" viewBox="0 0 60 150" aria-hidden="true"><path d="M30 0V104M30 104L10 122M30 104L50 122" stroke="#23323a" stroke-width="2" fill="none"/><path d="M25 98h10v9H25z" fill="#f4c24d"/><path d="M4 122h52v7H4z" fill="#e08a2e"/><path d="M4 129h52v3H4z" fill="#9a5715"/></svg>';
+/* 4.9.3: bina tamamlanınca karanlık perde aşağıdan yukarı kat kat kalkar, ışıklar yanar; kazanç sayacı aynı anda artar. Yalnız bir CSS katmanı, zayıf telefonda da hafif */
+function s8Isik(o) {
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) { return; }
+  const a = $('.kut-art', o); if (!a) return; const d = document.createElement('i'); d.className = 's8perde'; a.appendChild(d); setTimeout(() => d.remove(), 2600);
+}
 function s8Yuksel(o, p, kare, son) {
   const a = $('.kut-art', o), w = document.createElement('div'), ip = $('.kut-ip', o), yazi = ip && ip.textContent; let bitti = false;
   w.className = 's8k' + (p.type === 'yol' ? ' yan' : '');
@@ -13727,6 +13786,7 @@ function pfNameSheet(S, pl, d, tot) {
 }
 
 const CHANGELOG = [
+  { v: '4.9.3', d: '2 Ocak 2027', items: ['İlk binan artık resimli bir kartla başlıyor', 'Ortaklıkta günlük ortak hedef: birlikte bina teslim edin, elmas kazanın', 'Ortaklık sohbetine hazır mesajlar eklendi', 'Çıkarken yarın seni bekleyenler görünür', 'Ana ekranda henüz kullanmadığın bölümleri tanıtan kart', 'Biten binanın ışıkları kat kat yanar'] },
   { v: '4.9.2', d: '2 Ocak 2027', items: ['Yükleniyor ve giriş ekranı yenilendi: oyun açılırken Burgu Kule’nin ışıkları kat kat yanar', 'Yan şirketler, Vitrin ve Yatırımlar yeni altın simgelerle çizildi'] },
   { v: '4.9.1', d: '2 Ocak 2027', items: ['Oyunun yeni simgesi: Burgu Kule'] },
   { v: '4.9.0', d: '2 Ocak 2027', items: ['Küçük telefonda İhaleler ekranı sadeleşti, bütün bilgiler kaydırmadan görünür', 'iPhone’da üst çubukta itibar, profil ve gün yeniden görünür', 'Almanca proje ayrıntısındaki sıkışık yazılar düzeldi'] },
